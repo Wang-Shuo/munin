@@ -1,0 +1,496 @@
+---
+import Base from '../layouts/Base.astro';
+import EventRow from '../components/EventRow.astro';
+import { CATEGORIES } from '../config';
+import { BUILD_DAY, eraEvents, eras, events } from '../lib/data';
+import { dayOf, dotDate } from '../lib/dates';
+
+const pct = (d: number) => `${((d / BUILD_DAY) * 100).toFixed(3)}%`;
+
+// 按年轮分组：第 N 年 → 月份
+const sections = eras.map((s) => {
+  const evs = eraEvents(s);
+  const months: { key: string; y: number; m: number; events: typeof evs }[] = [];
+  for (const e of evs) {
+    const key = `${e.year}-${String(e.month).padStart(2, '0')}`;
+    const last = months[months.length - 1];
+    if (last?.key === key) last.events.push(e);
+    else months.push({ key, y: e.year, m: e.month, events: [e] });
+  }
+  const endDay = Math.min(s.endDay + 1, BUILD_DAY);
+  return {
+    ...s,
+    months,
+    count: evs.length,
+    core: evs.filter((e) => e.core).length,
+    range: `${dotDate(s.start)} — ${s.current ? '至今' : dotDate(s.end)}`,
+    top: pct(s.startDay),
+    height: pct(endDay - s.startDay),
+  };
+});
+
+const years = [2023, 2024, 2025, 2026, 2027, 2028, 2029, 2030]
+  .map((y) => ({ y, d: dayOf(`${y}-01-01`) }))
+  .filter((y) => y.d <= BUILD_DAY);
+const catCount = (c: string) => events.filter((e) => e.category === c).length;
+const coreCount = events.filter((e) => e.core).length;
+---
+
+<Base current="chronicle" title="大事记" description={`自 2022 年 11 月 30 日 ChatGPT 发布起的 ${events.length} 件 AI 大事，按时间排列，每条附来源。`}>
+  <div class="chron wrap">
+    <aside class="rail" aria-label="时间标尺">
+      <div class="rail-inner">
+        <div class="rail-head mono">
+          <span>2022.11.30</span>
+        </div>
+        <div class="rail-track" data-rail title="点击或拖动，跳到那一天">
+          {
+            sections.map((s) => (
+              <a class="rail-year" href={`#year-${s.key}`} style={`top:${s.top};height:${s.height}`} data-year={s.key}>
+                <span class="mono">{s.no}</span>
+                {s.name}
+              </a>
+            ))
+          }
+          {
+            years.map((y) => (
+              <span class="rail-year mono" style={`top:${pct(y.d)}`}>
+                {y.y}
+              </span>
+            ))
+          }
+          {events.map((e) => <i class:list={['rail-tick', { core: e.core }]} style={`top:${pct(e.day)}`} data-id={e.id} />)}
+          <div class="rail-cursor" data-rail-cursor>
+            <span class="mono" data-rail-label>2022.11.30</span>
+          </div>
+        </div>
+        <div class="rail-foot mono">今天 · <span data-today-count>{BUILD_DAY}</span></div>
+      </div>
+    </aside>
+
+    <div class="chron-main">
+      <header class="chron-head">
+        <p class="kicker">大事记 · 2022.11.30 — 今天</p>
+        <h1>大事记</h1>
+        <p class="chron-lede">
+          {events.length} 件事，按日期排列，每条附原始来源；{coreCount} 个里程碑以朱红标出；日期、数字或来源尚待确认的条目标为“待核实”。
+        </p>
+      </header>
+
+      <div class="filters" data-filters>
+        <div class="chips" role="group" aria-label="筛选">
+          <button class="chip" type="button" aria-pressed="true" data-f="all">全部 <span class="n">{events.length}</span></button>
+          <button class="chip" type="button" aria-pressed="false" data-f="core"><i class="chip-dot"></i>里程碑 <span class="n">{coreCount}</span></button>
+          <span class="chips-sep" aria-hidden="true"></span>
+          {
+            CATEGORIES.map((c) => (
+              <button class="chip" type="button" aria-pressed="false" data-f="cat" data-cat={c.name} title={c.name}>
+                {c.short} <span class="n">{catCount(c.name)}</span>
+              </button>
+            ))
+          }
+        </div>
+        <label class="search">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.5"></circle><path d="M13 13l4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg>
+          <span class="visually-hidden">搜索事件</span>
+          <input type="search" placeholder="搜索公司、模型、人物" data-f-q autocomplete="off" />
+          <kbd class="mono">/</kbd>
+        </label>
+        <p class="f-count mono" data-f-count aria-live="polite"></p>
+      </div>
+
+      {
+        sections.map((s) => (
+          <section class="st" id={`year-${s.key}`} data-year={s.key} data-start={s.startDay}>
+            <header class="st-h">
+              <span class="st-no">{s.no}</span>
+              <div>
+                <h2 class="st-verb">
+                  {s.title}
+                  <span class="st-name">{s.name}</span>
+                </h2>
+                <p class="st-desc">{s.desc}</p>
+                <p class="st-meta mono">
+                  {s.range} · {s.count} 件 · {s.core} 个里程碑
+                </p>
+              </div>
+            </header>
+            {s.months.map((m) => (
+              <section class="mo" data-month={m.key}>
+                <h3 class="mo-h">
+                  <span class="mo-y mono">{m.y}</span>
+                  <span class="mo-m">{m.m} 月</span>
+                </h3>
+                <div class="mo-list">
+                  {m.events.map((e) => (
+                    <EventRow e={e} />
+                  ))}
+                </div>
+              </section>
+            ))}
+          </section>
+        ))
+      }
+      <p class="chron-empty" data-f-empty hidden>没有符合条件的事件。<button type="button" class="link" data-f-reset>清除筛选</button></p>
+      <p class="chron-end mono" id="latest">
+        <span>持续更新中 · 今天是第 <span data-today-count>{BUILD_DAY}</span> 天</span>
+      </p>
+    </div>
+  </div>
+  <div class="pos-pill mono" data-pos-pill aria-hidden="true"></div>
+</Base>
+
+<script>
+  import { initChronicle } from '../scripts/chronicle';
+  initChronicle();
+</script>
+
+<style>
+  .chron {
+    display: grid;
+    grid-template-columns: 150px minmax(0, 1fr);
+    gap: clamp(28px, 4vw, 72px);
+  }
+
+  /* ---- 标尺 ---- */
+  .rail {
+    position: relative;
+  }
+  .rail-inner {
+    position: sticky;
+    top: var(--nav-h);
+    height: calc(100vh - var(--nav-h));
+    height: calc(100svh - var(--nav-h));
+    padding: 28px 0 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .rail-head,
+  .rail-foot {
+    font-size: 11px;
+    color: var(--ink-3);
+    padding-left: 56px;
+    white-space: nowrap;
+  }
+  .rail-track {
+    position: relative;
+    flex: 1;
+    cursor: ns-resize;
+    touch-action: none;
+  }
+  .rail-track::before {
+    content: '';
+    position: absolute;
+    left: 56px;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--rule);
+  }
+  .rail-year {
+    position: absolute;
+    left: 0;
+    width: 50px;
+    padding-top: 2px;
+    border-top: 1px solid var(--ink);
+    font-size: 11px;
+    line-height: 1.35;
+    color: var(--ink-2);
+    writing-mode: horizontal-tb;
+    transition: color 0.2s;
+  }
+  .rail-year .mono {
+    display: block;
+    color: var(--accent-ink);
+    font-size: 10.5px;
+  }
+  .rail-year:hover,
+  .rail-year.is-current {
+    color: var(--ink);
+  }
+  .rail-year {
+    position: absolute;
+    left: 108px;
+    transform: translateY(-50%);
+    font-size: 10.5px;
+    color: var(--ink-3);
+  }
+  .rail-tick {
+    position: absolute;
+    left: 60px;
+    width: 9px;
+    height: 1px;
+    background: var(--ink-4);
+    transition: opacity 0.2s;
+  }
+  .rail-tick.core {
+    width: 22px;
+    height: 2px;
+    background: var(--accent);
+  }
+  .rail-tick.is-out {
+    opacity: 0.15;
+  }
+  .rail-cursor {
+    position: absolute;
+    left: 46px;
+    right: -8px;
+    top: 0;
+    height: 0;
+    pointer-events: none;
+    transition: top 0.12s linear;
+  }
+  .rail-cursor::before {
+    content: '';
+    position: absolute;
+    left: 6px;
+    top: -4px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--ink);
+    box-shadow: 0 0 0 3px var(--paper);
+  }
+  .rail-cursor span {
+    position: absolute;
+    left: 24px;
+    top: -10px;
+    padding: 2px 6px;
+    font-size: 10.5px;
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: 3px;
+    white-space: nowrap;
+  }
+
+  /* ---- 正文 ---- */
+  .chron-main {
+    min-width: 0;
+  }
+  .chron-head {
+    padding: clamp(48px, 9vh, 96px) 0 28px;
+  }
+  .chron-head h1 {
+    font: 500 clamp(44px, 5.4vw, 72px) / 1.05 var(--serif);
+    margin-top: 14px;
+  }
+  .chron-lede {
+    margin-top: 18px;
+    max-width: 36em;
+    color: var(--ink-2);
+    font-size: 16.5px;
+    line-height: 1.85;
+  }
+
+  .filters {
+    position: sticky;
+    top: var(--nav-h);
+    z-index: 20;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+    padding: 14px 0;
+    margin-bottom: 8px;
+    background: var(--paper);
+    border-bottom: 1px solid var(--rule);
+  }
+  .chips-sep {
+    width: 1px;
+    height: 20px;
+    margin: 0 4px;
+    background: var(--rule);
+    align-self: center;
+  }
+  .search {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 32px;
+    padding: 0 10px 0 12px;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    color: var(--ink-3);
+    min-width: 220px;
+    flex: 1;
+    max-width: 320px;
+    transition: border-color 0.2s;
+  }
+  .search:focus-within {
+    border-color: var(--ink);
+  }
+  .search svg {
+    width: 15px;
+    height: 15px;
+    flex: none;
+  }
+  .search input {
+    border: 0;
+    outline: 0;
+    background: none;
+    flex: 1;
+    min-width: 0;
+    font-size: 13.5px;
+    color: var(--ink);
+  }
+  .search input::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+  }
+  .search kbd {
+    font-size: 11px;
+    padding: 1px 6px;
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    color: var(--ink-3);
+  }
+  .f-count {
+    margin-left: auto;
+    font-size: 11.5px;
+    color: var(--ink-3);
+  }
+
+  .st {
+    padding-top: 72px;
+    scroll-margin-top: calc(var(--nav-h) + 60px);
+  }
+  .st-h {
+    display: grid;
+    grid-template-columns: 92px minmax(0, 1fr);
+    gap: 0 20px;
+    padding-bottom: 28px;
+    border-bottom: 1px solid var(--ink);
+  }
+  .st-no {
+    font: 400 64px/0.9 var(--display);
+    color: var(--accent-ink);
+  }
+  .st-verb {
+    font: 500 clamp(38px, 4.4vw, 56px) / 1.1 var(--serif);
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+  }
+  .st-name {
+    font: 500 13px/1 var(--mono);
+    letter-spacing: 0.08em;
+    color: var(--ink-3);
+  }
+  .st-desc {
+    margin-top: 12px;
+    font-size: 16.5px;
+    color: var(--ink-2);
+  }
+  .st-meta {
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+
+  .mo {
+    display: grid;
+    grid-template-columns: 92px minmax(0, 1fr);
+    gap: 0 20px;
+    padding-top: 36px;
+  }
+  .mo-h {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    padding-bottom: 6px;
+  }
+  .mo-y {
+    font-size: 12px;
+    color: var(--ink-3);
+    width: 92px;
+  }
+  .mo-m {
+    font: 500 17px/1 var(--serif);
+  }
+  .mo-list {
+    grid-column: 1 / -1;
+  }
+
+  .chron-empty {
+    padding: 80px 0;
+    color: var(--ink-3);
+    text-align: center;
+  }
+  .chron-end {
+    margin-top: 72px;
+    padding-top: 28px;
+    border-top: 1px solid var(--rule);
+    font-size: 12px;
+    color: var(--ink-3);
+    text-align: center;
+  }
+
+  .pos-pill {
+    display: none;
+  }
+
+  @media (max-width: 1023px) {
+    .chron {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .rail {
+      display: none;
+    }
+    .pos-pill {
+      position: fixed;
+      left: 50%;
+      bottom: max(16px, env(safe-area-inset-bottom));
+      transform: translate(-50%, 12px);
+      z-index: 30;
+      display: block;
+      padding: 7px 14px;
+      font-size: 12px;
+      background: var(--ink);
+      color: var(--paper);
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s, transform 0.25s var(--ease);
+    }
+    .pos-pill.on {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+  }
+  @media (max-width: 720px) {
+    .filters {
+      flex-wrap: nowrap;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+    }
+    .filters .chips {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+      margin: 0 calc(-1 * var(--gutter));
+      padding: 0 var(--gutter);
+    }
+    .filters .chips::-webkit-scrollbar {
+      display: none;
+    }
+    .search {
+      max-width: none;
+    }
+    .search kbd,
+    .f-count {
+      display: none;
+    }
+    .st-h,
+    .mo {
+      grid-template-columns: 1fr;
+    }
+    .st-no {
+      font-size: 44px;
+      margin-bottom: 8px;
+    }
+  }
+</style>

@@ -1,0 +1,194 @@
+---
+// 四条能力线：会说、会看会听、会想、会做。它们不是接力，而是一层层叠上去的。
+// 每条线三段：出现→突破（虚线，雏形）、突破→普及（细实线）、普及之后（粗线）。竖线是年轮的四圈。
+// 窄屏放不下全部标注，只标“普及”节点，其余靠点按提示与数据表。
+import ChartFrame from './ChartFrame.astro';
+import { BUILD_DAY, capabilities, eras } from '../lib/data';
+import { dotDate } from '../lib/dates';
+import { linear, r1 } from '../lib/chart';
+
+const VIEWS = [
+  { name: 'wide', w: 760, rowH: 66, top: 52, bottom: 26, l: 108, r: 30, labels: true, mDx: 7, mAnchor: 'start' },
+  { name: 'narrow', w: 360, rowH: 58, top: 44, bottom: 22, l: 70, r: 12, labels: false, mDx: 4, mAnchor: 'end' },
+] as const;
+
+const rows = capabilities.map((c) => {
+  const pick = (role: string) => c.milestones.find((m) => m.role === role)!;
+  const a = pick('出现');
+  const b = pick('突破');
+  const m = pick('普及');
+  return { c, a, b, m, days: m.event.day - a.event.day };
+});
+
+const views = VIEWS.map((v) => {
+  const x = linear(0, BUILD_DAY + 20, v.l, v.w - v.r);
+  const h = v.top + v.rowH * rows.length + v.bottom;
+  const cy = (i: number) => r1(v.top + v.rowH * i + v.rowH * 0.5);
+  return {
+    v,
+    h,
+    rows: rows.map((r, i) => ({
+      ...r,
+      y: cy(i),
+      xa: r1(x(r.a.event.day)),
+      xb: r1(x(r.b.event.day)),
+      xm: r1(x(r.m.event.day)),
+    })),
+    xToday: r1(x(BUILD_DAY)),
+    eras: eras.map((e) => ({
+      ...e,
+      x0: r1(x(e.startDay)),
+      mid: r1((x(e.startDay) + x(Math.min(e.endDay, BUILD_DAY))) * 0.5),
+    })),
+    hover: rows.flatMap((r, i) =>
+      [r.a, r.b, r.m].map((ms) => ({
+        x: r1(x(ms.event.day)),
+        y: cy(i),
+        v: ms.label,
+        l: `${r.c.verb} · ${ms.role} · ${ms.event.title}`,
+        s: dotDate(ms.event.date),
+      })),
+    ),
+  };
+});
+---
+
+<ChartFrame
+  title="四条能力线"
+  unit="出现 → 突破 → 普及"
+  note="节点由编者选定：出现＝第一次以产品形态面向公众；突破＝能力或可用性的质变；普及＝进入大规模使用。新能力出现之后，旧能力并没有退场。"
+  legend={[
+    { label: '雏形（出现 → 突破）', kind: 'dash' },
+    { label: '突破 → 普及', kind: 'line' },
+    { label: '普及之后', kind: 'thick' },
+  ]}
+  table={{
+    head: ['能力', '出现', '突破', '普及', '出现到普及'],
+    rows: rows.map((r) => [
+      r.c.verb,
+      `${dotDate(r.a.event.date)} ${r.a.label}`,
+      `${dotDate(r.b.event.date)} ${r.b.label}`,
+      `${dotDate(r.m.event.date)} ${r.m.label}`,
+      `${r.days} 天`,
+    ]),
+  }}
+>
+  {
+    views.map((vw) => (
+      <svg class={`chart-svg chart-svg--${vw.v.name} cap-svg`} viewBox={`0 0 ${vw.v.w} ${vw.h}`} data-points={JSON.stringify(vw.hover)} role="img" aria-label="四条能力线：会说、会看会听、会想、会做从出现、突破到普及的时间">
+        {vw.eras.map((e, i) => (
+          <g>
+            {i > 0 && <line class="c-grid cap-era-line" x1={e.x0} x2={e.x0} y1={vw.v.top - 18} y2={vw.h - vw.v.bottom} />}
+            <text class="c-tick cap-era" x={e.mid} y={vw.v.top - 30} text-anchor="middle">
+              {e.name}
+            </text>
+          </g>
+        ))}
+        <line class="cap-today" x1={vw.xToday} x2={vw.xToday} y1={vw.v.top - 18} y2={vw.h - vw.v.bottom} />
+        {vw.rows.map((r) => (
+          <g class="cap-row">
+            <line class="c-grid" x1={vw.v.l} x2={vw.v.w - vw.v.r} y1={r.y} y2={r.y} />
+            <text class="cap-verb" x={0} y={r.y - 4}>
+              {r.c.verb}
+            </text>
+            <text class="cap-days" x={0} y={r.y + 14}>
+              {r.days} 天普及
+            </text>
+            <line class="cap-proto" x1={r.xa} x2={r.xb} y1={r.y} y2={r.y} />
+            <line class="cap-grow" x1={r.xb} x2={r.xm} y1={r.y} y2={r.y} />
+            <line class="cap-main" x1={r.xm} x2={vw.xToday} y1={r.y} y2={r.y} />
+            <circle class="cap-dot cap-dot--a" cx={r.xa} cy={r.y} r="4.5" />
+            <circle class="cap-dot cap-dot--b" cx={r.xb} cy={r.y} r="4.5" />
+            <circle class="cap-dot cap-dot--m" cx={r.xm} cy={r.y} r="5.5" />
+            <g class="cap-labels">
+              {vw.v.labels && (
+                <>
+                  <a href={`/chronicle/#e${r.a.event.id}`}>
+                    <text class="c-label cap-label" x={r.xa} y={r.y + 20}>
+                      {r.a.label}
+                    </text>
+                  </a>
+                  <a href={`/chronicle/#e${r.b.event.id}`}>
+                    <text class="c-label cap-label" x={r.xb} y={r.y - 15} text-anchor="middle">
+                      {r.b.label}
+                    </text>
+                  </a>
+                </>
+              )}
+              <a href={`/chronicle/#e${r.m.event.id}`}>
+                <text class="c-label cap-label cap-label--m" x={r.xm + vw.v.mDx} y={r.y - 15} text-anchor={vw.v.mAnchor}>
+                  {r.m.label}
+                </text>
+              </a>
+            </g>
+          </g>
+        ))}
+      </svg>
+    ))
+  }
+</ChartFrame>
+
+<style is:global>
+  .cap-svg .cap-era {
+    font-size: 11.5px;
+  }
+  .cap-era-line {
+    stroke: var(--rule);
+  }
+  .cap-today {
+    stroke: var(--accent);
+    stroke-width: 1;
+    opacity: 0.55;
+  }
+  .cap-verb {
+    fill: var(--ink);
+    font: 500 17px var(--serif);
+    dominant-baseline: middle;
+  }
+  .chart-svg--narrow .cap-verb {
+    font-size: 15px;
+  }
+  .cap-days {
+    fill: var(--ink-3);
+    font-size: 10.5px;
+    dominant-baseline: middle;
+  }
+  .cap-proto {
+    stroke: var(--ink-4);
+    stroke-width: 1.5;
+    stroke-dasharray: 3 4;
+  }
+  .cap-grow {
+    stroke: var(--ink-2);
+    stroke-width: 2.5;
+  }
+  .cap-main {
+    stroke: var(--ink);
+    stroke-width: 7;
+    stroke-linecap: round;
+  }
+  .cap-dot--a {
+    fill: var(--paper);
+    stroke: var(--ink-3);
+    stroke-width: 1.5;
+  }
+  .cap-dot--b {
+    fill: var(--ink-2);
+    stroke: var(--paper);
+    stroke-width: 2;
+  }
+  .cap-dot--m {
+    fill: var(--accent);
+    stroke: var(--paper);
+    stroke-width: 2;
+  }
+  .cap-label {
+    font-size: 11.5px;
+  }
+  .cap-label--m {
+    fill: var(--ink);
+  }
+  .cap-labels a:hover .cap-label {
+    fill: var(--accent-ink);
+  }
+</style>

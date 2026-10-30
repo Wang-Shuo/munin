@@ -1,0 +1,186 @@
+---
+// API 标价（对数轴）：OpenAI 旗舰与 Anthropic Opus 两条线，其余为空心点；朱红只给“便宜 N 倍”这一笔。
+import ChartFrame from './ChartFrame.astro';
+import { metrics } from '../lib/data';
+import { dayOf, dotDate } from '../lib/dates';
+import { linePath, log, linear, r1, SIZES } from '../lib/chart';
+
+type Key = 'input' | 'output';
+const SHORT: Record<string, string> = {
+  'GPT-4 (8K)': 'GPT-4',
+  'Claude 3 Opus': 'Opus 3',
+  'Claude 3 Haiku': 'Haiku 3',
+  'Claude Haiku 4.5': 'Haiku 4.5',
+  'Claude Opus 4': 'Opus 4',
+  'Claude Opus 4.5': 'Opus 4.5',
+  'Claude Opus 5.5': 'Opus 5.5',
+  'Claude Haiku 5.5': 'Haiku 5.5',
+};
+const FLAGSHIP = ['GPT-4 (8K)', 'GPT-4 Turbo', 'GPT-4o', 'GPT-5', 'GPT-5.4', 'GPT-5.5', 'GPT-6 Astra'];
+const OPUS = ['Claude 3 Opus', 'Claude Opus 4', 'Claude Opus 4.5', 'Claude Opus 5.5'];
+const HAIKU = ['Claude 3 Haiku', 'Claude Haiku 4.5', 'Claude Haiku 5.5'];
+// 标签位置：r 右、l 左、a 上、b 下、al 左上、bl 左下；窄屏只标关键几个点
+const PLACE_WIDE: Record<string, string> = {
+  'GPT-4 (8K)': 'r', 'GPT-4 Turbo': 'bl', 'GPT-4o': 'a', 'GPT-4o mini': 'b', 'GPT-5': 'b', 'GPT-5.4': 'b', 'GPT-5.5': 'al',
+  'GPT-6 Astra': 'r', 'GPT-4.5': 'r', 'Claude 3 Opus': 'a', 'Claude Opus 4': 'a', 'Claude Opus 4.5': 'l', 'Grok 4.7': 'r',
+  'Claude Opus 5.5': 'r', 'Claude 3 Haiku': 'a', 'Claude Haiku 4.5': 'r', 'Claude Haiku 5.5': 'r', 'DeepSeek-V3': 'a',
+};
+const PLACE_NARROW: Record<string, string> = { 'GPT-4 (8K)': 'r', 'GPT-4o mini': 'r', 'GPT-6 Astra': 'l', 'Claude Haiku 5.5': 'l' };
+
+const pts = metrics.prices.points.map((p) => ({ ...p, day: dayOf(p.date), name: SHORT[p.model] ?? p.model }));
+const d0 = dayOf('2023-01-01');
+const d1 = Math.max(...pts.map((p) => p.day)) + 30;
+
+const gpt4 = pts.find((p) => p.model === 'GPT-4 (8K)')!;
+const mini = pts.find((p) => p.model === 'GPT-4o mini')!;
+const months = Math.round((mini.day - gpt4.day) / 30.4);
+
+const views = SIZES.map((s) => {
+  const x = linear(d0, d1, s.m.l, s.w - s.m.r);
+  const y = log(0.05, 120, s.h - s.m.b, s.m.t);
+  const place = s.name === 'wide' ? PLACE_WIDE : PLACE_NARROW;
+  const groups = (['input', 'output'] as Key[]).map((k) => {
+    const at = (m: string) => {
+      const p = pts.find((q) => q.model === m)!;
+      return [x(p.day), y(p[k])] as [number, number];
+    };
+    const a = at('GPT-4 (8K)');
+    const b = at('GPT-4o mini');
+    const c: [number, number] = [a[0] + (b[0] - a[0]) * 0.12, b[1] + 6];
+    // “便宜 N 倍”放在曲线竖直段右侧的空白处，避开 2024 年的小模型标签。
+    // 注意：同一行里不要在模板字符串前写除法（/），Astro 的 frontmatter 扫描器会误判成正则，吞掉结尾的 ---。
+    return {
+      k,
+      flagship: linePath(FLAGSHIP.map(at)),
+      opus: linePath(OPUS.map(at)),
+      haiku: linePath(HAIKU.map(at)),
+      anno: `M${r1(a[0])} ${r1(a[1] + 10)}Q${r1(c[0])} ${r1(c[1])} ${r1(b[0] - 9)} ${r1(b[1])}`,
+      annoText: { x: r1(a[0] + 14), y: r1((a[1] + b[1]) * 0.5), t: `${months} 个月，便宜 ${Math.round(gpt4[k] / mini[k])} 倍` },
+      dots: pts.map((p) => {
+        const [px, py] = [x(p.day), y(p[k])];
+        const kind = FLAGSHIP.includes(p.model) ? 'flag' : OPUS.includes(p.model) ? 'opus' : HAIKU.includes(p.model) ? 'haiku' : 'other';
+        const pl = place[p.model];
+        const left = pl === 'l' || pl === 'al' || pl === 'bl';
+        const lab = pl
+          ? {
+              x: r1(pl === 'r' ? px + 10 : left ? px - (pl === 'l' ? 10 : 4) : px),
+              y: r1(pl === 'a' || pl === 'al' ? py - 14 : pl === 'b' || pl === 'bl' ? py + 16 : py),
+              anchor: pl === 'r' ? 'start' : left ? 'end' : 'middle',
+            }
+          : null;
+        return { p, px: r1(px), py: r1(py), kind, lab };
+      }),
+    };
+  });
+  return {
+    s,
+    groups,
+    ticks: [0.1, 1, 10, 100].map((v) => ({ v, y: r1(y(v)), label: `$${v}` })),
+    years: [2023, 2024, 2025, 2026].map((yy) => ({ yy, x: r1(x(dayOf(`${yy}-01-01`))) })),
+    hover: groups.flatMap((g) =>
+      g.dots.map((d) => ({
+        x: d.px,
+        y: d.py,
+        v: `$${d.p[g.k]}`,
+        l: `${d.p.model} · ${g.k === 'input' ? '输入' : '输出'}`,
+        s: dotDate(d.p.date),
+        g: g.k,
+      })),
+    ),
+  };
+});
+---
+
+<ChartFrame
+  title="一百万 token 的标价"
+  unit="美元 · 对数轴"
+  note={`${metrics.prices.note} 对数轴上每一格是十倍。`}
+  legend={[
+    { label: 'OpenAI 旗舰', kind: 'line' },
+    { label: 'Anthropic Opus', kind: 'line-muted' },
+    { label: 'Anthropic Haiku', kind: 'line-faint' },
+    { label: '其他（GPT-4o mini、GPT-4.5、DeepSeek-V3、Grok）', kind: 'hollow' },
+  ]}
+  table={{
+    head: ['发布', '模型', '输入', '输出', '来源'],
+    rows: pts.map((p) => [dotDate(p.date), p.model, `$${p.input}`, `$${p.output}`, p.source]),
+  }}
+>
+  <div class="seg" slot="controls" role="group" aria-label="价格类型">
+    <button type="button" class="seg-btn" data-group-btn="input" aria-pressed="true">输入</button>
+    <button type="button" class="seg-btn" data-group-btn="output" aria-pressed="false">输出</button>
+  </div>
+  {
+    views.map((v) => (
+      <svg class={`chart-svg chart-svg--${v.s.name} price-svg`} viewBox={`0 0 ${v.s.w} ${v.s.h}`} data-points={JSON.stringify(v.hover)} role="img" aria-label="各模型 API 标价随时间变化（对数轴）">
+        {v.ticks.map((t) => (
+          <g>
+            <line class="c-grid" x1={v.s.m.l} x2={v.s.w - v.s.m.r} y1={t.y} y2={t.y} />
+            <text class="c-tick" x={v.s.m.l - 10} y={t.y} text-anchor="end">
+              {t.label}
+            </text>
+          </g>
+        ))}
+        {v.years.map((yy) => (
+          <text class="c-tick" x={yy.x} y={v.s.h - v.s.m.b + 22} text-anchor="middle">
+            {v.s.name === 'wide' ? yy.yy : `’${String(yy.yy).slice(2)}`}
+          </text>
+        ))}
+        <line class="c-axis" x1={v.s.m.l} x2={v.s.w - v.s.m.r} y1={v.s.h - v.s.m.b} y2={v.s.h - v.s.m.b} />
+        {v.groups.map((g) => (
+          <g class={`pg pg--${g.k}`}>
+            <path class="c-anno" d={g.anno} />
+            <text class="c-anno-text" x={g.annoText.x} y={g.annoText.y}>
+              {g.annoText.t}
+            </text>
+            <path class="c-line c-line--faint" d={g.haiku} />
+            <path class="c-line c-line--muted" d={g.opus} />
+            <path class="c-line" d={g.flagship} />
+            {g.dots.map((d) =>
+              d.kind === 'opus' ? (
+                <rect class="c-dot c-dot--muted" x={d.px - 4.5} y={d.py - 4.5} width="9" height="9" rx="1" />
+              ) : d.kind === 'haiku' ? (
+                <rect class="c-dot c-dot--hollow" x={d.px - 4} y={d.py - 4} width="8" height="8" rx="1" />
+              ) : (
+                <circle class:list={['c-dot', { 'c-dot--hollow': d.kind === 'other' }]} cx={d.px} cy={d.py} r={d.kind === 'other' ? 4.5 : 4.5} />
+              ),
+            )}
+            {g.dots.map(
+              (d) =>
+                d.lab && (
+                  <text class="c-label" x={d.lab.x} y={d.lab.y} text-anchor={d.lab.anchor}>
+                    {d.p.name}
+                  </text>
+                ),
+            )}
+          </g>
+        ))}
+      </svg>
+    ))
+  }
+</ChartFrame>
+
+<style is:global>
+  [data-chart]:not([data-group='output']) .pg--output,
+  [data-chart][data-group='output'] .pg--input {
+    display: none;
+  }
+  .seg {
+    display: inline-flex;
+    margin-left: auto;
+    padding: 2px;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+  }
+  .seg-btn {
+    height: 26px;
+    padding: 0 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    color: var(--ink-3);
+  }
+  .seg-btn[aria-pressed='true'] {
+    background: var(--ink);
+    color: var(--paper);
+  }
+</style>

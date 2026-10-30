@@ -1,0 +1,73 @@
+---
+// 分享卡片（1200×630）的渲染页：不进导航、不被索引。
+// 重新生成：npm run build && npm run preview，然后用浏览器在 1200×630 视口截取 /og/ 存为 public/og.png。
+import '@fontsource/noto-serif-sc/500.css';
+import '@fontsource/instrument-serif/latin-400.css';
+import '@fontsource/geist-mono/latin-400.css';
+import '../styles/global.css';
+import Spiral from '../components/Spiral.astro';
+import { SITE } from '../config';
+import { events, predictions, threads } from '../lib/data';
+---
+
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>{SITE.name} · 分享卡片</title>
+  </head>
+  <body>
+    <div class="og">
+      <div class="og-text">
+        <p class="kicker">{SITE.pillarsEn}</p>
+        <h1>{SITE.name}</h1>
+        <p class="og-tag">{SITE.tagline}</p>
+        <p class="og-en" lang="en">{SITE.nameEn} — {SITE.taglineEn}</p>
+        <p class="og-meta mono">2022.11.30 至今 · {events.length} 件大事 · {threads.length} 条线索 · {predictions.length} 条预测</p>
+      </div>
+      <div class="og-viz">
+        <Spiral variant="hero" interactive={false} />
+      </div>
+    </div>
+  </body>
+</html>
+
+<style>
+  body {
+    margin: 0;
+  }
+  .og {
+    width: 1200px;
+    height: 630px;
+    display: grid;
+    grid-template-columns: 1fr 584px;
+    align-items: center;
+    padding: 0 8px 0 80px;
+    background: var(--paper);
+    overflow: hidden;
+  }
+  h1 {
+    font: 500 108px/1 var(--serif);
+    margin-top: 22px;
+    letter-spacing: 0.02em;
+  }
+  .og-tag {
+    font: 400 34px/1.4 var(--serif);
+    color: var(--ink-2);
+    margin-top: 18px;
+  }
+  .og-en {
+    font: 400 28px/1.4 var(--display);
+    color: var(--ink-3);
+    margin-top: 8px;
+  }
+  .og-meta {
+    margin-top: 40px;
+    font-size: 17px;
+    color: var(--ink-3);
+  }
+  .og-viz {
+    width: 584px;
+  }
+</style>

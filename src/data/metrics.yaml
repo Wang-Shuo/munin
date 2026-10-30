@@ -1,0 +1,212 @@
+# 数据线索
+# 由 scripts/curate.mjs 从《AI四年-大事记.md》初次导入（2026-10-29）。此后直接编辑本文件，并运行 npm run validate 检查。
+wau:
+  title: ChatGPT 周活跃用户
+  unit: 百万
+  note: 时间间隔不均匀。2025-08 为 OpenAI“本周将达到”的说法；2026-07 的 10 亿于 8 月 6 日公布；12 亿首见于 2026-09-29 DevDay，10 月 7 日官方博文确认。
+  points:
+    - month: 2023-11
+      value: 100
+      source: https://www.theverge.com/2023/11/6/23948386/chatgpt-active-user-count-openai-developer-conference
+    - month: 2024-08
+      value: 200
+      source: https://www.axios.com/2024/08/29/openai-chatgpt-200-million-weekly-active-users
+    - month: 2024-12
+      value: 300
+      source: https://www.theverge.com/2024/12/4/24313097/chatgpt-300-million-weekly-users
+    - month: 2025-02
+      value: 400
+      source: https://www.cnbc.com/2025/02/20/openai-tops-400-million-users-despite-deepseeks-emergence.html
+    - month: 2025-03
+      value: 500
+      source: https://openai.com/index/march-funding-updates/
+    - month: 2025-08
+      value: 700
+      source: https://www.cnbc.com/2025/08/04/openai-chatgpt-700-million-users.html
+    - month: 2025-10
+      value: 800
+      source: https://techcrunch.com/2025/10/06/sam-altman-says-chatgpt-has-hit-800m-weekly-active-users/
+    - month: 2026-02
+      value: 900
+      source: https://techcrunch.com/2026/02/27/chatgpt-reaches-900m-weekly-active-users/
+    - month: 2026-07
+      value: 1000
+      source: https://www.theverge.com/ai-artificial-intelligence/978113/chatgpt-gemini-1-billion-users
+    - month: 2026-10
+      value: 1200
+      source: https://openai.com/index/gpt-6-for-everyone/
+prices:
+  title: API 标价
+  unit: 美元 / 百万 token
+  note: 均为来源页显示的当前或发布时标准价；分档计价的模型取最低一档。
+  points:
+    - date: 2023-03-14
+      model: GPT-4 (8K)
+      input: 30
+      output: 60
+      source: openai.com/index/gpt-4-research（$0.03/$0.06 每千 token）
+      vendor: OpenAI
+    - date: 2023-11-06
+      model: GPT-4 Turbo
+      input: 10
+      output: 30
+      source: web.archive.org 存档的 openai.com/pricing
+      vendor: OpenAI
+    - date: 2024-03-04
+      model: Claude 3 Opus
+      input: 15
+      output: 75
+      source: https://www.anthropic.com/news/claude-3-family
+      vendor: Anthropic
+    - date: 2024-03-04
+      model: Claude 3 Haiku
+      input: 0.25
+      output: 1.25
+      source: https://www.anthropic.com/news/claude-3-family
+      vendor: Anthropic
+    - date: 2024-05-13
+      model: GPT-4o
+      input: 5
+      output: 15
+      source: openai.com/api/pricing（仍列 gpt-4o-2024-05-13）
+      vendor: OpenAI
+    - date: 2024-07-18
+      model: GPT-4o mini
+      input: 0.15
+      output: 0.6
+      source: https://openai.com/index/gpt-4o-mini-advancing-cost-efficient-intelligence/
+      vendor: OpenAI
+    - date: 2024-12-26
+      model: DeepSeek-V3
+      input: 0.27
+      output: 1.1
+      source: https://api-docs.deepseek.com/news/news1226（缓存未命中价）
+      vendor: DeepSeek
+    - date: 2025-02-27
+      model: GPT-4.5
+      input: 75
+      output: 150
+      source: https://openai.com/index/introducing-gpt-4-5/（研究预览）
+      vendor: OpenAI
+    - date: 2025-08-07
+      model: GPT-5
+      input: 1.25
+      output: 10
+      source: developers.openai.com/api/docs/pricing
+      vendor: OpenAI
+    - date: 2025-10-15
+      model: Claude Haiku 4.5
+      input: 1
+      output: 5
+      source: https://www.anthropic.com/news/claude-haiku-4-5
+      vendor: Anthropic
+    - date: 2026-03-05
+      model: GPT-5.4
+      input: 2.5
+      output: 15
+      source: developers.openai.com 模型页
+      vendor: OpenAI
+    - date: 2026-04-24
+      model: GPT-5.5
+      input: 5
+      output: 30
+      source: developers.openai.com 模型页
+      vendor: OpenAI
+    - date: 2026-09-03
+      model: GPT-6 Astra
+      input: 10
+      output: 50
+      source: developers.openai.com 模型页
+      vendor: OpenAI
+    - date: 2025-05-22
+      model: Claude Opus 4
+      input: 15
+      output: 75
+      source: anthropic.com/news/claude-4
+      vendor: Anthropic
+    - date: 2025-11-24
+      model: Claude Opus 4.5
+      input: 5
+      output: 25
+      source: anthropic.com/news/claude-opus-4-5
+      vendor: Anthropic
+    - date: 2026-09-21
+      model: Grok 4.7
+      input: 2
+      output: 6
+      source: https://x.ai/news/grok-4-7（20 万 token 以内的起步价；更长请求按 4 / 12）
+      vendor: xAI
+    - date: 2026-09-22
+      model: Claude Opus 5.5
+      input: 4
+      output: 20
+      source: anthropic.com/claude-opus-5-5
+      vendor: Anthropic
+    - date: 2026-10-07
+      model: Claude Haiku 5.5
+      input: 0.1
+      output: 0.5
+      source: platform.claude.com 定价页（10 万 token 以内的请求；更长请求按 0.50 / 2.50）
+      vendor: Anthropic
+valuations:
+  title: 估值里程碑
+  unit: 十亿美元
+  note: 投后估值；OpenAI 2025-10 为员工老股转让对应估值，2026-10 为洽谈中的投前估值；Anthropic 2025-11 为据报道的估值；智谱为 IPO 开盘市值（港元）。
+  points:
+    - date: 2024-10-02
+      company: OpenAI
+      value: 157
+      source: openai.com/index/scale-the-benefits-of-ai
+    - date: 2025-03-03
+      company: Anthropic
+      value: 61.5
+      source: anthropic.com Series E
+    - date: 2025-03-31
+      company: OpenAI
+      value: 300
+      source: openai.com/index/march-funding-updates
+    - date: 2025-09-02
+      company: Anthropic
+      value: 183
+      source: anthropic.com Series F
+    - date: 2025-09-10
+      company: Perplexity
+      value: 20
+      reported: true
+      source: techcrunch.com 2025-09-10
+    - date: 2025-10-02
+      company: OpenAI
+      value: 500
+      secondary: true
+      source: https://www.cnbc.com/2025/10/02/openai-share-sale-500-billion-valuation.html
+    - date: 2025-11-13
+      company: Cursor
+      value: 29.3
+      source: cursor.com/blog/series-d
+    - date: 2025-11-18
+      company: Anthropic
+      value: 350
+      reported: true
+      source: https://www.cnbc.com/2025/11/18/anthropic-ai-azure-microsoft-nvidia.html
+    - date: 2026-01-08
+      company: 智谱
+      value: 52.83
+      currency: HKD
+      source: prnewswire.com（开盘市值 528.3 亿港元）
+    - date: 2026-02-12
+      company: Anthropic
+      value: 380
+      source: anthropic.com Series G
+    - date: 2026-03-31
+      company: OpenAI
+      value: 852
+      source: https://openai.com/index/accelerating-the-next-phase-ai/
+    - date: 2026-05-28
+      company: Anthropic
+      value: 965
+      source: anthropic.com/news/series-h
+    - date: 2026-10-22
+      company: OpenAI
+      value: 1250
+      pending: true
+      source: https://www.cnbc.com/2026/10/22/openai-funding-round-uae-investors.html

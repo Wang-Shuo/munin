@@ -1,0 +1,868 @@
+---
+import Base from '../layouts/Base.astro';
+import Spiral from '../components/Spiral.astro';
+import Strip from '../components/Strip.astro';
+import Sparkline from '../components/Sparkline.astro';
+import Seal from '../components/Seal.astro';
+import CapabilityChart from '../components/CapabilityChart.astro';
+import { SITE } from '../config';
+import { BUILD_DAY, capabilities, eraEvents, eras, events, metrics, predictions, threads } from '../lib/data';
+import { anniversaryOffset, dayOf, dotDate, isoOfDay } from '../lib/dates';
+
+const core = events.filter((e) => e.core);
+const eraStarts = eras.slice(1).map((e) => e.startDay);
+
+// 四圈年轮：每一年一张卡
+const rings = eras.map((e) => {
+  const evs = eraEvents(e);
+  return {
+    ...e,
+    events: evs,
+    core: evs.filter((x) => x.core),
+    days: Math.min(e.endDay, BUILD_DAY) - e.startDay + 1,
+    range: `${dotDate(e.start)} — ${e.current ? '今天' : dotDate(e.end)}`,
+  };
+});
+
+// 能力线的一句话结论：谁成熟得最慢、谁最快
+const capDays = capabilities.map((c) => {
+  const a = c.milestones.find((m) => m.role === '出现')!.event;
+  const m = c.milestones.find((x) => x.role === '普及')!.event;
+  return { verb: c.verb, first: a, days: m.day - a.day };
+});
+const slowest = [...capDays].sort((a, b) => b.days - a.days)[0];
+const fastest = [...capDays].sort((a, b) => a.days - b.days)[0];
+
+const recent = [...events].reverse().slice(0, 6);
+const latest = recent[0];
+
+// 往年今日（构建日的版本；浏览器会按访客当天重新计算）
+const buildDate = new Date(isoOfDay(BUILD_DAY) + 'T12:00:00');
+const withOff = events
+  .map((e) => ({ e, off: anniversaryOffset(e.date, buildDate) }))
+  .filter((x): x is { e: (typeof events)[number]; off: number } => x.off !== null);
+const exact = withOff.filter((x) => x.off === 0);
+const onThisDay = (exact.length ? exact : withOff.filter((x) => x.off <= 3))
+  .sort((a, b) => b.e.day - a.e.day)
+  .slice(0, 3)
+  .map((x) => x.e);
+const onThisDayLabel = `${exact.length ? '往年今日' : '往年这几天'} · ${buildDate.getMonth() + 1} 月 ${buildDate.getDate()} 日`;
+
+// 数据卡片
+const wau = metrics.wau.points;
+const wauLast = wau[wau.length - 1];
+const priceGpt4 = metrics.prices.points.find((p) => p.model.startsWith('GPT-4 ('))!;
+const priceMini = metrics.prices.points.find((p) => p.model === 'GPT-4o mini')!;
+const priceLine = metrics.prices.points
+  .filter((p) => ['GPT-4 (8K)', 'GPT-4 Turbo', 'GPT-4o', 'GPT-4o mini'].includes(p.model))
+  .map((p) => ({ x: dayOf(p.date), y: p.input }));
+const anth = metrics.valuations.points.filter((p) => p.company === 'Anthropic');
+
+const verdictOrder = ['说中', '部分说中', '说错', '尚无定论'] as const;
+const verdictCount = verdictOrder.map((v) => ({ v, n: predictions.filter((p) => p.verdict === v).length }));
+const featured = [
+  predictions.find((p) => p.who === 'Sam Altman' && p.date === '2022-12-11')!,
+  predictions.find((p) => p.who === '李彦宏')!,
+  predictions.find((p) => p.who === 'Dario Amodei')!,
+];
+---
+
+<Base current="home">
+  <div class="home wrap">
+    <div class="home-visual">
+      <div class="home-visual-inner">
+        <Spiral variant="hero" lines="all" intro />
+        <p class="visual-hint mono">
+          每圈一年，从 11 月 30 日开始 · 朱红是里程碑 · 虚线指向今天，穿过往年的同一天<br />
+          <span class="hint-hover">悬停珠子看是哪件事，点击展开</span><span class="hint-touch">点按珠子展开详情</span>
+        </p>
+      </div>
+    </div>
+
+    <div class="home-text">
+      <header class="hero">
+        <p class="kicker">2022.11.30 — 今天 · 持续更新</p>
+        <h1 class="hero-title">{SITE.name}</h1>
+        <p class="hero-tag">{SITE.tagline}</p>
+        <p class="hero-en" lang="en">{SITE.nameEn} — {SITE.taglineEn}</p>
+        <p class="hero-lede">
+          从让 AI 回答一个问题，到让它交付一件能用的成果。说、看与听、想、做，这些能力是一层层叠上去的；每多一圈年轮，模型更便宜，用的人更多。
+        </p>
+        <div class="hero-actions">
+          <button class="btn btn--ink" type="button" data-play>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5l9 5.5-9 5.5z" fill="currentColor"></path></svg>
+            一分钟回放
+          </button>
+          <a class="btn" href="/chronicle/">浏览大事记</a>
+        </div>
+        <dl class="hero-stats">
+          <div><dt>件大事</dt><dd>{events.length}</dd></div>
+          <div><dt>个里程碑</dt><dd>{core.length}</dd></div>
+          <div><dt>条线索</dt><dd>{threads.length}</dd></div>
+          <div><dt>条预测</dt><dd>{predictions.length}</dd></div>
+        </dl>
+        <div class="hero-now">
+          <div class="now-col">
+            <p class="now-label mono">最近收录</p>
+            <a class="now-item" href={`/chronicle/#e${latest.id}`}>
+              <span class="mono">{dotDate(latest.date).slice(5)}</span>
+              <span>{latest.title}</span>
+            </a>
+          </div>
+          <div class="now-col" data-on-this-day hidden={onThisDay.length === 0}>
+            <p class="now-label mono" data-otd-label>{onThisDayLabel}</p>
+            <div data-otd-list>
+              {
+                onThisDay.map((e) => (
+                  <a class="now-item" href={`/chronicle/#e${e.id}`}>
+                    <span class="mono">{e.year}</span>
+                    <span>{e.title}</span>
+                  </a>
+                ))
+              }
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <section class="leaps" aria-labelledby="leaps-h">
+        <h2 class="block-label" id="leaps-h"><span class="mono">I</span> 四圈年轮 <small>每一圈是一年，从 11 月 30 日开始</small></h2>
+        {
+          rings.map((s) => (
+            <article class="leap" data-era={s.key}>
+              <div class="leap-top">
+                <span class="leap-no">{s.no}</span>
+                <span class="leap-name mono">{s.name}</span>
+              </div>
+              <h3 class="leap-verb">{s.title}</h3>
+              <p class="leap-range mono">
+                {s.range} · {s.current ? '已过 ' : ''}
+                {s.days} 天
+              </p>
+              <p class="leap-desc">{s.desc}</p>
+              <ul class="leap-core">
+                {s.core.map((e) => (
+                  <li>
+                    <a href={`/chronicle/#e${e.id}`}>
+                      <span class="mono">{dotDate(e.date).slice(2)}</span>
+                      {e.title}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+              <a class="leap-more mono" href={`/chronicle/#year-${s.key}`}>
+                这一年 {s.events.length} 件 →
+              </a>
+            </article>
+          ))
+        }
+      </section>
+
+      <section class="home-threads" aria-labelledby="threads-h">
+        <h2 class="block-label" id="threads-h"><span class="mono">II</span> 线索 <small>穿过时间的十条线</small></h2>
+        <ol>
+          {
+            threads.map((t) => (
+              <li>
+                <a class="trow" href={`/threads/${t.slug}/`} data-thread={t.slug}>
+                  <span class="trow-no mono">{t.no}</span>
+                  <span class="trow-main">
+                    <span class="trow-title">{t.title}</span>
+                    <span class="trow-dek">{t.dek}</span>
+                    <Strip days={t.events} marks={eraStarts} class="trow-strip" />
+                  </span>
+                  <span class="trow-n mono">{t.events.length}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ol>
+      </section>
+    </div>
+  </div>
+
+  <section class="wrap section" aria-labelledby="cap-h">
+    <div class="section-head">
+      <h2 id="cap-h">能力是一层层叠上去的</h2>
+      <span class="kicker">会说 · 会看会听 · 会想 · 会做</span>
+    </div>
+    <div class="cap-section">
+      <p class="cap-lede">
+        四年里，AI 先后学会了说、看与听、想、做，但新能力并没有替换旧能力，而是叠在上面。最早萌芽的不一定最早成熟：“{slowest.verb}”在 {dotDate(slowest.first.date).slice(0, 7)}（{slowest.first.title}）就出现了，到普及用了 {slowest.days} 天；“{fastest.verb}”只用了 {fastest.days} 天。
+      </p>
+      <CapabilityChart />
+    </div>
+  </section>
+
+  <section class="wrap section" aria-labelledby="data-h">
+    <div class="section-head">
+      <h2 id="data-h">三条曲线</h2>
+      <span class="kicker">数据线索 · 均附来源</span>
+    </div>
+    <div class="tiles">
+      <a class="tile" href="/threads/users/">
+        <span class="tile-label">ChatGPT 每周活跃用户</span>
+        <span class="tile-value">{wauLast.value / 100}<small> 亿</small></span>
+        <span class="tile-delta mono">{wau[0].month.replace('-', '.')} 是 {wau[0].value / 100} 亿 · {wauLast.month.replace('-', '.')}</span>
+        <Sparkline points={wau.map((p) => ({ x: dayOf(p.month), y: p.value }))} label="ChatGPT 周活从 1 亿增长到 12 亿" />
+        <span class="tile-more mono">十二亿人 →</span>
+      </a>
+      <a class="tile" href="/threads/price/">
+        <span class="tile-label">一百万 token 输入价</span>
+        <span class="tile-value"><small>$</small>{priceMini.input}</span>
+        <span class="tile-delta mono">GPT-4 首发 ${priceGpt4.input} → GPT-4o mini · 便宜 {Math.round(priceGpt4.input / priceMini.input)} 倍</span>
+        <Sparkline points={priceLine} log label="GPT-4 到 GPT-4o mini 的输入价下降曲线（对数）" />
+        <span class="tile-more mono">价格崩塌 →</span>
+      </a>
+      <a class="tile" href="/threads/capital/">
+        <span class="tile-label">Anthropic 投后估值</span>
+        <span class="tile-value"><small>$</small>{(anth[anth.length - 1].value * 10).toLocaleString('en-US')}<small> 亿</small></span>
+        <span class="tile-delta mono">{dotDate(anth[0].date).slice(0, 7)} 是 ${anth[0].value * 10} 亿 · 约 {Math.round(anth[anth.length - 1].value / anth[0].value)} 倍</span>
+        <Sparkline points={anth.map((p) => ({ x: dayOf(p.date), y: p.value }))} label="Anthropic 估值从 615 亿美元到 9650 亿美元" />
+        <span class="tile-more mono">算力与资本 →</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="wrap section" aria-labelledby="pred-h">
+    <div class="section-head">
+      <h2 id="pred-h">预测记分板</h2>
+      <span class="kicker">说中的多是方向，猜错的是速度</span>
+    </div>
+    <div class="pred-teaser">
+      <div class="verdict-bar" role="img" aria-label={verdictCount.map((v) => `${v.v} ${v.n} 条`).join('，')}>
+        {verdictCount.map((v) => <span class={`vb vb--${v.v}`} style={`flex:${v.n}`}><b>{v.n}</b> {v.v}</span>)}
+      </div>
+      <div class="pred-cards">
+        {
+          featured.map((p) => (
+            <a class="pcard" href={`/predictions/#${p.id}`}>
+              <div class="pcard-head">
+                <span class="mono">{dotDate(p.date)}</span>
+                <Seal verdict={p.verdict} size="sm" />
+              </div>
+              <p class="pcard-who">{p.who}</p>
+              <blockquote class="pcard-quote">{p.zh || p.quote}</blockquote>
+            </a>
+          ))
+        }
+      </div>
+      <a class="btn" href="/predictions/">看全部 {predictions.length} 条</a>
+    </div>
+  </section>
+
+  <section class="wrap section" aria-labelledby="recent-h">
+    <div class="section-head">
+      <h2 id="recent-h">最近收录</h2>
+      <a class="kicker link" href="/chronicle/#latest">完整大事记 →</a>
+    </div>
+    <ol class="recent">
+      {
+        recent.map((e) => (
+          <li>
+            <a href={`/chronicle/#e${e.id}`}>
+              <span class="mono recent-date">{dotDate(e.date)}</span>
+              <span class="recent-title">{e.title}</span>
+              <span class="recent-cat mono">{e.category}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+</Base>
+
+<script>
+  import { getSpiral } from '../scripts/spiral';
+  import { anniversaryOffset } from '../lib/dates';
+
+  const spiral = getSpiral(document.querySelector('.spiral--hero'));
+  const desktop = matchMedia('(min-width: 1024px)');
+
+  if (spiral) {
+    // ---- 往年今日：跟着访客的日期走 ----
+    const box = document.querySelector<HTMLElement>('[data-on-this-day]');
+    if (box) {
+      const now = new Date();
+      const all = spiral.beads
+        .map((b) => ({ b, off: anniversaryOffset(b.dt.replaceAll('.', '-'), now) }))
+        .filter((x): x is { b: (typeof spiral.beads)[number]; off: number } => x.off !== null);
+      const exact = all.filter((x) => x.off === 0);
+      const pick = (exact.length ? exact : all.filter((x) => x.off <= 3)).sort((a, z) => z.b.d - a.b.d).slice(0, 3);
+      box.hidden = pick.length === 0;
+      box.querySelector('[data-otd-label]')!.textContent =
+        `${exact.length ? '往年今日' : '往年这几天'} · ${now.getMonth() + 1} 月 ${now.getDate()} 日`;
+      const list = box.querySelector('[data-otd-list]')!;
+      list.replaceChildren(
+        ...pick.map(({ b }) => {
+          const a = document.createElement('a');
+          a.className = 'now-item';
+          a.href = `/chronicle/#e${b.id}`;
+          const y = document.createElement('span');
+          y.className = 'mono';
+          y.textContent = b.dt.slice(0, 4);
+          const t = document.createElement('span');
+          t.textContent = b.t;
+          a.append(y, t);
+          return a;
+        }),
+      );
+    }
+
+    document.querySelector('[data-play]')?.addEventListener('click', () => {
+      if (!desktop.matches) spiral.root.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      spiral.play();
+      spiral.root.focus({ preventScroll: true });
+    });
+
+    // ---- 滚动叙事：年份卡与线索行驱动年轮 ----
+    let hoverKey: string | null = null;
+    let scrollKey: string | null = null;
+    const apply = () => {
+      const key = hoverKey ?? scrollKey;
+      if (!key) return spiral.clearMode();
+      const [kind, val] = key.split(':');
+      if (kind === 'era') spiral.setEra(val);
+      else spiral.setThread(val);
+    };
+
+    const items = [
+      ...[...document.querySelectorAll<HTMLElement>('.leap')].map((el) => ({ el, key: `era:${el.dataset.era}` })),
+      ...[...document.querySelectorAll<HTMLElement>('.trow')].map((el) => ({ el, key: `thread:${el.dataset.thread}` })),
+    ];
+    for (const { el, key } of items) {
+      el.addEventListener('pointerenter', () => {
+        hoverKey = key;
+        apply();
+      });
+      el.addEventListener('pointerleave', () => {
+        hoverKey = null;
+        apply();
+      });
+      el.addEventListener('focusin', () => {
+        hoverKey = key;
+        apply();
+      });
+      el.addEventListener('focusout', () => {
+        hoverKey = null;
+        apply();
+      });
+    }
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!desktop.matches) return;
+        for (const en of entries) {
+          const item = items.find((i) => i.el === en.target);
+          if (!item) continue;
+          item.el.classList.toggle('is-current', en.isIntersecting);
+          if (en.isIntersecting) scrollKey = item.key;
+          else if (scrollKey === item.key) scrollKey = null;
+        }
+        apply();
+      },
+      { rootMargin: '-46% 0px -46% 0px' },
+    );
+    items.forEach((i) => io.observe(i.el));
+  }
+</script>
+
+<style>
+  .home {
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    gap: clamp(32px, 5vw, 88px);
+    align-items: start;
+  }
+  .home-visual {
+    position: sticky;
+    top: var(--nav-h);
+    height: calc(100vh - var(--nav-h));
+    height: calc(100svh - var(--nav-h));
+    display: grid;
+    place-items: center;
+  }
+  .home-visual-inner {
+    position: relative;
+    width: min(100%, calc(100svh - var(--nav-h) - 120px));
+  }
+  .visual-hint {
+    margin-top: 18px;
+    text-align: center;
+    font-size: 11.5px;
+    line-height: 1.8;
+    color: var(--ink-3);
+  }
+
+  /* ---- 右栏 ---- */
+  .home-text {
+    padding: clamp(48px, 12vh, 140px) 0 40px;
+  }
+  .hero-title {
+    font: 500 clamp(52px, 6.4vw, 92px) / 1.02 var(--serif);
+    letter-spacing: 0.02em;
+    margin-top: 18px;
+  }
+  .hero-tag {
+    font: 400 clamp(20px, 2vw, 26px) / 1.4 var(--serif);
+    color: var(--ink-2);
+    margin-top: 10px;
+  }
+  .hero-en {
+    margin-top: 6px;
+    font: 400 clamp(18px, 1.6vw, 21px) / 1.4 var(--display);
+    color: var(--ink-3);
+  }
+  .hero-lede {
+    margin-top: 32px;
+    max-width: 30em;
+    font-size: 17px;
+    line-height: 1.9;
+    color: var(--ink-2);
+  }
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 32px;
+  }
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(4, auto);
+    justify-content: start;
+    gap: 0 34px;
+    margin: 44px 0 0;
+    padding-top: 20px;
+    border-top: 1px solid var(--rule);
+  }
+  .hero-stats div {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+  .hero-stats dt {
+    font-size: 12.5px;
+    color: var(--ink-3);
+  }
+  .hero-stats dd {
+    margin: 0;
+    font: 400 38px/1.1 var(--display);
+  }
+  .hero-now {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 32px;
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid var(--rule);
+  }
+  .now-label {
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    color: var(--ink-3);
+    margin-bottom: 8px;
+  }
+  .now-label::before {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-right: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    vertical-align: 1px;
+  }
+  .hero-now :global(.now-item) {
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+    padding: 3px 0;
+    font: 500 15px/1.5 var(--serif);
+    transition: color 0.2s;
+  }
+  .hero-now :global(.now-item .mono) {
+    flex: none;
+    font: 400 11.5px/1 var(--mono);
+    color: var(--ink-3);
+  }
+  .hero-now :global(.now-item:hover) {
+    color: var(--accent-ink);
+  }
+
+  .block-label {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    font: 500 15px/1.4 var(--sans);
+    letter-spacing: 0.06em;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--ink);
+  }
+  .block-label .mono {
+    font-size: 11.5px;
+    color: var(--accent-ink);
+  }
+  .block-label small {
+    margin-left: auto;
+    font-size: 12.5px;
+    color: var(--ink-3);
+    letter-spacing: 0;
+  }
+
+  .leaps {
+    margin-top: clamp(96px, 16vh, 180px);
+  }
+  .leap {
+    min-height: min(58vh, 560px);
+    padding: 40px 0 48px;
+    border-bottom: 1px solid var(--rule);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    transition: opacity 0.4s var(--ease);
+  }
+  .leap-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .leap-no {
+    font: 400 22px/1 var(--display);
+    color: var(--accent-ink);
+  }
+  .leap-name {
+    font-size: 12px;
+    color: var(--ink-3);
+    letter-spacing: 0.08em;
+  }
+  .leap-verb {
+    font: 500 clamp(38px, 3.9vw, 56px) / 1.15 var(--serif);
+    margin: 18px 0 14px;
+    letter-spacing: 0.02em;
+    text-wrap: balance;
+  }
+  .leap-range {
+    font-size: 12.5px;
+    color: var(--ink-3);
+  }
+  .leap-desc {
+    font-size: 17px;
+    line-height: 1.85;
+    color: var(--ink-2);
+    margin-top: 14px;
+    max-width: 28em;
+  }
+  .leap-core {
+    margin-top: 22px;
+    display: grid;
+    gap: 2px;
+  }
+  .leap-core a {
+    display: flex;
+    gap: 14px;
+    align-items: baseline;
+    padding: 5px 0;
+    font-size: 15px;
+    color: var(--ink);
+    transition: color 0.2s;
+  }
+  .leap-core a .mono {
+    font-size: 11.5px;
+    color: var(--ink-3);
+    width: 62px;
+    flex: none;
+  }
+  .leap-core a::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex: none;
+    transform: translateY(-2px);
+    order: -1;
+  }
+  .leap-core a:hover {
+    color: var(--accent-ink);
+  }
+  .leap-more {
+    margin-top: 22px;
+    font-size: 12.5px;
+    color: var(--ink-2);
+    align-self: flex-start;
+  }
+  .leap-more:hover {
+    color: var(--accent-ink);
+  }
+
+  .home-threads {
+    margin-top: 120px;
+  }
+  .trow {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    gap: 0 12px;
+    align-items: baseline;
+    padding: 22px 0 20px;
+    border-bottom: 1px solid var(--rule);
+    transition: background 0.25s;
+  }
+  .trow-no {
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+  .trow-title {
+    display: block;
+    font: 500 clamp(22px, 2.2vw, 27px) / 1.3 var(--serif);
+    transition: color 0.2s;
+  }
+  .trow-dek {
+    display: block;
+    margin-top: 4px;
+    font-size: 14.5px;
+    color: var(--ink-3);
+  }
+  .trow-main :global(.trow-strip) {
+    margin-top: 14px;
+  }
+  .trow-n {
+    font-size: 12.5px;
+    color: var(--ink-3);
+  }
+  .trow:hover .trow-title,
+  .trow:focus-visible .trow-title,
+  .trow.is-current .trow-title {
+    color: var(--accent-ink);
+  }
+
+  /* ---- 能力线 ---- */
+  .cap-section {
+    display: grid;
+    grid-template-columns: minmax(0, 0.42fr) minmax(0, 1fr);
+    gap: 24px clamp(32px, 5vw, 72px);
+    margin-top: 28px;
+    align-items: start;
+  }
+  .cap-lede {
+    font: 400 clamp(17px, 1.5vw, 19px) / 1.9 var(--serif);
+    color: var(--ink-2);
+  }
+
+  /* ---- 数据卡片 ---- */
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-left: 1px solid var(--rule);
+    margin-top: 28px;
+  }
+  .tile {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 6px 28px 10px;
+    border-right: 1px solid var(--rule);
+  }
+  .tile-label {
+    font-size: 14px;
+    color: var(--ink-2);
+  }
+  .tile-value {
+    font: 400 clamp(54px, 5.6vw, 76px) / 1 var(--display);
+    margin-top: 8px;
+  }
+  .tile-value small {
+    font-size: 0.42em;
+    font-family: var(--serif);
+    color: var(--ink-2);
+  }
+  .tile-delta {
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+  .tile :global(.spark) {
+    margin: 22px 0 10px;
+  }
+  .tile-more {
+    font-size: 12.5px;
+    color: var(--ink-2);
+    margin-top: auto;
+  }
+  .tile:hover .tile-more {
+    color: var(--accent-ink);
+  }
+
+  /* ---- 预测 ---- */
+  .pred-teaser {
+    margin-top: 28px;
+    display: grid;
+    gap: 28px;
+    justify-items: start;
+  }
+  .verdict-bar {
+    display: flex;
+    width: 100%;
+    gap: 2px;
+  }
+  .vb {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    height: 38px;
+    padding: 0 12px;
+    font-size: 13px;
+    white-space: nowrap;
+    overflow: hidden;
+    border-radius: 2px;
+  }
+  .vb b {
+    font: 400 20px/1 var(--display);
+  }
+  .vb--说中 {
+    background: var(--accent);
+    color: #fff;
+  }
+  .vb--部分说中 {
+    background: var(--accent-wash);
+    color: var(--accent-ink);
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+  .vb--说错 {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .vb--尚无定论 {
+    background: transparent;
+    color: var(--ink-2);
+    box-shadow: inset 0 0 0 1px var(--ink-5);
+  }
+  .pred-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0;
+    width: 100%;
+    border-top: 1px solid var(--rule);
+  }
+  .pcard {
+    padding: 22px 28px 24px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .pcard + .pcard {
+    padding-left: 28px;
+    border-left: 1px solid var(--rule);
+  }
+  .pcard-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+  .pcard-who {
+    font: 500 15px/1.5 var(--sans);
+    margin-top: 10px;
+  }
+  .pcard-quote {
+    font: 500 17px/1.75 var(--serif);
+    margin-top: 10px;
+    color: var(--ink);
+  }
+  .pcard:hover .pcard-quote {
+    color: var(--accent-ink);
+  }
+
+  /* ---- 最近 ---- */
+  .recent {
+    margin-top: 8px;
+  }
+  .recent a {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr) auto;
+    gap: 16px;
+    align-items: baseline;
+    padding: 15px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .recent-date {
+    font-size: 12.5px;
+    color: var(--ink-3);
+  }
+  .recent-title {
+    font: 500 18px/1.45 var(--serif);
+  }
+  .recent-cat {
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+  .recent a:hover .recent-title {
+    color: var(--accent-ink);
+  }
+
+  @media (max-width: 1023px) {
+    .cap-section {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .home {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+    }
+    .home-visual {
+      position: relative;
+      top: 0;
+      height: auto;
+      padding: 28px 0 8px;
+    }
+    .home-visual-inner {
+      width: min(100%, 640px);
+    }
+    .home-text {
+      padding-top: 24px;
+    }
+    .leaps {
+      margin-top: 80px;
+    }
+    .leap {
+      min-height: 0;
+      padding: 36px 0;
+    }
+    .tiles {
+      grid-template-columns: 1fr;
+      border-left: 0;
+    }
+    .tile {
+      border-right: 0;
+      border-bottom: 1px solid var(--rule);
+      padding: 24px 0;
+    }
+    .pred-cards {
+      grid-template-columns: 1fr;
+    }
+    .pcard,
+    .pcard + .pcard {
+      padding: 20px 0;
+      border-left: 0;
+    }
+  }
+  @media (max-width: 560px) {
+    .hero-now {
+      grid-template-columns: 1fr;
+    }
+    .hero-stats {
+      grid-template-columns: repeat(2, auto);
+      gap: 16px 40px;
+    }
+    .recent a {
+      grid-template-columns: 1fr auto;
+      gap: 2px 12px;
+    }
+    .recent-date {
+      grid-column: 1 / -1;
+    }
+    .vb {
+      padding: 0 8px;
+      font-size: 0;
+    }
+    .vb b {
+      font-size: 18px;
+    }
+  }
+</style>

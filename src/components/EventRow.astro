@@ -1,0 +1,329 @@
+---
+import type { ChronicleEvent } from '../lib/data';
+import { fmtClock, hostOf, threadBySlug, videoHref } from '../lib/data';
+import { dotDate } from '../lib/dates';
+
+interface Props {
+  e: ChronicleEvent;
+  /** 线索页里不再重复标出当前线索 */
+  exceptThread?: string;
+  /** 紧凑模式：日期写全，用于线索页 */
+  compact?: boolean;
+}
+const { e, exceptThread, compact = false } = Astro.props;
+const tags = e.threads.filter((t) => t !== exceptThread).map((t) => threadBySlug.get(t)!);
+const searchText = [e.title, e.summary, e.note, e.category, ...tags.map((t) => t.title)]
+  .filter(Boolean)
+  .join(' ')
+  .toLowerCase();
+---
+
+<article
+  class:list={['ev', { 'ev--core': e.core, 'ev--compact': compact }]}
+  id={compact ? undefined : `e${e.id}`}
+  data-id={e.id}
+  data-day={e.day}
+  data-cat={e.category}
+  data-core={e.core ? '1' : undefined}
+  data-text={compact ? undefined : searchText}
+>
+  <div class="ev-when">
+    {
+      compact ? (
+        <span class="ev-full mono">{dotDate(e.date)}</span>
+      ) : (
+        <>
+          <span class="ev-d">{e.approx ? '—' : String(e.dayOfMonth).padStart(2, '0')}</span>
+          <span class="ev-day mono">{e.approx ? '日期待定' : e.day === 0 ? '起点' : `第 ${e.day} 天`}</span>
+        </>
+      )
+    }
+  </div>
+  <div class="ev-body">
+    <h3 class="ev-title">
+      {
+        compact ? (
+          <a href={`/chronicle/#e${e.id}`}>{e.title}</a>
+        ) : (
+          <a href={`#e${e.id}`} class="ev-anchor">
+            {e.title}
+          </a>
+        )
+      }
+      {e.core && <span class="ev-flag mono">里程碑</span>}
+    </h3>
+    <p class="ev-sum">{e.summary}</p>
+    {e.note && <p class="ev-note">{e.note}</p>}
+    <div class="ev-meta">
+      <span class="ev-cat mono">{e.category}</span>
+      {
+        tags.map((t) => (
+          <a class="ev-thread" href={`/threads/${t.slug}/`}>
+            {t.title}
+          </a>
+        ))
+      }
+      {
+        e.video && (
+          <a class="ev-video" href={videoHref(e.video)} target="_blank" rel="noopener" title={`在 YouTube 观看：${e.video.title}`}>
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M5 3.5l7.5 4.5L5 12.5z" fill="currentColor" />
+            </svg>
+            <span class="ev-video-title">{e.video.title}</span>
+            {e.video.t ? (
+              <span class="ev-video-at">
+                <span class="mono">{fmtClock(e.video.t)}</span>
+                {e.video.label && ` ${e.video.label}`}
+              </span>
+            ) : null}
+          </a>
+        )
+      }
+      <span class="ev-sources">
+        {
+          e.sources.map((s) => (
+            <a class="ev-src mono" href={s} target="_blank" rel="noopener">
+              {hostOf(s)}
+            </a>
+          ))
+        }
+      </span>
+    </div>
+    {
+      e.dateNote && (
+        <p class="ev-aside">
+          <span class="mono">日期说明</span>
+          {e.dateNote}
+        </p>
+      )
+    }
+    {
+      e.verify && (
+        <p class="ev-verify">
+          <span class="mono">待核实</span>
+          {e.verify}
+        </p>
+      )
+    }
+  </div>
+</article>
+
+<style is:global>
+  .ev {
+    display: grid;
+    grid-template-columns: 92px minmax(0, 1fr);
+    gap: 0 20px;
+    padding: 22px 0 24px;
+    border-top: 1px solid var(--rule-2);
+    scroll-margin-top: calc(var(--nav-h) + 96px);
+  }
+  .ev-when {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-top: 2px;
+  }
+  .ev-d {
+    font: 400 34px/0.9 var(--display);
+    color: var(--ink);
+  }
+  .ev-day {
+    font-size: 11px;
+    color: var(--ink-3);
+    letter-spacing: 0.02em;
+  }
+  .ev-full {
+    font-size: 12.5px;
+    color: var(--ink-3);
+    padding-top: 6px;
+  }
+  .ev-title {
+    font: 500 20px/1.45 var(--serif);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 12px;
+  }
+  .ev-title a:hover {
+    color: var(--accent-ink);
+  }
+  .ev-flag {
+    font-size: 11px;
+    color: var(--accent-ink);
+    letter-spacing: 0.06em;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .ev-flag::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .ev--core .ev-title {
+    font-size: clamp(23px, 2.1vw, 27px);
+    line-height: 1.35;
+  }
+  .ev--core .ev-d {
+    color: var(--accent-ink);
+  }
+  .ev-sum {
+    margin-top: 6px;
+    font-size: 15.5px;
+    line-height: 1.8;
+    color: var(--ink-2);
+    max-width: 44em;
+  }
+  .ev-note {
+    position: relative;
+    margin-top: 12px;
+    padding-left: 18px;
+    font: 500 16.5px/1.85 var(--serif);
+    color: var(--ink);
+    max-width: 40em;
+  }
+  .ev-note::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.45em;
+    bottom: 0.45em;
+    width: 2px;
+    background: var(--accent);
+  }
+  .ev-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 16px;
+    margin-top: 12px;
+    font-size: 13px;
+    color: var(--ink-3);
+  }
+  .ev-cat {
+    font-size: 11.5px;
+    letter-spacing: 0.04em;
+  }
+  .ev-thread {
+    color: var(--ink-2);
+    background-image: linear-gradient(var(--ink-5), var(--ink-5));
+    background-size: 100% 1px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+  }
+  .ev-thread:hover {
+    color: var(--accent-ink);
+  }
+  .ev-video {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--ink-2);
+  }
+  .ev-video svg {
+    width: 14px;
+    height: 14px;
+    padding: 2px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .ev-video {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .ev-video-title {
+    max-width: 22em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ev-video-at {
+    flex: none;
+    color: var(--ink-3);
+  }
+  .ev-video-at .mono {
+    font-size: 12px;
+  }
+  .ev-aside {
+    margin-top: 8px;
+    font-size: 12.5px;
+    line-height: 1.7;
+    color: var(--ink-3);
+  }
+  .ev-aside .mono {
+    font-size: 10.5px;
+    margin-right: 8px;
+    letter-spacing: 0.04em;
+  }
+  .ev-video:hover {
+    color: var(--accent-ink);
+  }
+  .ev-video:hover svg {
+    background: var(--accent);
+  }
+  .ev-sources {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+  }
+  .ev-src {
+    font-size: 11.5px;
+    color: var(--ink-3);
+  }
+  .ev-src::after {
+    content: ' ↗';
+    opacity: 0.6;
+  }
+  .ev-src:hover {
+    color: var(--ink);
+  }
+  .ev-verify {
+    margin-top: 10px;
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--ink-3);
+  }
+  .ev-verify .mono {
+    font-size: 10.5px;
+    padding: 2px 6px;
+    margin-right: 8px;
+    border: 1px dashed var(--ink-4);
+    border-radius: 3px;
+    color: var(--ink-2);
+  }
+  .ev.is-target {
+    animation: ev-flash 2.2s var(--ease);
+  }
+  @keyframes ev-flash {
+    0%,
+    30% {
+      background: var(--accent-wash);
+      box-shadow: -12px 0 0 var(--accent-wash), 12px 0 0 var(--accent-wash);
+    }
+    100% {
+      background: transparent;
+      box-shadow: none;
+    }
+  }
+  .ev--compact {
+    grid-template-columns: 110px minmax(0, 1fr);
+  }
+  @media (max-width: 640px) {
+    .ev,
+    .ev--compact {
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+    .ev-when {
+      flex-direction: row;
+      align-items: baseline;
+      gap: 10px;
+    }
+    .ev-d {
+      font-size: 26px;
+    }
+  }
+</style>

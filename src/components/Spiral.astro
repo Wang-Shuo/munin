@@ -1,0 +1,299 @@
+---
+// 年轮：所有事件排在一条向外生长的螺旋上。构建时渲染 SVG，浏览器端只负责交互与动画。
+import { BUILD_DAY, eras, events, LAST_EVENT, threads, threadBySlug } from '../lib/data';
+import { anniversaryOffset, dayOf, dotDate, isoOfDay } from '../lib/dates';
+import { layoutBeads, makeGeo, MONTH_STARTS, polar, R0, RMAX, trackPath, YEAR } from '../lib/spiral';
+
+interface Props {
+  variant?: 'hero' | 'page' | 'mini';
+  /** 预先点亮的线索（线索页与卡片） */
+  thread?: string;
+  /** 渲染哪些线索的连线：首页要全部，以便悬停切换 */
+  lines?: 'all' | 'none' | 'thread';
+  interactive?: boolean;
+  intro?: boolean;
+  kicker?: string;
+  value?: string;
+  unit?: string;
+  label?: string;
+}
+
+const {
+  variant = 'hero',
+  thread,
+  lines = thread ? 'thread' : 'none',
+  interactive = variant !== 'mini',
+  intro = false,
+  kicker = 'ChatGPT 之后',
+  value,
+  unit = '天',
+  label,
+} = Astro.props;
+
+const mini = variant === 'mini';
+const CN_NUM = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
+const geo = makeGeo(Math.max(BUILD_DAY, LAST_EVENT.day));
+// 布局总按标准尺寸计算，迷你版只把珠子画大一些，位置保持一致
+const beads = layoutBeads(geo, events, 7.2, 4.4);
+const rOf = (i: number) => (mini ? (events[i].core ? 13 : 8.5) : beads[i].r);
+
+const annivYear = 2022 + geo.turns;
+const annivDay = dayOf(`${annivYear}-11-30`);
+const todayP = polar(geo, BUILD_DAY);
+const f = (n: number) => Math.round(n * 10) / 10;
+
+const spokes = MONTH_STARTS.map((m, i) => {
+  const next = MONTH_STARTS[i + 1]?.day ?? YEAR + 1;
+  const a = (2 * Math.PI * m.day) / YEAR;
+  const mid = (2 * Math.PI * (m.day + next) * 0.5) / YEAR;
+  const r1 = R0 - 14;
+  const r2 = RMAX + 12;
+  const rl = RMAX + 34;
+  return {
+    x1: f(r1 * Math.sin(a)),
+    y1: f(-r1 * Math.cos(a)),
+    x2: f(r2 * Math.sin(a)),
+    y2: f(-r2 * Math.cos(a)),
+    lx: f(rl * Math.sin(mid)),
+    ly: f(-rl * Math.cos(mid)),
+    label: `${m.m}月`,
+  };
+});
+
+const years: { x: number; y: number; label: string }[] = [];
+for (let y = 2023; ; y++) {
+  const d = dayOf(`${y}-01-01`);
+  if (d > annivDay) break;
+  const p = polar(geo, d);
+  years.push({ x: f(p.x), y: f(p.y), label: String(y) });
+}
+
+// 每一圈的起点（11 月 30 日，12 点方向）画一道刻度，标“第 N 年”；整圈路径用于高亮
+const eraMarks = eras.map((e) => {
+  const a = polar(geo, e.startDay, -geo.gap * 0.3);
+  const b = polar(geo, e.startDay, geo.gap * 0.3);
+  const l = polar(geo, e.startDay, geo.gap * 0.34);
+  return {
+    key: e.key,
+    path: trackPath(geo, e.startDay, Math.min(e.endDay + 1, BUILD_DAY)),
+    tick: { x1: f(a.x), y1: f(a.y), x2: f(b.x), y2: f(b.y) },
+    label: { x: f(l.x + 9), y: f(l.y), text: e.name },
+  };
+});
+
+const lineThreads = lines === 'all' ? threads : lines === 'thread' && thread ? [threadBySlug.get(thread)!] : [];
+const linePaths = lineThreads.map((t) => {
+  const idx = t.events.map((e) => events.indexOf(e));
+  return { slug: t.slug, points: idx.map((i) => `${f(beads[i].x)},${f(beads[i].y)}`).join(' ') };
+});
+
+const anniv = polar(geo, annivDay, -geo.gap * 0.42);
+
+// 今日指针：同一个日期总在同一个角度上，这条线穿过的珠子就是“往年今日”
+const buildDate = new Date(isoOfDay(BUILD_DAY) + 'T12:00:00');
+const spokeA = todayP.a;
+const spoke = {
+  x1: f((R0 - 14) * Math.sin(spokeA)),
+  y1: f(-(R0 - 14) * Math.cos(spokeA)),
+  x2: f((todayP.r - 11) * Math.sin(spokeA)),
+  y2: f(-(todayP.r - 11) * Math.cos(spokeA)),
+};
+const isAnniv = (date: string) => {
+  const off = anniversaryOffset(date, buildDate);
+  return off !== null && off <= 3;
+};
+
+const beadJson = interactive
+  ? JSON.stringify(
+      events.map((e, i) => ({
+        id: e.id,
+        d: e.day,
+        t: e.title,
+        dt: dotDate(e.date),
+        c: e.category,
+        k: e.core ? 1 : 0,
+        th: e.threads,
+        era: e.era.key,
+        x: f(beads[i].x),
+        y: f(beads[i].y),
+        r: beads[i].r,
+      })),
+    ).replace(/</g, '\\u003c')
+  : '';
+
+const ariaLabel =
+  label ?? `年轮图：自 2022 年 11 月 30 日起的 ${events.length} 件大事排在一条向外生长的螺旋上，每一圈是一年。`;
+---
+
+<figure
+  class:list={['spiral', `spiral--${variant}`]}
+  data-spiral={interactive ? '' : undefined}
+  data-intro={intro ? '' : undefined}
+  data-turns={geo.turns}
+  data-build-day={BUILD_DAY}
+  data-anniv={annivDay}
+  data-mode={thread ? 'thread' : undefined}
+  data-thread={thread}
+  data-thread-titles={interactive ? JSON.stringify(Object.fromEntries(threads.map((t) => [t.slug, t.title]))) : undefined}
+  tabindex={interactive ? 0 : undefined}
+  role={interactive ? 'group' : 'img'}
+  aria-label={ariaLabel}
+  aria-roledescription={interactive ? '年轮图' : undefined}
+>
+  <svg viewBox="-520 -520 1040 1040" aria-hidden="true">
+    {
+      !mini && (
+        <g class="sp-grid">
+          {spokes.map((s) => (
+            <line class="sp-spoke" x1={s.x1} y1={s.y1} x2={s.x2} y2={s.y2} />
+          ))}
+          {spokes.map((s) => (
+            <text class="sp-month" x={s.lx} y={s.ly}>
+              {s.label}
+            </text>
+          ))}
+        </g>
+      )
+    }
+    <path class="sp-track" d={trackPath(geo, 0, BUILD_DAY)}></path>
+    <path class="sp-future" d={trackPath(geo, BUILD_DAY, annivDay)}></path>
+    {
+      !mini && (
+        <g class="sp-eras">
+          {eraMarks.map((m) => (
+            <path class="sp-era" data-era={m.key} d={m.path} />
+          ))}
+        </g>
+      )
+    }
+    {
+      !mini && (
+        <g class="sp-labels">
+          {eraMarks.map((m) => (
+            <g data-era-mark={m.key}>
+              <line class="sp-tick" {...m.tick} />
+              <text class="sp-tick-label" x={m.label.x} y={m.label.y} text-anchor="start">
+                {m.label.text}
+              </text>
+            </g>
+          ))}
+          {years.map((y) => (
+            <text class="sp-year" x={y.x} y={y.y}>
+              {y.label}
+            </text>
+          ))}
+          <text class="sp-anniv" x={f(anniv.x)} y={f(anniv.y)}>
+            {CN_NUM[geo.turns] ?? geo.turns}周年 · {annivYear}.11.30
+          </text>
+        </g>
+      )
+    }
+    {!mini && <line class="sp-today-spoke" x1={spoke.x1} y1={spoke.y1} x2={spoke.x2} y2={spoke.y2} />}
+    <g class="sp-lines">
+      {linePaths.map((l) => <polyline class:list={['sp-line', { on: !!thread }]} data-thread={l.slug} points={l.points} />)}
+    </g>
+    <circle class="sp-hub" r={R0 - 24}></circle>
+    <g class="sp-beads">
+      {
+        events.map((e, i) => (
+          <circle
+            class:list={['sp-bead', { core: e.core, on: thread ? e.threads.includes(thread) : false, 'sp-anniv': !mini && isAnniv(e.date) }]}
+            cx={f(beads[i].x)}
+            cy={f(beads[i].y)}
+            r={rOf(i)}
+          />
+        ))
+      }
+    </g>
+    {
+      interactive && (
+        <g class="sp-hover">
+          <line class="sp-hover-hand" />
+          <circle class="sp-hover-ring" r="0" />
+        </g>
+      )
+    }
+    <g class="sp-tip" transform={`translate(${f(todayP.x)} ${f(todayP.y)})`}>
+      <circle class="sp-tip-halo" r={mini ? 14 : 8}></circle>
+      <circle class="sp-tip-dot" r={mini ? 9 : 5.5}></circle>
+      {
+        !mini && (
+          <text class="sp-tip-label" x={Math.sin(todayP.a) >= 0 ? 14 : -14} text-anchor={Math.sin(todayP.a) >= 0 ? 'start' : 'end'}>
+            今天
+          </text>
+        )
+      }
+    </g>
+  </svg>
+
+  <div class="sp-center" aria-hidden="true">
+    <div class="sp-center-default">
+      <span class="sp-kicker">{kicker}</span>
+      {value ? <span class="sp-count">{value}</span> : <span class="sp-count" data-today-count>{BUILD_DAY}</span>}
+      <span class="sp-unit">{unit}</span>
+    </div>
+    {
+      interactive && (
+        <div class="sp-center-event" hidden>
+          <span class="sp-ev-date" />
+          <span class="sp-ev-title" />
+          <span class="sp-ev-meta" />
+        </div>
+      )
+    }
+  </div>
+  {
+    variant === 'hero' && (
+      <div class="player" data-player hidden>
+        <button class="player-btn" type="button" data-player-toggle aria-label="暂停">
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path class="i-pause" d="M4 3h3v10H4zM9 3h3v10H9z" />
+            <path class="i-play" d="M4 2.5l9 5.5-9 5.5z" />
+          </svg>
+        </button>
+        <div class="player-bar" data-player-bar role="slider" aria-label="回放进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+          <i />
+        </div>
+        <button class="player-close" type="button" data-player-stop>结束</button>
+      </div>
+    )
+  }
+  {
+    interactive && (
+      <div class="sp-card" data-sp-card hidden role="group" aria-label="事件详情">
+        <button class="sp-card-close" type="button" aria-label="关闭" data-sp-card-close>
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+          </svg>
+        </button>
+        <p class="sp-card-date mono" />
+        <h3 class="sp-card-title" />
+        <p class="sp-card-sum" />
+        <p class="sp-card-note" hidden />
+        <div class="sp-card-meta" />
+        <a class="sp-card-more mono" href="/chronicle/">在大事记中查看 →</a>
+      </div>
+    )
+  }
+  {interactive && <p class="visually-hidden" aria-live="polite" data-sp-live></p>}
+  {interactive && <script is:inline type="application/json" data-sp-beads set:html={beadJson} />}
+</figure>
+{
+  intro && (
+    <script is:inline>
+      (function (f) {
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        f.classList.add('is-drawing');
+        var c = f.querySelector('.sp-count');
+        if (c) c.textContent = '0';
+        var t = f.querySelector('.sp-track');
+        if (t) t.setAttribute('d', 'M0 -150');
+      })(document.currentScript.previousElementSibling);
+    </script>
+  )
+}
+
+<script>
+  import { initSpirals } from '../scripts/spiral';
+  initSpirals();
+</script>

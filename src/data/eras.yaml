@@ -1,0 +1,51 @@
+# 年轮分期与能力线。
+#
+# years：每一圈年轮一个主题。第 N 年 = 从第 N-1 个 11 月 30 日到下一个 11 月 29 日，日期由程序按周年计算，这里只写主题。
+#   每年 11 月 30 日会自动长出新的一圈；还没写主题的年份会先显示“第 N 年”。
+#
+# capabilities：四条叠加的能力线。每条三个节点，id 指向 events.yaml 里的事件（日期与标题都从事件读取）：
+#   出现 = 第一次以产品形态面向公众；突破 = 能力或可用性的质变；普及 = 进入大规模使用。
+
+years:
+  - no: 1
+    title: 会说话的机器
+    desc: ChatGPT 引爆，GPT-4 与 LLaMA 先后登场，国内大模型接连发布，监管开始追赶。这一年以 OpenAI 董事会风波收尾。
+  - no: 2
+    title: 看见、听见，也变便宜
+    desc: Sora、GPT-4o 让模型能看、能听、能说；DeepSeek-V2 与豆包掀起价格战。下半年，o1 开始“先想再答”，Claude 学会操作电脑，MCP 把模型和工具接了起来。
+  - no: 3
+    title: 先想，再动手
+    desc: o3 与 DeepSeek-R1 把推理推向大众，英伟达经历美股史上最大的单日市值损失；Claude Code 让编程 Agent 走进日常，AI 拿到奥数金牌，GPT-5 面向所有人开放。
+  - no: 4
+    title: 从工具到同事
+    desc: Cowork、Dots、Duet 让 Agent 走出代码；Mythos 强到暂不公开，GPT-6 面向所有人。这也是上市与管制之年：智谱、MiniMax、SpaceX 相继上市，Anthropic 被美国政府封杀后又公开递交招股书。
+
+capabilities:
+  - key: talk
+    verb: 会说
+    desc: 用自然语言对话、写作与回答问题。
+    milestones:
+      - { role: 出现, id: 1, label: ChatGPT }
+      - { role: 突破, id: 10, label: GPT-4 }
+      - { role: 普及, id: 46, label: 周活 1 亿 }
+  - key: sense
+    verb: 会看会听
+    desc: 读图、听声、开口说话，也能生成图像与视频。
+    milestones:
+      - { role: 出现, id: 37, label: ChatGPT 能看能听 }
+      - { role: 突破, id: 71, label: GPT-4o 实时语音 }
+      - { role: 普及, id: 120, label: 原生生图刷屏 }
+  - key: reason
+    verb: 会想
+    desc: 回答之前先推理，在数学与编程上逼近专家。
+    milestones:
+      - { role: 出现, id: 86, label: o1-preview }
+      - { role: 突破, id: 102, label: DeepSeek-R1 开源 }
+      - { role: 普及, id: 158, label: GPT-5 人人可用 }
+  - key: act
+    verb: 会做
+    desc: 调用工具、操作电脑，独立完成多步任务。
+    milestones:
+      - { role: 出现, id: 17, label: ChatGPT 插件 }
+      - { role: 突破, id: 114, label: Claude Code }
+      - { role: 普及, id: 179, label: 年化收入 10 亿美元 }

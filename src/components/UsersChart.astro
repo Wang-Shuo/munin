@@ -1,0 +1,93 @@
+---
+// ChatGPT 周活：单一序列，朱红是主角；第一年没有官方数据，留白并说明。
+import ChartFrame from './ChartFrame.astro';
+import { BUILD_DAY, metrics } from '../lib/data';
+import { dayOf } from '../lib/dates';
+import { linear, linePath, r1, SIZES } from '../lib/chart';
+
+const pts = metrics.wau.points.map((p) => ({ ...p, day: dayOf(p.month) }));
+const fmt = (v: number) => `${+(v / 100).toFixed(1)} 亿`;
+const years = [2023, 2024, 2025, 2026, 2027].map((y) => ({ y, d: dayOf(`${y}-01-01`) })).filter((y) => y.d < BUILD_DAY);
+
+const views = SIZES.map((s) => {
+  const right = s.w - (s.name === 'wide' ? 78 : s.m.r + 30);
+  const x = linear(0, BUILD_DAY + 20, s.m.l, right);
+  const y = linear(0, 1300, s.h - s.m.b, s.m.t);
+  const xy = pts.map((p) => [x(p.day), y(p.value)] as [number, number]);
+  const line = linePath(xy);
+  const base = y(0);
+  const area = `${line}L${r1(xy[xy.length - 1][0])} ${r1(base)}L${r1(xy[0][0])} ${r1(base)}Z`;
+  const first = xy[0];
+  const last = xy[xy.length - 1];
+  return {
+    s,
+    right,
+    x,
+    y,
+    xy,
+    line,
+    area,
+    base,
+    first,
+    last,
+    ticks: [0, 400, 800, 1200].map((v) => ({ v, y: r1(y(v)), label: v ? `${v / 100} 亿` : '0' })),
+    years: years.map((yy) => ({ ...yy, x: r1(x(yy.d)) })),
+    launchX: r1(x(0)),
+    gapMid: r1((x(0) + first[0]) / 2),
+    hover: pts.map((p, i) => ({ x: r1(xy[i][0]), y: r1(xy[i][1]), v: fmt(p.value), l: p.month.replace('-', '.'), s: '' })),
+  };
+});
+---
+
+<ChartFrame
+  title={metrics.wau.title}
+  unit="每周活跃用户"
+  note={metrics.wau.note}
+  table={{
+    head: ['时间', '周活跃用户', '来源'],
+    rows: pts.map((p) => [p.month.replace('-', '.'), fmt(p.value), p.source]),
+  }}
+>
+  {
+    views.map((v) => (
+      <svg class={`chart-svg chart-svg--${v.s.name}`} viewBox={`0 0 ${v.s.w} ${v.s.h}`} data-points={JSON.stringify(v.hover)} role="img" aria-label="ChatGPT 周活跃用户曲线：2023 年 11 月 1 亿，2026 年 10 月 12 亿">
+        {v.ticks.map((t) => (
+          <g>
+            <line class="c-grid" x1={v.s.m.l} x2={v.right} y1={t.y} y2={t.y} />
+            <text class="c-tick" x={v.s.m.l - 10} y={t.y} text-anchor="end">
+              {t.label}
+            </text>
+          </g>
+        ))}
+        {v.years.map((yy) => (
+          <text class="c-tick" x={yy.x} y={v.s.h - v.s.m.b + 22} text-anchor="middle">
+            {v.s.name === 'wide' ? yy.y : `’${String(yy.y).slice(2)}`}
+          </text>
+        ))}
+        <line class="c-axis" x1={v.s.m.l} x2={v.right} y1={v.base} y2={v.base} />
+        <line class="c-marker-line" x1={v.launchX} x2={v.launchX} y1={v.base} y2={v.s.m.t + 8} />
+        <text class="c-note" x={v.launchX + 6} y={v.s.m.t + 14}>
+          ChatGPT 发布
+        </text>
+        <text class="c-note c-note--muted" x={v.launchX + 6} y={v.s.m.t + 30}>
+          5 天破 100 万用户（总数）
+        </text>
+        <text class="c-note c-note--muted" x={v.gapMid} y={r1(v.y(330))} text-anchor="middle">
+          <tspan x={v.gapMid}>此前未收录</tspan>
+          <tspan x={v.gapMid} dy="15">周活数据</tspan>
+        </text>
+        <path class="c-area c-area--accent" d={v.area} />
+        <path class="c-line c-line--accent" d={v.line} />
+        {v.xy.map(([px, py]) => (
+          <circle class="c-dot c-dot--accent" cx={r1(px)} cy={r1(py)} r="4" />
+        ))}
+        <text class="c-label" x={r1(v.first[0])} y={r1(v.first[1]) - 14} text-anchor="middle">
+          1 亿
+        </text>
+        <text class="c-label c-label--strong" x={r1(v.last[0]) + 10} y={r1(v.last[1]) + 5}>
+          {fmt(pts[pts.length - 1].value)}
+        </text>
+      </svg>
+    ))
+  }
+</ChartFrame>

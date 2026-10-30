@@ -1,0 +1,241 @@
+---
+import Base from '../../layouts/Base.astro';
+import Spiral from '../../components/Spiral.astro';
+import EventRow from '../../components/EventRow.astro';
+import PriceChart from '../../components/PriceChart.astro';
+import UsersChart from '../../components/UsersChart.astro';
+import CapitalChart from '../../components/CapitalChart.astro';
+import { threads, type ThreadWithEvents } from '../../lib/data';
+import { dotDate } from '../../lib/dates';
+
+export function getStaticPaths() {
+  return threads.map((t, i) => ({
+    params: { slug: t.slug },
+    props: { t, prev: threads[i - 1] ?? threads[threads.length - 1], next: threads[i + 1] ?? threads[0] },
+  }));
+}
+
+interface Props {
+  t: ThreadWithEvents;
+  prev: ThreadWithEvents;
+  next: ThreadWithEvents;
+}
+const { t, prev, next } = Astro.props;
+const paras = t.intro.trim().split(/\n\s*\n/);
+const first = t.events[0];
+const last = t.events[t.events.length - 1];
+const core = t.events.filter((e) => e.core).length;
+---
+
+<Base current="threads" title={t.title} description={`${t.dek}。${paras[0].slice(0, 80)}…`}>
+  <article class="thread wrap">
+    <div class="t-main">
+      <header class="t-head">
+        <p class="kicker"><a class="link" href="/threads/">线索</a> · {t.no} / {String(threads.length).padStart(2, '0')}</p>
+        <h1>{t.title}</h1>
+        <p class="t-dek">{t.dek}</p>
+        <p class="t-meta mono">
+          {t.events.length} 件 · {dotDate(first.date)} — {dotDate(last.date)}{core ? ` · ${core} 个里程碑` : ''}
+        </p>
+      </header>
+
+      <div class="t-viz t-viz--mobile" aria-hidden="true"></div>
+
+      <div class="prose t-prose">
+        {paras.map((p) => <p>{p}</p>)}
+      </div>
+
+      {
+        t.chart && (
+          <section class="t-chart">
+            {t.chart === 'price' && <PriceChart />}
+            {t.chart === 'users' && <UsersChart />}
+            {t.chart === 'capital' && <CapitalChart />}
+          </section>
+        )
+      }
+
+      <section class="t-events" aria-labelledby="t-events-h">
+        <h2 class="t-events-h" id="t-events-h">
+          这条线上的 {t.events.length} 件事
+          <a class="mono link" href="/chronicle/">完整大事记 →</a>
+        </h2>
+        <div data-thread-list>
+          {t.events.map((e) => <EventRow e={e} compact exceptThread={t.slug} />)}
+        </div>
+      </section>
+
+      <nav class="t-pager" aria-label="其他线索">
+        <a href={`/threads/${prev.slug}/`}>
+          <span class="mono">← {prev.no}</span>
+          <span class="t-pager-title">{prev.title}</span>
+        </a>
+        <a href={`/threads/${next.slug}/`} class="t-pager-next">
+          <span class="mono">{next.no} →</span>
+          <span class="t-pager-title">{next.title}</span>
+        </a>
+      </nav>
+    </div>
+
+    <aside class="t-side">
+      <div class="t-side-inner" data-thread-spiral>
+        <Spiral variant="page" thread={t.slug} kicker="这条线" value={String(t.events.length)} unit="件" />
+        <p class="t-side-hint mono">
+          <span class="hint-hover">悬停珠子或下方条目预览，点击珠子展开详情</span><span class="hint-touch">点按珠子展开详情</span>
+        </p>
+      </div>
+    </aside>
+  </article>
+</Base>
+
+<script>
+  import { getSpiral } from '../../scripts/spiral';
+
+  const holder = document.querySelector<HTMLElement>('[data-thread-spiral]')!;
+  const mobileSlot = document.querySelector<HTMLElement>('.t-viz--mobile')!;
+  const side = document.querySelector<HTMLElement>('.t-side')!;
+  const wide = matchMedia('(min-width: 1100px)');
+  // 窄屏时把年轮移到导语上方，宽屏时回到右侧粘性栏
+  const place = () => (wide.matches ? side : mobileSlot).appendChild(holder);
+  place();
+  wide.addEventListener('change', place);
+
+  const spiral = getSpiral(holder.querySelector('.spiral'));
+  if (spiral) {
+    const rows = [...document.querySelectorAll<HTMLElement>('[data-thread-list] .ev')];
+    let hovering = false;
+    for (const r of rows) {
+      r.addEventListener('pointerenter', () => {
+        hovering = true;
+        spiral.hoverById(Number(r.dataset.id));
+      });
+      r.addEventListener('pointerleave', () => {
+        hovering = false;
+        spiral.hover(-1);
+      });
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (hovering || !wide.matches) return;
+        for (const en of entries) {
+          if (en.isIntersecting) spiral.hoverById(Number((en.target as HTMLElement).dataset.id));
+        }
+      },
+      { rootMargin: '-45% 0px -50% 0px' },
+    );
+    rows.forEach((r) => io.observe(r));
+    const list = document.querySelector('[data-thread-list]')!;
+    new IntersectionObserver(([en]) => {
+      if (!en.isIntersecting && !hovering) spiral.hover(-1);
+    }).observe(list);
+  }
+</script>
+
+<style>
+  .thread {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 0.78fr);
+    gap: clamp(40px, 6vw, 96px);
+    align-items: start;
+  }
+  .t-head {
+    padding: clamp(48px, 9vh, 96px) 0 36px;
+  }
+  .t-head h1 {
+    font: 500 clamp(46px, 5.6vw, 76px) / 1.05 var(--serif);
+    margin-top: 16px;
+  }
+  .t-dek {
+    margin-top: 16px;
+    font: 400 clamp(19px, 1.8vw, 23px) / 1.5 var(--serif);
+    color: var(--ink-2);
+  }
+  .t-meta {
+    margin-top: 18px;
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+  .t-prose {
+    max-width: 38em;
+    padding-top: 28px;
+    border-top: 1px solid var(--ink);
+  }
+  .t-chart {
+    margin-top: 64px;
+  }
+  .t-events {
+    margin-top: 72px;
+  }
+  .t-events-h {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    font: 500 22px/1.4 var(--serif);
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--ink);
+  }
+  .t-events-h a {
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+  .t-pager {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin-top: 80px;
+    border-top: 1px solid var(--ink);
+  }
+  .t-pager a {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 22px 0;
+  }
+  .t-pager-next {
+    text-align: right;
+    border-left: 1px solid var(--rule);
+  }
+  .t-pager .mono {
+    font-size: 11.5px;
+    color: var(--ink-3);
+  }
+  .t-pager-title {
+    font: 500 21px/1.4 var(--serif);
+    transition: color 0.2s;
+  }
+  .t-pager a:hover .t-pager-title {
+    color: var(--accent-ink);
+  }
+  .t-side {
+    position: sticky;
+    top: var(--nav-h);
+    height: calc(100vh - var(--nav-h));
+    height: calc(100svh - var(--nav-h));
+    display: grid;
+    place-items: center;
+  }
+  .t-side-inner {
+    width: min(100%, calc(100svh - var(--nav-h) - 96px));
+  }
+  .t-side-hint {
+    margin-top: 14px;
+    text-align: center;
+    font-size: 11px;
+    color: var(--ink-3);
+  }
+  @media (max-width: 1099px) {
+    .thread {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .t-side {
+      display: none;
+    }
+    .t-viz--mobile {
+      max-width: 520px;
+      margin: 0 auto 36px;
+    }
+    .t-viz--mobile :global(.t-side-inner) {
+      width: 100%;
+    }
+  }
+</style>

@@ -1,0 +1,51 @@
+---
+import { SITE } from '../config';
+import { BUILD_DAY } from '../lib/data';
+
+interface Props {
+  current: string;
+}
+const { current } = Astro.props;
+const links = [
+  { key: 'chronicle', href: '/chronicle/', label: '大事记' },
+  { key: 'threads', href: '/threads/', label: '线索' },
+  { key: 'predictions', href: '/predictions/', label: '预测' },
+  { key: 'about', href: '/about/', label: '关于' },
+];
+---
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label={`${SITE.name} ${SITE.nameEn} 首页`}>
+      <svg viewBox="-12 -12 24 24" aria-hidden="true">
+        <path
+          d="M0 -3.2A3.2 3.2 0 0 1 3.4 0A3.6 3.6 0 0 1 0 3.9A4.3 4.3 0 0 1 -4.6 0A5 5 0 0 1 0 -5.3A5.6 5.6 0 0 1 6 0A6.3 6.3 0 0 1 0 6.6A7 7 0 0 1 -7.4 0A7.7 7.7 0 0 1 0 -8A8.4 8.4 0 0 1 8.8 0A9 9 0 0 1 0 9.4A9.6 9.6 0 0 1 -9.9 0"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.2"
+          stroke-linecap="round"></path>
+        <circle cx="-9.9" cy="0" r="1.9" fill="var(--accent)"></circle>
+      </svg>
+      <span>{SITE.name}</span>
+      <span class="brand-en" lang="en">{SITE.nameEn}</span>
+    </a>
+    <nav class="nav-links" aria-label="主导航">
+      {
+        links.map((l) => (
+          <a href={l.href} aria-current={current === l.key ? 'page' : undefined}>
+            {l.label}
+          </a>
+        ))
+      }
+    </nav>
+    <span class="nav-day" title="自 ChatGPT 发布（2022-11-30）以来的天数">
+      第 <b data-today-count>{BUILD_DAY}</b> 天
+    </span>
+    <button class="theme-toggle" type="button" data-theme-toggle aria-label="切换深浅色">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+        <circle cx="12" cy="12" r="8.5"></circle>
+        <path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"></path>
+      </svg>
+    </button>
+  </div>
+</header>

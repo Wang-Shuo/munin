@@ -1,0 +1,25 @@
+---
+import { SITE } from '../config';
+import { events, LAST_EVENT, threads, predictions } from '../lib/data';
+import { dotDate } from '../lib/dates';
+---
+
+<footer class="footer">
+  <div class="wrap">
+    <div>
+      <span class="serif" style="color: var(--ink); font-size: 15px">{SITE.name}</span>
+      <span class="footer-en" lang="en">{SITE.nameEn}</span>
+      <span class="mono" style="margin-left: 14px; font-size: 12px">
+        {events.length} 件大事 · {threads.length} 条线索 · {predictions.length} 条预测 · 最近收录 {dotDate(LAST_EVENT.date)}
+      </span>
+    </div>
+    <nav class="footer-links" aria-label="页脚">
+      <a href="/chronicle/">大事记</a>
+      <a href="/threads/">线索</a>
+      <a href="/predictions/">预测记分板</a>
+      <a href="/about/">关于与方法</a>
+      <a href="/data/events.json">数据下载</a>
+      <a href="/rss.xml">RSS</a>
+    </nav>
+  </div>
+</footer>

@@ -1,0 +1,122 @@
+---
+// 估值：OpenAI 与 Anthropic 两条线；OpenAI 最后一段是洽谈中的投前估值，用虚线与空心点。
+import ChartFrame from './ChartFrame.astro';
+import { metrics } from '../lib/data';
+import { dayOf, dotDate } from '../lib/dates';
+import { linePath, linear, r1, SIZES, yiFromBillions } from '../lib/chart';
+
+const all = metrics.valuations.points.map((p) => ({ ...p, day: dayOf(p.date) }));
+const usdPts = all.filter((p) => p.currency !== 'HKD');
+const oa = usdPts.filter((p) => p.company === 'OpenAI');
+const an = usdPts.filter((p) => p.company === 'Anthropic');
+const others = usdPts.filter((p) => !['OpenAI', 'Anthropic'].includes(p.company));
+const d0 = dayOf('2024-07-01');
+const d1 = Math.max(...usdPts.map((p) => p.day)) + 20;
+const anFirst = an[0];
+const anLast = an[an.length - 1];
+const anMonths = Math.ceil((anLast.day - anFirst.day) / 30.44);
+
+const views = SIZES.map((s) => {
+  const x = linear(d0, d1, s.m.l, s.w - s.m.r);
+  const y = linear(0, 1350, s.h - s.m.b, s.m.t);
+  const xy = (p: { day: number; value: number }) => [r1(x(p.day)), r1(y(p.value))] as [number, number];
+  const oaDone = oa.filter((p) => !p.pending);
+  const oaPend = oa.filter((p) => p.pending);
+  const wide = s.name === 'wide';
+  return {
+    s,
+    wide,
+    oaLine: linePath(oaDone.map(xy)),
+    oaPendLine: oaPend.length ? linePath([xy(oaDone[oaDone.length - 1]), ...oaPend.map(xy)]) : '',
+    anLine: linePath(an.map(xy)),
+    oaDots: oa.map((p) => ({ p, c: xy(p) })),
+    anDots: an.map((p) => ({ p, c: xy(p) })),
+    otherDots: others.map((p) => ({ p, c: xy(p) })),
+    ticks: [0, 400, 800, 1200].map((v) => ({ y: r1(y(v)), label: v ? yiFromBillions(v) : '0' })),
+    years: [2025, 2026].map((yy) => ({ yy, x: r1(x(dayOf(`${yy}-01-01`))) })),
+    hover: usdPts.map((p) => ({
+      x: xy(p)[0],
+      y: xy(p)[1],
+      v: `$${yiFromBillions(p.value)}`,
+      l: `${p.company}${p.pending ? '（洽谈中，投前）' : p.reported ? '（据报道）' : p.secondary ? '（老股转让）' : ''}`,
+      s: dotDate(p.date),
+    })),
+  };
+});
+---
+
+<ChartFrame
+  title="估值里程碑"
+  unit="美元 · 投后"
+  note={`${metrics.valuations.note}图中不含以港元计的智谱（开盘市值 528.3 亿港元），见数据表。`}
+  legend={[
+    { label: 'OpenAI', kind: 'line' },
+    { label: 'Anthropic', kind: 'line-muted' },
+    { label: 'Cursor、Perplexity', kind: 'hollow' },
+  ]}
+  table={{
+    head: ['日期', '公司', '估值', '说明', '来源'],
+    rows: all.map((p) => [
+      dotDate(p.date),
+      p.company,
+      p.currency === 'HKD' ? `${yiFromBillions(p.value)}港元` : `$${yiFromBillions(p.value)}`,
+      p.pending ? '洽谈中，投前' : p.reported ? '据报道' : p.secondary ? '员工老股转让' : p.currency === 'HKD' ? 'IPO 开盘市值' : '投后',
+      p.source,
+    ]),
+  }}
+>
+  {
+    views.map((v) => (
+      <svg class={`chart-svg chart-svg--${v.s.name}`} viewBox={`0 0 ${v.s.w} ${v.s.h}`} data-points={JSON.stringify(v.hover)} role="img" aria-label="OpenAI 与 Anthropic 估值随时间变化">
+        {v.ticks.map((t) => (
+          <g>
+            <line class="c-grid" x1={v.s.m.l} x2={v.s.w - v.s.m.r} y1={t.y} y2={t.y} />
+            <text class="c-tick" x={v.s.m.l - 10} y={t.y} text-anchor="end">
+              {t.label}
+            </text>
+          </g>
+        ))}
+        {v.years.map((yy) => (
+          <text class="c-tick" x={yy.x} y={v.s.h - v.s.m.b + 22} text-anchor="middle">
+            {yy.yy}
+          </text>
+        ))}
+        <line class="c-axis" x1={v.s.m.l} x2={v.s.w - v.s.m.r} y1={v.s.h - v.s.m.b} y2={v.s.h - v.s.m.b} />
+        <path class="c-line c-line--muted" d={v.anLine} />
+        <path class="c-line" d={v.oaLine} />
+        {v.oaPendLine && <path class="c-line c-line--pending" d={v.oaPendLine} />}
+        {v.otherDots.map((d) => (
+          <circle class="c-dot c-dot--hollow" cx={d.c[0]} cy={d.c[1]} r="3.5" />
+        ))}
+        {v.anDots.map((d) => (
+          <rect class:list={['c-dot', d.p.reported ? 'c-dot--hollow' : 'c-dot--muted']} x={d.c[0] - 4.5} y={d.c[1] - 4.5} width="9" height="9" rx="1" />
+        ))}
+        {v.oaDots.map((d) => (
+          <circle class:list={['c-dot', { 'c-dot--hollow': d.p.pending }]} cx={d.c[0]} cy={d.c[1]} r="4.5" />
+        ))}
+        {v.anDots.length > 1 && (
+          <text class="c-label c-label--strong" x={v.anDots[v.anDots.length - 1].c[0] + (v.wide ? 12 : -12)} y={v.anDots[v.anDots.length - 1].c[1] + (v.wide ? 20 : 0)} text-anchor={v.wide ? 'start' : 'end'}>
+            {v.wide ? 'Anthropic ' : ''}${yiFromBillions(anLast.value)}
+          </text>
+        )}
+        {v.oaDots.map((d, i) =>
+          i === v.oaDots.length - 1 ? (
+            <text class="c-label" x={d.c[0] - 12} y={d.c[1] - 2} text-anchor="end">
+              {v.wide ? 'OpenAI ' : ''}${yiFromBillions(d.p.value)}
+              {d.p.pending ? '（洽谈中）' : ''}
+            </text>
+          ) : v.wide ? (
+            <text class="c-label" x={d.c[0]} y={d.c[1] - 16} text-anchor="middle">
+              ${yiFromBillions(d.p.value)}
+            </text>
+          ) : null,
+        )}
+        {v.wide && (
+          <text class="c-anno-text" x={v.anDots[1].c[0] + 14} y={v.anDots[1].c[1] + 4}>
+            Anthropic：不到 {anMonths} 个月，涨到约 {Math.round(anLast.value / anFirst.value)} 倍
+          </text>
+        )}
+      </svg>
+    ))
+  }
+</ChartFrame>

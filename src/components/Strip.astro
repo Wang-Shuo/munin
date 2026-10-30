@@ -1,0 +1,46 @@
+---
+// 一条线索在四年里的分布：每件事一道刻度，里程碑更高。
+import { BUILD_DAY } from '../lib/data';
+
+interface Props {
+  days: { day: number; core?: boolean }[];
+  /** 可选：同一条刻度尺上标出每一圈年轮的起点 */
+  marks?: number[];
+  class?: string;
+}
+const { days, marks = [], class: cls } = Astro.props;
+const W = 1000;
+const x = (d: number) => Math.round((d / BUILD_DAY) * W * 10) / 10;
+---
+
+<svg class:list={['strip', cls]} viewBox={`0 0 ${W} 16`} preserveAspectRatio="none" aria-hidden="true">
+  <line class="strip-base" x1="0" y1="15.5" x2={W} y2="15.5"></line>
+  {marks.map((m) => <line class="strip-mark" x1={x(m)} y1="9" x2={x(m)} y2="16" />)}
+  {days.map((d) => <line class:list={['strip-tick', { core: d.core }]} x1={x(d.day)} y1={d.core ? 1 : 7} x2={x(d.day)} y2="15" />)}
+</svg>
+
+<style is:global>
+  .strip {
+    width: 100%;
+    height: 16px;
+    overflow: visible;
+  }
+  .strip-base {
+    stroke: var(--rule);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+  .strip-mark {
+    stroke: var(--ink-5);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+  .strip-tick {
+    stroke: var(--ink-3);
+    stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
+  }
+  .strip-tick.core {
+    stroke: var(--accent);
+  }
+</style>
