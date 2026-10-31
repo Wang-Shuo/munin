@@ -8,7 +8,6 @@ import CapabilityChart from '../components/CapabilityChart.astro';
 import { SITE } from '../config';
 import { BUILD_DAY, capabilities, eraEvents, eras, events, metrics, predictions, threads } from '../lib/data';
 import { anniversaryOffset, dayOf, dotDate, isoOfDay } from '../lib/dates';
-import { PHOTOS, photoOfEra } from '../lib/photos';
 
 const core = events.filter((e) => e.core);
 const eraStarts = eras.slice(1).map((e) => e.startDay);
@@ -22,7 +21,6 @@ const rings = eras.map((e) => {
     core: evs.filter((x) => x.core),
     days: Math.min(e.endDay, BUILD_DAY) - e.startDay + 1,
     range: `${dotDate(e.start)} — ${e.current ? '今天' : dotDate(e.end)}`,
-    photo: photoOfEra(e.no),
   };
 });
 
@@ -62,7 +60,6 @@ const anth = metrics.valuations.points.filter((p) => p.company === 'Anthropic');
 
 // 下一卷：当前这一圈结束后的第二天
 const nextVolume = dotDate(isoOfDay(eras[eras.length - 1].endDay + 1));
-const volumePhotos = rings.filter((r) => r.photo);
 
 const verdictOrder = ['说中', '部分说中', '说错', '尚无定论'] as const;
 const verdictCount = verdictOrder.map((v) => ({ v, n: predictions.filter((p) => p.verdict === v).length }));
@@ -73,7 +70,7 @@ const featured = [
 ];
 ---
 
-<Base current="home" credits={PHOTOS}>
+<Base current="home">
   <section class="mast" aria-labelledby="mast-h">
     <div class="mast-inner wrap">
       <div class="mast-text">
@@ -109,7 +106,7 @@ const featured = [
       <div class="mast-visual">
         <Spiral variant="hero" lines="all" intro />
         <p class="visual-hint">
-          每圈一年，从 11 月 30 日开始；黄色是里程碑，虚线指向今天。
+          每圈一年，从 11 月 30 日开始；金色是里程碑，虚线指向今天。
           <span class="hint-hover">悬停珠子看是哪件事，点击展开。</span><span class="hint-touch">点按珠子展开详情。</span>
         </p>
       </div>
@@ -129,29 +126,6 @@ const featured = [
     </dl>
   </section>
 
-  <section class="band" aria-labelledby="band-h">
-    <h2 class="band-h wrap reveal" id="band-h">四年，四个现场</h2>
-    <div class="band-row" data-band>
-      {
-        volumePhotos.map((s, i) => (
-          <a class="band-panel" href={`/chronicle/#year-${s.key}`} style={`--grow:${[5, 2, 3, 2][i % 4]}`} data-caption={s.photo!.caption}>
-            {s.photo!.video ? (
-              <video src={s.photo!.video} poster={s.photo!.src} muted loop playsinline autoplay preload="none" aria-label={s.photo!.caption} data-motion-video />
-            ) : (
-              <img src={s.photo!.src} width={s.photo!.width} height={s.photo!.height} alt={s.photo!.caption} decoding="async" />
-            )}
-            <span class="band-title">
-              {s.name}
-              <br />
-              {s.title}
-            </span>
-          </a>
-        ))
-      }
-    </div>
-    <p class="band-caption wrap" data-band-caption aria-live="polite">{volumePhotos[0]?.photo!.caption}</p>
-  </section>
-
   <section class="vols" aria-labelledby="vols-h">
     <div class="wrap vols-head">
       <h2 id="vols-h" class="reveal">{rings.length} 卷年鉴</h2>
@@ -165,7 +139,7 @@ const featured = [
             rings.map((s, i) => (
               <li class={`vol vol--${i % 4}`} data-vol={i}>
                 <button class="vol-spine" type="button" tabindex="-1" aria-label={`翻到${s.name}：${s.title}`}>
-                  <span>{s.title}</span>
+                  <span>{s.title.replace(/[，、：。]/g, ' ')}</span>
                 </button>
                 <a class="vol-card" href={`/chronicle/#year-${s.key}`}>
                   <h3 class="vol-title">{s.title}</h3>
@@ -405,15 +379,6 @@ const featured = [
   const left = document.querySelector<HTMLElement>('[data-days-left]');
   if (left) left.textContent = String(Math.max(0, Number(left.dataset.daysLeft) - todayDay()));
 
-  // ---- 四联画：悬停或聚焦的那一格变宽，图注跟着换 ----
-  const band = document.querySelector<HTMLElement>('[data-band]');
-  const caption = document.querySelector<HTMLElement>('[data-band-caption]');
-  band?.querySelectorAll<HTMLElement>('.band-panel').forEach((panel) => {
-    const show = () => caption && (caption.textContent = panel.dataset.caption ?? '');
-    panel.addEventListener('pointerenter', show);
-    panel.addEventListener('focus', show);
-  });
-
   // ---- 四卷年鉴：滚动时下一卷滑入，前面的收成书脊 ----
   const vols = document.querySelector<HTMLElement>('[data-vols]');
   const deck = vols?.querySelector<HTMLElement>('[data-vols-deck]');
@@ -475,30 +440,30 @@ const featured = [
 </script>
 
 <style>
-  /* ---- 刊头：整屏邮政红，年轮压在上面像一枚印 ---- */
+  /* ---- 刊头：整屏墨绿，年轮像烫在布面封面上 ---- */
   .mast {
-    --paper: var(--red);
-    --paper-2: #c51522;
-    --paper-3: #b0121e;
+    --paper: var(--green);
+    --paper-2: #193e2c;
+    --paper-3: #143424;
     --ink: var(--on-field);
-    --ink-2: rgba(251, 246, 236, 0.86);
-    --ink-3: rgba(251, 246, 236, 0.78);
-    --ink-4: rgba(251, 246, 236, 0.55);
-    --ink-5: rgba(251, 246, 236, 0.35);
-    --accent: var(--mustard);
-    --accent-ink: var(--mustard);
+    --ink-2: rgba(241, 240, 237, 0.86);
+    --ink-3: rgba(241, 240, 237, 0.78);
+    --ink-4: rgba(241, 240, 237, 0.55);
+    --ink-5: rgba(241, 240, 237, 0.35);
+    --accent: var(--gold);
+    --accent-ink: var(--gold);
     background: var(--paper);
     color: var(--ink);
   }
   .mast :global(.sp-card) {
-    --paper: #e2dccf;
-    --paper-2: #d7d0c1;
-    --ink: #2a1110;
-    --ink-2: #4e3631;
-    --ink-3: #66504a;
-    --ink-5: #b3a49c;
-    --accent: #c8141f;
-    --accent-ink: #a3121b;
+    --paper: #e5e1d8;
+    --paper-2: #dad5ca;
+    --ink: #2a1d17;
+    --ink-2: #4c3b32;
+    --ink-3: #66574d;
+    --ink-5: #b5aaa0;
+    --accent: #2f6b47;
+    --accent-ink: #245539;
     color: var(--ink);
   }
   .mast-inner {
@@ -537,7 +502,7 @@ const featured = [
     text-underline-offset: 0.3em;
   }
   .mast-link:hover {
-    color: var(--mustard);
+    color: var(--gold);
   }
   .mast-cards {
     display: grid;
@@ -550,8 +515,8 @@ const featured = [
     flex-direction: column;
     gap: 8px;
     padding: 20px 22px 22px;
-    background: #e2dccf;
-    color: #2a1110;
+    background: #e5e1d8;
+    color: #2a1d17;
     transition: transform 0.3s var(--ease);
   }
   a.mast-card:hover {
@@ -562,7 +527,7 @@ const featured = [
   }
   .mast-card-label {
     font-size: var(--fs-small);
-    color: #66504a;
+    color: #66574d;
   }
   .mast-card-title,
   .mast-card :global(.now-item) {
@@ -576,10 +541,10 @@ const featured = [
   .mast-card :global(.now-item .num) {
     flex: none;
     font-size: var(--fs-small);
-    color: #66504a;
+    color: #66574d;
   }
   .mast-card :global(.now-item:hover) {
-    color: #a3121b;
+    color: #245539;
   }
   .mast-visual {
     justify-self: end;
@@ -636,54 +601,9 @@ const featured = [
     color: var(--ink-3);
   }
 
-  /* ---- 四联画：贴边并排，宽窄不等 ---- */
-  .band-h {
-    padding-left: calc(var(--gutter) + 16.6%);
-    margin-bottom: 64px;
-    font: 500 var(--fs-h3) / 1.1 var(--serif);
-    letter-spacing: -0.02em;
-  }
-  .band-row {
-    display: flex;
-    height: 68svh;
-    min-height: 420px;
-  }
-  .band-panel {
-    position: relative;
-    flex: var(--grow) 1 0;
-    min-width: 0;
-    overflow: hidden;
-    transition: flex-grow 0.5s var(--ease);
-  }
-  .band-panel:hover,
-  .band-panel:focus-visible {
-    flex-grow: 6;
-  }
-  .band-panel img,
-  .band-panel video {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-  .band-title {
-    position: absolute;
-    left: 0;
-    top: 0;
-    padding: 24px 40px 56px 24px;
-    max-width: 100%;
-    font: 500 var(--fs-lead) / 1.3 var(--serif);
-    color: #fff;
-    background: radial-gradient(120% 100% at 0 0, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0) 70%); /* taste-skill-ignore: 照片角上托字的中性压暗 */
-  }
-  .band-caption {
-    margin-top: 16px;
-    font-size: var(--fs-ui);
-    color: var(--ink-2);
-  }
-
   /* ---- 四卷年鉴 ---- */
   .vols {
-    margin-top: clamp(120px, 12vw, 200px);
+    margin-top: clamp(40px, 4vw, 80px);
   }
   .vols-head {
     display: flex;
@@ -719,20 +639,20 @@ const featured = [
     color: var(--field-ink);
   }
   .vol--0 {
-    --field: var(--red);
-    --field-ink: #fff;
+    --field: var(--green);
+    --field-ink: var(--on-field);
   }
   .vol--1 {
-    --field: var(--maroon);
-    --field-ink: #fff;
+    --field: var(--oxblood);
+    --field-ink: var(--on-field);
   }
   .vol--2 {
-    --field: var(--mustard);
-    --field-ink: #2a1110;
+    --field: var(--ochre);
+    --field-ink: #2a1d17;
   }
   .vol--3 {
-    --field: var(--slate);
-    --field-ink: #fff;
+    --field: var(--navy);
+    --field-ink: var(--on-field);
   }
   .vol-title {
     font: 500 var(--fs-h3) / 1.1 var(--serif);
@@ -1135,27 +1055,6 @@ const featured = [
     }
   }
   @media (max-width: 720px) {
-    /* 手机：两行，64/36 与 36/64，仍然宽窄不等 */
-    .band-row {
-      display: grid;
-      grid-template-columns: repeat(100, minmax(0, 1fr));
-      grid-auto-rows: 1fr;
-      height: 84svh;
-    }
-    .band-panel:nth-child(4n + 1),
-    .band-panel:nth-child(4n + 4) {
-      grid-column: span 64;
-    }
-    .band-panel:nth-child(4n + 2),
-    .band-panel:nth-child(4n + 3) {
-      grid-column: span 36;
-    }
-    .band-title {
-      font-size: var(--fs-body);
-    }
-    .band-h {
-      padding-left: var(--gutter);
-    }
     .vols-head {
       flex-wrap: wrap;
       row-gap: 6px;

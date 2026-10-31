@@ -42,7 +42,7 @@ npm run sync:md    # 把 YAML 数据同步回《AI四年-大事记.md》的几�
   title: ChatGPT 四周年
   summary: 一句话说明发生了什么，只写来源里有的事实。
   category: 产品              # 模型 / 产品 / 公司与融资 / 政策与安全 / 硬件与算力 / 论文与技术 / 人物
-  core: true                  # 可选：里程碑（年轮上朱红色）
+  core: true                  # 可选：里程碑（年轮上大一号的绿色珠子）
   threads: [users, agents]    # 可选：归入哪些线索（见 threads.yaml 的 slug）
   note: 可选的编者按：补充“为什么重要”，不要复述 summary。
   dateNote: 可选：日期考据，如“官方文章发布于 11-29”，以小字显示。
