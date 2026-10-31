@@ -1,4 +1,5 @@
 ---
+import '@fontsource/noto-serif-sc/400.css';
 import '@fontsource/noto-serif-sc/500.css';
 import '../styles/global.css';
 import Nav from '../components/Nav.astro';
@@ -28,9 +29,10 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/erode-500.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="alternate" type="application/rss+xml" title={brand} href="/rss.xml" />
-    <meta name="theme-color" content="#f4f2ed" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0f0f0e" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#e2dccf" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1b1110" media="(prefers-color-scheme: dark)" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={brand} />
     <meta property="og:title" content={fullTitle} />

@@ -187,7 +187,7 @@ const host = (u: string) => {
     width: 100%;
     height: auto;
     overflow: visible;
-    font-family: var(--sans);
+    font-family: var(--text);
     touch-action: pan-y;
   }
   .chart-svg--narrow {
@@ -287,7 +287,7 @@ const host = (u: string) => {
   .c-anno-text {
     fill: var(--accent-ink);
     font-size: 13px;
-    font-family: var(--sans);
+    font-family: var(--text);
     font-weight: 500;
     paint-order: stroke;
     stroke: var(--paper);
@@ -345,6 +345,10 @@ const host = (u: string) => {
   .chart-table-scroll {
     overflow-x: auto;
   }
+  /* 新版 Chrome 里收起的 details 仍保留内容的位置，明确隐藏 */
+  .chart-table:not([open]) .chart-table-scroll {
+    display: none;
+  }
   .chart-table table {
     width: 100%;
     border-collapse: collapse;
@@ -359,7 +363,7 @@ const host = (u: string) => {
     white-space: nowrap;
   }
   .chart-table th {
-    font: 500 13px var(--sans);
+    font: 500 13px var(--text);
     color: var(--ink-3);
   }
   .chart-note {

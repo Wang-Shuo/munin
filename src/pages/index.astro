@@ -60,6 +60,10 @@ const priceLine = metrics.prices.points
   .map((p) => ({ x: dayOf(p.date), y: p.input }));
 const anth = metrics.valuations.points.filter((p) => p.company === 'Anthropic');
 
+// 下一卷：当前这一圈结束后的第二天
+const nextVolume = dotDate(isoOfDay(eras[eras.length - 1].endDay + 1));
+const volumePhotos = rings.filter((r) => r.photo);
+
 const verdictOrder = ['说中', '部分说中', '说错', '尚无定论'] as const;
 const verdictCount = verdictOrder.map((v) => ({ v, n: predictions.filter((p) => p.verdict === v).length }));
 const featured = [
@@ -70,50 +74,28 @@ const featured = [
 ---
 
 <Base current="home" credits={PHOTOS}>
-  <div class="home wrap">
-    <div class="home-visual">
-      <div class="home-visual-inner">
-        <Spiral variant="hero" lines="all" intro />
-        <p class="visual-hint">
-          每圈一年，从 11 月 30 日开始；朱红是里程碑，虚线指向今天。
-          <span class="hint-hover">悬停珠子看是哪件事，点击展开。</span><span class="hint-touch">点按珠子展开详情。</span>
-        </p>
-      </div>
-    </div>
-
-    <div class="home-text">
-      <header class="hero">
-        <h1 class="hero-title">{SITE.name}</h1>
-        <p class="hero-tag">{SITE.tagline}</p>
-        <p class="hero-lede">
-          从 2022 年 11 月 30 日 ChatGPT 发布那天起，逐日记下 AI 的大事。每条附原始来源，持续更新。
-        </p>
-        <div class="hero-actions">
-          <button class="btn btn--ink" type="button" data-play>
+  <section class="mast" aria-labelledby="mast-h">
+    <div class="mast-inner wrap">
+      <div class="mast-text">
+        <h1 class="mast-title" id="mast-h"><span>{SITE.name}</span> <span>ChatGPT 之后的编年史</span></h1>
+        <p class="mast-lede">从 2022 年 11 月 30 日起逐日记下 AI 的大事，每条附原始来源，持续更新。</p>
+        <div class="mast-actions">
+          <button class="btn btn--solid" type="button" data-play>
             <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5l9 5.5-9 5.5z" fill="currentColor"></path></svg>
             一分钟回放
           </button>
-          <a class="btn" href="/chronicle/">浏览大事记</a>
+          <a class="mast-link" href="/chronicle/">浏览大事记 →</a>
         </div>
-        <dl class="hero-stats">
-          <div><dt>件大事</dt><dd>{events.length}</dd></div>
-          <div><dt>个里程碑</dt><dd>{core.length}</dd></div>
-          <div><dt>条线索</dt><dd>{threads.length}</dd></div>
-          <div><dt>条预测</dt><dd>{predictions.length}</dd></div>
-        </dl>
-        <div class="hero-now">
-          <div class="now-col">
-            <p class="now-label">最近收录</p>
-            <a class="now-item" href={`/chronicle/#e${latest.id}`}>
-              <span class="num">{dotDate(latest.date).slice(5)}</span>
-              <span>{latest.title}</span>
-            </a>
-          </div>
-          <div class="now-col" data-on-this-day hidden={onThisDay.length === 0}>
-            <p class="now-label" data-otd-label>{onThisDayLabel}</p>
+        <div class="mast-cards">
+          <a class="mast-card" href={`/chronicle/#e${latest.id}`}>
+            <span class="mast-card-label">最近收录，<span class="num">{dotDate(latest.date).slice(5)}</span></span>
+            <span class="mast-card-title">{latest.title}</span>
+          </a>
+          <div class="mast-card" data-on-this-day hidden={onThisDay.length === 0}>
+            <span class="mast-card-label" data-otd-label>{onThisDayLabel}</span>
             <div data-otd-list>
               {
-                onThisDay.map((e) => (
+                onThisDay.slice(0, 2).map((e) => (
                   <a class="now-item" href={`/chronicle/#e${e.id}`}>
                     <span class="num">{e.year}</span>
                     <span>{e.title}</span>
@@ -123,76 +105,129 @@ const featured = [
             </div>
           </div>
         </div>
-      </header>
+      </div>
+      <div class="mast-visual">
+        <Spiral variant="hero" lines="all" intro />
+        <p class="visual-hint">
+          每圈一年，从 11 月 30 日开始；黄色是里程碑，虚线指向今天。
+          <span class="hint-hover">悬停珠子看是哪件事，点击展开。</span><span class="hint-touch">点按珠子展开详情。</span>
+        </p>
+      </div>
+    </div>
+  </section>
 
-      <section class="leaps" aria-labelledby="leaps-h">
-        <div class="block-head">
-          <h2 id="leaps-h">四圈年轮</h2>
-          <p class="note">每一圈是一年，从 11 月 30 日开始</p>
-        </div>
-        {
-          rings.map((s) => (
-            <article class="leap" data-era={s.key}>
-              {s.photo && (
-                <figure class="leap-photo">
-                  <div class="reveal-pic">
-                  {s.photo.video ? (
-                    <video src={s.photo.video} poster={s.photo.src} width={s.photo.width} height={s.photo.height} muted loop playsinline autoplay preload="none" aria-label={s.photo.caption} data-motion-video />
-                  ) : (
-                    <img src={s.photo.src} width={s.photo.width} height={s.photo.height} alt={s.photo.caption} decoding="async" />
-                  )}
-                  </div>
-                  <figcaption>{s.photo.caption}</figcaption>
-                </figure>
-              )}
-              <h3 class="leap-verb reveal">{s.title}</h3>
-              <p class="leap-range num reveal">
-                {s.name}，{s.range}，{s.current ? '已过 ' : ''}
-                {s.days} 天
-              </p>
-              <p class="leap-desc reveal">{s.desc}</p>
-              <ul class="leap-core reveal">
-                {s.core.map((e) => (
-                  <li>
-                    <a href={`/chronicle/#e${e.id}`}>
-                      <span class="num">{dotDate(e.date).slice(2)}</span>
-                      {e.title}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-              <a class="leap-more reveal" href={`/chronicle/#year-${s.key}`}>
-                这一年的 {s.events.length} 件事 →
-              </a>
-            </article>
-          ))
-        }
-      </section>
+  <section class="facts wrap" aria-labelledby="facts-h">
+    <div class="facts-top">
+      <h2 id="facts-h" class="reveal">四年，{events.length} 件事</h2>
+      <p class="facts-note reveal">每一件都按日期排进年轮，附原始来源；日期或数字尚待确认的，标为“待核实”。</p>
+    </div>
+    <dl class="facts-row">
+      <div class="reveal"><dt>ChatGPT 发布，第 0 天</dt><dd class="num">2022.11.30</dd></div>
+      <div class="reveal"><dt>今天，第五卷还有 <span data-days-left={eras[eras.length - 1].endDay + 1}>{eras[eras.length - 1].endDay + 1 - BUILD_DAY}</span> 天开始</dt><dd class="num">第 <span data-today-count>{BUILD_DAY}</span> 天</dd></div>
+      <div class="reveal"><dt>个里程碑，年轮上大一号的珠子</dt><dd class="num">{core.length}</dd></div>
+      <div class="reveal"><dt>条当年的预测，逐条判定</dt><dd class="num">{predictions.length}</dd></div>
+    </dl>
+  </section>
 
-      <section class="home-threads" aria-labelledby="threads-h">
-        <div class="block-head">
-          <h2 id="threads-h">线索</h2>
-          <p class="note">穿过时间的十条线</p>
-        </div>
-        <ul>
+  <section class="band" aria-labelledby="band-h">
+    <h2 class="band-h wrap reveal" id="band-h">四年，四个现场</h2>
+    <div class="band-row" data-band>
+      {
+        volumePhotos.map((s, i) => (
+          <a class="band-panel" href={`/chronicle/#year-${s.key}`} style={`--grow:${[5, 2, 3, 2][i % 4]}`} data-caption={s.photo!.caption}>
+            {s.photo!.video ? (
+              <video src={s.photo!.video} poster={s.photo!.src} muted loop playsinline autoplay preload="none" aria-label={s.photo!.caption} data-motion-video />
+            ) : (
+              <img src={s.photo!.src} width={s.photo!.width} height={s.photo!.height} alt={s.photo!.caption} decoding="async" />
+            )}
+            <span class="band-title">
+              {s.name}
+              <br />
+              {s.title}
+            </span>
+          </a>
+        ))
+      }
+    </div>
+    <p class="band-caption wrap" data-band-caption aria-live="polite">{volumePhotos[0]?.photo!.caption}</p>
+  </section>
+
+  <section class="vols" aria-labelledby="vols-h">
+    <div class="wrap vols-head">
+      <h2 id="vols-h" class="reveal">{rings.length} 卷年鉴</h2>
+      <p class="note reveal">年轮的一圈就是一卷，每年 11 月 30 日开新的一卷</p>
+    </div>
+    <div class="vols-pin" data-vols>
+    <div class="vols-stage">
+      <div class="wrap vols-inner">
+        <ol class="vols-deck" data-vols-deck style={`--n:${rings.length}`}>
           {
-            threads.map((t) => (
-              <li class="reveal">
-                <a class="trow" href={`/threads/${t.slug}/`} data-thread={t.slug}>
-                  <span class="trow-head">
-                    <span class="trow-title">{t.title}</span>
-                    <span class="trow-n num">{t.events.length} 件</span>
+            rings.map((s, i) => (
+              <li class={`vol vol--${i % 4}`} data-vol={i}>
+                <button class="vol-spine" type="button" tabindex="-1" aria-label={`翻到${s.name}：${s.title}`}>
+                  <span>{s.title}</span>
+                </button>
+                <a class="vol-card" href={`/chronicle/#year-${s.key}`}>
+                  <h3 class="vol-title">{s.title}</h3>
+                  <p class="vol-desc">{s.desc}</p>
+                  <ul class="vol-core">
+                    {s.core.slice(0, 6).map((e) => (
+                      <li>
+                        <span class="num">{dotDate(e.date).slice(2)}</span>
+                        {e.title}
+                      </li>
+                    ))}
+                  </ul>
+                  <span class="vol-foot">
+                    <span class="num">
+                      {s.name}，{s.range}
+                    </span>
+                    <span>这一年的 {s.events.length} 件事 →</span>
                   </span>
-                  <span class="trow-dek">{t.dek}</span>
-                  <Strip days={t.events} marks={eraStarts} class="trow-strip" />
                 </a>
               </li>
             ))
           }
-        </ul>
-      </section>
+        </ol>
+        <p class="vols-after">
+          共 {rings.length} 卷，{events.length} 件事；第 {rings.length + 1} 卷从 <span class="num">{nextVolume}</span> 开始。
+          <a class="link" href="/chronicle/">完整大事记 →</a>
+        </p>
+      </div>
     </div>
-  </div>
+    </div>
+  </section>
+
+  <section class="threads wrap axis" aria-labelledby="threads-h">
+    <div class="axis-side">
+      <div class="axis-sticky">
+        <Spiral variant="page" lines="all" kicker="十条线索" value={String(threads.length)} unit="条" label="年轮：悬停一条线索，属于它的事件会被串起来" />
+        <p class="axis-note">同一张年轮，换一条线去读：每条线索把散落在四年里的事件按时间串起来。</p>
+      </div>
+    </div>
+    <div class="axis-main">
+      <div class="section-head reveal">
+        <h2 id="threads-h">十条线索</h2>
+        <a class="note link" href="/threads/">全部线索 →</a>
+      </div>
+      <ul class="trows">
+        {
+          threads.map((t) => (
+            <li class="reveal">
+              <a class="trow" href={`/threads/${t.slug}/`} data-thread={t.slug}>
+                <span class="trow-head">
+                  <span class="trow-title">{t.title}</span>
+                  <span class="trow-n num">{t.events.length} 件</span>
+                </span>
+                <span class="trow-dek">{t.dek}</span>
+                <Strip days={t.events} marks={eraStarts} class="trow-strip" />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
 
   <section class="wrap section" aria-labelledby="cap-h">
     <div class="section-head reveal">
@@ -289,10 +324,11 @@ const featured = [
 
 <script>
   import { getSpiral } from '../scripts/spiral';
-  import { anniversaryOffset } from '../lib/dates';
+  import { anniversaryOffset, todayDay } from '../lib/dates';
 
   const spiral = getSpiral(document.querySelector('.spiral--hero'));
   const desktop = matchMedia('(min-width: 1024px)');
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
 
   if (spiral) {
     // ---- 往年今日：跟着访客的日期走 ----
@@ -303,10 +339,10 @@ const featured = [
         .map((b) => ({ b, off: anniversaryOffset(b.dt.replaceAll('.', '-'), now) }))
         .filter((x): x is { b: (typeof spiral.beads)[number]; off: number } => x.off !== null);
       const exact = all.filter((x) => x.off === 0);
-      const pick = (exact.length ? exact : all.filter((x) => x.off <= 3)).sort((a, z) => z.b.d - a.b.d).slice(0, 3);
+      const pick = (exact.length ? exact : all.filter((x) => x.off <= 3)).sort((a, z) => z.b.d - a.b.d).slice(0, 2);
       box.hidden = pick.length === 0;
       box.querySelector('[data-otd-label]')!.textContent =
-        `${exact.length ? '往年今日' : '往年这几天'} · ${now.getMonth() + 1} 月 ${now.getDate()} 日`;
+        `${exact.length ? '往年今日' : '往年这几天'}，${now.getMonth() + 1} 月 ${now.getDate()} 日`;
       const list = box.querySelector('[data-otd-list]')!;
       list.replaceChildren(
         ...pick.map(({ b }) => {
@@ -329,80 +365,228 @@ const featured = [
       spiral.play();
       spiral.root.focus({ preventScroll: true });
     });
+  }
 
-    // ---- 滚动叙事：年份卡与线索行驱动年轮 ----
-    let hoverKey: string | null = null;
-    let scrollKey: string | null = null;
+  // ---- 线索：悬停或滚到哪一条，左侧年轮就串起哪一条 ----
+  const side = getSpiral(document.querySelector('.axis-side .spiral'));
+  if (side) {
+    const rows = [...document.querySelectorAll<HTMLElement>('.trow')];
+    let hover: string | null = null;
+    let current: string | null = null;
     const apply = () => {
-      const key = hoverKey ?? scrollKey;
-      if (!key) return spiral.clearMode();
-      const [kind, val] = key.split(':');
-      if (kind === 'era') spiral.setEra(val);
-      else spiral.setThread(val);
+      const key = hover ?? current;
+      if (key) side.setThread(key);
+      else side.clearMode();
     };
-
-    const items = [
-      ...[...document.querySelectorAll<HTMLElement>('.leap')].map((el) => ({ el, key: `era:${el.dataset.era}` })),
-      ...[...document.querySelectorAll<HTMLElement>('.trow')].map((el) => ({ el, key: `thread:${el.dataset.thread}` })),
-    ];
-    for (const { el, key } of items) {
-      el.addEventListener('pointerenter', () => {
-        hoverKey = key;
-        apply();
-      });
-      el.addEventListener('pointerleave', () => {
-        hoverKey = null;
-        apply();
-      });
-      el.addEventListener('focusin', () => {
-        hoverKey = key;
-        apply();
-      });
-      el.addEventListener('focusout', () => {
-        hoverKey = null;
-        apply();
-      });
-    }
-
+    rows.forEach((row) => {
+      const key = row.dataset.thread!;
+      row.addEventListener('pointerenter', () => ((hover = key), apply()));
+      row.addEventListener('pointerleave', () => ((hover = null), apply()));
+      row.addEventListener('focusin', () => ((hover = key), apply()));
+      row.addEventListener('focusout', () => ((hover = null), apply()));
+    });
     const io = new IntersectionObserver(
       (entries) => {
         if (!desktop.matches) return;
         for (const en of entries) {
-          const item = items.find((i) => i.el === en.target);
-          if (!item) continue;
-          item.el.classList.toggle('is-current', en.isIntersecting);
-          if (en.isIntersecting) scrollKey = item.key;
-          else if (scrollKey === item.key) scrollKey = null;
+          const el = en.target as HTMLElement;
+          el.classList.toggle('is-current', en.isIntersecting);
+          if (en.isIntersecting) current = el.dataset.thread!;
+          else if (current === el.dataset.thread) current = null;
         }
         apply();
       },
       { rootMargin: '-46% 0px -46% 0px' },
     );
-    items.forEach((i) => io.observe(i.el));
+    rows.forEach((r) => io.observe(r));
+  }
+
+  // ---- 距下一卷还有几天：按访客当天计算 ----
+  const left = document.querySelector<HTMLElement>('[data-days-left]');
+  if (left) left.textContent = String(Math.max(0, Number(left.dataset.daysLeft) - todayDay()));
+
+  // ---- 四联画：悬停或聚焦的那一格变宽，图注跟着换 ----
+  const band = document.querySelector<HTMLElement>('[data-band]');
+  const caption = document.querySelector<HTMLElement>('[data-band-caption]');
+  band?.querySelectorAll<HTMLElement>('.band-panel').forEach((panel) => {
+    const show = () => caption && (caption.textContent = panel.dataset.caption ?? '');
+    panel.addEventListener('pointerenter', show);
+    panel.addEventListener('focus', show);
+  });
+
+  // ---- 四卷年鉴：滚动时下一卷滑入，前面的收成书脊 ----
+  const vols = document.querySelector<HTMLElement>('[data-vols]');
+  const deck = vols?.querySelector<HTMLElement>('[data-vols-deck]');
+  const cards = deck ? [...deck.querySelectorAll<HTMLElement>('.vol')] : [];
+  if (vols && deck && cards.length > 1) {
+    const SPINE = 120;
+    let active = -1;
+    const pinned = () => desktop.matches && !still.matches;
+    const range = () => vols.offsetHeight - innerHeight;
+    const topOf = () => vols.getBoundingClientRect().top + scrollY;
+
+    const layout = (i: number) => {
+      if (i === active) return;
+      active = i;
+      const width = deck.clientWidth;
+      cards.forEach((c, k) => {
+        c.classList.toggle('is-spine', k < i);
+        c.classList.toggle('is-open', k === i);
+        // 还没翻到的卷整张停在屏幕外，而不只是被裁掉
+        c.style.transform = `translateX(${k <= i ? k * SPINE : Math.max(width, innerWidth) + 40}px)`;
+        c.querySelector('a')!.tabIndex = k === i ? 0 : -1;
+        c.querySelector('button')!.tabIndex = k < i ? 0 : -1;
+        c.setAttribute('aria-hidden', String(k > i));
+      });
+    };
+    const onScroll = () => {
+      if (!pinned()) return;
+      const p = Math.min(1, Math.max(0, (scrollY - topOf()) / range()));
+      layout(Math.min(cards.length - 1, Math.floor(p * cards.length)));
+    };
+    const goTo = (i: number) => {
+      const y = topOf() + ((i + 0.5) / cards.length) * range();
+      scrollTo({ top: y, behavior: still.matches ? 'auto' : 'smooth' });
+    };
+    const setMode = () => {
+      vols.classList.toggle('is-pinned', pinned());
+      active = -1;
+      if (pinned()) onScroll();
+      else
+        cards.forEach((c) => {
+          c.style.transform = '';
+          c.classList.remove('is-spine', 'is-open');
+          c.removeAttribute('aria-hidden');
+          c.querySelector('a')!.tabIndex = 0;
+          c.querySelector('button')!.tabIndex = -1;
+        });
+    };
+    // 点书脊：把那一卷翻回来
+    cards.forEach((c, k) => c.querySelector('button')!.addEventListener('click', () => goTo(k)));
+    addEventListener('scroll', onScroll, { passive: true });
+    addEventListener('resize', () => {
+      active = -1;
+      onScroll();
+    });
+    desktop.addEventListener('change', setMode);
+    still.addEventListener('change', setMode);
+    setMode();
   }
 </script>
 
 <style>
-  .home {
-    display: grid;
-    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
-    gap: clamp(32px, 5vw, 88px);
-    align-items: start;
+  /* ---- 刊头：整屏邮政红，年轮压在上面像一枚印 ---- */
+  .mast {
+    --paper: var(--red);
+    --paper-2: #c51522;
+    --paper-3: #b0121e;
+    --ink: var(--on-field);
+    --ink-2: rgba(251, 246, 236, 0.86);
+    --ink-3: rgba(251, 246, 236, 0.78);
+    --ink-4: rgba(251, 246, 236, 0.55);
+    --ink-5: rgba(251, 246, 236, 0.35);
+    --accent: var(--mustard);
+    --accent-ink: var(--mustard);
+    background: var(--paper);
+    color: var(--ink);
   }
-  .home-visual {
-    position: sticky;
-    top: var(--nav-h);
-    height: calc(100vh - var(--nav-h));
-    height: calc(100svh - var(--nav-h));
-    display: grid;
-    place-items: center;
+  .mast :global(.sp-card) {
+    --paper: #e2dccf;
+    --paper-2: #d7d0c1;
+    --ink: #2a1110;
+    --ink-2: #4e3631;
+    --ink-3: #66504a;
+    --ink-5: #b3a49c;
+    --accent: #c8141f;
+    --accent-ink: #a3121b;
+    color: var(--ink);
   }
-  .home-visual-inner {
-    position: relative;
+  .mast-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: clamp(24px, 4vw, 64px);
+    align-items: center;
+    min-height: calc(100svh - var(--nav-h));
+    padding-block: clamp(32px, 5vh, 64px);
+  }
+  .mast-title {
+    font: 500 var(--fs-h2) / 1.08 var(--serif);
+    letter-spacing: -0.025em;
+  }
+  .mast-title span {
+    display: block;
+  }
+  .mast-lede {
+    margin-top: 24px;
+    max-width: 24em;
+    font-size: var(--fs-lead);
+    line-height: 1.6;
+    color: var(--ink-2);
+  }
+  .mast-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 28px;
+    margin-top: 36px;
+  }
+  .mast-link {
+    font-size: var(--fs-body);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.3em;
+  }
+  .mast-link:hover {
+    color: var(--mustard);
+  }
+  .mast-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: clamp(48px, 9vh, 96px);
+  }
+  .mast-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 20px 22px 22px;
+    background: #e2dccf;
+    color: #2a1110;
+    transition: transform 0.3s var(--ease);
+  }
+  a.mast-card:hover {
+    transform: translateY(-4px);
+  }
+  .mast-card[hidden] {
+    display: none;
+  }
+  .mast-card-label {
+    font-size: var(--fs-small);
+    color: #66504a;
+  }
+  .mast-card-title,
+  .mast-card :global(.now-item) {
+    font: 500 var(--fs-body) / 1.45 var(--serif);
+  }
+  .mast-card :global(.now-item) {
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+  }
+  .mast-card :global(.now-item .num) {
+    flex: none;
+    font-size: var(--fs-small);
+    color: #66504a;
+  }
+  .mast-card :global(.now-item:hover) {
+    color: #a3121b;
+  }
+  .mast-visual {
+    justify-self: end;
     width: min(100%, calc(100svh - var(--nav-h) - 120px));
   }
   .visual-hint {
-    margin: 20px auto 0;
+    margin: 16px auto 0;
     max-width: 34em;
     text-align: center;
     font-size: var(--fs-small);
@@ -410,197 +594,295 @@ const featured = [
     color: var(--ink-3);
   }
 
-  /* ---- 右栏 ---- */
-  .home-text {
-    padding: clamp(48px, 12vh, 140px) 0 40px;
+  /* ---- 引言：标题、短注、一行数字 ---- */
+  .facts {
+    padding-block: clamp(96px, 10vw, 140px) clamp(80px, 8vw, 120px);
   }
-  .hero-title {
-    font: 500 var(--fs-display) / 1 var(--serif);
-    letter-spacing: -0.02em;
-  }
-  .hero-tag {
-    font: 500 var(--fs-h3) / 1.35 var(--serif);
-    margin-top: 16px;
-  }
-  .hero-lede {
-    margin-top: 28px;
-    max-width: 24em;
-    font-size: var(--fs-lead);
-    line-height: 1.7;
-  }
-  .hero-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-top: 36px;
-  }
-  .hero-stats {
+  .facts-top {
     display: grid;
-    grid-template-columns: repeat(4, auto);
-    justify-content: start;
-    gap: 0 40px;
-    margin: 80px 0 0;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 24px;
+    align-items: end;
   }
-  .hero-stats div {
+  .facts-top h2 {
+    grid-column: 1 / 7;
+    font: 400 var(--fs-h2) / 1.05 var(--serif);
+    letter-spacing: -0.025em;
+  }
+  .facts-note {
+    grid-column: 10 / 13;
+    font-size: var(--fs-ui);
+    line-height: 1.6;
+  }
+  .facts-row {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 32px 48px;
+    margin: clamp(72px, 8vw, 120px) 0 0;
+  }
+  .facts-row div {
     display: flex;
     flex-direction: column-reverse;
+    gap: 8px;
   }
-  .hero-stats dt {
+  .facts-row dd {
+    margin: 0;
+    font: 400 var(--fs-h3) / 1 var(--serif);
+    letter-spacing: -0.02em;
+  }
+  .facts-row dt {
     font-size: var(--fs-small);
     color: var(--ink-3);
   }
-  .hero-stats dd {
-    margin: 0;
-    font: 500 var(--fs-h3) / 1.2 var(--serif);
-    font-variant-numeric: tabular-nums;
+
+  /* ---- 四联画：贴边并排，宽窄不等 ---- */
+  .band-h {
+    padding-left: calc(var(--gutter) + 16.6%);
+    margin-bottom: 64px;
+    font: 500 var(--fs-h3) / 1.1 var(--serif);
+    letter-spacing: -0.02em;
   }
-  .hero-now {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px 32px;
-    margin-top: 32px;
-    padding: 20px 24px;
-    background: var(--paper-2);
-    border-radius: 4px;
-  }
-  .now-label {
-    font-size: var(--fs-small);
-    color: var(--ink-2);
-    margin-bottom: 6px;
-  }
-  .now-label::before {
-    content: '';
-    display: inline-block;
-    width: 6px;
-    height: 6px;
-    margin-right: 8px;
-    border-radius: 50%;
-    background: var(--accent);
-    vertical-align: 2px;
-  }
-  .hero-now :global(.now-item) {
+  .band-row {
     display: flex;
-    gap: 10px;
-    align-items: baseline;
-    padding: 3px 0;
-    font: 500 var(--fs-ui) / 1.5 var(--serif);
-    transition: color 0.2s;
+    height: 68svh;
+    min-height: 420px;
   }
-  .hero-now :global(.now-item .num) {
-    flex: none;
-    font: 400 var(--fs-small) / 1 var(--sans);
+  .band-panel {
+    position: relative;
+    flex: var(--grow) 1 0;
+    min-width: 0;
+    overflow: hidden;
+    transition: flex-grow 0.5s var(--ease);
+  }
+  .band-panel:hover,
+  .band-panel:focus-visible {
+    flex-grow: 6;
+  }
+  .band-panel img,
+  .band-panel video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .band-title {
+    position: absolute;
+    left: 0;
+    top: 0;
+    padding: 24px 40px 56px 24px;
+    max-width: 100%;
+    font: 500 var(--fs-lead) / 1.3 var(--serif);
+    color: #fff;
+    background: radial-gradient(120% 100% at 0 0, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0) 70%); /* taste-skill-ignore: 照片角上托字的中性压暗 */
+  }
+  .band-caption {
+    margin-top: 16px;
+    font-size: var(--fs-ui);
     color: var(--ink-2);
-  }
-  .hero-now :global(.now-item:hover) {
-    color: var(--accent-ink);
   }
 
-  .block-head {
+  /* ---- 四卷年鉴 ---- */
+  .vols {
+    margin-top: clamp(120px, 12vw, 200px);
+  }
+  .vols-head {
     display: flex;
     align-items: baseline;
-    gap: 16px;
-    margin-bottom: 16px;
+    gap: 24px;
+    margin-bottom: 48px;
   }
-  .block-head h2 {
-    font: 500 var(--fs-h2) / 1.1 var(--serif);
-    letter-spacing: -0.01em;
+  .vol {
+    position: relative;
   }
-  .block-head .note {
+  .vol-spine {
+    display: none;
+  }
+  .vols-head h2 {
+    font: 500 var(--fs-h2) / 1.05 var(--serif);
+    letter-spacing: -0.025em;
+  }
+  .vols-head .note {
     margin-left: auto;
     font-size: var(--fs-ui);
   }
-
-  .leaps {
-    margin-top: clamp(120px, 18vh, 200px);
+  .vols-deck {
+    display: grid;
+    gap: 12px;
   }
-  .leap {
-    min-height: min(70vh, 720px);
-    padding: 48px 0 64px;
+  .vol-card {
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    gap: 14px;
+    min-height: 300px;
+    padding: 32px;
+    background: var(--field);
+    color: var(--field-ink);
   }
-  .leap-photo {
-    margin-bottom: 32px;
+  .vol--0 {
+    --field: var(--red);
+    --field-ink: #fff;
   }
-  .leap-photo img,
-  .leap-photo video {
-    width: 100%;
-    height: auto;
-    aspect-ratio: 3 / 2;
-    object-fit: cover;
-    background: var(--paper-2);
+  .vol--1 {
+    --field: var(--maroon);
+    --field-ink: #fff;
   }
-  .leap-photo figcaption {
-    margin-top: 10px;
-    font-size: var(--fs-small);
-    color: var(--ink-3);
+  .vol--2 {
+    --field: var(--mustard);
+    --field-ink: #2a1110;
   }
-  .leap-verb {
-    font: 500 var(--fs-h2) / 1.12 var(--serif);
-    letter-spacing: -0.01em;
-    text-wrap: balance;
+  .vol--3 {
+    --field: var(--slate);
+    --field-ink: #fff;
   }
-  .leap-range {
-    margin-top: 14px;
-    font-size: var(--fs-small);
-    color: var(--ink-3);
+  .vol-title {
+    font: 500 var(--fs-h3) / 1.1 var(--serif);
+    letter-spacing: -0.02em;
+    white-space: nowrap;
   }
-  .leap-desc {
-    font-size: var(--fs-body);
-    line-height: 1.85;
-    margin-top: 16px;
-    max-width: 30em;
-  }
-  .leap-core {
-    margin-top: 24px;
+  .vol-core {
     display: grid;
-    gap: 2px;
+    gap: 4px;
+    font-size: var(--fs-ui);
   }
-  .leap-core a {
+  .vol-core li {
     display: flex;
     gap: 14px;
-    align-items: baseline;
-    padding: 5px 0;
-    font-size: var(--fs-ui);
-    transition: color 0.2s, transform 0.25s var(--ease);
   }
-  .leap-core a .num {
-    font-size: var(--fs-small);
-    color: var(--ink-3);
+  .vol-core .num {
+    flex: none;
     width: 66px;
-    flex: none;
+    opacity: 0.8;
   }
-  .leap-core a::before {
-    content: '';
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--accent);
-    flex: none;
-    transform: translateY(-2px);
-    order: -1;
-  }
-  .leap-core a:hover {
-    color: var(--accent-ink);
-    transform: translateX(4px);
-  }
-  .leap-more {
-    margin-top: 24px;
+  .vol-desc {
     font-size: var(--fs-ui);
-    align-self: flex-start;
-    text-decoration: underline;
-    text-decoration-color: var(--ink-5);
-    text-underline-offset: 0.3em;
+    line-height: 1.7;
+    max-width: 34em;
   }
-  .leap-more:hover {
-    color: var(--accent-ink);
+  .vol-foot {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: auto;
+    font-size: var(--fs-ui);
+  }
+  .vols-after {
+    margin-top: 48px;
+    font-size: var(--fs-body);
   }
 
-  .home-threads {
-    margin-top: clamp(120px, 14vh, 180px);
+  /* 宽屏：钉住一屏，卷子从右边滑进来，前面的收成 120px 的书脊 */
+  .vols-pin.is-pinned {
+    height: 200svh;
   }
-  .home-threads ul {
+  .vols-pin.is-pinned .vols-stage {
+    position: sticky;
+    top: var(--nav-h);
+    height: calc(100svh - var(--nav-h));
+    display: flex;
+    align-items: center;
+  }
+  .vols-pin.is-pinned .vols-inner {
+    width: 100%;
+  }
+  .vols-pin.is-pinned .vols-deck {
+    --open: calc(100% - (var(--n) - 1) * 120px);
+    position: relative;
+    display: block;
+    height: min(58svh, 560px);
+    overflow: hidden;
+  }
+  /* 打开的一卷占满剩下的宽度；收起时真的变窄成书脊，内容宽度不变，只被裁掉 */
+  .vols-pin.is-pinned .vol {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: var(--open);
+    height: 100%;
+    overflow: hidden;
+    transition: transform 0.8s var(--ease), width 0.8s var(--ease);
+  }
+  .vols-pin.is-pinned .vol-card {
+    width: calc((100vw - 2 * var(--gutter)) - (var(--n) - 1) * 120px);
+    max-width: calc(var(--wrap) - 2 * var(--gutter) - (var(--n) - 1) * 120px);
+    height: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr auto;
+    column-gap: 48px;
+  }
+  .vols-pin.is-pinned .vol-title,
+  .vols-pin.is-pinned .vol-desc {
+    grid-column: 1;
+  }
+  .vols-pin.is-pinned .vol-core {
+    grid-column: 2;
+    grid-row: 1 / 4;
+    align-content: start;
+  }
+  .vols-pin.is-pinned .vol-foot {
+    grid-column: 1 / -1;
+  }
+  .vols-pin.is-pinned .vol.is-spine {
+    width: 120px;
+  }
+  /* 书脊：卷名竖排，像书架上的一排书 */
+  .vols-pin.is-pinned .vol-spine {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    justify-content: center;
+    padding-top: 32px;
+    background: var(--field);
+    color: var(--field-ink);
+    font: 500 var(--fs-lead) / 1 var(--serif);
+    letter-spacing: 0.08em;
+    writing-mode: vertical-rl;
+    cursor: pointer;
+    animation: spine-in 0.5s var(--ease) both;
+  }
+  .vols-pin.is-pinned .vol:not(.is-spine) .vol-spine {
+    display: none;
+  }
+  @keyframes spine-in {
+    from {
+      opacity: 0;
+    }
+  }
+  .vols-pin.is-pinned .vol.is-spine .vol-spine:hover {
+    filter: brightness(1.08);
+  }
+  /* 收成书脊后卡片内容不再渲染，书脊的竖排卷名盖在上面 */
+  .vols-pin.is-pinned .vol.is-spine .vol-card {
+    display: none;
+  }
+  .vols-pin.is-pinned .vol.is-spine .vol-card:hover {
+    filter: brightness(1.06);
+  }
+
+  /* ---- 轴线：标题从 42% 起笔，左侧放旁注 ---- */
+  .axis {
+    display: grid;
+    grid-template-columns: var(--axis) minmax(0, 1fr);
+  }
+  .axis-side {
+    padding-right: clamp(32px, 4vw, 64px);
+  }
+  .axis-sticky {
+    position: sticky;
+    top: calc(var(--nav-h) + 32px);
+  }
+  .axis-note {
+    margin-top: 16px;
+    max-width: 24em;
+    font-size: var(--fs-ui);
+    line-height: 1.7;
+    color: var(--ink-2);
+  }
+  .threads {
+    padding-top: clamp(96px, 8vw, 120px);
+  }
+  .trows {
     display: grid;
     gap: 4px;
   }
@@ -685,7 +967,7 @@ const featured = [
     font: 500 var(--fs-lead) / 1.4 var(--serif);
   }
   .tile-value {
-    font: 500 clamp(56px, 6vw, 86px) / 1 var(--serif);
+    font: 500 var(--fs-h2) / 1 var(--serif);
     letter-spacing: -0.03em;
     margin-bottom: 12px;
   }
@@ -777,7 +1059,7 @@ const featured = [
     color: var(--ink-3);
   }
   .pcard-who {
-    font: 500 var(--fs-ui) / 1.5 var(--sans);
+    font: 500 var(--fs-ui) / 1.5 var(--text);
   }
   .pcard-quote {
     font: 500 var(--fs-lead) / 1.7 var(--serif);
@@ -815,28 +1097,31 @@ const featured = [
     .cap-section {
       grid-template-columns: minmax(0, 1fr);
     }
-    .home {
+    .mast-inner {
       grid-template-columns: minmax(0, 1fr);
-      gap: 0;
-    }
-    .home-visual {
-      position: relative;
-      top: 0;
-      height: auto;
-      padding: 28px 0 8px;
-    }
-    .home-visual-inner {
-      width: min(100%, 640px);
-    }
-    .home-text {
-      padding-top: 88px;
-    }
-    .leaps {
-      margin-top: 120px;
-    }
-    .leap {
       min-height: 0;
-      padding: 40px 0;
+      padding-block: 48px 64px;
+    }
+    .mast-visual {
+      grid-row: 1;
+      justify-self: center;
+      width: min(100%, 560px);
+    }
+    .mast-cards {
+      margin-top: 48px;
+    }
+    .facts-top h2,
+    .facts-note {
+      grid-column: 1 / -1;
+    }
+    .axis {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .axis-side {
+      display: none;
+    }
+    .mast-text {
+      padding-top: 64px;
     }
     .tiles,
     .pred-cards {
@@ -849,21 +1134,49 @@ const featured = [
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
-  @media (max-width: 560px) {
-    .hero-now {
-      grid-template-columns: 1fr;
+  @media (max-width: 720px) {
+    /* 手机：两行，64/36 与 36/64，仍然宽窄不等 */
+    .band-row {
+      display: grid;
+      grid-template-columns: repeat(100, minmax(0, 1fr));
+      grid-auto-rows: 1fr;
+      height: 84svh;
     }
-    .hero-stats {
-      grid-template-columns: repeat(2, auto);
-      gap: 16px 48px;
+    .band-panel:nth-child(4n + 1),
+    .band-panel:nth-child(4n + 4) {
+      grid-column: span 64;
     }
-    .block-head {
+    .band-panel:nth-child(4n + 2),
+    .band-panel:nth-child(4n + 3) {
+      grid-column: span 36;
+    }
+    .band-title {
+      font-size: var(--fs-body);
+    }
+    .band-h {
+      padding-left: var(--gutter);
+    }
+    .vols-head {
       flex-wrap: wrap;
-      row-gap: 4px;
+      row-gap: 6px;
     }
-    .block-head .note {
+    .vols-head .note {
       flex-basis: 100%;
       margin-left: 0;
+    }
+  }
+  @media (max-width: 560px) {
+    .mast-cards {
+      grid-template-columns: 1fr;
+    }
+    .facts-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px 24px;
+    }
+    .vol-title {
+      font-size: 24px;
+      white-space: normal;
     }
     .recent {
       grid-template-columns: 1fr;

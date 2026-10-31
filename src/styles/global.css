@@ -1,42 +1,69 @@
 /* ============================================================
    AI 纪年 · 设计系统
-   墨与朱：纸色底、墨色字、一点朱红只给“重点”。
-   两种字：标题与数字用思源宋体，正文与日期用系统黑体（等宽数字）。
-   不用细线分隔，用留白和底色深浅。
+   印刷年鉴：骨色纸、深褐墨，邮政红与骨色整屏交替。
+   一种衬线：英文与数字用 Erode，中文用思源宋体，标题正文都是。
+   不用细线分隔，用留白和整块颜色；按钮方角。
    ============================================================ */
+
+@font-face {
+  font-family: 'Erode';
+  src: url('/fonts/erode-400.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Erode';
+  src: url('/fonts/erode-500.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Erode';
+  src: url('/fonts/erode-600.woff2') format('woff2');
+  font-weight: 600;
+  font-display: swap;
+}
 
 :root {
   color-scheme: light;
-  --paper: #f2f1ee;
-  --paper-2: #e9e7e3;
-  --paper-3: #dfddd8;
-  --ink: #141413;
-  --ink-2: #4a4945;
-  --ink-3: #6f6d67;
-  --ink-4: #8a8882;
-  --ink-5: #b3b0a8;
-  --rule: rgba(20, 20, 19, 0.13);
-  --rule-2: rgba(20, 20, 19, 0.07);
-  --accent: #d7261e;
-  --accent-ink: #b81d16;
-  --accent-wash: rgba(215, 38, 30, 0.09);
-  --nav-bg: #f2f1ee;
+  /* 印刷年鉴：骨色纸、深褐墨、邮政红；四卷各用一种封面色 */
+  --paper: #e2dccf;
+  --paper-2: #d7d0c1;
+  --paper-3: #cbc3b2;
+  --ink: #2a1110;
+  --ink-2: #4e3631;
+  --ink-3: #66504a;
+  --ink-4: #8c7770;
+  --ink-5: #b3a49c;
+  --rule: rgba(42, 17, 16, 0.14);
+  --rule-2: rgba(42, 17, 16, 0.07);
+  --accent: #c8141f;
+  --accent-ink: #a3121b;
+  --accent-wash: rgba(200, 20, 31, 0.1);
+  --nav-bg: #e2dccf;
 
-  --serif: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;
-  --sans: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC',
-    system-ui, sans-serif;
+  --red: #dc1928;
+  --maroon: #952625;
+  --mustard: #e0a912;
+  --slate: #4a6f84;
+  --on-field: #fff;
+
+  --serif: 'Erode', 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STSong', serif;
+  /* 正文也用宋体：整本年鉴只有一种衬线 */
+  --text: var(--serif);
 
   /* 字号只有这几档：小字、界面、正文、导语、小标题、标题、大字 */
   --fs-small: 13px;
-  --fs-ui: 15px;
-  --fs-body: 17px;
-  --fs-lead: clamp(19px, 1.6vw, 22px);
-  --fs-h3: clamp(24px, 2.2vw, 30px);
-  --fs-h2: clamp(32px, 3.6vw, 52px);
-  --fs-display: clamp(56px, 8vw, 120px);
+  --fs-ui: 16px;
+  --fs-body: 18px;
+  --fs-lead: clamp(20px, 1.6vw, 24px);
+  --fs-h3: clamp(28px, 3vw, 44px);
+  --fs-h2: clamp(36px, 4vw, 64px);
+  --fs-display: clamp(56px, 8vw, 128px);
 
-  --wrap: 1320px;
-  --gutter: clamp(16px, 4vw, 48px);
+  --wrap: 1376px;
+  --gutter: clamp(16px, 2.4vw, 32px);
+  --axis: 42%;
   --nav-h: 60px;
   --ease: cubic-bezier(0.22, 0.8, 0.24, 1);
 }
@@ -44,38 +71,38 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     color-scheme: dark;
-    --paper: #0f0f0e;
-    --paper-2: #181816;
-    --paper-3: #22221f;
-    --ink: #eceae4;
-    --ink-2: #b4b2ab;
-    --ink-3: #8c8a84;
-    --ink-4: #6e6c67;
-    --ink-5: #4a4945;
-    --rule: rgba(236, 234, 228, 0.14);
-    --rule-2: rgba(236, 234, 228, 0.07);
-    --accent: #ff4a3d;
-    --accent-ink: #ff6f5f;
-    --accent-wash: rgba(255, 74, 61, 0.13);
-    --nav-bg: #0f0f0e;
+    --paper: #1b1110;
+    --paper-2: #261816;
+    --paper-3: #33211e;
+    --ink: #ebe4d6;
+    --ink-2: #c9bdb0;
+    --ink-3: #a8998d;
+    --ink-4: #7f6f68;
+    --ink-5: #554642;
+    --rule: rgba(235, 228, 214, 0.14);
+    --rule-2: rgba(235, 228, 214, 0.07);
+    --accent: #ff4450;
+    --accent-ink: #ff6b74;
+    --accent-wash: rgba(255, 68, 80, 0.13);
+    --nav-bg: #1b1110;
   }
 }
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --paper: #0f0f0e;
-  --paper-2: #181816;
-  --paper-3: #22221f;
-  --ink: #eceae4;
-  --ink-2: #b4b2ab;
-  --ink-3: #8c8a84;
-  --ink-4: #6e6c67;
-  --ink-5: #4a4945;
-  --rule: rgba(236, 234, 228, 0.14);
-  --rule-2: rgba(236, 234, 228, 0.07);
-  --accent: #ff4a3d;
-  --accent-ink: #ff6f5f;
-  --accent-wash: rgba(255, 74, 61, 0.13);
-  --nav-bg: #0f0f0e;
+  --paper: #1b1110;
+  --paper-2: #261816;
+  --paper-3: #33211e;
+  --ink: #ebe4d6;
+  --ink-2: #c9bdb0;
+  --ink-3: #a8998d;
+  --ink-4: #7f6f68;
+  --ink-5: #554642;
+  --rule: rgba(235, 228, 214, 0.14);
+  --rule-2: rgba(235, 228, 214, 0.07);
+  --accent: #ff4450;
+  --accent-ink: #ff6b74;
+  --accent-wash: rgba(255, 68, 80, 0.13);
+  --nav-bg: #1b1110;
 }
 
 /* ---------- 基础 ---------- */
@@ -93,7 +120,7 @@ body {
   margin: 0;
   background: var(--paper);
   color: var(--ink);
-  font: 400 16px/1.75 var(--sans);
+  font: 400 16px/1.75 var(--text);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   font-synthesis: none;
@@ -185,7 +212,7 @@ blockquote {
 }
 /* 标题旁的一句说明：正常大小写、正常字距 */
 .note {
-  font: 400 var(--fs-small) / 1.5 var(--sans);
+  font: 400 var(--fs-small) / 1.5 var(--text);
   color: var(--ink-3);
 }
 .accent {
@@ -231,7 +258,7 @@ blockquote {
   height: 22px;
 }
 .brand .brand-en {
-  font: 400 var(--fs-ui) / 1 var(--sans);
+  font: 400 var(--fs-ui) / 1 var(--text);
   color: var(--ink-3);
 }
 .nav-links {
@@ -267,12 +294,12 @@ blockquote {
   background: var(--accent);
 }
 .nav-day {
-  font: 400 var(--fs-small) / 1 var(--sans);
+  font: 400 var(--fs-small) / 1 var(--text);
   font-variant-numeric: tabular-nums;
   color: var(--ink-3);
   padding: 8px 12px;
   background: var(--paper-2);
-  border-radius: 999px;
+  border-radius: 0;
   white-space: nowrap;
 }
 .nav-day b {
@@ -331,46 +358,69 @@ blockquote {
   }
 }
 
-/* ---------- 页脚：站名回到整幅宽度 ---------- */
+/* ---------- 页脚：整屏邮政红，订阅当作最大的一行 ---------- */
 .footer {
   margin-top: clamp(120px, 14vw, 200px);
-  padding: clamp(48px, 6vw, 88px) 0 40px;
-  background: var(--paper-2);
-  color: var(--ink-2);
+  background: var(--red);
+  color: var(--on-field);
   font-size: var(--fs-ui);
 }
-.footer-name {
-  display: block;
-  font: 500 clamp(64px, 15vw, 220px) / 0.95 var(--serif);
-  letter-spacing: -0.02em;
-  color: var(--ink);
-  white-space: nowrap;
-}
-.footer-row {
+.footer-inner {
   display: flex;
-  flex-wrap: wrap;
-  gap: 16px 40px;
+  flex-direction: column;
+  min-height: 90svh;
+  padding-block: 40px;
+}
+.footer-top {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 4fr) auto;
+  gap: 16px 32px;
   align-items: baseline;
-  justify-content: space-between;
-  margin-top: clamp(28px, 4vw, 48px);
+}
+.footer-mark {
+  margin-right: 12px;
+  font-weight: 600;
+}
+.footer-call {
+  margin-top: auto;
+  padding-block: 64px 48px;
+  font: 500 clamp(56px, 9vw, 150px) / 1 var(--serif);
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  transition: color 0.25s;
+}
+.footer-call:hover {
+  color: var(--mustard);
+}
+.footer-meta {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto;
+  gap: 16px 40px;
+  align-items: start;
 }
 .footer-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 24px;
+  gap: 8px 20px;
 }
 .footer a:hover {
-  color: var(--accent-ink);
+  color: var(--mustard);
 }
 .footer-credits {
-  margin-top: 24px;
-  max-width: 72ch;
   font-size: var(--fs-small);
-  color: var(--ink-2);
 }
 .footer-credits a {
   text-decoration: underline;
   text-underline-offset: 0.25em;
+}
+@media (max-width: 860px) {
+  .footer-top,
+  .footer-meta {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .footer-call {
+    font-size: 12vw;
+  }
 }
 
 /* ---------- 按钮与筛选 ---------- */
@@ -380,7 +430,7 @@ blockquote {
   gap: 10px;
   height: 48px;
   padding: 0 24px;
-  border-radius: 999px;
+  border-radius: 0;
   background: var(--paper-2);
   font-size: var(--fs-ui);
   white-space: nowrap;
@@ -400,6 +450,14 @@ blockquote {
   background: var(--accent);
   color: #fff;
 }
+/* 唯一的实色按钮：石板蓝 */
+.btn--solid {
+  background: var(--slate);
+  color: #fff;
+}
+.btn--solid:hover {
+  background: #3b5a6c;
+}
 .btn svg {
   width: 14px;
   height: 14px;
@@ -416,7 +474,7 @@ blockquote {
   gap: 6px;
   height: 36px;
   padding: 0 14px;
-  border-radius: 999px;
+  border-radius: 0;
   background: var(--paper-2);
   font-size: var(--fs-small);
   color: var(--ink-2);
@@ -471,13 +529,13 @@ blockquote {
 }
 .sp-month {
   fill: var(--ink-3);
-  font: 500 15px var(--sans);
+  font: 500 15px var(--text);
   text-anchor: middle;
   dominant-baseline: central;
 }
 .sp-year {
   fill: var(--ink-3);
-  font: 500 13px var(--sans);
+  font: 500 13px var(--text);
   text-anchor: middle;
   dominant-baseline: central;
   paint-order: stroke;
@@ -521,7 +579,7 @@ blockquote {
 }
 .sp-tick-label {
   fill: var(--ink-2);
-  font: 500 14px var(--sans);
+  font: 500 14px var(--text);
   dominant-baseline: central;
   paint-order: stroke;
   stroke: var(--paper);
@@ -530,7 +588,7 @@ blockquote {
 }
 .sp-anniv {
   fill: var(--ink-3);
-  font: 500 13px var(--sans);
+  font: 500 13px var(--text);
   text-anchor: middle;
 }
 .sp-line {
@@ -614,7 +672,7 @@ blockquote {
 }
 .sp-tip-label {
   fill: var(--accent-ink);
-  font: 500 14px var(--sans);
+  font: 500 14px var(--text);
   dominant-baseline: central;
   paint-order: stroke;
   stroke: var(--paper);
@@ -702,7 +760,7 @@ blockquote {
   order: 3;
   margin-top: 0.4cqi;
   white-space: nowrap;
-  font: 400 max(13px, 1.6cqi) / 1.5 var(--sans);
+  font: 400 max(13px, 1.6cqi) / 1.5 var(--text);
   color: var(--ink-3);
 }
 .sp-count {
@@ -734,7 +792,7 @@ blockquote {
 }
 .sp-ev-date {
   display: block;
-  font: 500 max(13px, 1.6cqi) / 1.5 var(--sans);
+  font: 500 max(13px, 1.6cqi) / 1.5 var(--text);
   font-variant-numeric: tabular-nums;
   color: var(--accent-ink);
 }
@@ -749,7 +807,7 @@ blockquote {
 }
 .sp-ev-meta {
   display: block;
-  font: 400 max(13px, 1.5cqi) / 1.5 var(--sans);
+  font: 400 max(13px, 1.5cqi) / 1.5 var(--text);
   color: var(--ink-3);
 }
 
@@ -877,7 +935,7 @@ blockquote {
   gap: 14px;
   width: min(380px, 84%);
   padding: 7px 16px 7px 7px;
-  border-radius: 999px;
+  border-radius: 0;
   background: var(--paper-2);
 }
 .player[hidden] {
@@ -930,7 +988,7 @@ blockquote {
   background: var(--accent);
 }
 .player-close {
-  font: 400 var(--fs-small) var(--sans);
+  font: 400 var(--fs-small) var(--text);
   color: var(--ink-3);
 }
 .player-close:hover {
