@@ -48,6 +48,16 @@
   --navy: #24385c;
   --gold: #d4ae55;
   --on-field: #f1f0ed;
+  /* 深色整条：浅色模式是深褐，深色模式换成藏青，免得整条翻成刺眼的浅色 */
+  --deep: #2a1d17;
+  /* 刊头上的纸卡 */
+  --card: #e5e1d8;
+  --card-2: #dad5ca;
+  --card-3: #cdc7ba;
+  --card-ink: #2a1d17;
+  --card-ink-3: #66574d;
+  --card-accent: #2f6b47;
+  --card-accent-ink: #245539;
 
   --serif: 'Erode', 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STSong', serif;
   /* 正文也用宋体：整本年鉴只有一种衬线 */
@@ -86,6 +96,14 @@
     --accent-ink: #e0bf6f;
     --accent-wash: rgba(212, 174, 85, 0.13);
     --nav-bg: #151613;
+    --deep: #1f3251;
+    --card: #23261f;
+    --card-2: #2e3229;
+    --card-3: #393e33;
+    --card-ink: #ebe6da;
+    --card-ink-3: #a59d90;
+    --card-accent: #d4ae55;
+    --card-accent-ink: #e0bf6f;
   }
 }
 :root[data-theme='dark'] {
@@ -104,6 +122,14 @@
   --accent-ink: #e0bf6f;
   --accent-wash: rgba(212, 174, 85, 0.13);
   --nav-bg: #151613;
+  --deep: #1f3251;
+  --card: #23261f;
+  --card-2: #2e3229;
+  --card-3: #393e33;
+  --card-ink: #ebe6da;
+  --card-ink-3: #a59d90;
+  --card-accent: #d4ae55;
+  --card-accent-ink: #e0bf6f;
 }
 
 /* ---------- 基础 ---------- */

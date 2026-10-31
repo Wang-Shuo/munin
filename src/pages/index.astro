@@ -662,14 +662,14 @@ const featured = [
     color: var(--ink);
   }
   .mast :global(.sp-card) {
-    --paper: #e5e1d8;
-    --paper-2: #dad5ca;
-    --ink: #2a1d17;
-    --ink-2: #4c3b32;
-    --ink-3: #66574d;
-    --ink-5: #b5aaa0;
-    --accent: #2f6b47;
-    --accent-ink: #245539;
+    --paper: var(--card);
+    --paper-2: var(--card-2);
+    --ink: var(--card-ink);
+    --ink-2: var(--card-ink);
+    --ink-3: var(--card-ink-3);
+    --ink-5: var(--card-3);
+    --accent: var(--card-accent);
+    --accent-ink: var(--card-accent-ink);
     color: var(--ink);
   }
   .mast-inner {
@@ -722,8 +722,8 @@ const featured = [
     flex-direction: column;
     gap: 8px;
     padding: 20px 22px 22px;
-    background: #e5e1d8;
-    color: #2a1d17;
+    background: var(--card);
+    color: var(--card-ink);
     transition: transform 0.3s var(--ease);
   }
   a.mast-card:hover {
@@ -748,25 +748,25 @@ const featured = [
     align-items: center;
     gap: 8px;
     font-size: var(--fs-small);
-    color: #66574d;
+    color: var(--card-ink-3);
   }
   .mast-day-pick input {
     height: 40px;
     padding: 0 10px;
     border: 0;
     border-radius: 0;
-    background: #dad5ca;
-    color: #2a1d17;
-    color-scheme: light;
+    background: var(--card-2);
+    color: var(--card-ink);
+    color-scheme: inherit;
     font: 400 var(--fs-ui) / 1 var(--text);
     font-variant-numeric: tabular-nums;
     transition: background 0.2s;
   }
   .mast-day-pick input:hover {
-    background: #cdc7ba;
+    background: var(--card-3);
   }
   .mast-day-pick input:focus-visible {
-    outline: 2px solid #2f6b47;
+    outline: 2px solid var(--gold);
     outline-offset: 2px;
   }
   .mast-day-sum {
@@ -775,11 +775,11 @@ const featured = [
   }
   .mast-day-none {
     font-size: var(--fs-ui);
-    color: #66574d;
+    color: var(--card-ink-3);
   }
   .mast-card-label {
     font-size: var(--fs-small);
-    color: #66574d;
+    color: var(--card-ink-3);
   }
   .mast-card-title,
   .mast-card :global(.now-item) {
@@ -793,10 +793,12 @@ const featured = [
   .mast-card :global(.now-item .num) {
     flex: none;
     font-size: var(--fs-small);
-    color: #66574d;
+    color: var(--card-ink-3);
   }
   .mast-card :global(.now-item:hover) {
-    color: #245539;
+    color: var(--card-accent-ink);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
   }
   .mast-visual {
     justify-self: end;
@@ -1096,12 +1098,12 @@ const featured = [
   .data-band {
     margin-top: clamp(120px, 12vw, 200px);
     padding: clamp(72px, 8vw, 120px) 0;
-    background: var(--ink);
-    color: var(--paper);
-    --band-fg: var(--paper);
-    --band-bg: var(--ink);
-    --ink-2: color-mix(in srgb, var(--paper) 78%, var(--ink));
-    --ink-3: color-mix(in srgb, var(--paper) 64%, var(--ink));
+    background: var(--deep);
+    color: var(--on-field);
+    --band-fg: var(--on-field);
+    --band-bg: var(--deep);
+    --ink-2: color-mix(in srgb, var(--on-field) 78%, var(--deep));
+    --ink-3: color-mix(in srgb, var(--on-field) 64%, var(--deep));
   }
   .data-band .note {
     color: var(--ink-3);
