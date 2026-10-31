@@ -645,14 +645,17 @@ blockquote {
   fill: var(--accent);
 }
 .spiral[data-mode='thread'] .sp-bead,
-.spiral[data-mode='era'] .sp-bead {
+.spiral[data-mode='era'] .sp-bead,
+.spiral[data-mode='pick'] .sp-bead {
   opacity: 0.16;
 }
 .spiral[data-mode='thread'] .sp-bead.on,
-.spiral[data-mode='era'] .sp-bead.on {
+.spiral[data-mode='era'] .sp-bead.on,
+.spiral[data-mode='pick'] .sp-bead.on {
   opacity: 1;
 }
-.spiral[data-mode='thread'] .sp-bead.on {
+.spiral[data-mode='thread'] .sp-bead.on,
+.spiral[data-mode='pick'] .sp-bead.on {
   fill: var(--accent);
 }
 .spiral[data-mode='thread'] .sp-track,

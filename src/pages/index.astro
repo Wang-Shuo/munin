@@ -46,7 +46,7 @@ const onThisDay = (exact.length ? exact : withOff.filter((x) => x.off <= 3))
   .sort((a, b) => b.e.day - a.e.day)
   .slice(0, 3)
   .map((x) => x.e);
-const onThisDayLabel = `${exact.length ? '往年今日' : '往年这几天'} · ${buildDate.getMonth() + 1} 月 ${buildDate.getDate()} 日`;
+const onThisDayLabel = `${exact.length ? '往年今日' : '往年这几天'}，${buildDate.getMonth() + 1} 月 ${buildDate.getDate()} 日`;
 
 // 数据卡片
 const wau = metrics.wau.points;
@@ -88,19 +88,31 @@ const featured = [
             <span class="mast-card-label">最近收录，<span class="num">{dotDate(latest.date).slice(5)}</span></span>
             <span class="mast-card-title">{latest.title}</span>
           </a>
-          <div class="mast-card" data-on-this-day hidden={onThisDay.length === 0}>
-            <span class="mast-card-label" data-otd-label>{onThisDayLabel}</span>
-            <div data-otd-list>
+          <form class="mast-card mast-day" action="/chronicle/" method="get" data-day>
+            <div class="mast-day-head">
+              <span class="mast-card-label" data-day-label>{onThisDayLabel}</span>
+              <label class="mast-day-pick">
+                <span>换一天</span>
+                <input type="date" name="d" min="1900-01-01" max={isoOfDay(BUILD_DAY)} data-day-input />
+              </label>
+            </div>
+            <p class="mast-day-sum" data-day-sum hidden></p>
+            <div data-day-list>
               {
-                onThisDay.slice(0, 2).map((e) => (
-                  <a class="now-item" href={`/chronicle/#e${e.id}`}>
-                    <span class="num">{e.year}</span>
-                    <span>{e.title}</span>
-                  </a>
-                ))
+                onThisDay.length ? (
+                  onThisDay.slice(0, 2).map((e) => (
+                    <a class="now-item" href={`/chronicle/#e${e.id}`}>
+                      <span class="num">{e.year}</span>
+                      <span>{e.title}</span>
+                    </a>
+                  ))
+                ) : (
+                  <p class="mast-day-none">往年这几天没有收录的事。</p>
+                )
               }
             </div>
-          </div>
+            <noscript><button class="btn" type="submit">去大事记看这一天</button></noscript>
+          </form>
         </div>
       </div>
       <div class="mast-visual">
@@ -298,40 +310,148 @@ const featured = [
 
 <script>
   import { getSpiral } from '../scripts/spiral';
-  import { anniversaryOffset, todayDay } from '../lib/dates';
+  import { anniversaryOffset, isoOfDay, todayDay } from '../lib/dates';
 
   const spiral = getSpiral(document.querySelector('.spiral--hero'));
   const desktop = matchMedia('(min-width: 1024px)');
   const still = matchMedia('(prefers-reduced-motion: reduce)');
 
   if (spiral) {
-    // ---- 往年今日：跟着访客的日期走 ----
-    const box = document.querySelector<HTMLElement>('[data-on-this-day]');
-    if (box) {
+    // ---- 往年今日与“你的那一天”：同一张卡片，默认看今天，换一天就看那一天 ----
+    const form = document.querySelector<HTMLFormElement>('[data-day]');
+    if (form) {
+      type Bead = (typeof spiral.beads)[number];
+      const label = form.querySelector<HTMLElement>('[data-day-label]')!;
+      const input = form.querySelector<HTMLInputElement>('[data-day-input]')!;
+      const sum = form.querySelector<HTMLElement>('[data-day-sum]')!;
+      const list = form.querySelector<HTMLElement>('[data-day-list]')!;
       const now = new Date();
-      const all = spiral.beads
-        .map((b) => ({ b, off: anniversaryOffset(b.dt.replaceAll('.', '-'), now) }))
-        .filter((x): x is { b: (typeof spiral.beads)[number]; off: number } => x.off !== null);
-      const exact = all.filter((x) => x.off === 0);
-      const pick = (exact.length ? exact : all.filter((x) => x.off <= 3)).sort((a, z) => z.b.d - a.b.d).slice(0, 2);
-      box.hidden = pick.length === 0;
-      box.querySelector('[data-otd-label]')!.textContent =
-        `${exact.length ? '往年今日' : '往年这几天'}，${now.getMonth() + 1} 月 ${now.getDate()} 日`;
-      const list = box.querySelector('[data-otd-list]')!;
-      list.replaceChildren(
-        ...pick.map(({ b }) => {
-          const a = document.createElement('a');
-          a.className = 'now-item';
-          a.href = `/chronicle/#e${b.id}`;
-          const y = document.createElement('span');
-          y.className = 'num';
-          y.textContent = b.dt.slice(0, 4);
-          const t = document.createElement('span');
-          t.textContent = b.t;
-          a.append(y, t);
-          return a;
-        }),
-      );
+      const today = todayDay(now);
+      input.max = isoOfDay(today);
+
+      const CN = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
+      const ringOf = (day: number) => {
+        const n = Math.floor(day / 365.25) + 1;
+        return `第${CN[n] ?? n}年`;
+      };
+      // 月日在一年里的位置（按平年算），用来比较“往年的同一天”
+      const dayOfYear = (m: number, d: number) => Math.round((Date.UTC(2001, m - 1, d) - Date.UTC(2001, 0, 1)) / 86_400_000);
+      const gap = (a: number, b: number) => {
+        const g = Math.abs(a - b) % 365;
+        return Math.min(g, 365 - g);
+      };
+      const monthDay = (b: Bead) => {
+        const [, m, d] = b.dt.split('.').map(Number);
+        return d ? dayOfYear(m, d) : null;
+      };
+
+      const render = (items: { b: Bead; tag: string }[], empty: string) => {
+        if (!items.length) {
+          const p = document.createElement('p');
+          p.className = 'mast-day-none';
+          p.textContent = empty;
+          list.replaceChildren(p);
+          return;
+        }
+        list.replaceChildren(
+          ...items.map(({ b, tag }) => {
+            const a = document.createElement('a');
+            a.className = 'now-item';
+            a.href = `/chronicle/#e${b.id}`;
+            const y = document.createElement('span');
+            y.className = 'num';
+            y.textContent = tag;
+            const t = document.createElement('span');
+            t.textContent = b.t;
+            a.append(y, t);
+            return a;
+          }),
+        );
+      };
+
+      // 默认：往年今日（只看至少 300 天前的事）
+      const showToday = () => {
+        const all = spiral.beads
+          .map((b) => ({ b, off: anniversaryOffset(b.dt.replaceAll('.', '-'), now) }))
+          .filter((x): x is { b: Bead; off: number } => x.off !== null);
+        const exact = all.filter((x) => x.off === 0);
+        const pick = (exact.length ? exact : all.filter((x) => x.off <= 3)).sort((a, z) => z.b.d - a.b.d).slice(0, 2);
+        label.textContent = `${exact.length ? '往年今日' : '往年这几天'}，${now.getMonth() + 1} 月 ${now.getDate()} 日`;
+        sum.hidden = true;
+        render(
+          pick.map(({ b }) => ({ b, tag: b.dt.slice(0, 4) })),
+          '往年这几天没有收录的事。',
+        );
+        spiral.pick(null);
+      };
+
+      const show = (iso: string) => {
+        const [y, m, d] = iso.split('-').map(Number);
+        if (!y || !m || !d) return showToday();
+        const day = todayDay(new Date(y, m - 1, d));
+        const dot = iso.replaceAll('-', '.');
+        label.textContent = `你的那一天，${dot}`;
+        if (day >= 0 && day <= today) {
+          // 在这几年里：指向那一天，列出前后三天
+          const byGap = [...spiral.beads].sort((a, z) => Math.abs(a.d - day) - Math.abs(z.d - day));
+          const near = byGap.filter((b) => Math.abs(b.d - day) <= 3).slice(0, 3);
+          const shown = near.length ? near : byGap.slice(0, 1);
+          sum.textContent = `那天是 ChatGPT 之后第 ${day} 天，在${ringOf(day)}。${near.length ? '前后三天里：' : '前后三天里没有收录的事，离它最近的一件是：'}`;
+          render(shown.map((b) => ({ b, tag: b.dt.slice(5) })), '');
+          spiral.pick({ ids: shown.map((b) => b.id), day, top: dot, title: `第 ${day} 天`, meta: ringOf(day) });
+        } else {
+          // 不在这几年里（比如生日）：指向这个月日最近一次落在年轮上的那天，列出往年这几天
+          let target = 0;
+          for (let k = now.getFullYear(); k >= 2022; k--) {
+            const t = todayDay(new Date(k, m - 1, d));
+            if (t >= 0 && t <= today) {
+              target = t;
+              break;
+            }
+          }
+          const ref = dayOfYear(m, d);
+          const near = spiral.beads
+            .filter((b) => {
+              const md = monthDay(b);
+              return md !== null && gap(md, ref) <= 3;
+            })
+            .sort((a, z) => z.d - a.d)
+            .slice(0, 4);
+          sum.textContent = `${m} 月 ${d} 日在每一圈年轮上都会经过一次。${near.length ? '往年这几天：' : ''}`;
+          render(near.map((b) => ({ b, tag: b.dt.slice(0, 4) })), '往年这几天没有收录的事。');
+          spiral.pick({ ids: near.map((b) => b.id), day: target, top: dot, title: `${m} 月 ${d} 日`, meta: `落在${ringOf(target)}` });
+        }
+        sum.hidden = false;
+      };
+
+      const apply = () => {
+        if (input.value) {
+          show(input.value);
+          history.replaceState(null, '', `#day=${input.value}`);
+        } else {
+          showToday();
+          history.replaceState(null, '', location.pathname);
+        }
+      };
+      input.addEventListener('change', apply);
+      form.addEventListener('submit', (ev) => {
+        ev.preventDefault();
+        apply();
+      });
+
+      // 分享出去的链接带着那一天；同一页里改了网址里的日期也跟着换
+      const fromHash = () => {
+        const shared = location.hash.match(/^#day=(\d{4}-\d{2}-\d{2})$/);
+        if (shared) {
+          input.value = shared[1];
+          show(shared[1]);
+        } else {
+          input.value = '';
+          showToday();
+        }
+      };
+      addEventListener('hashchange', fromHash);
+      fromHash();
     }
 
     document.querySelector('[data-play]')?.addEventListener('click', () => {
@@ -507,6 +627,7 @@ const featured = [
   .mast-cards {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
     gap: 16px;
     margin-top: clamp(48px, 9vh, 96px);
   }
@@ -524,6 +645,51 @@ const featured = [
   }
   .mast-card[hidden] {
     display: none;
+  }
+  /* 你的那一天：标签说明现在显示的是哪一天，旁边是换日期的输入框 */
+  .mast-day {
+    gap: 12px;
+  }
+  .mast-day-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+  }
+  .mast-day-pick {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: var(--fs-small);
+    color: #66574d;
+  }
+  .mast-day-pick input {
+    height: 40px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 0;
+    background: #dad5ca;
+    color: #2a1d17;
+    color-scheme: light;
+    font: 400 var(--fs-ui) / 1 var(--text);
+    font-variant-numeric: tabular-nums;
+    transition: background 0.2s;
+  }
+  .mast-day-pick input:hover {
+    background: #cdc7ba;
+  }
+  .mast-day-pick input:focus-visible {
+    outline: 2px solid #2f6b47;
+    outline-offset: 2px;
+  }
+  .mast-day-sum {
+    font-size: var(--fs-ui);
+    line-height: 1.6;
+  }
+  .mast-day-none {
+    font-size: var(--fs-ui);
+    color: #66574d;
   }
   .mast-card-label {
     font-size: var(--fs-small);

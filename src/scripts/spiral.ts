@@ -61,6 +61,17 @@ const host = (u: string) => {
 const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
+/** 首页“你的那一天”交给年轮画的内容 */
+export interface PickState {
+  /** 点亮的珠子（事件 id） */
+  ids: number[];
+  /** 指针指向第几天 */
+  day: number;
+  top: string;
+  title: string;
+  meta: string;
+}
+
 export class Spiral {
   readonly root: HTMLElement;
   private svg: SVGSVGElement;
@@ -87,6 +98,7 @@ export class Spiral {
   private card: HTMLElement | null;
   private threadTitles: Record<string, string>;
   private playState: { raf: number; t: number; last: number; paused: boolean; plan: PlayPlan } | null = null;
+  private pickState: PickState | null = null;
   private listeners: Record<string, ((s: Spiral) => void)[]> = {};
 
   constructor(root: HTMLElement) {
@@ -194,6 +206,51 @@ export class Spiral {
     });
     this.root.querySelectorAll<SVGPathElement>('.sp-era').forEach((s) => s.classList.toggle('on', s.dataset.era === key));
     this.root.querySelectorAll('.sp-line').forEach((l) => l.classList.remove('on'));
+  }
+
+  /** “你的那一天”：点亮一组珠子，指针指向某一天，中心写上这一天是什么 */
+  pick(state: PickState | null) {
+    if (this.playState) return;
+    this.pickState = state;
+    if (!state) {
+      this.hoverG.classList.remove('on');
+      this.showCenter(null);
+      this.clearMode();
+      return;
+    }
+    this.root.dataset.mode = 'pick';
+    const ids = new Set(state.ids);
+    this.active = [];
+    this.data.forEach((b, i) => {
+      const on = ids.has(b.id);
+      this.beadEls[i].classList.toggle('on', on);
+      if (on) this.active.push(i);
+    });
+    this.root.querySelectorAll('.sp-era, .sp-line').forEach((s) => s.classList.remove('on'));
+    this.drawPick();
+    if (this.live) this.live.textContent = `${state.top}，${state.title}，${state.meta}`;
+  }
+
+  private drawPick() {
+    const s = this.pickState!;
+    const p = polar(this.geo, s.day);
+    const r0 = R0 - 10;
+    this.hand.setAttribute('x1', (r0 * Math.sin(p.a)).toFixed(1));
+    this.hand.setAttribute('y1', (-r0 * Math.cos(p.a)).toFixed(1));
+    this.hand.setAttribute('x2', p.x.toFixed(1));
+    this.hand.setAttribute('y2', p.y.toFixed(1));
+    this.ring.setAttribute('cx', p.x.toFixed(1));
+    this.ring.setAttribute('cy', p.y.toFixed(1));
+    this.ring.setAttribute('r', '9');
+    this.hoverG.classList.add('on');
+    this.hovered = -1;
+    const date = this.centerEvent.querySelector<HTMLElement>('.sp-ev-date')!;
+    date.textContent = s.top;
+    date.classList.remove('is-core');
+    this.centerEvent.querySelector('.sp-ev-title')!.textContent = s.title;
+    this.centerEvent.querySelector('.sp-ev-meta')!.textContent = s.meta;
+    this.centerDefault.hidden = true;
+    this.centerEvent.hidden = false;
   }
 
   clearMode() {
@@ -463,6 +520,8 @@ export class Spiral {
     if (i === this.hovered) return;
     this.hovered = i;
     if (i < 0) {
+      // 选了“你的那一天”时，鼠标离开珠子后回到那一天
+      if (this.pickState) return this.drawPick();
       this.hoverG.classList.remove('on');
       this.showCenter(null);
       return;
@@ -556,6 +615,7 @@ export class Spiral {
       this.introRaf = 0;
     }
     this.closeCard();
+    this.pickState = null;
     this.clearMode();
     this.hover(-1);
     const plan = buildPlan(this.data, this.today);
