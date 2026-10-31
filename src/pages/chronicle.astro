@@ -4,6 +4,7 @@ import EventRow from '../components/EventRow.astro';
 import { CATEGORIES } from '../config';
 import { BUILD_DAY, eraEvents, eras, events } from '../lib/data';
 import { dayOf, dotDate } from '../lib/dates';
+import { PHOTOS, photoOfEra } from '../lib/photos';
 
 const pct = (d: number) => `${((d / BUILD_DAY) * 100).toFixed(3)}%`;
 
@@ -26,6 +27,7 @@ const sections = eras.map((s) => {
     range: `${dotDate(s.start)} — ${s.current ? '至今' : dotDate(s.end)}`,
     top: pct(s.startDay),
     height: pct(endDay - s.startDay),
+    photo: photoOfEra(s.no),
   };
 });
 
@@ -36,44 +38,42 @@ const catCount = (c: string) => events.filter((e) => e.category === c).length;
 const coreCount = events.filter((e) => e.core).length;
 ---
 
-<Base current="chronicle" title="大事记" description={`自 2022 年 11 月 30 日 ChatGPT 发布起的 ${events.length} 件 AI 大事，按时间排列，每条附来源。`}>
+<Base current="chronicle" credits={PHOTOS} title="大事记" description={`自 2022 年 11 月 30 日 ChatGPT 发布起的 ${events.length} 件 AI 大事，按时间排列，每条附来源。`}>
   <div class="chron wrap">
     <aside class="rail" aria-label="时间标尺">
       <div class="rail-inner">
-        <div class="rail-head mono">
+        <div class="rail-head num">
           <span>2022.11.30</span>
         </div>
         <div class="rail-track" data-rail title="点击或拖动，跳到那一天">
           {
             sections.map((s) => (
               <a class="rail-year" href={`#year-${s.key}`} style={`top:${s.top};height:${s.height}`} data-year={s.key}>
-                <span class="mono">{s.no}</span>
                 {s.name}
               </a>
             ))
           }
           {
             years.map((y) => (
-              <span class="rail-year mono" style={`top:${pct(y.d)}`}>
+              <span class="rail-year num" style={`top:${pct(y.d)}`}>
                 {y.y}
               </span>
             ))
           }
           {events.map((e) => <i class:list={['rail-tick', { core: e.core }]} style={`top:${pct(e.day)}`} data-id={e.id} />)}
           <div class="rail-cursor" data-rail-cursor>
-            <span class="mono" data-rail-label>2022.11.30</span>
+            <span class="num" data-rail-label>2022.11.30</span>
           </div>
         </div>
-        <div class="rail-foot mono">今天 · <span data-today-count>{BUILD_DAY}</span></div>
+        <div class="rail-foot num">今天，第 <span data-today-count>{BUILD_DAY}</span> 天</div>
       </div>
     </aside>
 
     <div class="chron-main">
       <header class="chron-head">
-        <p class="kicker">大事记 · 2022.11.30 — 今天</p>
         <h1>大事记</h1>
         <p class="chron-lede">
-          {events.length} 件事，按日期排列，每条附原始来源；{coreCount} 个里程碑以朱红标出；日期、数字或来源尚待确认的条目标为“待核实”。
+          2022 年 11 月 30 日至今的 {events.length} 件事，按日期排列，每条附原始来源；{coreCount} 个里程碑以朱红标出；日期、数字或来源尚待确认的条目标为“待核实”。
         </p>
       </header>
 
@@ -94,33 +94,38 @@ const coreCount = events.filter((e) => e.core).length;
           <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.5"></circle><path d="M13 13l4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg>
           <span class="visually-hidden">搜索事件</span>
           <input type="search" placeholder="搜索公司、模型、人物" data-f-q autocomplete="off" />
-          <kbd class="mono">/</kbd>
+          <kbd class="num">/</kbd>
         </label>
-        <p class="f-count mono" data-f-count aria-live="polite"></p>
+        <p class="f-count num" data-f-count aria-live="polite"></p>
       </div>
 
       {
         sections.map((s) => (
           <section class="st" id={`year-${s.key}`} data-year={s.key} data-start={s.startDay}>
-            <header class="st-h">
-              <span class="st-no">{s.no}</span>
-              <div>
-                <h2 class="st-verb">
-                  {s.title}
-                  <span class="st-name">{s.name}</span>
-                </h2>
-                <p class="st-desc">{s.desc}</p>
-                <p class="st-meta mono">
-                  {s.range} · {s.count} 件 · {s.core} 个里程碑
+            <header class:list={['st-h', 'reveal', { 'st-h--photo': s.photo }]}>
+              <div class="st-text">
+                <h2 class="st-verb">{s.title}</h2>
+                <p class="st-meta num">
+                  {s.name}，{s.range}，{s.count} 件，{s.core} 个里程碑
                 </p>
+                <p class="st-desc">{s.desc}</p>
               </div>
+              {s.photo && (
+                <figure class="st-photo">
+                  <div class="reveal-pic">
+                  {s.photo.video ? (
+                    <video src={s.photo.video} poster={s.photo.src} width={s.photo.width} height={s.photo.height} muted loop playsinline autoplay preload="none" aria-label={s.photo.caption} data-motion-video />
+                  ) : (
+                    <img src={s.photo.src} width={s.photo.width} height={s.photo.height} alt={s.photo.caption} decoding="async" />
+                  )}
+                  </div>
+                  <figcaption>{s.photo.caption}</figcaption>
+                </figure>
+              )}
             </header>
             {s.months.map((m) => (
               <section class="mo" data-month={m.key}>
-                <h3 class="mo-h">
-                  <span class="mo-y mono">{m.y}</span>
-                  <span class="mo-m">{m.m} 月</span>
-                </h3>
+                <h3 class="mo-h num">{m.y} 年 {m.m} 月</h3>
                 <div class="mo-list">
                   {m.events.map((e) => (
                     <EventRow e={e} />
@@ -132,12 +137,12 @@ const coreCount = events.filter((e) => e.core).length;
         ))
       }
       <p class="chron-empty" data-f-empty hidden>没有符合条件的事件。<button type="button" class="link" data-f-reset>清除筛选</button></p>
-      <p class="chron-end mono" id="latest">
-        <span>持续更新中 · 今天是第 <span data-today-count>{BUILD_DAY}</span> 天</span>
+      <p class="chron-end num" id="latest">
+        <span>持续更新中，今天是第 <span data-today-count>{BUILD_DAY}</span> 天。</span>
       </p>
     </div>
   </div>
-  <div class="pos-pill mono" data-pos-pill aria-hidden="true"></div>
+  <div class="pos-pill num" data-pos-pill aria-hidden="true"></div>
 </Base>
 
 <script>
@@ -168,7 +173,7 @@ const coreCount = events.filter((e) => e.core).length;
   }
   .rail-head,
   .rail-foot {
-    font-size: 11px;
+    font-size: var(--fs-small);
     color: var(--ink-3);
     padding-left: 56px;
     white-space: nowrap;
@@ -185,25 +190,24 @@ const coreCount = events.filter((e) => e.core).length;
     left: 56px;
     top: 0;
     bottom: 0;
-    width: 1px;
-    background: var(--rule);
+    width: 2px;
+    background: var(--paper-3);
   }
   .rail-year {
     position: absolute;
     left: 0;
     width: 50px;
-    padding-top: 2px;
-    border-top: 1px solid var(--ink);
-    font-size: 11px;
+    padding-top: 4px;
+    border-top: 2px solid var(--ink);
+    font-size: var(--fs-small);
     line-height: 1.35;
     color: var(--ink-2);
     writing-mode: horizontal-tb;
     transition: color 0.2s;
   }
-  .rail-year .mono {
+  .rail-year .num {
     display: block;
     color: var(--accent-ink);
-    font-size: 10.5px;
   }
   .rail-year:hover,
   .rail-year.is-current {
@@ -213,14 +217,14 @@ const coreCount = events.filter((e) => e.core).length;
     position: absolute;
     left: 108px;
     transform: translateY(-50%);
-    font-size: 10.5px;
+    font-size: var(--fs-small);
     color: var(--ink-3);
   }
   .rail-tick {
     position: absolute;
     left: 60px;
     width: 9px;
-    height: 1px;
+    height: 1px; /* taste-skill-ignore: 标尺上的刻度，一件事一格 */
     background: var(--ink-4);
     transition: opacity 0.2s;
   }
@@ -250,14 +254,14 @@ const coreCount = events.filter((e) => e.core).length;
     height: 9px;
     border-radius: 50%;
     background: var(--ink);
-    box-shadow: 0 0 0 3px var(--paper);
+    outline: 3px solid var(--paper);
   }
   .rail-cursor span {
     position: absolute;
     left: 24px;
     top: -10px;
     padding: 2px 6px;
-    font-size: 10.5px;
+    font-size: var(--fs-small);
     background: var(--ink);
     color: var(--paper);
     border-radius: 3px;
@@ -272,15 +276,14 @@ const coreCount = events.filter((e) => e.core).length;
     padding: clamp(48px, 9vh, 96px) 0 28px;
   }
   .chron-head h1 {
-    font: 500 clamp(44px, 5.4vw, 72px) / 1.05 var(--serif);
-    margin-top: 14px;
+    font: 500 var(--fs-display) / 1 var(--serif);
+    letter-spacing: -0.02em;
   }
   .chron-lede {
-    margin-top: 18px;
-    max-width: 36em;
-    color: var(--ink-2);
-    font-size: 16.5px;
-    line-height: 1.85;
+    margin-top: 24px;
+    max-width: 30em;
+    font-size: var(--fs-lead);
+    line-height: 1.7;
   }
 
   .filters {
@@ -294,32 +297,28 @@ const coreCount = events.filter((e) => e.core).length;
     padding: 14px 0;
     margin-bottom: 8px;
     background: var(--paper);
-    border-bottom: 1px solid var(--rule);
   }
   .chips-sep {
-    width: 1px;
-    height: 20px;
-    margin: 0 4px;
-    background: var(--rule);
-    align-self: center;
+    width: 8px;
   }
   .search {
     position: relative;
     display: flex;
     align-items: center;
     gap: 8px;
-    height: 32px;
-    padding: 0 10px 0 12px;
-    border: 1px solid var(--rule);
+    height: 36px;
+    padding: 0 10px 0 14px;
+    background: var(--paper-2);
     border-radius: 999px;
     color: var(--ink-3);
     min-width: 220px;
     flex: 1;
     max-width: 320px;
-    transition: border-color 0.2s;
+    transition: background 0.2s, box-shadow 0.2s;
   }
   .search:focus-within {
-    border-color: var(--ink);
+    background: var(--paper-3);
+    color: var(--ink);
   }
   .search svg {
     width: 15px;
@@ -332,83 +331,84 @@ const coreCount = events.filter((e) => e.core).length;
     background: none;
     flex: 1;
     min-width: 0;
-    font-size: 13.5px;
+    font-size: var(--fs-ui);
     color: var(--ink);
   }
   .search input::-webkit-search-cancel-button {
     -webkit-appearance: none;
   }
   .search kbd {
-    font-size: 11px;
-    padding: 1px 6px;
-    border: 1px solid var(--rule);
+    font: inherit;
+    font-size: var(--fs-small);
+    padding: 1px 7px;
+    background: var(--paper-3);
     border-radius: 4px;
-    color: var(--ink-3);
+    color: var(--ink-2);
   }
   .f-count {
     margin-left: auto;
-    font-size: 11.5px;
+    font-size: var(--fs-small);
     color: var(--ink-3);
   }
 
   .st {
-    padding-top: 72px;
+    padding-top: clamp(96px, 10vw, 160px);
     scroll-margin-top: calc(var(--nav-h) + 60px);
   }
   .st-h {
+    padding: clamp(28px, 3vw, 44px) clamp(20px, 3vw, 44px);
+    background: var(--paper-2);
+    border-radius: 4px;
+  }
+  .st-h--photo {
     display: grid;
-    grid-template-columns: 92px minmax(0, 1fr);
-    gap: 0 20px;
-    padding-bottom: 28px;
-    border-bottom: 1px solid var(--ink);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 24px clamp(24px, 3vw, 48px);
+    align-items: end;
   }
-  .st-no {
-    font: 400 64px/0.9 var(--display);
-    color: var(--accent-ink);
+  .st-photo img,
+  .st-photo video {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
   }
-  .st-verb {
-    font: 500 clamp(38px, 4.4vw, 56px) / 1.1 var(--serif);
-    display: flex;
-    align-items: baseline;
-    flex-wrap: wrap;
-    gap: 6px 18px;
-  }
-  .st-name {
-    font: 500 13px/1 var(--mono);
-    letter-spacing: 0.08em;
-    color: var(--ink-3);
-  }
-  .st-desc {
-    margin-top: 12px;
-    font-size: 16.5px;
+  .st-photo figcaption {
+    margin-top: 8px;
+    font-size: var(--fs-small);
     color: var(--ink-2);
   }
+  @media (max-width: 1199px) {
+    .st-h--photo {
+      grid-template-columns: 1fr;
+    }
+  }
+  .st-verb {
+    font: 500 var(--fs-h2) / 1.1 var(--serif);
+    letter-spacing: -0.01em;
+  }
+  .st-desc {
+    margin-top: 16px;
+    max-width: 38em;
+    font-size: var(--fs-body);
+    line-height: 1.85;
+  }
   .st-meta {
-    margin-top: 8px;
-    font-size: 12px;
-    color: var(--ink-3);
+    margin-top: 12px;
+    font-size: var(--fs-small);
+    color: var(--ink-2);
   }
 
   .mo {
     display: grid;
     grid-template-columns: 92px minmax(0, 1fr);
     gap: 0 20px;
-    padding-top: 36px;
+    padding-top: 80px;
   }
   .mo-h {
     grid-column: 1 / -1;
-    display: flex;
-    align-items: baseline;
-    gap: 12px;
-    padding-bottom: 6px;
-  }
-  .mo-y {
-    font-size: 12px;
-    color: var(--ink-3);
-    width: 92px;
-  }
-  .mo-m {
-    font: 500 17px/1 var(--serif);
+    padding-bottom: 4px;
+    font: 500 var(--fs-h3) / 1.2 var(--serif);
   }
   .mo-list {
     grid-column: 1 / -1;
@@ -420,10 +420,8 @@ const coreCount = events.filter((e) => e.core).length;
     text-align: center;
   }
   .chron-end {
-    margin-top: 72px;
-    padding-top: 28px;
-    border-top: 1px solid var(--rule);
-    font-size: 12px;
+    margin-top: 96px;
+    font-size: var(--fs-ui);
     color: var(--ink-3);
     text-align: center;
   }
@@ -447,7 +445,7 @@ const coreCount = events.filter((e) => e.core).length;
       z-index: 30;
       display: block;
       padding: 7px 14px;
-      font-size: 12px;
+      font-size: var(--fs-small);
       background: var(--ink);
       color: var(--paper);
       border-radius: 999px;
@@ -484,13 +482,8 @@ const coreCount = events.filter((e) => e.core).length;
     .f-count {
       display: none;
     }
-    .st-h,
     .mo {
       grid-template-columns: 1fr;
-    }
-    .st-no {
-      font-size: 44px;
-      margin-bottom: 8px;
     }
   }
 </style>

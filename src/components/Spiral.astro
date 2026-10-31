@@ -228,7 +228,7 @@ const ariaLabel =
 
   <div class="sp-center" aria-hidden="true">
     <div class="sp-center-default">
-      <span class="sp-kicker">{kicker}</span>
+      <span class="sp-caption">{kicker}</span>
       {value ? <span class="sp-count">{value}</span> : <span class="sp-count" data-today-count>{BUILD_DAY}</span>}
       <span class="sp-unit">{unit}</span>
     </div>
@@ -266,12 +266,12 @@ const ariaLabel =
             <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
           </svg>
         </button>
-        <p class="sp-card-date mono" />
+        <p class="sp-card-date num" />
         <h3 class="sp-card-title" />
         <p class="sp-card-sum" />
         <p class="sp-card-note" hidden />
         <div class="sp-card-meta" />
-        <a class="sp-card-more mono" href="/chronicle/">在大事记中查看 →</a>
+        <a class="sp-card-more num" href="/chronicle/">在大事记中查看 →</a>
       </div>
     )
   }

@@ -1,5 +1,5 @@
 ---
-// 结果印章：说中（朱底白字）、部分说中（朱文）、说错（墨）、尚无定论（虚框）。
+// 结果印章：说中（朱底白字）、部分说中（朱文）、说错（墨）、尚无定论（浅底）。
 // 两字印竖排；四字印按现代阅读习惯排成两行（左到右、上到下），避免被读成“定尚论无”。
 interface Props {
   verdict: '说中' | '部分说中' | '说错' | '尚无定论';
@@ -66,6 +66,9 @@ const kind = { 说中: 'hit', 部分说中: 'partial', 说错: 'miss', 尚无定
     width: 36px;
     height: 36px;
   }
+  .seal--partial {
+    --c: var(--accent-ink);
+  }
   .seal--hit {
     background: var(--c);
     color: var(--paper);
@@ -75,9 +78,11 @@ const kind = { 说中: 'hit', 部分说中: 'partial', 说错: 'miss', 尚无定
     background: var(--ink);
     color: var(--paper);
   }
+  /* 还没盖章：只有底色，不歪 */
   .seal--open {
-    --c: var(--ink-4);
-    border-style: dashed;
+    --c: var(--ink);
+    border-color: var(--paper-3);
+    background: var(--paper-3);
     transform: none;
   }
 </style>

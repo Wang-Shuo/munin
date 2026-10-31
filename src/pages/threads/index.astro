@@ -8,10 +8,9 @@ import { dotDate } from '../../lib/dates';
 <Base current="threads" title="线索" description="十条穿过时间的线：Agent、价格、用户、中国、开源、资本、科学、影像、规则与人物。">
   <div class="wrap">
     <header class="th-index-head">
-      <p class="kicker">线索 · {threads.length} 条</p>
       <h1>穿过时间的线</h1>
       <p class="lede">
-        同一张年轮，换一条线去读。每条线索把散落在四年里的事件，按时间先后串成一串。
+        {threads.length} 条线索。同一张年轮，换一条线去读。每条线索把散落在四年里的事件，按时间先后串成一串。
       </p>
     </header>
     <ol class="th-grid">
@@ -26,10 +25,9 @@ import { dotDate } from '../../lib/dates';
                   <Spiral variant="mini" thread={t.slug} interactive={false} kicker="" value={String(t.events.length)} unit="件" label={`${t.title}：${t.events.length} 件事在年轮上的分布`} />
                 </div>
                 <div class="th-card-text">
-                  <span class="th-card-no mono">{t.no}</span>
                   <h2 class="th-card-title">{t.title}</h2>
                   <p class="th-card-dek">{t.dek}</p>
-                  <p class="th-card-meta mono">
+                  <p class="th-card-meta num">
                     {dotDate(first.date).slice(0, 7)} — {dotDate(last.date).slice(0, 7)}
                   </p>
                 </div>
@@ -48,30 +46,33 @@ import { dotDate } from '../../lib/dates';
     max-width: 760px;
   }
   .th-index-head h1 {
-    font: 500 clamp(44px, 5.4vw, 72px) / 1.05 var(--serif);
-    margin-top: 14px;
+    font: 500 var(--fs-display) / 1 var(--serif);
+    letter-spacing: -0.02em;
   }
   .lede {
-    margin-top: 18px;
-    color: var(--ink-2);
-    font-size: 16.5px;
-    line-height: 1.85;
+    margin-top: 24px;
+    font-size: var(--fs-lead);
+    line-height: 1.7;
   }
   .th-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
-    border-top: 1px solid var(--ink);
-  }
-  .th-grid li {
-    border-bottom: 1px solid var(--rule);
+    gap: 8px 24px;
   }
   .th-card {
     display: grid;
     grid-template-columns: 150px minmax(0, 1fr);
     gap: 24px;
     align-items: center;
-    padding: 28px 24px 28px 0;
+    padding: 24px;
+    margin: 0 -24px;
     height: 100%;
+    border-radius: 4px;
+    transition: background 0.25s;
+  }
+  .th-card:hover,
+  .th-card:focus-visible {
+    background: var(--paper-2);
   }
   .th-card-viz {
     width: 150px;
@@ -89,13 +90,8 @@ import { dotDate } from '../../lib/dates';
   .th-card-viz :global(.sp-center > div) {
     width: 40cqi;
   }
-  .th-card-no {
-    font-size: 11.5px;
-    color: var(--accent-ink);
-  }
   .th-card-title {
-    font: 500 24px/1.35 var(--serif);
-    margin-top: 6px;
+    font: 500 var(--fs-lead) / 1.35 var(--serif);
     transition: color 0.2s;
   }
   .th-card:hover .th-card-title {
@@ -103,26 +99,26 @@ import { dotDate } from '../../lib/dates';
   }
   .th-card-dek {
     margin-top: 6px;
-    font-size: 14.5px;
+    font-size: var(--fs-ui);
     line-height: 1.7;
-    color: var(--ink-2);
   }
   .th-card-meta {
     margin-top: 10px;
-    font-size: 11.5px;
+    font-size: var(--fs-small);
     color: var(--ink-3);
   }
   @media (max-width: 480px) {
     .th-card {
       grid-template-columns: 104px minmax(0, 1fr);
       gap: 16px;
-      padding-right: 0;
+      padding: 20px 16px;
+      margin: 0 -16px;
     }
     .th-card-viz {
       width: 104px;
     }
     .th-card-title {
-      font-size: 20px;
+      font-size: var(--fs-lead);
     }
   }
 </style>

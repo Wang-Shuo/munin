@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import Seal from '../components/Seal.astro';
 import { BUILD_DAY, predictions } from '../lib/data';
 import { dayOf, dotDate, isoOfDay } from '../lib/dates';
+import { PORTRAITS, portraitOf } from '../lib/photos';
 
 const VERDICTS = ['说中', '部分说中', '说错', '尚无定论'] as const;
 const counts = VERDICTS.map((v) => ({ v, n: predictions.filter((p) => p.verdict === v).length }));
@@ -34,17 +35,16 @@ const ticks = [2025, 2030, 2035, 2040].map((y) => ({ y, left: pos(String(y)) }))
 const isEn = (s: string) => /^[\x00-\x7F“”’‘…—–]+$/.test(s.replace(/\s/g, ''));
 ---
 
-<Base current="predictions" title="预测记分板" description="2022–2024 年 23 条公开预测，逐字引用原文，按截至 2026 年 10 月的时间线判定：说中、部分说中、说错、尚无定论。">
+<Base current="predictions" credits={PORTRAITS} title="预测记分板" description="2022–2024 年 23 条公开预测，逐字引用原文，按截至 2026 年 10 月的时间线判定：说中、部分说中、说错、尚无定论。">
   <div class="wrap">
     <header class="pr-head">
-      <p class="kicker">预测记分板 · 截至 {dotDate(today).slice(0, 7)}</p>
       <h1>当年的预测</h1>
       <p class="pr-lede">
-        2022–2024 年的 {predictions.length} 条公开预测。引文都从原始推文或网页逐字摘录，没能核实的一律不收；结果依据本站时间线判定。说中的多是方向，猜错的是速度。
+        2022–2024 年的 {predictions.length} 条公开预测，判定截至 {dotDate(today).slice(0, 7)}。引文都从原始推文或网页逐字摘录，没能核实的一律不收；结果依据本站时间线判定。说中的多是方向，猜错的是速度。
       </p>
     </header>
 
-    <div class="pr-bar" role="group" aria-label="按结果筛选">
+    <div class="pr-bar reveal" role="group" aria-label="按结果筛选">
       <button type="button" class="pr-seg pr-seg--all" data-v="" aria-pressed="true">
         <b>{predictions.length}</b> 全部
       </button>
@@ -60,14 +60,14 @@ const isEn = (s: string) => /^[\x00-\x7F“”’‘…—–]+$/.test(s.replace
     <section class="pr-windows" aria-labelledby="win-h">
       <div class="pr-win-head">
         <h2 id="win-h">还在倒计时</h2>
-        <p class="mono">给出了期限的预测 · 竖线是今天</p>
+        <p class="note">给出了期限的预测，竖线是今天</p>
       </div>
       <div class="win">
         <div class="win-axis" aria-hidden="true">
           <span class="win-label"></span>
           <div class="win-track">
-            {ticks.map((t) => <span class="win-tick mono" style={`left:${t.left}`}>{t.y}</span>)}
-            <span class="win-today mono" style={`left:${todayPos}`}>今天</span>
+            {ticks.map((t) => <span class="win-tick num" style={`left:${t.left}`}>{t.y}</span>)}
+            <span class="win-today num" style={`left:${todayPos}`}>今天</span>
           </div>
         </div>
         {
@@ -77,7 +77,7 @@ const isEn = (s: string) => /^[\x00-\x7F“”’‘…—–]+$/.test(s.replace
             const to = w.to ? pos(endIso) : null;
             const done = p.verdict === '说中';
             return (
-              <a class:list={['win-row', { 'is-met': done }]} href={`#${p.id}`}>
+              <a class:list={['win-row', 'reveal', { 'is-met': done }]} href={`#${p.id}`}>
                 <span class="win-label">
                   <span class="win-who">{short(p.who)}</span>
                   <span class="win-claim">{w.claim}</span>
@@ -90,7 +90,7 @@ const isEn = (s: string) => /^[\x00-\x7F“”’‘…—–]+$/.test(s.replace
                   {w.checkpoint && <i class="win-check" style={`left:${pos(w.checkpoint.date + '-12-31')}`} title={`${w.checkpoint.date}：${w.checkpoint.label}`} />}
                   {to && !w.from && <i class:list={['win-end', { 'win-end--approx': w.approx }]} style={`left:${to}`} />}
                   {w.met && <i class="win-met" style={`left:${pos(w.met)}`} title={`${dotDate(w.met)} 兑现`} />}
-                  <span class:list={['win-note', 'mono', { 'win-note--left': frac(w.open ? w.from! : endIso) > 0.72 }]} style={`left:${w.open ? from : to ?? from}`} data-countdown={done ? undefined : w.from && w.to ? `${w.from}-01-01` : w.to ? endIso : `${w.from}-12-31`} data-countdown-label={w.from && w.to ? '进入窗口' : undefined}>
+                  <span class:list={['win-note', 'num', { 'win-note--left': frac(w.open ? w.from! : endIso) > 0.72 }]} style={`left:${w.open ? from : to ?? from}`} data-countdown={done ? undefined : w.from && w.to ? `${w.from}-01-01` : w.to ? endIso : `${w.from}-12-31`} data-countdown-label={w.from && w.to ? '进入窗口' : undefined}>
                     {done ? `${dotDate(w.met!)} 提前兑现` : w.approx ? `约 ${w.to} 年` : w.open ? `最早 ${w.from} 年` : w.from ? `${w.from}–${w.to}` : dotDate(w.to!)}
                   </span>
                 </span>
@@ -105,21 +105,24 @@ const isEn = (s: string) => /^[\x00-\x7F“”’‘…—–]+$/.test(s.replace
     <section class="pr-list" aria-label="全部预测">
       {
         predictions.map((p) => (
-          <article class="pred" id={p.id} data-verdict={p.verdict}>
+          <article class="pred reveal" id={p.id} data-verdict={p.verdict}>
             <div class="pred-side">
-              <span class="pred-date mono">{dotDate(p.date)}</span>
+              {portraitOf(p.who) && (
+                <img class="pred-face" src={portraitOf(p.who)!.src} style={`object-position:${portraitOf(p.who)!.position}`} width="144" height="144" alt={p.who} decoding="async" />
+              )}
+              <span class="pred-date num">{dotDate(p.date)}</span>
               <span class="pred-who">{p.who}</span>
               <Seal verdict={p.verdict} />
             </div>
             <div class="pred-main">
               <blockquote class:list={['pred-quote', { 'pred-quote--en': isEn(p.quote) }]} lang={isEn(p.quote) ? 'en' : 'zh-CN'}>{p.quote}</blockquote>
               {p.zh && <p class="pred-zh">{p.zh}</p>}
-              {p.context && <p class="pred-context mono">{p.context}</p>}
+              {p.context && <p class="pred-context num">{p.context}</p>}
               <p class="pred-reason">
                 <span class={`pred-verdict pred-verdict--${p.verdict}`}>{p.verdict}</span>
                 {p.reason}
               </p>
-              <a class="pred-src mono" href={p.source} target="_blank" rel="noopener">
+              <a class="pred-src num" href={p.source} target="_blank" rel="noopener">
                 {p.sourceLabel} ↗
               </a>
             </div>
@@ -164,13 +167,12 @@ const isEn = (s: string) => /^[\x00-\x7F“”’‘…—–]+$/.test(s.replace
     max-width: 780px;
   }
   .pr-head h1 {
-    font: 500 clamp(44px, 5.4vw, 72px) / 1.05 var(--serif);
-    margin-top: 14px;
+    font: 500 var(--fs-display) / 1 var(--serif);
+    letter-spacing: -0.02em;
   }
   .pr-lede {
-    margin-top: 18px;
-    color: var(--ink-2);
-    font-size: 16.5px;
+    margin-top: 24px;
+    font-size: var(--fs-lead);
     line-height: 1.85;
   }
 
@@ -186,7 +188,7 @@ const isEn = (s: string) => /^[\x00-\x7F“”’‘…—–]+$/.test(s.replace
     min-width: 0;
     height: 44px;
     padding: 0 14px;
-    font-size: 13.5px;
+    font-size: var(--fs-ui);
     white-space: nowrap;
     border-radius: 2px;
     transition: opacity 0.2s, outline-color 0.2s;
@@ -194,7 +196,7 @@ const isEn = (s: string) => /^[\x00-\x7F“”’‘…—–]+$/.test(s.replace
     outline-offset: 2px;
   }
   .pr-seg b {
-    font: 400 22px/1 var(--display);
+    font: 500 22px/1 var(--serif);
   }
   .pr-seg--all {
     flex: none;
@@ -207,15 +209,14 @@ const isEn = (s: string) => /^[\x00-\x7F“”’‘…—–]+$/.test(s.replace
   .pr-seg--部分说中 {
     background: var(--accent-wash);
     color: var(--accent-ink);
-    box-shadow: inset 0 0 0 1px var(--accent);
   }
   .pr-seg--说错 {
     background: var(--ink);
     color: var(--paper);
   }
   .pr-seg--尚无定论 {
-    color: var(--ink-2);
-    box-shadow: inset 0 0 0 1px var(--ink-5);
+    color: var(--ink);
+    background: var(--paper-3);
   }
   .pr-bar:has([aria-pressed='true']:not(.pr-seg--all)) .pr-seg[aria-pressed='false'] {
     opacity: 0.35;
@@ -234,13 +235,13 @@ const isEn = (s: string) => /^[\x00-\x7F“”’‘…—–]+$/.test(s.replace
     justify-content: space-between;
     gap: 16px;
     padding-bottom: 14px;
-    border-bottom: 1px solid var(--ink);
   }
   .pr-win-head h2 {
-    font: 500 26px/1.3 var(--serif);
+    font: 500 var(--fs-h2) / 1.12 var(--serif);
+    letter-spacing: -0.01em;
   }
   .pr-win-head p {
-    font-size: 12px;
+    font-size: var(--fs-small);
     color: var(--ink-3);
   }
   .win {
@@ -259,7 +260,6 @@ const isEn = (s: string) => /^[\x00-\x7F“”’‘…—–]+$/.test(s.replace
   }
   .win-row {
     min-height: 62px;
-    border-bottom: 1px solid var(--rule-2);
   }
   .win-row:hover .win-claim {
     color: var(--accent-ink);
@@ -270,11 +270,11 @@ const isEn = (s: string) => /^[\x00-\x7F“”’‘…—–]+$/.test(s.replace
     line-height: 1.4;
   }
   .win-who {
-    font-size: 12.5px;
+    font-size: var(--fs-small);
     color: var(--ink-3);
   }
   .win-claim {
-    font: 500 16px/1.4 var(--serif);
+    font: 500 var(--fs-ui) / 1.4 var(--serif);
     transition: color 0.2s;
   }
   .win-track {
@@ -287,7 +287,7 @@ const isEn = (s: string) => /^[\x00-\x7F“”’‘…—–]+$/.test(s.replace
     position: absolute;
     top: 50%;
     transform: translate(-50%, -50%);
-    font-size: 11px;
+    font-size: var(--fs-small);
     color: var(--ink-3);
   }
   .win-today {
@@ -299,9 +299,9 @@ const isEn = (s: string) => /^[\x00-\x7F“”’‘…—–]+$/.test(s.replace
     top: 36px;
     bottom: 0;
     left: calc(var(--label) + 24px + (100% - var(--label) - 24px) * var(--today-frac, 0));
-    width: 1px;
+    width: 2px;
     background: var(--accent);
-    opacity: 0.6;
+    opacity: 0.5;
     pointer-events: none;
   }
   .win-track > i,
@@ -310,7 +310,8 @@ const isEn = (s: string) => /^[\x00-\x7F“”’‘…—–]+$/.test(s.replace
     top: 50%;
   }
   .win-line {
-    height: 1px;
+    height: 2px;
+    margin-top: -1px;
     background: var(--ink-4);
   }
   .win-band {
@@ -322,8 +323,10 @@ const isEn = (s: string) => /^[\x00-\x7F“”’‘…—–]+$/.test(s.replace
   }
   .win-open {
     width: 18%;
-    height: 1px;
-    background: linear-gradient(90deg, var(--ink-4), transparent);
+    height: 2px;
+    margin-top: -1px;
+    background: var(--ink-4);
+    opacity: 0.5;
   }
   .win-said {
     width: 7px;
@@ -357,11 +360,11 @@ const isEn = (s: string) => /^[\x00-\x7F“”’‘…—–]+$/.test(s.replace
     margin: -6px 0 0 -6px;
     border-radius: 50%;
     background: var(--accent);
-    box-shadow: 0 0 0 3px var(--paper);
+    outline: 3px solid var(--paper);
   }
   .win-note {
     transform: translate(10px, -50%);
-    font-size: 11px;
+    font-size: var(--fs-small);
     color: var(--ink-2);
     white-space: nowrap;
     padding: 1px 4px;
@@ -379,14 +382,12 @@ const isEn = (s: string) => /^[\x00-\x7F“”’‘…—–]+$/.test(s.replace
   /* ---- 列表 ---- */
   .pr-list {
     margin-top: 80px;
-    border-top: 1px solid var(--ink);
   }
   .pred {
     display: grid;
     grid-template-columns: 230px minmax(0, 1fr);
     gap: 24px;
     padding: 36px 0;
-    border-bottom: 1px solid var(--rule);
     scroll-margin-top: calc(var(--nav-h) + 24px);
   }
   .pred-side {
@@ -395,17 +396,24 @@ const isEn = (s: string) => /^[\x00-\x7F“”’‘…—–]+$/.test(s.replace
     align-items: flex-start;
     gap: 6px;
   }
+  .pred-face {
+    width: 144px;
+    height: 144px;
+    margin-bottom: 12px;
+    object-fit: cover;
+    border-radius: 50%;
+    background: var(--paper-2);
+  }
   .pred-date {
-    font-size: 12px;
+    font-size: var(--fs-small);
     color: var(--ink-3);
   }
   .pred-who {
-    font: 500 17px/1.4 var(--sans);
+    font: 500 var(--fs-body) / 1.4 var(--sans);
     margin-bottom: 12px;
   }
   .pred-quote {
-    font: 500 clamp(20px, 2vw, 25px) / 1.6 var(--serif);
-    max-width: 34em;
+    font: 500 var(--fs-lead) / 1.6 var(--serif);
     text-wrap: pretty;
   }
   .pred-quote::before {
@@ -415,32 +423,25 @@ const isEn = (s: string) => /^[\x00-\x7F“”’‘…—–]+$/.test(s.replace
     content: '”';
   }
   .pred-quote--en {
-    font-family: var(--display);
-    font-weight: 400;
-    font-size: clamp(24px, 2.5vw, 31px);
-    line-height: 1.3;
-    letter-spacing: 0.005em;
+    line-height: 1.5;
   }
   .pred-zh {
     margin-top: 12px;
-    font-size: 15.5px;
+    font-size: var(--fs-ui);
     line-height: 1.85;
-    color: var(--ink-2);
-    max-width: 40em;
   }
   .pred-context {
     margin-top: 10px;
-    font-size: 12px;
+    font-size: var(--fs-small);
     color: var(--ink-3);
   }
   .pred-reason {
     margin-top: 18px;
-    padding-top: 16px;
-    border-top: 1px solid var(--rule-2);
-    font-size: 14.5px;
+    padding: 14px 18px;
+    background: var(--paper-2);
+    border-radius: 4px;
+    font-size: var(--fs-ui);
     line-height: 1.85;
-    color: var(--ink-2);
-    max-width: 44em;
   }
   .pred-verdict {
     font-weight: 600;
@@ -454,12 +455,12 @@ const isEn = (s: string) => /^[\x00-\x7F“”’‘…—–]+$/.test(s.replace
     color: var(--ink);
   }
   .pred-verdict--尚无定论 {
-    color: var(--ink-3);
+    color: var(--ink-2);
   }
   .pred-src {
     display: inline-block;
     margin-top: 10px;
-    font-size: 12px;
+    font-size: var(--fs-small);
     color: var(--ink-3);
   }
   .pred-src:hover {
@@ -501,6 +502,11 @@ const isEn = (s: string) => /^[\x00-\x7F“”’‘…—–]+$/.test(s.replace
     .pred-who {
       margin: 0;
     }
+    .pred-face {
+      width: 72px;
+      height: 72px;
+      margin: 0;
+    }
     .pred-side :global(.seal) {
       margin-left: auto;
     }
@@ -510,7 +516,7 @@ const isEn = (s: string) => /^[\x00-\x7F“”’‘…—–]+$/.test(s.replace
       gap: 0;
     }
     .pr-seg b {
-      font-size: 20px;
+      font-size: var(--fs-lead);
     }
     .pr-seg--all {
       font-size: 0;

@@ -103,7 +103,7 @@ export class Spiral {
     this.centerDefault = root.querySelector('.sp-center-default')!;
     this.centerEvent = root.querySelector('.sp-center-event')!;
     this.countEl = this.centerDefault.querySelector('.sp-count')!;
-    this.kickerEl = this.centerDefault.querySelector('.sp-kicker')!;
+    this.kickerEl = this.centerDefault.querySelector('.sp-caption')!;
     this.kickerText = this.kickerEl.textContent || '';
     this.live = root.querySelector('[data-sp-live]');
     this.card = root.querySelector('[data-sp-card]');
@@ -412,7 +412,7 @@ export class Spiral {
       meta.append(a);
     };
     const tag = document.createElement('span');
-    tag.className = 'sp-card-cat mono';
+    tag.className = 'sp-card-cat num';
     tag.textContent = b.k ? `${b.c} · 里程碑` : b.c;
     meta.append(tag);
     for (const th of b.th) link(`/threads/${th}/`, this.threadTitles[th] ?? th, 'sp-card-thread');
@@ -421,7 +421,7 @@ export class Spiral {
       const href = v.t ? `${v.url}${v.url.includes('?') ? '&' : '?'}t=${v.t}s` : v.url;
       link(href, `▶ ${v.t ? clock(v.t) + ' ' : ''}${v.label ?? '视频'}`, 'sp-card-video', true);
     }
-    for (const src of d?.sources ?? []) link(src, host(src), 'sp-card-src mono', true);
+    for (const src of d?.sources ?? []) link(src, host(src), 'sp-card-src num', true);
     card.querySelector<HTMLAnchorElement>('.sp-card-more')!.href = `/chronicle/#e${b.id}`;
     card.hidden = false;
     this.positionCard();

@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import { SITE } from '../config';
 import { BUILD_DAY, eras, events, LAST_EVENT, predictions, threads } from '../lib/data';
 import { dotDate } from '../lib/dates';
+import { PHOTOS, PORTRAITS } from '../lib/photos';
 
 const verifyCount = events.filter((e) => e.verify).length;
 const videoCount = events.filter((e) => e.video).length;
@@ -12,17 +13,16 @@ const sourceCount = new Set(events.flatMap((e) => e.sources)).size;
 <Base current="about" title="关于与方法" description="AI 纪年是什么、怎么读年轮、事件如何收录与核实、如何引用与获取数据。">
   <article class="about wrap">
     <header class="ab-head">
-      <p class="kicker">关于 · 方法</p>
       <h1>关于 {SITE.name}</h1>
-      <p class="ab-lede">
+      <p class="ab-lede reveal">
         ChatGPT 于 2022 年 11 月 30 日发布，今天是发布后的第 <b data-today-count>{BUILD_DAY}</b> 天。这里按日期记下这些天里 AI 的大事，每一条都附原始来源，并且会继续记下去。
       </p>
-      <p class="ab-name">英文名 <span lang="en">{SITE.nameEn}</span>，取 era（时代）与 weave（编织）：把一个时代里散落的事件，编成看得见的脉络。</p>
+      <p class="ab-name reveal">英文名 <span lang="en">{SITE.nameEn}</span>，取 era（时代）与 weave（编织）：把一个时代里散落的事件，编成看得见的脉络。</p>
     </header>
 
     <div class="ab-grid">
-      <section>
-        <h2><span class="mono">01</span>怎么读年轮</h2>
+      <section class="reveal">
+        <h2>怎么读年轮</h2>
         <div class="prose">
           <p>首页那张图是一条向外生长的螺旋：起点在内圈 12 点方向，是 ChatGPT 发布的那一天；每顺时针绕一圈是一年，从 11 月 30 日到下一个 11 月 30 日；虚线是今天到下一个周年之间还没走完的部分。</p>
           <p>每颗珠子是一件事，朱红色的是里程碑；同一天或相邻几天的事件沿径向排成一串。悬停珠子看它是哪件事，点击（触屏上点按）展开详情。</p>
@@ -31,8 +31,8 @@ const sourceCount = new Set(events.flatMap((e) => e.sources)).size;
         </div>
       </section>
 
-      <section>
-        <h2><span class="mono">02</span>收录与核实</h2>
+      <section class="reveal">
+        <h2>收录与核实</h2>
         <div class="prose">
           <p>目前收录 {events.length} 件事，引用 {sourceCount} 个来源页面。每条事件的日期都对照过来源页面或检索结果；日期、数字或来源尚待确认的 {verifyCount} 条，标为“待核实”，并写明原因。</p>
           <p>{videoCount} 条事件附了视频（多为官方频道，也有新闻机构与播客），部分带有推荐起始时间点，点击会直接跳到那一刻。视频托管在 YouTube，部分地区可能无法访问。</p>
@@ -40,15 +40,14 @@ const sourceCount = new Set(events.flatMap((e) => e.sources)).size;
         </div>
       </section>
 
-      <section>
-        <h2><span class="mono">03</span>年轮与能力线</h2>
+      <section class="reveal">
+        <h2>年轮与能力线</h2>
         <ol class="ab-stages">
           {
             eras.map((e) => (
-              <li>
-                <span class="mono">{e.no}</span>
+              <li class="reveal">
                 <a href={`/chronicle/#year-${e.key}`}>{e.title}</a>
-                <span>{e.name} · {dotDate(e.start)} 起</span>
+                <span class="num">{e.name}，{dotDate(e.start)} 起</span>
               </li>
             ))
           }
@@ -59,27 +58,44 @@ const sourceCount = new Set(events.flatMap((e) => e.sources)).size;
         </div>
       </section>
 
-      <section>
-        <h2><span class="mono">04</span>数据与订阅</h2>
+      <section class="reveal">
+        <h2>数据与订阅</h2>
         <div class="prose">
           <p>全部数据可以直接下载，欢迎引用或再利用，请注明来源并保留原始链接。</p>
         </div>
         <ul class="ab-links">
-          <li><a class="link" href="/data/events.json">events.json</a><span>{events.length} 件事，含日期、类别、所属年轮、线索、来源</span></li>
-          <li><a class="link" href="/data/threads.json">threads.json</a><span>{threads.length} 条线索与其事件</span></li>
-          <li><a class="link" href="/data/predictions.json">predictions.json</a><span>{predictions.length} 条预测与判定</span></li>
-          <li><a class="link" href="/data/metrics.json">metrics.json</a><span>周活、API 价格、估值三组数据</span></li>
-          <li><a class="link" href="/rss.xml">rss.xml</a><span>新收录的事件会出现在这里</span></li>
+          <li class="reveal"><a class="link" href="/data/events.json">events.json</a><span>{events.length} 件事，含日期、类别、所属年轮、线索、来源</span></li>
+          <li class="reveal"><a class="link" href="/data/threads.json">threads.json</a><span>{threads.length} 条线索与其事件</span></li>
+          <li class="reveal"><a class="link" href="/data/predictions.json">predictions.json</a><span>{predictions.length} 条预测与判定</span></li>
+          <li class="reveal"><a class="link" href="/data/metrics.json">metrics.json</a><span>周活、API 价格、估值三组数据</span></li>
+          <li class="reveal"><a class="link" href="/rss.xml">rss.xml</a><span>新收录的事件会出现在这里</span></li>
         </ul>
       </section>
 
-      <section>
-        <h2><span class="mono">05</span>更新记录</h2>
+      <section class="reveal" id="credits">
+        <h2>图片来源</h2>
+        <div class="prose">
+          <p>年轮每一圈的照片与预测记分板的人像都来自 Wikimedia Commons，均为公有领域或知识共享许可（CC BY / CC BY-SA），记录的是当年真实的场合与人物。第三年的短片截自白宫官方视频。</p>
+        </div>
+        <ul class="ab-links">
+          {
+            [...PHOTOS, ...PORTRAITS].map((p) => (
+              <li>
+                <a class="link" href={p.source} target="_blank" rel="noopener">{p.credit}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section class="reveal">
+        <h2>更新记录</h2>
         <ul class="ab-log">
-          <li><span class="mono">2026.10.30</span>定名：中文名 AI 纪年，英文名 Eraweave；标语“在变化中，看见脉络。”（A living history of AI.）</li>
-          <li><span class="mono">2026.10.30</span>分期改为年轮：每一圈是一个“AI 年”（11 月 30 日起），各有一个主题；原来的“会说 / 会看会听 / 会想 / 会做”四个阶段，改成四条叠加的能力线，首页新增能力线图。</li>
-          <li><span class="mono">2026.10.30</span>事实核查与补充：逐条核对原有 242 件事、23 条预测与三组数据，修正 30 余处日期与表述，6 条“待核实”全部核清；新增 31 件事，时间线收录至 {dotDate(LAST_EVENT.date)}；补充 OpenAI 2026 年融资、Anthropic Haiku 系列价格等数据点。</li>
-          <li><span class="mono">2026.10.29</span>上线：242 件事、10 条线索、23 条预测。</li>
+          <li class="reveal"><span class="num">2026.10.30</span>改版：标题与数字统一用思源宋体，日期与正文用黑体；去掉编号、小标签与分隔细线，改用留白与底色区分；年轮的每一圈配一张当年的照片，图片署名见页脚。</li>
+          <li class="reveal"><span class="num">2026.10.30</span>定名：中文名 AI 纪年，英文名 Eraweave；标语“在变化中，看见脉络。”（A living history of AI.）</li>
+          <li class="reveal"><span class="num">2026.10.30</span>分期改为年轮：每一圈是一个“AI 年”（11 月 30 日起），各有一个主题；原来的“会说 / 会看会听 / 会想 / 会做”四个阶段，改成四条叠加的能力线，首页新增能力线图。</li>
+          <li class="reveal"><span class="num">2026.10.30</span>事实核查与补充：逐条核对原有 242 件事、23 条预测与三组数据，修正 30 余处日期与表述，6 条“待核实”全部核清；新增 31 件事，时间线收录至 {dotDate(LAST_EVENT.date)}；补充 OpenAI 2026 年融资、Anthropic Haiku 系列价格等数据点。</li>
+          <li class="reveal"><span class="num">2026.10.29</span>上线：242 件事、10 条线索、23 条预测。</li>
         </ul>
       </section>
     </div>
@@ -92,77 +108,61 @@ const sourceCount = new Set(events.flatMap((e) => e.sources)).size;
     max-width: 780px;
   }
   .ab-head h1 {
-    font: 500 clamp(44px, 5.4vw, 72px) / 1.05 var(--serif);
-    margin-top: 14px;
+    font: 500 var(--fs-display) / 1 var(--serif);
+    letter-spacing: -0.02em;
   }
   .ab-lede {
-    margin-top: 20px;
-    font: 400 clamp(19px, 1.8vw, 23px) / 1.75 var(--serif);
-    color: var(--ink-2);
+    margin-top: 24px;
+    font: 500 var(--fs-lead) / 1.75 var(--serif);
   }
   .ab-name {
     margin-top: 16px;
-    font-size: 15px;
+    font-size: var(--fs-ui);
     line-height: 1.8;
-    color: var(--ink-3);
-  }
-  .ab-name span {
-    font: 400 1.25em var(--display);
     color: var(--ink-2);
   }
-  .ab-lede b {
-    font-family: var(--display);
-    font-weight: 400;
-    font-size: 1.3em;
+  .ab-name span {
+    font-weight: 500;
     color: var(--ink);
+  }
+  .ab-lede b {
+    font-weight: 500;
+    color: var(--accent-ink);
   }
   .ab-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 64px clamp(40px, 6vw, 96px);
-    border-top: 1px solid var(--ink);
-    padding-top: 48px;
+    gap: clamp(72px, 8vw, 120px) clamp(40px, 6vw, 96px);
+    padding-top: 72px;
   }
   .ab-grid h2 {
-    display: flex;
-    align-items: baseline;
-    gap: 14px;
-    font: 500 24px/1.35 var(--serif);
-    margin-bottom: 18px;
-  }
-  .ab-grid h2 .mono {
-    font-size: 12px;
-    color: var(--accent-ink);
-  }
-  .ab-grid .prose p {
-    font-size: 16px;
+    font: 500 var(--fs-h3) / 1.3 var(--serif);
+    margin-bottom: 20px;
   }
   .ab-stages {
     display: grid;
-    gap: 2px;
-    margin-bottom: 18px;
+    gap: 4px;
+    margin-bottom: 24px;
   }
   .ab-stages li {
-    display: grid;
-    grid-template-columns: 32px minmax(0, 1fr) auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
     align-items: baseline;
-    gap: 10px;
-    padding: 10px 0;
-    border-bottom: 1px solid var(--rule-2);
-  }
-  .ab-stages .mono {
-    font-size: 11.5px;
-    color: var(--accent-ink);
+    gap: 4px 16px;
+    padding: 14px 18px;
+    background: var(--paper-2);
+    border-radius: 4px;
   }
   .ab-stages a {
-    font: 500 19px/1.3 var(--serif);
+    font: 500 var(--fs-lead) / 1.3 var(--serif);
   }
   .ab-stages a:hover {
     color: var(--accent-ink);
   }
-  .ab-stages span:last-child {
-    font-size: 13.5px;
-    color: var(--ink-3);
+  .ab-stages .num {
+    font-size: var(--fs-small);
+    color: var(--ink-2);
   }
   .ab-links {
     display: grid;
@@ -173,26 +173,25 @@ const sourceCount = new Set(events.flatMap((e) => e.sources)).size;
     flex-wrap: wrap;
     gap: 4px 16px;
     align-items: baseline;
-    padding: 11px 0;
-    border-bottom: 1px solid var(--rule-2);
+    padding: 10px 0;
   }
   .ab-links a {
-    font: 500 14px var(--mono);
+    font: 500 var(--fs-ui) var(--sans);
   }
   .ab-links span {
-    font-size: 13.5px;
-    color: var(--ink-3);
+    font-size: var(--fs-small);
+    color: var(--ink-2);
   }
   .ab-log li {
     display: grid;
     grid-template-columns: 96px 1fr;
     gap: 14px;
-    font-size: 15px;
+    padding: 6px 0;
+    font-size: var(--fs-ui);
     line-height: 1.8;
-    color: var(--ink-2);
   }
-  .ab-log .mono {
-    font-size: 12px;
+  .ab-log .num {
+    font-size: var(--fs-small);
     color: var(--ink-3);
     padding-top: 3px;
   }

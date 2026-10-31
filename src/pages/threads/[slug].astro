@@ -31,11 +31,10 @@ const core = t.events.filter((e) => e.core).length;
   <article class="thread wrap">
     <div class="t-main">
       <header class="t-head">
-        <p class="kicker"><a class="link" href="/threads/">线索</a> · {t.no} / {String(threads.length).padStart(2, '0')}</p>
         <h1>{t.title}</h1>
         <p class="t-dek">{t.dek}</p>
-        <p class="t-meta mono">
-          {t.events.length} 件 · {dotDate(first.date)} — {dotDate(last.date)}{core ? ` · ${core} 个里程碑` : ''}
+        <p class="t-meta num">
+          <a class="link" href="/threads/">十条线索</a>之一，{t.events.length} 件事，{dotDate(first.date)} — {dotDate(last.date)}{core ? `，${core} 个里程碑` : ''}
         </p>
       </header>
 
@@ -56,10 +55,10 @@ const core = t.events.filter((e) => e.core).length;
       }
 
       <section class="t-events" aria-labelledby="t-events-h">
-        <h2 class="t-events-h" id="t-events-h">
-          这条线上的 {t.events.length} 件事
-          <a class="mono link" href="/chronicle/">完整大事记 →</a>
-        </h2>
+        <div class="t-events-h">
+          <h2 id="t-events-h">这条线上的 {t.events.length} 件事</h2>
+          <a class="note link" href="/chronicle/">完整大事记 →</a>
+        </div>
         <div data-thread-list>
           {t.events.map((e) => <EventRow e={e} compact exceptThread={t.slug} />)}
         </div>
@@ -67,11 +66,11 @@ const core = t.events.filter((e) => e.core).length;
 
       <nav class="t-pager" aria-label="其他线索">
         <a href={`/threads/${prev.slug}/`}>
-          <span class="mono">← {prev.no}</span>
+          <span class="t-pager-dir">← 上一条</span>
           <span class="t-pager-title">{prev.title}</span>
         </a>
         <a href={`/threads/${next.slug}/`} class="t-pager-next">
-          <span class="mono">{next.no} →</span>
+          <span class="t-pager-dir">下一条 →</span>
           <span class="t-pager-title">{next.title}</span>
         </a>
       </nav>
@@ -80,7 +79,7 @@ const core = t.events.filter((e) => e.core).length;
     <aside class="t-side">
       <div class="t-side-inner" data-thread-spiral>
         <Spiral variant="page" thread={t.slug} kicker="这条线" value={String(t.events.length)} unit="件" />
-        <p class="t-side-hint mono">
+        <p class="t-side-hint">
           <span class="hint-hover">悬停珠子或下方条目预览，点击珠子展开详情</span><span class="hint-touch">点按珠子展开详情</span>
         </p>
       </div>
@@ -142,23 +141,22 @@ const core = t.events.filter((e) => e.core).length;
     padding: clamp(48px, 9vh, 96px) 0 36px;
   }
   .t-head h1 {
-    font: 500 clamp(46px, 5.6vw, 76px) / 1.05 var(--serif);
-    margin-top: 16px;
+    font: 500 clamp(48px, 6vw, 88px) / 1.05 var(--serif);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
   }
   .t-dek {
     margin-top: 16px;
-    font: 400 clamp(19px, 1.8vw, 23px) / 1.5 var(--serif);
-    color: var(--ink-2);
+    font: 500 var(--fs-h3) / 1.4 var(--serif);
   }
   .t-meta {
     margin-top: 18px;
-    font-size: 12px;
+    font-size: var(--fs-small);
     color: var(--ink-3);
   }
   .t-prose {
     max-width: 38em;
     padding-top: 28px;
-    border-top: 1px solid var(--ink);
   }
   .t-chart {
     margin-top: 64px;
@@ -171,36 +169,44 @@ const core = t.events.filter((e) => e.core).length;
     align-items: baseline;
     justify-content: space-between;
     gap: 16px;
-    font: 500 22px/1.4 var(--serif);
+    font: 500 var(--fs-h2) / 1.12 var(--serif);
+    letter-spacing: -0.01em;
     padding-bottom: 14px;
-    border-bottom: 1px solid var(--ink);
+  }
+  .t-events-h h2 {
+    font: inherit;
   }
   .t-events-h a {
-    font-size: 12px;
+    font-size: var(--fs-small);
     color: var(--ink-3);
   }
   .t-pager {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    margin-top: 80px;
-    border-top: 1px solid var(--ink);
+    gap: 8px;
+    margin-top: 120px;
   }
   .t-pager a {
     display: flex;
     flex-direction: column;
     gap: 6px;
-    padding: 22px 0;
+    padding: 24px;
+    background: var(--paper-2);
+    border-radius: 4px;
+    transition: background 0.2s;
+  }
+  .t-pager a:hover {
+    background: var(--paper-3);
   }
   .t-pager-next {
     text-align: right;
-    border-left: 1px solid var(--rule);
   }
-  .t-pager .mono {
-    font-size: 11.5px;
+  .t-pager-dir {
+    font-size: var(--fs-small);
     color: var(--ink-3);
   }
   .t-pager-title {
-    font: 500 21px/1.4 var(--serif);
+    font: 500 var(--fs-h3) / 1.4 var(--serif);
     transition: color 0.2s;
   }
   .t-pager a:hover .t-pager-title {
@@ -212,15 +218,16 @@ const core = t.events.filter((e) => e.core).length;
     height: calc(100vh - var(--nav-h));
     height: calc(100svh - var(--nav-h));
     display: grid;
-    place-items: center;
+    align-items: center;
+    justify-items: end;
   }
   .t-side-inner {
     width: min(100%, calc(100svh - var(--nav-h) - 96px));
   }
   .t-side-hint {
     margin-top: 14px;
-    text-align: center;
-    font-size: 11px;
+    text-align: right;
+    font-size: var(--fs-small);
     color: var(--ink-3);
   }
   @media (max-width: 1099px) {

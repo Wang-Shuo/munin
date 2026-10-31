@@ -1,19 +1,19 @@
 ---
 import '@fontsource/noto-serif-sc/500.css';
-import '@fontsource/instrument-serif/latin-400.css';
-import '@fontsource/geist-mono/latin-400.css';
-import '@fontsource/geist-mono/latin-500.css';
 import '../styles/global.css';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import { SITE } from '../config';
+import type { Credit } from '../lib/photos';
 
 interface Props {
   title?: string;
   description?: string;
   current?: 'home' | 'chronicle' | 'threads' | 'predictions' | 'about';
+  /** 这一页用到的图片，署名显示在页脚 */
+  credits?: Credit[];
 }
-const { title, description = SITE.description, current = 'home' } = Astro.props;
+const { title, description = SITE.description, current = 'home', credits = [] } = Astro.props;
 const brand = `${SITE.name} ${SITE.nameEn}`;
 const fullTitle = title ? `${title} · ${SITE.name}` : `${brand} · ${SITE.tagline.replace(/。$/, '')}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -53,7 +53,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <main id="main">
       <slot />
     </main>
-    <Footer />
+    <Footer credits={credits} />
     <script>
       import { todayDay } from '../lib/dates';
 
@@ -63,6 +63,33 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
         // 开场动画中的计数器由年轮自己从 0 数上来
         if (!el.closest('[data-intro]')) el.textContent = String(today);
       });
+
+      // 入场：每个区块的标题、正文、图依次浮上来。类名由脚本加上，脚本没跑时内容照常显示
+      const reveals = [...document.querySelectorAll<HTMLElement>('.reveal, .reveal-pic')];
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reveals.length && 'IntersectionObserver' in window && !still) {
+        document.documentElement.classList.add('js-reveal');
+        const io = new IntersectionObserver(
+          (entries) => {
+            const entering = entries.filter((en) => en.isIntersecting).map((en) => en.target as HTMLElement);
+            entering.forEach((el, i) => {
+              el.style.setProperty('--i', String(Math.min(i, 6)));
+              el.classList.add('is-in');
+              io.unobserve(el);
+            });
+          },
+          { rootMargin: '0px 0px -8% 0px' },
+        );
+        reveals.forEach((el) => io.observe(el));
+      }
+
+      // 减少动态效果时，循环视频只显示封面
+      if (still) {
+        document.querySelectorAll<HTMLVideoElement>('video[data-motion-video]').forEach((v) => {
+          v.autoplay = false;
+          v.pause();
+        });
+      }
 
       const btn = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
       btn?.addEventListener('click', () => {

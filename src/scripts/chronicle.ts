@@ -113,8 +113,14 @@ export function initChronicle() {
   // ---------- 位置：滚动同步标尺 ----------
   const navH = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) || 60;
   let tops: number[] = [];
+  /** 文档里的纵向位置，不受入场动画的 transform 影响 */
+  const docTop = (el: HTMLElement) => {
+    let y = 0;
+    for (let n: HTMLElement | null = el; n; n = n.offsetParent as HTMLElement | null) y += n.offsetTop;
+    return y;
+  };
   function measure() {
-    tops = visible.map((r) => r.getBoundingClientRect().top + scrollY);
+    tops = visible.map((r) => docTop(r));
   }
   /** 定位线：筛选栏下沿再往下一点，越过它的那一行算“当前” */
   const posLine = () => scrollY + navH() + filters.offsetHeight + 24;
@@ -178,7 +184,7 @@ export function initChronicle() {
 
   function scrollToRow(row: HTMLElement | undefined, behavior: ScrollBehavior = 'smooth') {
     if (!row) return;
-    const top = row.getBoundingClientRect().top + scrollY - navH() - filters.offsetHeight - 16;
+    const top = docTop(row) - navH() - filters.offsetHeight - 16;
     scrollTo({ top, behavior });
   }
 

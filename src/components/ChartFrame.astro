@@ -21,7 +21,7 @@ const host = (u: string) => {
 <figure class="chart" data-chart>
   <figcaption class="chart-head">
     <span class="chart-title">{title}</span>
-    {unit && <span class="chart-unit mono">{unit}</span>}
+    {unit && <span class="chart-unit num">{unit}</span>}
     <slot name="controls" />
   </figcaption>
   {
@@ -41,11 +41,11 @@ const host = (u: string) => {
     <div class="chart-tip" data-chart-tip hidden>
       <b data-tip-v></b>
       <span data-tip-l></span>
-      <span class="mono" data-tip-s></span>
+      <span class="num" data-tip-s></span>
     </div>
   </div>
   <details class="chart-table">
-    <summary class="mono">数据表</summary>
+    <summary class="num">数据表</summary>
     <div class="chart-table-scroll">
       <table>
         <thead>
@@ -93,10 +93,10 @@ const host = (u: string) => {
     padding-bottom: 12px;
   }
   .chart-title {
-    font: 500 19px/1.4 var(--serif);
+    font: 500 var(--fs-lead) / 1.4 var(--serif);
   }
   .chart-unit {
-    font-size: 11.5px;
+    font-size: 13px;
     color: var(--ink-3);
   }
   .chart-legend {
@@ -166,14 +166,14 @@ const host = (u: string) => {
     width: 7px;
     height: 7px;
     border-radius: 1px;
-    box-shadow: inset 0 0 0 1.5px var(--ink-3);
+    box-shadow: inset 0 0 0 1.5px var(--ink-3); /* taste-skill-ignore: 图例里的空心符号 */
     background: var(--paper);
   }
   .lg--hollow {
     width: 9px;
     height: 9px;
     border-radius: 50%;
-    box-shadow: inset 0 0 0 1.5px var(--ink-3);
+    box-shadow: inset 0 0 0 1.5px var(--ink-3); /* taste-skill-ignore: 图例里的空心符号 */
   }
   .lg--accent {
     width: 18px;
@@ -187,7 +187,7 @@ const host = (u: string) => {
     width: 100%;
     height: auto;
     overflow: visible;
-    font-family: var(--mono);
+    font-family: var(--sans);
     touch-action: pan-y;
   }
   .chart-svg--narrow {
@@ -211,12 +211,12 @@ const host = (u: string) => {
   }
   .c-tick {
     fill: var(--ink-3);
-    font-size: 11.5px;
+    font-size: 13px;
     dominant-baseline: middle;
   }
   .c-note {
     fill: var(--ink-2);
-    font-size: 11.5px;
+    font-size: 13px;
   }
   .c-note--muted {
     fill: var(--ink-3);
@@ -267,7 +267,7 @@ const host = (u: string) => {
   }
   .c-label {
     fill: var(--ink-2);
-    font-size: 12px;
+    font-size: 13px;
     dominant-baseline: middle;
     paint-order: stroke;
     stroke: var(--paper);
@@ -286,7 +286,7 @@ const host = (u: string) => {
   }
   .c-anno-text {
     fill: var(--accent-ink);
-    font-size: 12.5px;
+    font-size: 13px;
     font-family: var(--sans);
     font-weight: 500;
     paint-order: stroke;
@@ -311,26 +311,25 @@ const host = (u: string) => {
     background: var(--ink);
     color: var(--paper);
     border-radius: 6px;
-    font-size: 12.5px;
+    font-size: 13px;
     line-height: 1.4;
     transform: translate(-50%, calc(-100% - 14px));
     white-space: nowrap;
   }
   .chart-tip b {
-    font: 400 22px/1.1 var(--display);
+    font: 500 22px/1.1 var(--serif);
   }
-  .chart-tip .mono {
-    font-size: 11px;
+  .chart-tip .num {
+    font-size: 13px;
     opacity: 0.7;
   }
   .chart-table {
     margin-top: 14px;
-    border-top: 1px solid var(--rule);
   }
   .chart-table summary {
     cursor: pointer;
     padding: 10px 0;
-    font-size: 12px;
+    font-size: 13px;
     color: var(--ink-3);
     list-style: none;
   }
@@ -360,12 +359,12 @@ const host = (u: string) => {
     white-space: nowrap;
   }
   .chart-table th {
-    font: 500 11.5px var(--mono);
+    font: 500 13px var(--sans);
     color: var(--ink-3);
   }
   .chart-note {
     margin-top: 10px;
-    font-size: 12.5px;
+    font-size: 13px;
     line-height: 1.7;
     color: var(--ink-3);
   }
