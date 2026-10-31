@@ -1043,6 +1043,26 @@ const featured = [
     }
   }
   @media (max-width: 560px) {
+    /* 手机：年轮缩小，标题回到第一屏；读图提示挪到卡片下面 */
+    .mast-inner {
+      padding-block: 24px 48px;
+    }
+    .mast-visual {
+      display: contents;
+    }
+    .mast-visual :global(.spiral) {
+      grid-row: 1;
+      justify-self: center;
+      width: min(100%, 300px);
+    }
+    .visual-hint {
+      grid-row: 3;
+      margin-top: 8px;
+      text-align: left;
+    }
+    .mast-text {
+      padding-top: 24px;
+    }
     .mast-cards {
       grid-template-columns: 1fr;
     }
