@@ -644,6 +644,16 @@ blockquote {
 .sp-bead.core {
   fill: var(--accent);
 }
+.spiral.is-ambient .sp-bead,
+.spiral.is-ambient .sp-era {
+  transition-duration: 1.6s;
+}
+.sp-caption {
+  transition: opacity 0.6s var(--ease);
+}
+.sp-caption.is-swapping {
+  opacity: 0;
+}
 .spiral[data-mode='thread'] .sp-bead,
 .spiral[data-mode='era'] .sp-bead,
 .spiral[data-mode='pick'] .sp-bead {

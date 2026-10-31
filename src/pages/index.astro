@@ -71,7 +71,7 @@ const featured = [
 ---
 
 <Base current="home">
-  <section class="mast" aria-labelledby="mast-h">
+  <section class="mast" aria-labelledby="mast-h" data-eras={JSON.stringify(rings.map((r) => ({ key: r.key, name: r.name, title: r.title })))}>
     <div class="mast-inner wrap">
       <div class="mast-text">
         <h1 class="mast-title" id="mast-h"><span>{SITE.name}</span> <span>ChatGPT 之后的编年史</span></h1>
@@ -459,6 +459,92 @@ const featured = [
       spiral.play();
       spiral.root.focus({ preventScroll: true });
     });
+  }
+
+  // ---- 招牌动效：刊头年轮的几圈轮流亮起，每一圈淡入 1.6 秒、停 5 秒多，像光在房间里移动 ----
+  // 访客一碰年轮、选了日期、开始回放、刊头离开视野或切走标签页，就停下来把年轮还给访客
+  if (spiral) {
+    const mast = document.querySelector<HTMLElement>('.mast')!;
+    const eras = JSON.parse(mast.dataset.eras || '[]') as { key: string; name: string; title: string }[];
+    const caption = spiral.root.querySelector<HTMLElement>('.sp-caption');
+    const original = caption?.textContent ?? '';
+    const dayInput = document.querySelector<HTMLInputElement>('[data-day-input]');
+    const HOLD = 5600;
+    let step = -1;
+    let timer = 0;
+    let swap = 0;
+    let inView = true;
+    let engaged = false;
+
+    const quiet = () =>
+      still.matches || document.hidden || !inView || engaged || spiral.playing || !!dayInput?.value || spiral.root.classList.contains('is-drawing');
+    const setCaption = (text: string) => {
+      if (!caption || caption.textContent === text) return;
+      caption.classList.add('is-swapping');
+      clearTimeout(swap);
+      swap = window.setTimeout(() => {
+        caption.textContent = text;
+        caption.classList.remove('is-swapping');
+      }, 600);
+    };
+    const rest = () => {
+      clearTimeout(timer);
+      timer = 0;
+      step = -1;
+      if (!spiral.root.classList.contains('is-ambient')) return;
+      spiral.root.classList.remove('is-ambient');
+      clearTimeout(swap);
+      if (caption) {
+        caption.classList.remove('is-swapping');
+        caption.textContent = original;
+      }
+      if (!dayInput?.value && !spiral.playing) spiral.clearMode();
+    };
+    const tick = () => {
+      timer = 0;
+      if (quiet()) return rest();
+      step = (step + 1) % (eras.length + 1);
+      spiral.root.classList.add('is-ambient');
+      const era = eras[step];
+      if (era) {
+        spiral.setEra(era.key);
+        setCaption(`${era.name}：${era.title}`);
+      } else {
+        spiral.clearMode();
+        setCaption(original);
+      }
+      timer = window.setTimeout(tick, HOLD);
+    };
+    const wake = () => {
+      if (!timer && !quiet()) timer = window.setTimeout(tick, step < 0 ? 1600 : HOLD);
+    };
+
+    const engage = () => {
+      engaged = true;
+      rest();
+    };
+    const release = () => {
+      engaged = false;
+      wake();
+    };
+    spiral.root.addEventListener('pointerenter', engage);
+    spiral.root.addEventListener('pointerleave', release);
+    spiral.root.addEventListener('focusin', engage);
+    spiral.root.addEventListener('focusout', release);
+    dayInput?.addEventListener('change', () => (dayInput.value ? rest() : wake()));
+    spiral.on('play', rest);
+    spiral.on('stop', wake);
+    document.addEventListener('visibilitychange', () => (document.hidden ? rest() : wake()));
+    new IntersectionObserver(
+      ([en]) => {
+        inView = en.isIntersecting;
+        if (inView) wake();
+        else rest();
+      },
+      { threshold: 0.4 },
+    ).observe(mast);
+    // 开场生长动画结束后再开始
+    window.setTimeout(wake, 3200);
   }
 
   // ---- 线索：悬停或滚到哪一条，左侧年轮就串起哪一条 ----
