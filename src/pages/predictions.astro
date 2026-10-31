@@ -32,118 +32,163 @@ const windows = predictions
   })
   .sort((a, b) => a.sortKey - b.sortKey);
 const ticks = [2025, 2030, 2035, 2040].map((y) => ({ y, left: pos(String(y)) }));
+// 记分：按结果分四栏，每栏列出说话的人
+const columns = VERDICTS.map((v) => ({ v, items: predictions.filter((p) => p.verdict === v) }));
+// 整幅色页上的那一句：说中、而且最短的一条
+const featured = predictions.filter((p) => p.verdict === '说中').sort((a, b) => a.quote.length - b.quote.length)[0];
 const isEn = (s: string) => /^[\x00-\x7F“”’‘…—–]+$/.test(s.replace(/\s/g, ''));
 ---
 
 <Base current="predictions" credits={PORTRAITS} title="预测记分板" description="2022–2024 年 23 条公开预测，逐字引用原文，按截至 2026 年 10 月的时间线判定：说中、部分说中、说错、尚无定论。">
-  <div class="wrap">
-    <header class="pr-head">
+  <header class="pr-head wrap axis">
+    <dl class="side pr-tally">
+      {
+        counts.map((c) => (
+          <div>
+            <dt>条{c.v}</dt>
+            <dd class="num">{c.n}</dd>
+          </div>
+        ))
+      }
+    </dl>
+    <div>
       <h1>当年的预测</h1>
       <p class="pr-lede">
         2022–2024 年的 {predictions.length} 条公开预测，判定截至 {dotDate(today).slice(0, 7)}。引文都从原始推文或网页逐字摘录，没能核实的一律不收；结果依据本站时间线判定。说中的多是方向，猜错的是速度。
       </p>
-    </header>
+    </div>
+  </header>
 
-    <div class="pr-bar reveal" role="group" aria-label="按结果筛选">
-      <button type="button" class="pr-seg pr-seg--all" data-v="" aria-pressed="true">
-        <b>{predictions.length}</b> 全部
-      </button>
+  <section class="board wrap" aria-labelledby="board-h">
+    <h2 id="board-h" class="reveal">记分</h2>
+    <div class="board-cols" role="group" aria-label="按结果筛选">
       {
-        counts.map((c) => (
-          <button type="button" class={`pr-seg pr-seg--${c.v}`} data-v={c.v} aria-pressed="false" style={`flex-grow:${c.n}`}>
-            <b>{c.n}</b> {c.v}
-          </button>
+        columns.map((c) => (
+          <div class="board-col reveal">
+            <button type="button" class="board-kind" data-v={c.v} aria-pressed="false">
+              {c.v}，<span class="num">{c.items.length}</span> 条
+            </button>
+            <ul>
+              {c.items.map((p) => (
+                <li>
+                  <a href={`#${p.id}`}>
+                    {p.who.replace(/^Jensen Huang /, '')} <span class="num">{p.date.slice(0, 4)}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
         ))
       }
     </div>
+  </section>
 
-    <section class="pr-windows" aria-labelledby="win-h">
-      <div class="pr-win-head">
-        <h2 id="win-h">还在倒计时</h2>
-        <p class="note">给出了期限的预测，竖线是今天</p>
-      </div>
-      <div class="win">
-        <div class="win-axis" aria-hidden="true">
-          <span class="win-label"></span>
-          <div class="win-track">
-            {ticks.map((t) => <span class="win-tick num" style={`left:${t.left}`}>{t.y}</span>)}
-            <span class="win-today num" style={`left:${todayPos}`}>今天</span>
-          </div>
+  <section class="feature binding-0" aria-label="一条说中的预测">
+    <figure class="wrap axis feature-inner">
+      <figcaption class="side feature-side">
+        <span>{featured.who}</span>
+        <span class="num">{dotDate(featured.date)}</span>
+        <span>说中</span>
+      </figcaption>
+      <blockquote class="feature-quote reveal" lang={isEn(featured.quote) ? 'en' : 'zh-CN'}>
+        <p>“{featured.quote}”</p>
+        {featured.zh && <p class="feature-zh">{featured.zh}</p>}
+      </blockquote>
+    </figure>
+  </section>
+
+  <section class="pr-windows wrap" aria-labelledby="win-h">
+    <div class="pr-win-head axis">
+      <p class="side">给出了期限的预测，竖线是今天</p>
+      <h2 id="win-h" class="reveal">还在倒计时</h2>
+    </div>
+    <div class="win">
+      <div class="win-axis" aria-hidden="true">
+        <span class="win-label"></span>
+        <div class="win-track">
+          {ticks.map((t) => <span class="win-tick num" style={`left:${t.left}`}>{t.y}</span>)}
+          <span class="win-today num" style={`left:${todayPos}`}>今天</span>
         </div>
-        {
-          windows.map(({ p, w, endIso }) => {
-            const said = pos(p.date);
-            const from = w.from ? pos(w.from) : said;
-            const to = w.to ? pos(endIso) : null;
-            const done = p.verdict === '说中';
-            return (
-              <a class:list={['win-row', 'reveal', { 'is-met': done }]} href={`#${p.id}`}>
-                <span class="win-label">
-                  <span class="win-who">{short(p.who)}</span>
-                  <span class="win-claim">{w.claim}</span>
-                </span>
-                <span class="win-track">
-                  <i class="win-line" style={`left:${said};width:calc(${to ?? from} - ${said})`} />
-                  {w.from && w.to && <i class="win-band" style={`left:${from};width:calc(${to} - ${from})`} />}
-                  {w.open && <i class="win-open" style={`left:${from}`} />}
-                  <i class="win-said" style={`left:${said}`} title={`${dotDate(p.date)} 说`} />
-                  {w.checkpoint && <i class="win-check" style={`left:${pos(w.checkpoint.date + '-12-31')}`} title={`${w.checkpoint.date}：${w.checkpoint.label}`} />}
-                  {to && !w.from && <i class:list={['win-end', { 'win-end--approx': w.approx }]} style={`left:${to}`} />}
-                  {w.met && <i class="win-met" style={`left:${pos(w.met)}`} title={`${dotDate(w.met)} 兑现`} />}
-                  <span class:list={['win-note', 'num', { 'win-note--left': frac(w.open ? w.from! : endIso) > 0.72 }]} style={`left:${w.open ? from : to ?? from}`} data-countdown={done ? undefined : w.from && w.to ? `${w.from}-01-01` : w.to ? endIso : `${w.from}-12-31`} data-countdown-label={w.from && w.to ? '进入窗口' : undefined}>
-                    {done ? `${dotDate(w.met!)} 提前兑现` : w.approx ? `约 ${w.to} 年` : w.open ? `最早 ${w.from} 年` : w.from ? `${w.from}–${w.to}` : dotDate(w.to!)}
-                  </span>
-                </span>
-              </a>
-            );
-          })
-        }
-        <div class="win-todayline" style={`--today-frac:${frac(today).toFixed(4)}`} aria-hidden="true"></div>
       </div>
-    </section>
-
-    <section class="pr-list" aria-label="全部预测">
       {
-        predictions.map((p) => (
-          <article class="pred reveal" id={p.id} data-verdict={p.verdict}>
-            <div class="pred-side">
-              {portraitOf(p.who) && (
-                <img class="pred-face" src={portraitOf(p.who)!.src} style={`object-position:${portraitOf(p.who)!.position}`} width="144" height="144" alt={p.who} decoding="async" />
-              )}
-              <span class="pred-date num">{dotDate(p.date)}</span>
-              <span class="pred-who">{p.who}</span>
-              <Seal verdict={p.verdict} />
-            </div>
-            <div class="pred-main">
-              <blockquote class:list={['pred-quote', { 'pred-quote--en': isEn(p.quote) }]} lang={isEn(p.quote) ? 'en' : 'zh-CN'}>{p.quote}</blockquote>
-              {p.zh && <p class="pred-zh">{p.zh}</p>}
-              {p.context && <p class="pred-context num">{p.context}</p>}
-              <p class="pred-reason">
-                <span class={`pred-verdict pred-verdict--${p.verdict}`}>{p.verdict}</span>
-                {p.reason}
-              </p>
-              <a class="pred-src num" href={p.source} target="_blank" rel="noopener">
-                {p.sourceLabel} ↗
-              </a>
-            </div>
-          </article>
-        ))
+        windows.map(({ p, w, endIso }) => {
+          const said = pos(p.date);
+          const from = w.from ? pos(w.from) : said;
+          const to = w.to ? pos(endIso) : null;
+          const done = p.verdict === '说中';
+          return (
+            <a class:list={['win-row', 'reveal', { 'is-met': done }]} href={`#${p.id}`}>
+              <span class="win-label">
+                <span class="win-who">{short(p.who)}</span>
+                <span class="win-claim">{w.claim}</span>
+              </span>
+              <span class="win-track">
+                <i class="win-line" style={`left:${said};width:calc(${to ?? from} - ${said})`} />
+                {w.from && w.to && <i class="win-band" style={`left:${from};width:calc(${to} - ${from})`} />}
+                {w.open && <i class="win-open" style={`left:${from}`} />}
+                <i class="win-said" style={`left:${said}`} title={`${dotDate(p.date)} 说`} />
+                {w.checkpoint && <i class="win-check" style={`left:${pos(w.checkpoint.date + '-12-31')}`} title={`${w.checkpoint.date}：${w.checkpoint.label}`} />}
+                {to && !w.from && <i class:list={['win-end', { 'win-end--approx': w.approx }]} style={`left:${to}`} />}
+                {w.met && <i class="win-met" style={`left:${pos(w.met)}`} title={`${dotDate(w.met)} 兑现`} />}
+                <span class:list={['win-note', 'num', { 'win-note--left': frac(w.open ? w.from! : endIso) > 0.72 }]} style={`left:${w.open ? from : to ?? from}`} data-countdown={done ? undefined : w.from && w.to ? `${w.from}-01-01` : w.to ? endIso : `${w.from}-12-31`} data-countdown-label={w.from && w.to ? '进入窗口' : undefined}>
+                  {done ? `${dotDate(w.met!)} 提前兑现` : w.approx ? `约 ${w.to} 年` : w.open ? `最早 ${w.from} 年` : w.from ? `${w.from}–${w.to}` : dotDate(w.to!)}
+                </span>
+              </span>
+            </a>
+          );
+        })
       }
-    </section>
-  </div>
+      <div class="win-todayline" style={`--today-frac:${frac(today).toFixed(4)}`} aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <section class="pr-list wrap" aria-labelledby="list-h">
+    <div class="pr-list-head axis">
+      <p class="side" data-filter-note>按日期排列</p>
+      <h2 id="list-h" class="reveal">{predictions.length} 条原话</h2>
+    </div>
+    {
+      predictions.map((p) => (
+        <article class="pred axis reveal" id={p.id} data-verdict={p.verdict}>
+          <div class="side pred-side">
+            {portraitOf(p.who) && (
+              <img class="pred-face" src={portraitOf(p.who)!.src} style={`object-position:${portraitOf(p.who)!.position}`} width="144" height="144" alt={p.who} decoding="async" />
+            )}
+            <span class="pred-who">{p.who}</span>
+            <span class="pred-date num">{dotDate(p.date)}</span>
+            <Seal verdict={p.verdict} />
+          </div>
+          <div class="pred-main">
+            <blockquote class:list={['pred-quote', { 'pred-quote--en': isEn(p.quote) }]} lang={isEn(p.quote) ? 'en' : 'zh-CN'}>{p.quote}</blockquote>
+            {p.zh && <p class="pred-zh">{p.zh}</p>}
+            {p.context && <p class="pred-context num">{p.context}</p>}
+            <p class="pred-reason">
+              <span class={`pred-verdict pred-verdict--${p.verdict}`}>{p.verdict}</span>
+              {p.reason}
+            </p>
+            <a class="pred-src num" href={p.source} target="_blank" rel="noopener">
+              {p.sourceLabel} ↗
+            </a>
+          </div>
+        </article>
+      ))
+    }
+  </section>
 </Base>
 
 <script>
   import { todayDay, dayOf } from '../lib/dates';
 
-  // 结果筛选
-  const segs = [...document.querySelectorAll<HTMLButtonElement>('.pr-seg')];
+  // 结果筛选：记分栏的栏名就是开关，再点一次取消
+  const kinds = [...document.querySelectorAll<HTMLButtonElement>('.board-kind')];
   const preds = [...document.querySelectorAll<HTMLElement>('.pred')];
+  const note = document.querySelector<HTMLElement>('[data-filter-note]');
   const set = (v: string) => {
-    segs.forEach((s) => s.setAttribute('aria-pressed', String(s.dataset.v === v)));
+    kinds.forEach((k) => k.setAttribute('aria-pressed', String(k.dataset.v === v)));
     preds.forEach((p) => (p.hidden = !!v && p.dataset.verdict !== v));
+    if (note) note.textContent = v ? `只看“${v}”，再点一次栏名看全部` : '按日期排列';
   };
-  segs.forEach((s) => s.addEventListener('click', () => set(s.getAttribute('aria-pressed') === 'true' ? '' : s.dataset.v!)));
+  kinds.forEach((k) => k.addEventListener('click', () => set(k.getAttribute('aria-pressed') === 'true' ? '' : k.dataset.v!)));
 
   // 倒计时跟着访客的日期走
   const today = todayDay();
@@ -162,86 +207,135 @@ const isEn = (s: string) => /^[\x00-\x7F“”’‘…—–]+$/.test(s.replace
 </script>
 
 <style>
-  .pr-head {
-    padding: clamp(48px, 9vh, 96px) 0 36px;
-    max-width: 780px;
-  }
-  .pr-head h1 {
-    font: 500 var(--fs-display) / 1 var(--serif);
-    letter-spacing: -0.02em;
-  }
-  .pr-lede {
-    margin-top: 24px;
-    font-size: var(--fs-lead);
-    line-height: 1.85;
+  /* 左侧旁注：靠轴线右对齐 */
+  .side {
+    padding-right: clamp(24px, 3vw, 48px);
+    text-align: right;
   }
 
-  .pr-bar {
+  /* ---- 刊头 ---- */
+  .pr-head {
+    align-items: end;
+    padding-block: clamp(56px, 10vh, 112px) clamp(56px, 6vw, 96px);
+  }
+  .pr-head h1 {
+    font: 500 var(--fs-display) / 0.95 var(--serif);
+    letter-spacing: -0.03em;
+  }
+  .pr-lede {
+    margin-top: 28px;
+    max-width: 30em;
+    font-size: var(--fs-lead);
+    line-height: 1.6;
+  }
+  .pr-tally {
+    display: grid;
+    gap: 16px;
+    margin: 0;
+  }
+  .pr-tally div {
     display: flex;
-    gap: 2px;
-    margin-top: 12px;
+    flex-direction: column-reverse;
   }
-  .pr-seg {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-width: 0;
-    height: 44px;
-    padding: 0 14px;
-    font-size: var(--fs-ui);
-    white-space: nowrap;
-    border-radius: 2px;
-    transition: opacity 0.2s, outline-color 0.2s;
-    outline: 2px solid transparent;
-    outline-offset: 2px;
+  .pr-tally dd {
+    margin: 0;
+    font: 400 var(--fs-h3) / 1.05 var(--serif);
   }
-  .pr-seg b {
-    font: 500 22px/1 var(--serif);
+  .pr-tally dt {
+    font-size: var(--fs-small);
+    color: var(--ink-3);
   }
-  .pr-seg--all {
-    flex: none;
-    background: var(--paper-2);
+
+  /* ---- 记分：纯文字分栏，不画格子 ---- */
+  .board {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+    gap: 32px;
+    padding-block: clamp(80px, 8vw, 120px);
   }
-  .pr-seg--说中 {
-    background: var(--accent);
-    color: #fff;
+  .board h2 {
+    font: 500 var(--fs-h3) / 1.1 var(--serif);
   }
-  .pr-seg--部分说中 {
-    background: var(--accent-wash);
+  .board-cols {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 32px;
+    align-items: start;
+  }
+  .board-kind {
+    display: block;
+    margin-bottom: 4px;
+    font: 500 var(--fs-lead) / 1.5 var(--serif);
+    color: var(--ink-3);
+    text-align: left;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 0.3em;
+    transition: color 0.2s, text-decoration-color 0.2s;
+  }
+  .board-kind:hover,
+  .board-kind[aria-pressed='true'] {
+    color: var(--accent-ink);
+    text-decoration-color: currentColor;
+  }
+  .board-col li a {
+    display: block;
+    font: 400 var(--fs-lead) / 1.5 var(--serif);
+    transition: color 0.2s;
+  }
+  .board-col li a:hover {
     color: var(--accent-ink);
   }
-  .pr-seg--说错 {
-    background: var(--ink);
-    color: var(--paper);
+  .board-col li .num {
+    font-size: var(--fs-ui);
+    color: var(--ink-3);
   }
-  .pr-seg--尚无定论 {
-    color: var(--ink);
-    background: var(--paper-3);
+
+  /* ---- 整幅色页：一句说中的话 ---- */
+  .feature {
+    padding-block: clamp(96px, 12vw, 180px);
+    background: var(--field);
+    color: var(--field-ink);
   }
-  .pr-bar:has([aria-pressed='true']:not(.pr-seg--all)) .pr-seg[aria-pressed='false'] {
-    opacity: 0.35;
+  .feature-inner {
+    margin: 0 auto;
+    align-items: start;
   }
-  .pr-seg[aria-pressed='true']:not(.pr-seg--all) {
-    outline-color: var(--ink);
+  .feature-side {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-top: 12px;
+    font-size: var(--fs-ui);
+  }
+  .feature-quote p:first-child {
+    max-width: 18em;
+    font: 500 clamp(22px, 3vw, 36px) / 1.35 var(--serif);
+    letter-spacing: -0.01em;
+  }
+  .feature-zh {
+    margin-top: 20px;
+    font-size: var(--fs-lead);
+    opacity: 0.86;
   }
 
   /* ---- 倒计时 ---- */
   .pr-windows {
-    margin-top: 80px;
+    padding-top: clamp(96px, 10vw, 160px);
   }
-  .pr-win-head {
-    display: flex;
+  .pr-win-head,
+  .pr-list-head {
     align-items: baseline;
-    justify-content: space-between;
-    gap: 16px;
-    padding-bottom: 14px;
+    margin-bottom: 32px;
   }
-  .pr-win-head h2 {
-    font: 500 var(--fs-h2) / 1.12 var(--serif);
-    letter-spacing: -0.01em;
+  .pr-win-head h2,
+  .pr-list-head h2 {
+    font: 500 var(--fs-h2) / 1.1 var(--serif);
+    letter-spacing: -0.02em;
   }
-  .pr-win-head p {
-    font-size: var(--fs-small);
+  .pr-win-head .side,
+  .pr-list-head .side {
+    font-size: var(--fs-ui);
     color: var(--ink-3);
   }
   .win {
@@ -380,20 +474,19 @@ const isEn = (s: string) => /^[\x00-\x7F“”’‘…—–]+$/.test(s.replace
   }
 
   /* ---- 列表 ---- */
+
+  /* ---- 原话：头像、名字、日期、印章是左侧旁注，引文挂在轴线上 ---- */
   .pr-list {
-    margin-top: 80px;
+    padding-top: clamp(120px, 12vw, 200px);
   }
   .pred {
-    display: grid;
-    grid-template-columns: 230px minmax(0, 1fr);
-    gap: 24px;
-    padding: 36px 0;
+    padding-block: 40px;
     scroll-margin-top: calc(var(--nav-h) + 24px);
   }
   .pred-side {
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
+    align-items: flex-end;
     gap: 6px;
   }
   .pred-face {
@@ -404,13 +497,16 @@ const isEn = (s: string) => /^[\x00-\x7F“”’‘…—–]+$/.test(s.replace
     border-radius: 50%;
     background: var(--paper-2);
   }
+  .pred-who {
+    font: 500 var(--fs-body) / 1.4 var(--serif);
+  }
   .pred-date {
+    margin-bottom: 8px;
     font-size: var(--fs-small);
     color: var(--ink-3);
   }
-  .pred-who {
-    font: 500 var(--fs-body) / 1.4 var(--text);
-    margin-bottom: 12px;
+  .pred-main {
+    max-width: 48em;
   }
   .pred-quote {
     font: 500 var(--fs-lead) / 1.6 var(--serif);
@@ -427,7 +523,7 @@ const isEn = (s: string) => /^[\x00-\x7F“”’‘…—–]+$/.test(s.replace
   }
   .pred-zh {
     margin-top: 12px;
-    font-size: var(--fs-ui);
+    font-size: var(--fs-body);
     line-height: 1.85;
   }
   .pred-context {
@@ -439,7 +535,6 @@ const isEn = (s: string) => /^[\x00-\x7F“”’‘…—–]+$/.test(s.replace
     margin-top: 18px;
     padding: 14px 18px;
     background: var(--paper-2);
-    border-radius: 4px;
     font-size: var(--fs-ui);
     line-height: 1.85;
   }
@@ -467,9 +562,69 @@ const isEn = (s: string) => /^[\x00-\x7F“”’‘…—–]+$/.test(s.replace
     color: var(--ink);
   }
   .pred.is-target {
-    animation: ev-flash 2.4s var(--ease);
+    animation: pred-flash 2.2s var(--ease);
+  }
+  @keyframes pred-flash {
+    0%,
+    30% {
+      background: var(--accent-wash);
+    }
+    100% {
+      background: transparent;
+    }
   }
 
+  @media (max-width: 1023px) {
+    .side {
+      text-align: left;
+      padding-right: 0;
+    }
+    .pr-head {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .pr-tally {
+      order: 2;
+      grid-auto-flow: column;
+      justify-content: start;
+      gap: 32px;
+      margin-top: 32px;
+    }
+    .board {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .board-cols {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      row-gap: 40px;
+    }
+    .feature-side {
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 4px 12px;
+      order: 2;
+      margin-top: 24px;
+    }
+    .pr-win-head .side,
+    .pr-list-head .side {
+      order: 2;
+    }
+    .pred-side {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 14px;
+      margin-bottom: 16px;
+    }
+    .pred-face {
+      width: 72px;
+      height: 72px;
+      margin: 0;
+    }
+    .pred-date {
+      margin: 0;
+    }
+  }
   @media (max-width: 760px) {
     .win {
       --label: 0px;
@@ -488,38 +643,6 @@ const isEn = (s: string) => /^[\x00-\x7F“”’‘…—–]+$/.test(s.replace
     .win-todayline {
       top: 36px;
       left: calc(100% * var(--today-frac, 0));
-    }
-    .pred {
-      grid-template-columns: 1fr;
-      gap: 14px;
-    }
-    .pred-side {
-      flex-direction: row;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px 14px;
-    }
-    .pred-who {
-      margin: 0;
-    }
-    .pred-face {
-      width: 72px;
-      height: 72px;
-      margin: 0;
-    }
-    .pred-side :global(.seal) {
-      margin-left: auto;
-    }
-    .pr-seg {
-      padding: 0 8px;
-      font-size: 0;
-      gap: 0;
-    }
-    .pr-seg b {
-      font-size: var(--fs-lead);
-    }
-    .pr-seg--all {
-      font-size: 0;
     }
   }
 </style>
