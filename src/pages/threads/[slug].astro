@@ -131,18 +131,23 @@ const core = t.events.filter((e) => e.core).length;
 </script>
 
 <style>
+  /* 年鉴的轴线：左侧是靠轴线右对齐的年轮，标题、正文与事件从 42% 起笔 */
   .thread {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(320px, 0.78fr);
-    gap: clamp(40px, 6vw, 96px);
+    grid-template-columns: var(--axis) minmax(0, 1fr);
     align-items: start;
+  }
+  .t-main {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
   }
   .t-head {
     padding: clamp(48px, 9vh, 96px) 0 36px;
   }
   .t-head h1 {
-    font: 500 clamp(48px, 6vw, 88px) / 1.05 var(--serif);
-    letter-spacing: -0.02em;
+    font: 500 var(--fs-display) / 1 var(--serif);
+    letter-spacing: -0.03em;
     text-wrap: balance;
   }
   .t-dek {
@@ -155,7 +160,7 @@ const core = t.events.filter((e) => e.core).length;
     color: var(--ink-3);
   }
   .t-prose {
-    max-width: 38em;
+    max-width: 36em;
     padding-top: 28px;
   }
   .t-chart {
@@ -213,6 +218,8 @@ const core = t.events.filter((e) => e.core).length;
     color: var(--accent-ink);
   }
   .t-side {
+    grid-column: 1;
+    grid-row: 1;
     position: sticky;
     top: var(--nav-h);
     height: calc(100vh - var(--nav-h));
@@ -220,6 +227,7 @@ const core = t.events.filter((e) => e.core).length;
     display: grid;
     align-items: center;
     justify-items: end;
+    padding-right: clamp(24px, 3vw, 48px);
   }
   .t-side-inner {
     width: min(100%, calc(100svh - var(--nav-h) - 96px));
@@ -233,6 +241,9 @@ const core = t.events.filter((e) => e.core).length;
   @media (max-width: 1099px) {
     .thread {
       grid-template-columns: minmax(0, 1fr);
+    }
+    .t-main {
+      grid-column: 1;
     }
     .t-side {
       display: none;
