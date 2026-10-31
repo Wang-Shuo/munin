@@ -36,48 +36,58 @@ const years = [2023, 2024, 2025, 2026, 2027, 2028, 2029, 2030]
   .filter((y) => y.d <= BUILD_DAY);
 const catCount = (c: string) => events.filter((e) => e.category === c).length;
 const coreCount = events.filter((e) => e.core).length;
+const sourceCount = new Set(events.flatMap((e) => e.sources)).size;
+const verifyCount = events.filter((e) => e.verify).length;
 ---
 
 <Base current="chronicle" credits={PHOTOS} title="大事记" description={`自 2022 年 11 月 30 日 ChatGPT 发布起的 ${events.length} 件 AI 大事，按时间排列，每条附来源。`}>
-  <div class="chron wrap">
-    <aside class="rail" aria-label="时间标尺">
-      <div class="rail-inner">
-        <div class="rail-head num">
-          <span>2022.11.30</span>
-        </div>
-        <div class="rail-track" data-rail title="点击或拖动，跳到那一天">
-          {
-            sections.map((s) => (
-              <a class="rail-year" href={`#year-${s.key}`} style={`top:${s.top};height:${s.height}`} data-year={s.key}>
-                {s.name}
-              </a>
-            ))
-          }
-          {
-            years.map((y) => (
-              <span class="rail-year num" style={`top:${pct(y.d)}`}>
-                {y.y}
-              </span>
-            ))
-          }
-          {events.map((e) => <i class:list={['rail-tick', { core: e.core }]} style={`top:${pct(e.day)}`} data-id={e.id} />)}
-          <div class="rail-cursor" data-rail-cursor>
-            <span class="num" data-rail-label>2022.11.30</span>
-          </div>
-        </div>
-        <div class="rail-foot num">今天，第 <span data-today-count>{BUILD_DAY}</span> 天</div>
+  <aside class="rail" aria-label="时间标尺" data-rail-box>
+    <div class="rail-inner">
+      <div class="rail-head num">
+        <span>2022.11.30</span>
       </div>
-    </aside>
+      <div class="rail-track" data-rail title="点击或拖动，跳到那一天">
+        {
+          sections.map((s) => (
+            <a class="rail-year" href={`#year-${s.key}`} style={`top:${s.top};height:${s.height}`} data-year={s.key}>
+              {s.name}
+            </a>
+          ))
+        }
+        {
+          years.map((y) => (
+            <span class="rail-y num" style={`top:${pct(y.d)}`}>
+              {y.y}
+            </span>
+          ))
+        }
+        {events.map((e) => <i class:list={['rail-tick', { core: e.core }]} style={`top:${pct(e.day)}`} data-id={e.id} />)}
+        <div class="rail-cursor" data-rail-cursor>
+          <span class="num" data-rail-label>2022.11.30</span>
+        </div>
+      </div>
+      <div class="rail-foot num">今天，第 <span data-today-count>{BUILD_DAY}</span> 天</div>
+    </div>
+  </aside>
 
-    <div class="chron-main">
-      <header class="chron-head">
-        <h1>大事记</h1>
-        <p class="chron-lede">
-          2022 年 11 月 30 日至今的 {events.length} 件事，按日期排列，每条附原始来源；{coreCount} 个里程碑以绿色标出；日期、数字或来源尚待确认的条目标为“待核实”。
-        </p>
-      </header>
+  <header class="chron-head wrap axis">
+    <dl class="side chron-facts">
+      <div><dt>件事，按日期排列</dt><dd class="num">{events.length}</dd></div>
+      <div><dt>个里程碑</dt><dd class="num">{coreCount}</dd></div>
+      <div><dt>个来源页面</dt><dd class="num">{sourceCount}</dd></div>
+    </dl>
+    <div class="chron-title">
+      <h1>大事记</h1>
+      <p class="chron-lede">
+        从 2022 年 11 月 30 日 ChatGPT 发布起，按年轮分成 {sections.length} 卷，每条附原始来源；日期、数字或来源尚待确认的 {verifyCount > 0 ? `${verifyCount} 条` : '条目'}标为“待核实”。
+      </p>
+    </div>
+  </header>
 
-      <div class="filters" data-filters>
+  <div class="filters" data-filters>
+    <div class="wrap axis filters-inner">
+      <p class="side f-count num" data-f-count aria-live="polite"></p>
+      <div class="filters-controls">
         <div class="chips" role="group" aria-label="筛选">
           <button class="chip" type="button" aria-pressed="true" data-f="all">全部 <span class="n">{events.length}</span></button>
           <button class="chip" type="button" aria-pressed="false" data-f="core"><i class="chip-dot"></i>里程碑 <span class="n">{coreCount}</span></button>
@@ -96,77 +106,114 @@ const coreCount = events.filter((e) => e.core).length;
           <input type="search" placeholder="搜索公司、模型、人物" data-f-q autocomplete="off" />
           <kbd class="num">/</kbd>
         </label>
-        <p class="f-count num" data-f-count aria-live="polite"></p>
       </div>
+    </div>
+  </div>
 
-      {
-        sections.map((s) => (
-          <section class="st" id={`year-${s.key}`} data-year={s.key} data-start={s.startDay}>
-            <header class:list={['st-h', 'reveal', { 'st-h--photo': s.photo }]}>
-              <div class="st-text">
-                <h2 class="st-verb">{s.title}</h2>
-                <p class="st-meta num">
-                  {s.name}，{s.range}，{s.count} 件，{s.core} 个里程碑
-                </p>
-                <p class="st-desc">{s.desc}</p>
-              </div>
-              {s.photo && (
+  {
+    sections.map((s, i) => (
+      <section class="st" id={`year-${s.key}`} data-year={s.key} data-start={s.startDay}>
+        <header class={`st-open binding-${i % 4}`} data-opener>
+          <div class="wrap axis st-open-inner">
+            <div class="side st-side">
+              {s.photo ? (
                 <figure class="st-photo">
                   <div class="reveal-pic">
-                  {s.photo.video ? (
-                    <video src={s.photo.video} poster={s.photo.src} width={s.photo.width} height={s.photo.height} muted loop playsinline autoplay preload="none" aria-label={s.photo.caption} data-motion-video />
-                  ) : (
-                    <img src={s.photo.src} width={s.photo.width} height={s.photo.height} alt={s.photo.caption} decoding="async" />
-                  )}
+                    {s.photo.video ? (
+                      <video src={s.photo.video} poster={s.photo.src} width={s.photo.width} height={s.photo.height} muted loop playsinline autoplay preload="metadata" aria-label={s.photo.caption} data-motion-video />
+                    ) : (
+                      <img src={s.photo.src} width={s.photo.width} height={s.photo.height} alt={s.photo.caption} decoding="async" />
+                    )}
                   </div>
                   <figcaption>{s.photo.caption}</figcaption>
                 </figure>
+              ) : (
+                <p class="st-side-name">{s.name}</p>
               )}
-            </header>
-            {s.months.map((m) => (
-              <section class="mo" data-month={m.key}>
-                <h3 class="mo-h num">{m.y} 年 {m.m} 月</h3>
-                <div class="mo-list">
-                  {m.events.map((e) => (
-                    <EventRow e={e} />
-                  ))}
-                </div>
-              </section>
-            ))}
+            </div>
+            <div class="st-text">
+              <h2 class="st-verb reveal">{s.title}</h2>
+              <p class="st-meta num reveal">
+                {s.name}，{s.range}
+              </p>
+              <p class="st-desc reveal">{s.desc}</p>
+              <p class="st-count num reveal">
+                {s.count} 件事，{s.core} 个里程碑
+              </p>
+            </div>
+          </div>
+        </header>
+        {s.months.map((m) => (
+          <section class="mo wrap" data-month={m.key}>
+            <h3 class="mo-h num">
+              <span class="mo-m">{m.m} 月</span>
+              <span class="mo-y">{m.y} 年</span>
+            </h3>
+            <div class="mo-list">
+              {m.events.map((e) => (
+                <EventRow e={e} />
+              ))}
+            </div>
           </section>
-        ))
-      }
-      <p class="chron-empty" data-f-empty hidden>没有符合条件的事件。<button type="button" class="link" data-f-reset>清除筛选</button></p>
-      <p class="chron-end num" id="latest">
-        <span>持续更新中，今天是第 <span data-today-count>{BUILD_DAY}</span> 天。</span>
-      </p>
-    </div>
-  </div>
+        ))}
+      </section>
+    ))
+  }
+  <p class="chron-empty wrap" data-f-empty hidden>没有符合条件的事件。<button type="button" class="link" data-f-reset>清除筛选</button></p>
+  <p class="chron-end wrap num" id="latest">
+    <span>持续更新中，今天是第 <span data-today-count>{BUILD_DAY}</span> 天。</span>
+  </p>
   <div class="pos-pill num" data-pos-pill aria-hidden="true"></div>
 </Base>
 
 <script>
   import { initChronicle } from '../scripts/chronicle';
   initChronicle();
+
+  // 扉页是整幅色块，标尺在它上面时先让开
+  const rail = document.querySelector<HTMLElement>('[data-rail-box]');
+  if (rail && 'IntersectionObserver' in window) {
+    const showing = new Set<Element>();
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const en of entries) en.isIntersecting ? showing.add(en.target) : showing.delete(en.target);
+        rail.classList.toggle('is-away', showing.size > 0);
+      },
+      // 只在扉页经过屏幕中间时让开，刚进入或快离开时标尺照常显示
+      { rootMargin: '-35% 0px -35% 0px' },
+    );
+    document.querySelectorAll('[data-opener]').forEach((el) => io.observe(el));
+  }
 </script>
 
 <style>
-  .chron {
-    display: grid;
-    grid-template-columns: 150px minmax(0, 1fr);
-    gap: clamp(28px, 4vw, 72px);
+  /* 左侧旁注：靠轴线右对齐；宽屏时给固定的标尺留出位置 */
+  .side {
+    padding-right: clamp(24px, 3vw, 48px);
+    text-align: right;
+  }
+  @media (min-width: 1024px) {
+    .side {
+      padding-left: 160px;
+    }
   }
 
-  /* ---- 标尺 ---- */
+  /* ---- 标尺：固定在左侧旁注区 ---- */
   .rail {
-    position: relative;
+    position: fixed;
+    z-index: 15;
+    left: max(var(--gutter), calc((100vw - var(--wrap)) / 2 + var(--gutter)));
+    top: calc(var(--nav-h) + 72px);
+    bottom: 16px;
+    width: 132px;
+    transition: opacity 0.35s var(--ease);
+  }
+  .rail.is-away {
+    opacity: 0;
+    pointer-events: none;
   }
   .rail-inner {
-    position: sticky;
-    top: var(--nav-h);
-    height: calc(100vh - var(--nav-h));
-    height: calc(100svh - var(--nav-h));
-    padding: 28px 0 24px;
+    height: 100%;
     display: flex;
     flex-direction: column;
     gap: 12px;
@@ -202,20 +249,15 @@ const coreCount = events.filter((e) => e.core).length;
     font-size: var(--fs-small);
     line-height: 1.35;
     color: var(--ink-2);
-    writing-mode: horizontal-tb;
     transition: color 0.2s;
-  }
-  .rail-year .num {
-    display: block;
-    color: var(--accent-ink);
   }
   .rail-year:hover,
   .rail-year.is-current {
-    color: var(--ink);
+    color: var(--accent-ink);
   }
-  .rail-year {
+  .rail-y {
     position: absolute;
-    left: 108px;
+    left: 92px;
     transform: translateY(-50%);
     font-size: var(--fs-small);
     color: var(--ink-3);
@@ -264,39 +306,63 @@ const coreCount = events.filter((e) => e.core).length;
     font-size: var(--fs-small);
     background: var(--ink);
     color: var(--paper);
-    border-radius: 3px;
     white-space: nowrap;
   }
 
-  /* ---- 正文 ---- */
-  .chron-main {
-    min-width: 0;
-  }
+  /* ---- 刊头 ---- */
   .chron-head {
-    padding: clamp(48px, 9vh, 96px) 0 28px;
+    align-items: end;
+    padding-block: clamp(56px, 10vh, 112px) clamp(40px, 5vw, 64px);
   }
-  .chron-head h1 {
-    font: 500 var(--fs-display) / 1 var(--serif);
+  .chron-facts {
+    display: grid;
+    gap: 20px;
+    margin: 0;
+  }
+  .chron-facts div {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+  .chron-facts dd {
+    margin: 0;
+    font: 400 var(--fs-h3) / 1.05 var(--serif);
     letter-spacing: -0.02em;
   }
+  .chron-facts dt {
+    font-size: var(--fs-small);
+    color: var(--ink-3);
+  }
+  .chron-title h1 {
+    font: 500 var(--fs-display) / 0.95 var(--serif);
+    letter-spacing: -0.03em;
+  }
   .chron-lede {
-    margin-top: 24px;
+    margin-top: 28px;
     max-width: 30em;
     font-size: var(--fs-lead);
-    line-height: 1.7;
+    line-height: 1.6;
   }
 
+  /* ---- 筛选栏 ---- */
   .filters {
     position: sticky;
     top: var(--nav-h);
     z-index: 20;
+    background: var(--paper);
+  }
+  .filters-inner {
+    align-items: center;
+    padding-block: 14px;
+  }
+  .filters-controls {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 10px 14px;
-    padding: 14px 0;
-    margin-bottom: 8px;
-    background: var(--paper);
+  }
+  .f-count {
+    font-size: var(--fs-small);
+    color: var(--ink-3);
   }
   .chips-sep {
     width: 8px;
@@ -309,12 +375,11 @@ const coreCount = events.filter((e) => e.core).length;
     height: 36px;
     padding: 0 10px 0 14px;
     background: var(--paper-2);
-    border-radius: 999px;
     color: var(--ink-3);
     min-width: 220px;
     flex: 1;
     max-width: 320px;
-    transition: background 0.2s, box-shadow 0.2s;
+    transition: background 0.2s;
   }
   .search:focus-within {
     background: var(--paper-3);
@@ -342,88 +407,130 @@ const coreCount = events.filter((e) => e.core).length;
     font-size: var(--fs-small);
     padding: 1px 7px;
     background: var(--paper-3);
-    border-radius: 4px;
     color: var(--ink-2);
   }
-  .f-count {
-    margin-left: auto;
-    font-size: var(--fs-small);
-    color: var(--ink-3);
-  }
 
+  /* ---- 每一卷的扉页：整幅封面色 ---- */
   .st {
-    padding-top: clamp(96px, 10vw, 160px);
     scroll-margin-top: calc(var(--nav-h) + 60px);
   }
-  .st-h {
-    padding: clamp(28px, 3vw, 44px) clamp(20px, 3vw, 44px);
-    background: var(--paper-2);
-    border-radius: 4px;
+  .st-open {
+    margin-top: clamp(96px, 10vw, 160px);
+    padding-block: clamp(80px, 9vw, 140px);
+    background: var(--field);
+    color: var(--field-ink);
   }
-  .st-h--photo {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 24px clamp(24px, 3vw, 48px);
-    align-items: end;
+  .st:first-of-type .st-open {
+    margin-top: 32px;
+  }
+  .st-open-inner {
+    align-items: center;
+  }
+  .st-side {
+    text-align: left;
+  }
+  @media (min-width: 1024px) {
+    .st-side {
+      padding-left: 0;
+    }
   }
   .st-photo img,
   .st-photo video {
     width: 100%;
     height: auto;
-    aspect-ratio: 3 / 2;
+    aspect-ratio: 4 / 3;
     object-fit: cover;
   }
   .st-photo figcaption {
-    margin-top: 8px;
+    margin-top: 10px;
     font-size: var(--fs-small);
-    color: var(--ink-2);
+    line-height: 1.6;
+    opacity: 0.86;
   }
-  @media (max-width: 1199px) {
-    .st-h--photo {
-      grid-template-columns: 1fr;
-    }
+  .st-side-name {
+    font: 500 var(--fs-h2) / 1 var(--serif);
   }
   .st-verb {
-    font: 500 var(--fs-h2) / 1.1 var(--serif);
-    letter-spacing: -0.01em;
-  }
-  .st-desc {
-    margin-top: 16px;
-    max-width: 38em;
-    font-size: var(--fs-body);
-    line-height: 1.85;
+    font: 500 var(--fs-display) / 1 var(--serif);
+    letter-spacing: -0.03em;
+    text-wrap: balance;
   }
   .st-meta {
-    margin-top: 12px;
-    font-size: var(--fs-small);
-    color: var(--ink-2);
+    margin-top: 20px;
+    font-size: var(--fs-ui);
+    opacity: 0.86;
+  }
+  .st-desc {
+    margin-top: 28px;
+    max-width: 30em;
+    font-size: var(--fs-lead);
+    line-height: 1.6;
+  }
+  .st-count {
+    margin-top: 28px;
+    font-size: var(--fs-ui);
   }
 
+  /* ---- 月份与事件：标题从轴线起笔，日期与类别是左侧旁注 ---- */
   .mo {
-    display: grid;
-    grid-template-columns: 92px minmax(0, 1fr);
-    gap: 0 20px;
+    position: relative;
     padding-top: 80px;
   }
+  /* 月份像日历一样大号写在左侧，和这个月的第一件事齐平；年份小字在下面 */
   .mo-h {
-    grid-column: 1 / -1;
-    padding-bottom: 4px;
-    font: 500 var(--fs-h3) / 1.2 var(--serif);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
   }
-  .mo-list {
-    grid-column: 1 / -1;
+  .mo-m {
+    font: 500 var(--fs-h2) / 1 var(--serif);
+    letter-spacing: -0.02em;
+  }
+  .mo-y {
+    font-size: var(--fs-ui);
+    color: var(--ink-3);
+  }
+  @media (min-width: 1024px) {
+    .mo-h {
+      position: absolute;
+      top: calc(80px + 26px);
+      left: calc(var(--gutter) + 160px);
+    }
+  }
+  .mo-list :global(.ev) {
+    grid-template-columns: var(--axis) minmax(0, 1fr);
+    gap: 0;
+  }
+  .mo-list :global(.ev-when) {
+    align-items: flex-end;
+    padding-right: clamp(24px, 3vw, 48px);
+    text-align: right;
+  }
+  .mo-list :global(.ev-body) {
+    max-width: 46em;
+  }
+  .mo-list :global(.ev-title) {
+    font-size: clamp(20px, 1.8vw, 26px);
+  }
+  /* 像历书一样，日子的数字大号排在左侧 */
+  .mo-list :global(.ev-d) {
+    font-size: var(--fs-h3);
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+  .mo-list :global(.ev-day) {
+    margin-top: 6px;
   }
 
   .chron-empty {
-    padding: 80px 0;
+    padding: 80px 0 80px var(--axis);
     color: var(--ink-3);
-    text-align: center;
   }
   .chron-end {
     margin-top: 96px;
+    padding-left: calc(var(--gutter) + var(--axis));
     font-size: var(--fs-ui);
     color: var(--ink-3);
-    text-align: center;
   }
 
   .pos-pill {
@@ -431,11 +538,61 @@ const coreCount = events.filter((e) => e.core).length;
   }
 
   @media (max-width: 1023px) {
-    .chron {
-      grid-template-columns: minmax(0, 1fr);
-    }
     .rail {
       display: none;
+    }
+    .side {
+      text-align: left;
+      padding-right: 0;
+    }
+    .chron-facts {
+      grid-auto-flow: column;
+      justify-content: start;
+      gap: 32px;
+      order: 2;
+      margin-top: 32px;
+    }
+    .chron-head {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .filters-inner .f-count {
+      display: none;
+    }
+    .st-open-inner {
+      gap: 40px;
+    }
+    .st-side {
+      order: 2;
+    }
+    .mo-h {
+      flex-direction: row;
+      align-items: baseline;
+      gap: 12px;
+      padding-bottom: 8px;
+    }
+    .mo-m {
+      font-size: var(--fs-h3);
+    }
+    .chron-empty,
+    .chron-end {
+      padding-left: 0;
+    }
+    .chron-end {
+      padding-left: var(--gutter);
+    }
+    .mo-list :global(.ev) {
+      grid-template-columns: 92px minmax(0, 1fr);
+      gap: 0 20px;
+    }
+    .mo-list :global(.ev-when) {
+      align-items: flex-start;
+      padding-right: 0;
+      text-align: left;
+    }
+    .mo-list :global(.ev-d) {
+      font-size: var(--fs-lead);
     }
     .pos-pill {
       position: fixed;
@@ -448,19 +605,17 @@ const coreCount = events.filter((e) => e.core).length;
       font-size: var(--fs-small);
       background: var(--ink);
       color: var(--paper);
-      border-radius: 999px;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.25s, transform 0.25s var(--ease);
     }
-    .pos-pill.on {
+    :global(.pos-pill.on) {
       opacity: 1;
       transform: translate(-50%, 0);
     }
   }
   @media (max-width: 720px) {
-    .filters {
-      flex-wrap: nowrap;
+    .filters-controls {
       flex-direction: column;
       align-items: stretch;
       gap: 10px;
@@ -478,11 +633,10 @@ const coreCount = events.filter((e) => e.core).length;
     .search {
       max-width: none;
     }
-    .search kbd,
-    .f-count {
+    .search kbd {
       display: none;
     }
-    .mo {
+    .mo-list :global(.ev) {
       grid-template-columns: 1fr;
     }
   }

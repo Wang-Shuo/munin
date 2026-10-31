@@ -424,6 +424,35 @@ blockquote {
   }
 }
 
+/* ---------- 四卷的封面色：首页的卷与大事记的扉页共用 ---------- */
+.binding-0 {
+  --field: var(--green);
+  --field-ink: var(--on-field);
+}
+.binding-1 {
+  --field: var(--oxblood);
+  --field-ink: var(--on-field);
+}
+.binding-2 {
+  --field: var(--ochre);
+  --field-ink: #2a1d17;
+}
+.binding-3 {
+  --field: var(--navy);
+  --field-ink: var(--on-field);
+}
+
+/* ---------- 轴线：标题与正文从 42% 起笔，左侧放靠轴线右对齐的旁注 ---------- */
+.axis {
+  display: grid;
+  grid-template-columns: var(--axis) minmax(0, 1fr);
+}
+@media (max-width: 1023px) {
+  .axis {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* ---------- 按钮与筛选 ---------- */
 .btn {
   display: inline-flex;

@@ -137,7 +137,7 @@ const featured = [
         <ol class="vols-deck" data-vols-deck style={`--n:${rings.length}`}>
           {
             rings.map((s, i) => (
-              <li class={`vol vol--${i % 4}`} data-vol={i}>
+              <li class={`vol binding-${i % 4}`} data-vol={i}>
                 <button class="vol-spine" type="button" tabindex="-1" aria-label={`翻到${s.name}：${s.title}`}>
                   <span>{s.title.replace(/[，、：。]/g, ' ')}</span>
                 </button>
@@ -638,22 +638,6 @@ const featured = [
     background: var(--field);
     color: var(--field-ink);
   }
-  .vol--0 {
-    --field: var(--green);
-    --field-ink: var(--on-field);
-  }
-  .vol--1 {
-    --field: var(--oxblood);
-    --field-ink: var(--on-field);
-  }
-  .vol--2 {
-    --field: var(--ochre);
-    --field-ink: #2a1d17;
-  }
-  .vol--3 {
-    --field: var(--navy);
-    --field-ink: var(--on-field);
-  }
   .vol-title {
     font: 500 var(--fs-h3) / 1.1 var(--serif);
     letter-spacing: -0.02em;
@@ -699,7 +683,8 @@ const featured = [
     top: var(--nav-h);
     height: calc(100svh - var(--nav-h));
     display: flex;
-    align-items: center;
+    align-items: flex-start;
+    padding-top: 24px;
   }
   .vols-pin.is-pinned .vols-inner {
     width: 100%;
@@ -708,7 +693,7 @@ const featured = [
     --open: calc(100% - (var(--n) - 1) * 120px);
     position: relative;
     display: block;
-    height: min(58svh, 560px);
+    height: min(68svh, 620px);
     overflow: hidden;
   }
   /* 打开的一卷占满剩下的宽度；收起时真的变窄成书脊，内容宽度不变，只被裁掉 */
@@ -780,11 +765,7 @@ const featured = [
     filter: brightness(1.06);
   }
 
-  /* ---- 轴线：标题从 42% 起笔，左侧放旁注 ---- */
-  .axis {
-    display: grid;
-    grid-template-columns: var(--axis) minmax(0, 1fr);
-  }
+  /* ---- 轴线：标题从 42% 起笔，左侧放旁注（.axis 在全局样式里） ---- */
   .axis-side {
     padding-right: clamp(32px, 4vw, 64px);
   }
@@ -1033,9 +1014,6 @@ const featured = [
     .facts-top h2,
     .facts-note {
       grid-column: 1 / -1;
-    }
-    .axis {
-      grid-template-columns: minmax(0, 1fr);
     }
     .axis-side {
       display: none;

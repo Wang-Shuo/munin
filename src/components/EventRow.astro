@@ -33,8 +33,12 @@ const searchText = [e.title, e.summary, e.note, e.category, ...tags.map((t) => t
         <span class="ev-full num">{dotDate(e.date)}</span>
       ) : (
         <>
-          <span class="ev-d">{e.approx ? '—' : e.dayOfMonth}</span>
+          <span class="ev-d">
+            {e.approx ? '—' : e.dayOfMonth}
+            {e.core && <span class="visually-hidden">，里程碑</span>}
+          </span>
           <span class="ev-day num">{e.approx ? '日期待定' : e.day === 0 ? '起点' : `第 ${e.day} 天`}</span>
+          <span class="ev-side-cat">{e.category}</span>
         </>
       )
     }
@@ -50,12 +54,12 @@ const searchText = [e.title, e.summary, e.note, e.category, ...tags.map((t) => t
           </a>
         )
       }
-      {e.core && <span class="ev-flag num">里程碑</span>}
+      {compact && e.core && <span class="ev-flag">里程碑</span>}
     </h3>
     <p class="ev-sum">{e.summary}</p>
     {e.note && <p class="ev-note">{e.note}</p>}
     <div class="ev-meta">
-      <span class="ev-cat num">{e.category}</span>
+      {compact && <span class="ev-cat">{e.category}</span>}
       {
         tags.map((t) => (
           <a class="ev-thread" href={`/threads/${t.slug}/`}>
@@ -131,6 +135,14 @@ const searchText = [e.title, e.summary, e.note, e.category, ...tags.map((t) => t
     font-size: var(--fs-small);
     color: var(--ink-3);
   }
+  .ev-side-cat {
+    margin-top: 6px;
+    font-size: var(--fs-small);
+    color: var(--ink-2);
+  }
+  .ev-when .ev-flag {
+    font-size: var(--fs-small);
+  }
   .ev-full {
     font-size: var(--fs-small);
     color: var(--ink-3);
@@ -162,6 +174,17 @@ const searchText = [e.title, e.summary, e.note, e.category, ...tags.map((t) => t
   }
   .ev--core .ev-d {
     color: var(--accent-ink);
+  }
+  /* 里程碑：日子的数字变色，后面跟一颗珠子 */
+  .ev--core:not(.ev--compact) .ev-d::after {
+    content: '';
+    display: inline-block;
+    width: 0.22em;
+    height: 0.22em;
+    margin-left: 0.18em;
+    border-radius: 50%;
+    background: var(--accent);
+    vertical-align: 0.5em;
   }
   .ev-sum {
     margin-top: 8px;
