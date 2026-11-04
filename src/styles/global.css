@@ -43,8 +43,12 @@
   --nav-bg: #e5e1d8;
 
   --green: #1f4a35;
+  /* 墨绿里深一级、再深一级：刊头的日期框、页脚的复制按钮 */
+  --green-2: #193e2c;
+  --green-3: #143424;
   --oxblood: #6b2a26;
   --ochre: #c9a14a;
+  --umber: #6e5020;
   --navy: #24385c;
   --gold: #d4ae55;
   --on-field: #f1f0ed;
@@ -333,6 +337,19 @@ blockquote {
   color: var(--ink);
   font-weight: 500;
 }
+.lang-switch {
+  margin-right: -20px;
+  padding: 6px 8px;
+  font: 400 var(--fs-small) / 1 var(--text);
+  color: var(--ink-2);
+  white-space: nowrap;
+  border-radius: 999px;
+  transition: color 0.2s, background 0.2s;
+}
+.lang-switch:hover {
+  color: var(--ink);
+  background: var(--rule-2);
+}
 .theme-toggle {
   width: 34px;
   height: 34px;
@@ -351,6 +368,47 @@ blockquote {
   height: 17px;
 }
 
+/* 触屏上导航的几个控件太小：年轮小标 22×22、EN 约 27×25、主题切换 30×34。
+   用伪元素把可点区域扩到 44px 上下，排版不变；栏目链接直接加到 44px 高 */
+@media (hover: none), (max-width: 720px) {
+  .brand,
+  .lang-switch,
+  .theme-toggle {
+    position: relative;
+  }
+  /* 扩展区只往外侧和上下扩，扩到相邻控件之前为止，互相不盖住：
+     年轮小标往左（页边距里）多扩，右边只到导航链接之前；EN 和主题切换之间留 10px，各扩一半以内 */
+  .brand::after {
+    content: '';
+    position: absolute;
+    inset: -11px -6px -11px -18px;
+  }
+  .lang-switch::after {
+    content: '';
+    position: absolute;
+    inset: -10px -3px -10px -9px;
+  }
+  /* 英文页的语言切换写作“中文”，本身就宽，往左少扩一点，免得盖到 About 上 */
+  :root:lang(en) .lang-switch::after {
+    left: -4px;
+  }
+  .theme-toggle::after {
+    content: '';
+    position: absolute;
+    inset: -5px -7px -5px -7px;
+  }
+  .nav-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  /* 栏目链接是胶囊形，点击判定会按圆角裁掉四个角；垫一层方形的透明点击区（::after 已经用来画当前页的小圆点） */
+  .nav-links a::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+}
 @media (max-width: 720px) {
   :root {
     --nav-h: 54px;
@@ -372,31 +430,49 @@ blockquote {
     margin-left: auto;
     padding: 6px 10px;
   }
+  .lang-switch {
+    margin-right: 6px;
+    padding: 6px 10px;
+  }
+  .theme-toggle {
+    flex: none;
+  }
   .theme-toggle {
     width: 30px;
   }
 }
 @media (max-width: 480px) {
+  .nav .wrap {
+    gap: 4px;
+  }
+  .nav-links a {
+    padding: 6px;
+  }
+  /* 英文的栏目名更长，窄屏上收小一号才放得下 */
+  :root:lang(en) .nav-links a {
+    padding: 6px 5px;
+    font-size: 14.5px;
+  }
   .nav-day {
     display: none;
   }
-  .theme-toggle {
+  .lang-switch {
     margin-left: auto;
   }
 }
 
-/* ---------- 页脚：整屏墨绿，订阅当作最大的一行 ---------- */
+/* ---------- 页脚：墨绿的版权页。订阅是最大的一行，下面直接给地址和复制 ---------- */
 .footer {
   margin-top: clamp(120px, 14vw, 200px);
   background: var(--green);
   color: var(--on-field);
   font-size: var(--fs-ui);
 }
+.footer :focus-visible {
+  outline-color: var(--gold);
+}
 .footer-inner {
-  display: flex;
-  flex-direction: column;
-  min-height: 90svh;
-  padding-block: 40px;
+  padding-block: 40px 48px;
 }
 .footer-top {
   display: grid;
@@ -404,49 +480,123 @@ blockquote {
   gap: 16px 32px;
   align-items: baseline;
 }
+.footer-top-link {
+  padding-block: 12px;
+}
 .footer-mark {
   margin-right: 12px;
   font-weight: 600;
 }
-.footer-call {
-  margin-top: auto;
-  padding-block: 64px 48px;
-  font: 500 clamp(56px, 9vw, 150px) / 1 var(--serif);
-  letter-spacing: -0.03em;
-  white-space: nowrap;
-  transition: color 0.25s;
+.footer-sub {
+  padding-block: clamp(56px, 6vw, 96px) clamp(40px, 4vw, 64px);
 }
-.footer-call:hover {
-  color: var(--gold);
+.footer-call {
+  font: 500 var(--fs-display) / 1 var(--serif);
+  letter-spacing: -0.03em;
+}
+.footer-feed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-top: 32px;
+}
+.footer-feed-k {
+  font-weight: 600;
+}
+.footer-url {
+  min-width: 0;
+  font: 400 var(--fs-body) / 1.4 var(--text);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+/* 复制按钮和首页刊头的日期框同一种做法：墨绿里深一级的实底，悬停再深一级，不描边 */
+.footer-copy {
+  min-height: 44px;
+  padding: 0 18px;
+  background: var(--green-2);
+  transition: background 0.2s;
+}
+.footer-copy:hover {
+  background: var(--green-3);
+}
+.footer-hint {
+  max-width: 48em;
+  text-wrap: balance;
+  margin-top: 12px;
+  color: color-mix(in srgb, var(--on-field) 78%, var(--green));
+}
+/* 行内链接的上下内边距只扩大点击区域，不撑开行高 */
+.footer-hint a {
+  margin-left: 8px;
+  padding-block: 11px;
+  white-space: nowrap;
+  color: var(--on-field);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
 }
 .footer-meta {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto;
-  gap: 16px 40px;
-  align-items: start;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0 40px;
 }
 .footer-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 20px;
+  column-gap: 24px;
+}
+/* 页脚链接上下扩到 44px，靠内边距，不改行距 */
+.footer-links a {
+  padding-block: 12px;
 }
 .footer a:hover {
   color: var(--gold);
 }
 .footer-credits {
+  margin-top: 20px;
   font-size: var(--fs-small);
+  color: color-mix(in srgb, var(--on-field) 78%, var(--green));
 }
-.footer-credits a {
+.footer-credits-h a {
+  margin-left: 12px;
+  padding-block: 11px;
+  color: var(--on-field);
   text-decoration: underline;
   text-underline-offset: 0.25em;
 }
+.footer-credits ul {
+  max-width: 64em;
+  margin-top: 4px;
+  columns: 2;
+  column-gap: 40px;
+}
+.footer-credits li {
+  break-inside: avoid;
+  padding-block: 2px;
+}
+.footer-credits li a {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--on-field) 35%, transparent);
+  text-underline-offset: 0.25em;
+}
 @media (max-width: 860px) {
-  .footer-top,
-  .footer-meta {
+  .footer-top {
     grid-template-columns: minmax(0, 1fr);
   }
-  .footer-call {
-    font-size: 12vw;
+  .footer-credits ul {
+    columns: 1;
+  }
+}
+@media (hover: none), (max-width: 720px) {
+  .footer-credits li a,
+  .footer-credits-h a {
+    display: inline-block;
+    padding-block: 11px;
+  }
+  .footer-credits li {
+    padding-block: 0;
   }
 }
 
@@ -548,9 +698,18 @@ blockquote {
   background: var(--ink);
   color: var(--paper);
 }
+/* 计数用浅一级的墨色（不用整体降不透明度，13px 的数字要够 4.5:1）；按下时跟着反白 */
 .chip .n {
   font-variant-numeric: tabular-nums;
-  opacity: 0.6;
+  color: var(--ink-3);
+}
+.chip[aria-pressed='true'] .n {
+  color: inherit;
+  opacity: 0.8;
+}
+/* 和别的条件组合起来一件都没有：变淡，但仍可点（点了就去掉冲突的条件） */
+.chip.is-zero:not([aria-pressed='true']) {
+  color: var(--ink-3);
 }
 .chip-dot {
   width: 6px;
@@ -645,7 +804,7 @@ blockquote {
 .sp-anniv {
   fill: var(--ink-3);
   font: 500 13px var(--text);
-  text-anchor: middle;
+  text-anchor: end;
 }
 .sp-line {
   fill: none;
@@ -712,6 +871,15 @@ blockquote {
   stroke-width: 1.5;
   vector-effect: non-scaling-stroke;
 }
+/* 往下读时标出正在读的那件事：只套光圈、不画指针，用强调色（刊头里是金色）；从一颗移到下一颗时滑过去 */
+.sp-hover.is-mark .sp-hover-hand {
+  opacity: 0;
+}
+.sp-hover.is-mark .sp-hover-ring {
+  stroke: var(--accent);
+  stroke-width: 2;
+  transition: cx 0.35s var(--ease), cy 0.35s var(--ease);
+}
 .sp-hover-hand {
   stroke: var(--ink);
   stroke-opacity: 0.35;
@@ -748,6 +916,49 @@ blockquote {
   stroke-width: 6px;
   stroke-linejoin: round;
 }
+/* 刊头年轮尖端的标注：今天，以及最近收录的那件事。贴在尖端外侧，朝年轮外打开 */
+.sp-tipnote {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  gap: 1px;
+  width: max-content;
+  max-width: 12em;
+  font: 400 var(--fs-small) / 1.45 var(--text);
+  color: var(--accent-ink);
+  transform: translate(0, -50%);
+  transition: opacity 0.3s var(--ease), visibility 0.3s;
+}
+.sp-tipnote.is-left {
+  transform: translate(-100%, -50%);
+  text-align: right;
+}
+.sp-tipnote-title {
+  font: 500 var(--fs-ui) / 1.4 var(--serif);
+  color: var(--ink);
+  text-wrap: balance;
+}
+.sp-tipnote:hover .sp-tipnote-title {
+  color: var(--accent-ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+/* 年轮在生长、回放，或指针指向别的日子时，尖端不是“今天”，标注先收起；
+   键盘焦点在年轮本身上时也让开，不压在金色焦点圈上 */
+.spiral:focus-visible .sp-tipnote,
+.spiral.is-drawing .sp-tipnote,
+.spiral.is-playing .sp-tipnote,
+.spiral[data-mode='pick'] .sp-tipnote {
+  opacity: 0;
+  visibility: hidden;
+}
+/* 手机上的小年轮（不到 440px）放不下这张标注 */
+@container (max-width: 440px) {
+  .sp-tipnote {
+    display: none;
+  }
+}
 
 /* 播放与开场动画 */
 .spiral.is-drawing .sp-bead {
@@ -763,6 +974,36 @@ blockquote {
 .spiral.is-drawing .sp-tip,
 .spiral.is-drawing .sp-future {
   opacity: 0;
+}
+/* 往下读、年轮跟着滚动生长时（is-scrubbing）：还没走到的轨道和珠子画成很淡的底影，
+   年轮是往一个看得见的形状里长，不是从一张空钟面开始。回放不画底影：那是从无到有的一场演示 */
+.sp-ghost {
+  fill: none;
+  stroke: var(--ink);
+  stroke-opacity: 0;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  stroke-linecap: round;
+  transition: stroke-opacity 0.4s var(--ease);
+}
+.spiral.is-scrubbing .sp-ghost {
+  stroke-opacity: 0.14;
+}
+.spiral.is-scrubbing .sp-bead {
+  transition: opacity 0.4s var(--ease);
+}
+.spiral.is-drawing.is-scrubbing .sp-bead:not(.seen) {
+  opacity: 0.16;
+}
+.spiral.is-drawing.is-scrubbing [data-era-mark].is-future {
+  opacity: 0.3;
+}
+/* 回放暂停着、往下读接管了年轮：播放条先收起，免得进度条和年轮各报一个时间；回到上面再出现 */
+.spiral.is-scrubbing .player {
+  display: none;
+}
+.spiral.is-playing.is-scrubbing {
+  margin-bottom: 0;
 }
 @keyframes sp-pop {
   from {
@@ -788,6 +1029,31 @@ blockquote {
   .sp-tick-label,
   .sp-anniv {
     display: none;
+  }
+}
+/* 生长中还没长到的那几圈，“第 N 年”的刻度先不出现 */
+.spiral.is-drawing [data-era-mark].is-future {
+  opacity: 0;
+}
+/* 手机上的年轮只有 300px 宽，月份要再大一号才看得清（约 11px）；
+   中心放不下三行，只留数字和标题，说明的那一行（ChatGPT 之后、落在第几年）收起 */
+@container (max-width: 360px) {
+  .spiral .sp-caption,
+  .spiral .sp-ev-meta {
+    display: none;
+  }
+  /* 回放停在某件事上时，中心的标题最多两行，不挤到轨道上 */
+  .spiral .sp-ev-title {
+    -webkit-line-clamp: 2;
+    /* 中文不在词中间断开（“Meta 发 / 布”），实在放不下再断 */
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  .sp-month {
+    font-size: 38px;
+  }
+  .sp-tip-label {
+    font-size: 34px;
   }
 }
 @container (min-width: 601px) and (max-width: 760px) {
@@ -866,6 +1132,7 @@ blockquote {
   color: var(--accent-ink);
 }
 .sp-ev-title {
+  text-wrap: balance;
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
@@ -890,8 +1157,9 @@ blockquote {
 .spiral--mini .sp-track {
   stroke-opacity: 0.22;
 }
+/* 迷你年轮只点亮这条线的珠子，不画线：线沿着年轮走，十条线索都跨好几年，画出来每个都是一整条螺旋，反而分不出来 */
 .spiral--mini .sp-line {
-  opacity: 0.85;
+  display: none;
 }
 
 /* ---------- 版式通用 ---------- */
@@ -994,10 +1262,14 @@ blockquote {
 }
 
 /* 回放控制条（只在首页大年轮里出现） */
+/* 播放条在年轮正下方（回放时年轮下面让出 60px），不盖住年轮底部的 5 月、6 月 */
+.spiral.is-playing {
+  margin-bottom: 60px;
+}
 .player {
   position: absolute;
   left: 50%;
-  bottom: -6px;
+  top: calc(100% + 10px);
   transform: translateX(-50%);
   display: flex;
   align-items: center;
@@ -1016,7 +1288,8 @@ blockquote {
   flex: none;
   display: grid;
   place-items: center;
-  border-radius: 50%;
+  /* 方角：圆形只属于珠子 */
+  border-radius: 0;
   background: var(--ink);
   color: var(--paper);
 }
@@ -1060,6 +1333,27 @@ blockquote {
   font: 400 var(--fs-small) var(--text);
   color: var(--ink-3);
 }
+/* 触屏：播放、结束和进度条都放大到 44px 上下 */
+@media (hover: none) {
+  .player {
+    padding-block: 4px;
+  }
+  .player-btn {
+    width: 44px;
+    height: 44px;
+  }
+  .player-bar {
+    height: 44px;
+  }
+  .player-bar::before,
+  .player-bar i {
+    top: 21px;
+  }
+  .player-close {
+    min-height: 44px;
+    padding: 0 6px;
+  }
+}
 .player-close:hover {
   color: var(--ink);
 }
@@ -1091,6 +1385,31 @@ blockquote {
   fill: var(--paper);
 }
 
+/* 关于页的读图示意：编号是墨色圆点、纸色数字，细线连到它指的那颗珠子或那一点 */
+/* 示意里轨道退淡一些，串起线索的那根绿线才分得出来 */
+.spiral[data-guide] .sp-track {
+  stroke-opacity: 0.16;
+}
+.sp-guide-lead {
+  stroke: var(--ink);
+  stroke-width: 1;
+  stroke-opacity: 0.55;
+  vector-effect: non-scaling-stroke;
+}
+.sp-guide-mark circle {
+  fill: var(--ink);
+  stroke: var(--paper);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+.sp-guide-mark text {
+  fill: var(--paper);
+  font: 600 36px var(--text);
+  text-anchor: middle;
+  dominant-baseline: central;
+  font-variant-numeric: tabular-nums;
+}
+
 /* 详情卡：宽屏贴在珠子旁边，窄屏是底部抽屉 */
 .sp-card {
   position: absolute;
@@ -1102,6 +1421,11 @@ blockquote {
   box-shadow: 0 18px 50px -18px rgba(0, 0, 0, 0.28), 0 2px 6px rgba(0, 0, 0, 0.05); /* taste-skill-ignore: 浮在年轮上的详情卡 */
   text-align: left;
   animation: sp-card-in 0.22s var(--ease);
+}
+/* 键盘打开时焦点在卡片上：保留卡片自己的圆角 */
+.sp-card:focus-visible {
+  outline-offset: 2px;
+  border-radius: 10px;
 }
 @keyframes sp-card-in {
   from {
@@ -1117,7 +1441,8 @@ blockquote {
   height: 28px;
   display: grid;
   place-items: center;
-  border-radius: 50%;
+  /* 方角：圆形只属于珠子 */
+  border-radius: 0;
   color: var(--ink-3);
 }
 .sp-card-close:hover {
@@ -1139,6 +1464,33 @@ blockquote {
 }
 .sp-card-date.is-core {
   color: var(--accent-ink);
+}
+/* 日期考据与待核实：与大事记事件条目里的 .ev-aside / .ev-verify 同一种写法 */
+.sp-card-datenote,
+.sp-card-verify {
+  font-size: var(--fs-small);
+  line-height: 1.7;
+  color: var(--ink-3);
+}
+.sp-card-datenote {
+  margin-top: 4px;
+  padding-right: 28px;
+}
+.sp-card-datenote b {
+  margin-right: 8px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+.sp-card-verify {
+  margin-top: 10px;
+}
+.sp-card-verify b {
+  padding: 2px 8px;
+  margin-right: 8px;
+  background: var(--paper-3);
+  border-radius: 3px;
+  font-weight: 400;
+  color: var(--ink-2);
 }
 .sp-card-title {
   margin-top: 6px;

@@ -5,10 +5,12 @@
   "private": true,
   "scripts": {
     "dev": "astro dev",
-    "build": "node scripts/validate-data.mjs && astro build",
+    "build": "node scripts/validate-data.mjs && npm run typecheck && astro build",
+    "typecheck": "tsc -p tsconfig.scripts.json",
     "preview": "astro preview",
     "validate": "node scripts/validate-data.mjs",
-    "sync:md": "node scripts/validate-data.mjs && node scripts/sync-md.mjs"
+    "sync:md": "node scripts/validate-data.mjs && node scripts/sync-md.mjs",
+    "og": "node scripts/og.mjs"
   },
   "dependencies": {
     "@fontsource/geist-mono": "^5.3.0",
@@ -16,5 +18,8 @@
     "@fontsource/noto-serif-sc": "^5.3.1",
     "astro": "^5.18.2",
     "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
   }
 }

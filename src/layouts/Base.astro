@@ -6,6 +6,7 @@ import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import { SITE } from '../config';
 import type { Credit } from '../lib/photos';
+import { basePath, HTML_LANG, i18n, localePath } from '../i18n';
 
 interface Props {
   title?: string;
@@ -14,31 +15,45 @@ interface Props {
   /** 这一页用到的图片，署名显示在页脚 */
   credits?: Credit[];
 }
-const { title, description = SITE.description, current = 'home', credits = [] } = Astro.props;
+const { lang, t, href } = i18n(Astro.url);
+const { title, description = t({ zh: SITE.description, en: SITE.descriptionEn }), current = 'home', credits = [] } = Astro.props;
 const brand = `${SITE.name} ${SITE.nameEn}`;
-const fullTitle = title ? `${title} · ${SITE.name}` : `${brand} · ${SITE.tagline.replace(/。$/, '')}`;
+const fullTitle = t({
+  zh: title ? `${title} · ${SITE.name}` : `${brand} · ${SITE.tagline.replace(/。$/, '')}`,
+  en: title ? `${title} · ${SITE.nameEn}` : `${SITE.nameEn} · ${SITE.taglineEn}`,
+});
 const canonical = new URL(Astro.url.pathname, Astro.site);
+// 两种语言的同一页，互相标为 alternate
+const base = basePath(Astro.url.pathname);
+const alternates = [
+  { hreflang: 'zh-CN', href: new URL(localePath('zh', base), Astro.site) },
+  { hreflang: 'en', href: new URL(localePath('en', base), Astro.site) },
+];
 ---
 
 <!doctype html>
-<html lang="zh-CN">
+<html lang={HTML_LANG[lang]}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    {alternates.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preload" href="/fonts/erode-500.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="alternate" type="application/rss+xml" title={brand} href="/rss.xml" />
+    <link rel="alternate" type="application/rss+xml" title={t({ zh: brand, en: SITE.nameEn })} href={href('/rss.xml')} />
     <meta name="theme-color" content="#e5e1d8" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#151613" media="(prefers-color-scheme: dark)" />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content={brand} />
+    <meta property="og:site_name" content={t({ zh: brand, en: SITE.nameEn })} />
+    <meta property="og:locale" content={t({ zh: 'zh_CN', en: 'en_US' })} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={new URL('/og.png', Astro.site)} />
+    <meta property="og:image" content={new URL(t({ zh: '/og.png', en: '/og-en.png' }), Astro.site)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <script is:inline>
       (function () {
@@ -50,12 +65,12 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     </script>
   </head>
   <body>
-    <a class="skip-link" href="#main">跳到正文</a>
+    <a class="skip-link" href="#main">{t({ zh: '跳到正文', en: 'Skip to content' })}</a>
     <Nav current={current} />
     <main id="main">
       <slot />
     </main>
-    <Footer credits={credits} />
+    <Footer credits={credits} showNextVolume={current !== 'home'} />
     <script>
       import { todayDay } from '../lib/dates';
 
@@ -115,7 +130,6 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
         padding: 8px 14px;
         background: var(--ink);
         color: var(--paper);
-        border-radius: 6px;
       }
       .skip-link:focus {
         top: 12px;

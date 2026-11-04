@@ -1,7 +1,9 @@
 ---
 import type { ChronicleEvent } from '../lib/data';
-import { fmtClock, hostOf, threadBySlug, videoHref } from '../lib/data';
+import { fmtClock, getData, hostOf, videoHref } from '../lib/data';
 import { dotDate } from '../lib/dates';
+import { categoryLabel } from '../config';
+import { dayName, i18n } from '../i18n';
 
 interface Props {
   e: ChronicleEvent;
@@ -9,18 +11,43 @@ interface Props {
   exceptThread?: string;
   /** 紧凑模式：日期写全，用于线索页 */
   compact?: boolean;
+  /** 标题层级：大事记里月份是 h3，事件是 h4；线索页事件直接在 h2 下，是 h3 */
+  level?: 3 | 4;
 }
-const { e, exceptThread, compact = false } = Astro.props;
+const { e, exceptThread, compact = false, level = 3 } = Astro.props;
+const Heading = level === 4 ? 'h4' : 'h3';
+const { lang, t, href } = i18n(Astro.url);
+const { threadBySlug } = getData(lang);
+const category = categoryLabel(e.category, lang);
 const tags = e.threads.filter((t) => t !== exceptThread).map((t) => threadBySlug.get(t)!);
-const searchText = [e.title, e.summary, e.note, e.category, ...tags.map((t) => t.title)]
-  .filter(Boolean)
-  .join(' ')
-  .toLowerCase();
+// 搜索文本：标题、摘要、编者按、类别、线索，加上日期（2023-03-14 / 2023.03.14）、来源域名、待核实与日期说明。
+// 去掉空格、连字符、点等再比，“gpt4”能找到 GPT-4，“deepseek r1”能找到 DeepSeek-R1，“2023.03”能找到那个月（chronicle.ts 用同一个规则）
+const verifyWord = t({ zh: '待核实', en: 'unverified' });
+const dateNoteWord = t({ zh: '日期说明', en: 'date note' });
+const normField = (s: string) => s.toLowerCase().replace(/[\s\-._·・/—–]+/g, '');
+// 每个字段各自去掉空格等再用“|”连起来：字段之间不会粘在一起（日期末尾的 14 和域名 openai 粘成“14openai”，搜“4o”就会误中）
+const searchText = [
+  e.title,
+  e.summary,
+  e.note,
+  category,
+  ...tags.map((t) => t.title),
+  e.date,
+  e.sources.map(hostOf).join(' '),
+  e.verify && `${verifyWord} ${e.verify}`,
+  e.dateNote && `${dateNoteWord} ${e.dateNote}`,
+]
+  .filter((x): x is string => !!x)
+  .map(normField)
+  .join('|');
+// 同一个域名有几个来源时加序号，不然两个“news.qq.com ↗”分不清
+const hosts = e.sources.map(hostOf);
+const hostLabel = (h: string, i: number) => (hosts.filter((x) => x === h).length > 1 ? `${h} ${hosts.slice(0, i + 1).filter((x) => x === h).length}` : h);
 ---
 
 <article
-  class:list={['ev', 'reveal', { 'ev--core': e.core, 'ev--compact': compact }]}
-  id={compact ? undefined : `e${e.id}`}
+  class:list={['ev', { 'ev--core': e.core, 'ev--compact': compact }]}
+  id={compact ? `t-e${e.id}` : `e${e.id}`}
   data-id={e.id}
   data-day={e.day}
   data-cat={e.category}
@@ -34,42 +61,50 @@ const searchText = [e.title, e.summary, e.note, e.category, ...tags.map((t) => t
       ) : (
         <>
           <span class="ev-d">
-            {e.approx ? '—' : e.dayOfMonth}
-            {e.core && <span class="visually-hidden">，里程碑</span>}
+            <span class="ev-d-n">{e.approx ? '—' : e.dayOfMonth}</span>
+            {e.core && <span class="visually-hidden">{t({ zh: '，里程碑', en: ', milestone' })}</span>}
           </span>
-          <span class="ev-day num">{e.approx ? '日期待定' : e.day === 0 ? '起点' : `第 ${e.day} 天`}</span>
-          <span class="ev-side-cat">{e.category}</span>
+          {/* 完整日期写在每一行：分享出去的 #e123 落地时、月份标题滚走以后，也看得到是哪年哪月 */}
+          {e.approx ? (
+            <span class="ev-day num">{t({ zh: '日期待定', en: 'Date TBC' })}</span>
+          ) : (
+            <time class="ev-day num" datetime={e.date}>
+              {dotDate(e.date)}
+              <span class="ev-day-n"><span class="ev-day-sep" aria-hidden="true">·</span>{dayName(lang, e.day, true)}</span>
+            </time>
+          )}
+          <span class="ev-side-cat">{category}</span>
         </>
       )
     }
   </div>
   <div class="ev-body">
-    <h3 class="ev-title">
+    <Heading class="ev-title">
       {
         compact ? (
-          <a href={`/chronicle/#e${e.id}`}>{e.title}</a>
+          <a href={href(`/chronicle/#e${e.id}`)}>{e.title}</a>
         ) : (
           <a href={`#e${e.id}`} class="ev-anchor">
             {e.title}
           </a>
         )
       }
-      {compact && e.core && <span class="ev-flag">里程碑</span>}
-    </h3>
+      {compact && e.core && <span class="ev-flag">{t({ zh: '里程碑', en: 'Milestone' })}</span>}
+    </Heading>
     <p class="ev-sum">{e.summary}</p>
     {e.note && <p class="ev-note">{e.note}</p>}
     <div class="ev-meta">
-      {compact && <span class="ev-cat">{e.category}</span>}
+      {compact && <span class="ev-cat">{category}</span>}
       {
-        tags.map((t) => (
-          <a class="ev-thread" href={`/threads/${t.slug}/`}>
-            {t.title}
+        tags.map((tag) => (
+          <a class="ev-thread" href={href(`/threads/${tag.slug}/`)}>
+            {tag.title}
           </a>
         ))
       }
       {
         e.video && (
-          <a class="ev-video" href={videoHref(e.video)} target="_blank" rel="noopener" title={`在 YouTube 观看：${e.video.title}`}>
+          <a class="ev-video" href={videoHref(e.video)} target="_blank" rel="noopener" title={t({ zh: `在 YouTube 观看：${e.video.title}`, en: `Watch on YouTube: ${e.video.title}` })}>
             <svg viewBox="0 0 16 16" aria-hidden="true">
               <path d="M5 3.5l7.5 4.5L5 12.5z" fill="currentColor" />
             </svg>
@@ -85,9 +120,9 @@ const searchText = [e.title, e.summary, e.note, e.category, ...tags.map((t) => t
       }
       <span class="ev-sources">
         {
-          e.sources.map((s) => (
-            <a class="ev-src num" href={s} target="_blank" rel="noopener">
-              {hostOf(s)}
+          e.sources.map((s, i) => (
+            <a class="ev-src num" href={s} target="_blank" rel="noopener" title={s}>
+              {hostLabel(hosts[i], i)}
             </a>
           ))
         }
@@ -96,7 +131,7 @@ const searchText = [e.title, e.summary, e.note, e.category, ...tags.map((t) => t
     {
       e.dateNote && (
         <p class="ev-aside">
-          <span class="num">日期说明</span>
+          <span class="num">{t({ zh: '日期说明', en: 'Date note' })}</span>
           {e.dateNote}
         </p>
       )
@@ -104,7 +139,7 @@ const searchText = [e.title, e.summary, e.note, e.category, ...tags.map((t) => t
     {
       e.verify && (
         <p class="ev-verify">
-          <span class="num">待核实</span>
+          <span class="num">{t({ zh: '待核实', en: 'Unverified' })}</span>
           {e.verify}
         </p>
       )
@@ -134,6 +169,20 @@ const searchText = [e.title, e.summary, e.note, e.category, ...tags.map((t) => t
   .ev-day {
     font-size: var(--fs-small);
     color: var(--ink-3);
+  }
+  .ev-day-n {
+    white-space: nowrap;
+  }
+  /* 日期和第几天之间的圆点：中文字体里的“·”字形偏在一侧，这里画一个居中的小圆点；原字符留着，复制出来仍是“·” */
+  .ev-day-sep {
+    display: inline-block;
+    width: 3px;
+    height: 3px;
+    margin-inline: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    vertical-align: 4px;
+    font-size: 0;
   }
   .ev-side-cat {
     margin-top: 6px;
@@ -259,9 +308,12 @@ const searchText = [e.title, e.summary, e.note, e.category, ...tags.map((t) => t
     line-height: 1.7;
     color: var(--ink-3);
   }
+  /* “日期说明”和“待核实”是同一种小标签：三号纸底、3px 圆角 */
   .ev-aside .num {
+    padding: 2px 8px;
     margin-right: 8px;
-    font-weight: 500;
+    background: var(--paper-3);
+    border-radius: 3px;
     color: var(--ink-2);
   }
   .ev-video:hover {
@@ -299,6 +351,21 @@ const searchText = [e.title, e.summary, e.note, e.category, ...tags.map((t) => t
     border-radius: 3px;
     color: var(--ink-2);
   }
+  /* 触屏：来源、线索、视频链接上下各多 11px，够 44px；行与行之间不再留缝，点击区域不重叠 */
+  @media (hover: none), (max-width: 720px) {
+    .ev-meta,
+    .ev-sources {
+      row-gap: 0;
+    }
+    .ev-thread,
+    .ev-video,
+    .ev-src {
+      padding-block: 11px;
+    }
+    .ev-meta {
+      margin-top: 2px;
+    }
+  }
   .ev.is-target {
     animation: ev-flash 2.2s var(--ease);
   }
@@ -327,6 +394,26 @@ const searchText = [e.title, e.summary, e.note, e.category, ...tags.map((t) => t
     }
     .ev-d {
       font-size: var(--fs-lead);
+    }
+    /* 窄屏上日子和完整日期排在一行，大号的日子就重复了：大号日子只留给读屏（含“里程碑”），
+       里程碑的珠子挪到日期这一行的末尾，每一行的日期都从左边距起笔 */
+    .ev:not(.ev--compact) .ev-d {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .ev--core:not(.ev--compact) .ev-day::after {
+      content: '';
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      margin-left: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      vertical-align: 2px;
     }
   }
 </style>

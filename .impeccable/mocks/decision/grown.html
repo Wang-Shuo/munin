@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>逐年长出来的扉页</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500&display=swap">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1440px; height: 900px; overflow: hidden; }
+  body { background: #1f4a35; color: #f1f0ed; font: 400 16px/1.7 'Noto Serif SC', serif; }
+  nav { height: 60px; background: #e5e1d8; color: #2a1d17; display: flex; align-items: center; gap: 28px; padding: 0 64px; }
+  nav b { font-weight: 500; font-size: 19px; margin-right: auto; }
+  nav span { color: #4c3b32; }
+  .mast { display: grid; grid-template-columns: 42% 1fr; height: 840px; padding: 0 64px; }
+  .side { padding: 120px 48px 0 0; }
+  h1 { font: 500 64px/1.08 'Noto Serif SC', serif; letter-spacing: -0.02em; }
+  .lede { margin-top: 24px; font-size: 22px; line-height: 1.6; color: rgba(241,240,237,.86); max-width: 22em; }
+  .actions { margin-top: 36px; display: flex; gap: 28px; align-items: center; }
+  .btn { background: #d4ae55; color: #2a1d17; height: 48px; padding: 0 24px; display: inline-flex; align-items: center; font-size: 16px; }
+  .link { text-decoration: underline; text-underline-offset: .3em; font-size: 18px; }
+  .scroll { margin-top: 96px; font-size: 13px; color: rgba(241,240,237,.7); }
+  .scroll b { display: block; font: 500 22px/1.4 'Noto Serif SC', serif; color: #f1f0ed; margin-top: 6px; }
+  .ring { position: relative; display: grid; place-items: center; }
+  svg { width: 720px; height: 720px; }
+  .tip { position: absolute; right: 70px; top: 120px; width: 230px; font-size: 13px; color: rgba(241,240,237,.78); }
+  .tip b { display: block; font: 500 18px/1.4 'Noto Serif SC', serif; color: #d4ae55; }
+  .day { position: absolute; bottom: 36px; left: 50%; transform: translateX(-50%); font-size: 15px; color: rgba(241,240,237,.86); white-space: nowrap; }
+  .day u { text-underline-offset: .3em; color: #d4ae55; }
+  .center { position: absolute; text-align: center; }
+  .center b { display: block; font: 500 88px/1 'Noto Serif SC', serif; letter-spacing: -.04em; }
+</style>
+</head>
+<body>
+<nav><b>AI 纪年 Eraweave</b><span>大事记</span><span>线索</span><span>预测</span><span>关于</span><span>第 1431 天</span></nav>
+<section class="mast">
+  <div class="side">
+    <h1>AI 纪年<br>在变化中，看见脉络。</h1>
+    <p class="lede">从 2022 年 11 月 30 日起逐日记下 AI 的大事，每条附原始来源，持续更新。</p>
+    <div class="actions"><span class="btn">▶ 一分钟回放</span><span class="link">浏览大事记 →</span></div>
+    <p class="scroll">往下滚，年轮从第 0 天重新长到今天<b>四年，273 件事 ↓</b></p>
+  </div>
+  <div class="ring">
+    <svg viewBox="-360 -360 720 720" aria-hidden="true">
+      <g fill="none" stroke="rgba(241,240,237,.35)" stroke-width="1">
+        <circle r="110"/><circle r="170"/><circle r="230"/><circle r="290"/>
+      </g>
+      <circle r="330" fill="none" stroke="rgba(241,240,237,.3)" stroke-dasharray="4 6"/>
+      <line x1="0" y1="-100" x2="0" y2="-340" stroke="rgba(241,240,237,.5)"/>
+      <line x1="0" y1="0" x2="-150" y2="-260" stroke="#d4ae55" stroke-dasharray="3 5"/>
+      <g fill="rgba(241,240,237,.55)">
+        <circle cx="60" cy="-95" r="3"/><circle cx="150" cy="-110" r="3"/><circle cx="160" cy="70" r="3"/><circle cx="-90" cy="140" r="3"/>
+        <circle cx="200" cy="-100" r="3"/><circle cx="-200" cy="90" r="3"/><circle cx="90" cy="210" r="3"/><circle cx="-160" cy="-170" r="3"/>
+        <circle cx="260" cy="120" r="3"/><circle cx="-240" cy="-160" r="3"/><circle cx="20" cy="288" r="3"/><circle cx="-280" cy="60" r="3"/>
+      </g>
+      <g fill="#d4ae55">
+        <circle cx="0" cy="-110" r="6"/><circle cx="130" cy="120" r="6"/><circle cx="-210" cy="-60" r="6"/><circle cx="230" cy="-180" r="6"/><circle cx="-150" cy="-262" r="7"/>
+      </g>
+    </svg>
+    <div class="center"><b>1431</b>天 · ChatGPT 之后</div>
+    <p class="tip">年轮的尖端，最近收录<b>2026.10.26 Anthropic 公开递交 IPO 招股书</b></p>
+    <p class="day">往年今日，10 月 31 日：2024 ChatGPT search　·　<u>把指针转到另一天</u></p>
+  </div>
+</section>
+</body>
+</html>

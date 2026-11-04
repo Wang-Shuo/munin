@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
-import { metrics } from '../../lib/data';
+import { getData } from '../../lib/data';
+import { langOf } from '../../i18n';
 
-export const GET: APIRoute = () =>
-  new Response(JSON.stringify(metrics, null, 2), { headers: { 'Content-Type': 'application/json; charset=utf-8' } });
+export const GET: APIRoute = ({ url }) =>
+  new Response(JSON.stringify(getData(langOf(url.pathname)).metrics, null, 2), { headers: { 'Content-Type': 'application/json; charset=utf-8' } });

@@ -1,133 +1,359 @@
 ---
 import Base from '../layouts/Base.astro';
 import { SITE } from '../config';
-import { BUILD_DAY, eras, events, LAST_EVENT, predictions, threads } from '../lib/data';
-import { dotDate } from '../lib/dates';
-import { PHOTOS, PORTRAITS } from '../lib/photos';
+import { BUILD_DAY, getData } from '../lib/data';
+import { dotDate, isoOfDay } from '../lib/dates';
+import { photosIn, portraitsIn } from '../lib/photos';
 import Spiral from '../components/Spiral.astro';
+import { i18n, localePath } from '../i18n';
 
+const { lang, t, href } = i18n(Astro.url);
+const { eras, events, LAST_EVENT, predictions, threads, threadBySlug } = getData(lang);
 const verifyCount = events.filter((e) => e.verify).length;
+const dateNoteCount = events.filter((e) => e.dateNote).length;
 const videoCount = events.filter((e) => e.video).length;
 const sourceCount = new Set(events.flatMap((e) => e.sources)).size;
+const photos = [...photosIn(lang), ...portraitsIn(lang)];
+const asOf = dotDate(LAST_EVENT.date).slice(0, 7);
+const site = Astro.site ?? new URL('https://example.com');
+// 两种语言的订阅地址都给出来，本页语言的排在前面
+const feeds = [
+  { lang: 'zh' as const, name: '中文', url: new URL(localePath('zh', '/rss.xml'), site).href },
+  { lang: 'en' as const, name: 'English', url: new URL(localePath('en', '/rss.xml'), site).href },
+].sort((a) => (a.lang === lang ? -1 : 1));
+// 读图示意里串起的线索
+const GUIDE = 'agents';
+const guideTitle = threadBySlug.get(GUIDE)!.title;
+// 引用格式的例子：第一件事
+const first = events[0];
+const citeUrl = new URL(href(`/chronicle/#e${first.id}`), site).href;
+const today = dotDate(isoOfDay(BUILD_DAY));
+const ccUrl = t({ zh: 'https://creativecommons.org/licenses/by/4.0/deed.zh-hans', en: 'https://creativecommons.org/licenses/by/4.0/deed.en' });
+
+const toc = [
+  { id: 'read-h', zh: '怎么读年轮', en: 'Reading the rings' },
+  { id: 'collect-h', zh: '收录与核实', en: 'Collecting and checking' },
+  { id: 'eras-h', zh: '年轮与能力线', en: 'Rings and capability lines' },
+  { id: 'subscribe-h', zh: '订阅', en: 'Subscribe' },
+  { id: 'data-h', zh: '开放数据', en: 'Open data' },
+  { id: 'credits-h', zh: '图片来源', en: 'Photo credits' },
+  { id: 'log-h', zh: '更新记录', en: 'Changelog' },
+];
+
+const files = [
+  { file: 'events.json', zh: `${events.length} 件事：日期、类别、所属年轮、线索、来源`, en: `${events.length} events: date, category, ring, threads, sources` },
+  { file: 'threads.json', zh: `${threads.length} 条线索与各自收录的事件`, en: `${threads.length} threads and their events` },
+  { file: 'predictions.json', zh: `${predictions.length} 条预测：原话、出处、判定与理由`, en: `${predictions.length} predictions: quote, source, verdict and reasoning` },
+  { file: 'metrics.json', zh: '周活、API 价格、估值三组数据，每个数据点附来源', en: 'Weekly users, API prices and valuations, each point sourced' },
+];
+
+const fields: [string, string, string][] = [
+  ['id', '事件编号，按收录先后分配，和日期先后无关。大事记里的链接 /chronicle/#e{id} 用的就是它', 'Event number, assigned in the order entries were added, not by date. Timeline links (/chronicle/#e{id}) use it'],
+  ['date', '日期，YYYY-MM-DD；只知道月份的写作 YYYY-MM', 'Date as YYYY-MM-DD; YYYY-MM when only the month is known'],
+  ['approx', '日期只精确到月时为 true', 'true when the date is only known to the month'],
+  ['day', '自 2022-11-30 起的第几天，那一天是第 0 天', 'Days since 2022-11-30, which is day 0'],
+  ['era', '落在哪一圈（第一年、第二年……）', 'Which ring it falls in (Year 1, Year 2…)'],
+  ['category', '类别', 'Category'],
+  ['core', '里程碑为 true', 'true for milestones'],
+  ['threads', '所属线索的 slug，对应 threads.json', 'Slugs of the threads it belongs to, as in threads.json'],
+  ['title, summary', '标题与摘要', 'Title and summary'],
+  ['note', '编者按', 'Editor’s note'],
+  ['dateNote', '日期说明：来源之间日期有出入时，写明各自的说法', 'Date note: where sources disagree on the date, what each says'],
+  ['verify', '待核实的原因；没有这一项的条目没有待核实的问题', 'Why the entry is unverified; absent when nothing is outstanding'],
+  ['video', '视频：title、url、t（推荐起始秒数）、label（这一段拍的是什么）', 'Video: title, url, t (suggested start, in seconds), label (what the clip shows)'],
+  ['sources', '来源链接', 'Source links'],
+];
 ---
 
-<Base current="about" title="关于与方法" description="AI 纪年是什么、怎么读年轮、事件如何收录与核实、如何引用与获取数据。">
+<Base
+  current="about"
+  title={t({ zh: '关于与方法', en: 'About & method' })}
+  description={t({
+    zh: 'AI 纪年是什么、怎么读年轮、事件如何收录与核实、如何订阅、引用与获取数据。',
+    en: 'What Eraweave is, how to read the rings, how events are collected and checked, and how to subscribe, cite and download the data.',
+  })}
+>
   <header class="ab-head wrap axis">
-    <p class="side ab-side">英文名 <span lang="en">{SITE.nameEn}</span>，取 era（时代）与 weave（编织）：把一个时代里散落的事件，编成看得见的脉络。</p>
-    <div>
-      <h1>关于 {SITE.name}</h1>
+    <div class="ab-head-main">
+      <h1>{t({ zh: `关于 ${SITE.name}`, en: `About ${SITE.nameEn}` })}</h1>
       <p class="ab-lede">
-        ChatGPT 于 2022 年 11 月 30 日发布，今天是发布后的第 <b data-today-count>{BUILD_DAY}</b> 天。这里按日期记下这些天里 AI 的大事，每一条都附原始来源，并且会继续记下去。
+        {
+          lang === 'zh' ? (
+            <>ChatGPT 于 2022 年 11 月 30 日发布，今天是发布后的第 <b data-today-count>{BUILD_DAY}</b> 天。这里按日期记下这些天里 AI 的大事，每一条都附原始来源，并且会继续记下去。</>
+          ) : (
+            <>ChatGPT launched on November 30, 2022; today is day <b data-today-count>{BUILD_DAY}</b> since. This site records the major events in AI across those days, in date order, each with its original sources, and it will keep recording.</>
+          )
+        }
       </p>
+    </div>
+    <div class="side ab-head-side">
+      {
+        lang === 'zh' ? (
+          <p class="ab-side">英文名 <span lang="en">{SITE.nameEn}</span>，取 era（时代）与 weave（编织）：把一个时代里散落的事件，编成看得见的脉络。</p>
+        ) : (
+          <p class="ab-side">
+            The name joins <i>era</i> and <i>weave</i>: weaving the scattered events of an era into a pattern you can see. In Chinese it is <span lang="zh-CN">{SITE.name}</span>, “AI annals.”
+          </p>
+        )
+      }
+      <nav class="ab-toc" aria-label={t({ zh: '本页目录', en: 'On this page' })}>
+        {toc.map((s) => <a href={`#${s.id}`}>{t(s)}</a>)}
+      </nav>
     </div>
   </header>
 
   <section class="ab-sec wrap axis" aria-labelledby="read-h">
+    <h2 id="read-h" class="reveal">{t({ zh: '怎么读年轮', en: 'How to read the rings' })}</h2>
     <div class="side ab-figure">
-      <Spiral variant="mini" interactive={false} kicker="" value={String(events.length)} unit="件" label="年轮：全部事件排在一条向外生长的螺旋上" />
+      <Spiral
+        variant="page"
+        interactive={false}
+        guide={GUIDE}
+        kicker=""
+        value={String(events.length)}
+        unit={t({ zh: '件', en: 'events' })}
+        label={t({
+          zh: `读图示意：全部事件排在一条向外生长的螺旋上，编号 1 到 5 分别标出起点、今天、一颗里程碑、一颗往年今日的珠子，和“${guideTitle}”这条线索的线。`,
+          en: `Reading guide: every event on a spiral growing outward, with numbers 1 to 5 marking the start, today, a milestone, an on-this-day bead and the line of the “${guideTitle}” thread.`,
+        })}
+      />
     </div>
     <div class="ab-main">
-      <h2 id="read-h" class="reveal">怎么读年轮</h2>
-      <div class="prose">
-          <p>首页那张图是一条向外生长的螺旋：起点在内圈 12 点方向，是 ChatGPT 发布的那一天；每顺时针绕一圈是一年，从 11 月 30 日到下一个 11 月 30 日；虚线是今天到下一个周年之间还没走完的部分。</p>
-          <p>每颗珠子是一件事，大一号的绿色珠子是里程碑（首页刊头上是金色）；同一天或相邻几天的事件沿径向排成一串。悬停珠子看它是哪件事，点击（触屏上点按）展开详情。</p>
-          <p>因为每圈正好一年，同一个日期总落在同一个角度上：从中心指向“今天”的那条虚线，会穿过往年的同一天，那几颗带圈的珠子就是“往年今日”。</p>
-          <p>线索是同一张年轮的另一种读法：选一条线索，属于它的珠子被点亮，再按时间先后用一根线串起来。不同的线索，串出来的形状完全不同。</p>
-        </div>
+      {
+        lang === 'zh' ? (
+          <div class="prose">
+            <p>首页那张图是一条向外生长的螺旋：起点<i class="ab-key" aria-hidden="true">1</i>在内圈 12 点方向，是 ChatGPT 发布的那一天；每顺时针绕一圈是一年，从 11 月 30 日到下一年的 11 月 29 日，也就是大事记里的一卷。实线走到今天<i class="ab-key" aria-hidden="true">2</i>为止，虚线是今天到下一个周年之间还没走完的部分。</p>
+            <p>每颗珠子是一件事，大一号、着强调色的珠子是里程碑<i class="ab-key" aria-hidden="true">3</i>（首页刊头上是金色）；同一天或相邻几天的事件沿径向排成一串。悬停珠子看它是哪件事，点击（触屏上点按）展开详情。</p>
+            <p>因为每圈正好一年，同一个日期总落在同一个角度上：从中心指向“今天”的那条虚线，会穿过往年的同一天，那几颗带圈的珠子<i class="ab-key" aria-hidden="true">4</i>就是“往年今日”。</p>
+            <p>线索是同一张年轮的另一种读法：选一条线索，属于它的珠子被点亮，再按时间先后用一根线串起来<i class="ab-key" aria-hidden="true">5</i>。不同的线索，串出来的形状完全不同；图中串的是“{guideTitle}”。</p>
+          </div>
+        ) : (
+          <div class="prose">
+            <p>The chart on the home page is a spiral growing outward. It starts<i class="ab-key" aria-hidden="true">1</i> at twelve o’clock on the innermost ring, the day ChatGPT launched; each clockwise turn is one year, from November 30 to the following November 29, and one volume of the timeline. The solid line runs up to today<i class="ab-key" aria-hidden="true">2</i>; the dashed stretch is the part between today and the next anniversary that hasn’t happened yet.</p>
+            <p>Each bead is one event. The larger colored beads are milestones<i class="ab-key" aria-hidden="true">3</i> (gold on the home-page masthead). Events on the same or neighboring days stack outward along the radius. Hover a bead to see which event it is; click it (tap on a touchscreen) to open the details.</p>
+            <p>Because each turn is exactly one year, a given date always falls at the same angle. The dashed line from the center to “Today” passes through the same day in earlier years; the circled beads<i class="ab-key" aria-hidden="true">4</i> it crosses are “on this day.”</p>
+            <p>Threads are another way to read the same rings: pick one and its beads light up, joined in date order by a single line<i class="ab-key" aria-hidden="true">5</i>. Each thread traces a completely different shape; the one drawn here is “{guideTitle}.”</p>
+          </div>
+        )
+      }
     </div>
   </section>
 
   <section class="ab-sec wrap axis" aria-labelledby="collect-h">
+    <h2 id="collect-h" class="reveal">{t({ zh: '收录与核实', en: 'Collecting and checking' })}</h2>
     <dl class="side ab-facts">
-      <div><dt>件事</dt><dd class="num">{events.length}</dd></div>
-      <div><dt>个来源页面</dt><dd class="num">{sourceCount}</dd></div>
-      <div><dt>条附视频</dt><dd class="num">{videoCount}</dd></div>
-      <div><dt>条待核实</dt><dd class="num">{verifyCount}</dd></div>
+      <div><dt>{t({ zh: '件事', en: 'events' })}</dt><dd class="num">{events.length}</dd></div>
+      <div><dt>{t({ zh: '个来源页面', en: 'source pages' })}</dt><dd class="num">{sourceCount}</dd></div>
+      <div><dt>{t({ zh: '条附视频', en: 'with video' })}</dt><dd class="num">{videoCount}</dd></div>
+      <div><dt>{t({ zh: '条待核实', en: 'unverified' })}</dt><dd class="num">{verifyCount}</dd></div>
     </dl>
     <div class="ab-main">
-      <h2 id="collect-h" class="reveal">收录与核实</h2>
-      <div class="prose">
-          <p>目前收录 {events.length} 件事，引用 {sourceCount} 个来源页面。每条事件的日期都对照过来源页面或检索结果；日期、数字或来源尚待确认的 {verifyCount} 条，标为“待核实”，并写明原因。</p>
-          <p>{videoCount} 条事件附了视频（多为官方频道，也有新闻机构与播客），部分带有推荐起始时间点，点击会直接跳到那一刻。视频托管在 YouTube，部分地区可能无法访问。</p>
-          <p>绿色竖线引出的编者按由本站撰写，只复述来源中已有的事实。预测记分板的 {predictions.length} 条引文都从原始推文或网页逐字复制，结果判定截至 {dotDate(LAST_EVENT.date).slice(0, 7)}，依据本站时间线。</p>
-        </div>
+      {
+        lang === 'zh' ? (
+          <div class="prose">
+            <p>目前收录 {events.length} 件事，引用 {sourceCount} 个来源页面。每条事件的日期都对照过来源页面或检索结果。</p>
+            <p>大事记里有两种小标签。日期、数字或来源尚待确认的 {verifyCount} 条，标上<span class="ab-tag">待核实</span>并写明原因；来源之间日期有出入的 {dateNoteCount} 条，标上<span class="ab-tag">日期说明</span>，写清各自的说法，比如官网公布与实际开放差了一天。</p>
+            <p>{videoCount} 条事件附了视频（多为官方频道，也有新闻机构与播客），部分带有推荐起始时间点，点击会直接跳到那一刻。视频托管在 YouTube，部分地区可能无法访问。</p>
+            <p>绿色竖线引出的编者按由本站撰写，只复述来源中已有的事实。预测记分板的 {predictions.length} 条引文都从原始推文或网页逐字复制，结果判定截至 {asOf}，依据本站时间线。</p>
+            {SITE.issues && <p>发现错误或漏收的大事？<a class="link" href={SITE.issues} target="_blank" rel="noopener">在 GitHub 上提一个 issue</a>，附上来源链接。</p>}
+          </div>
+        ) : (
+          <div class="prose">
+            <p>The timeline holds {events.length} events, citing {sourceCount} source pages. Every event’s date has been checked against its source page or search results.</p>
+            <p>Two small tags appear in the timeline. The {verifyCount} entries whose date, figures or sources are still being confirmed are tagged<span class="ab-tag">Unverified</span>with the reason given; the {dateNoteCount} where sources disagree on the date are tagged<span class="ab-tag">Date note</span>with what each says, for instance when an announcement and the actual rollout are a day apart.</p>
+            <p>{videoCount} events come with a video (mostly from official channels, along with news organizations and podcasts), some with a suggested start time that jumps straight to the moment. The videos are hosted on YouTube, which may be unavailable in some regions.</p>
+            <p>The editor’s notes set off by a green rule are written by this site and only restate facts already in the sources. The {predictions.length} quotes on the prediction scorecard are copied verbatim from the original tweets or web pages; verdicts are as of {asOf} and based on this site’s timeline.</p>
+            <p>This English edition is translated from the Chinese original, which remains the reference text. Quotes originally in Chinese are given in translation, with the original alongside.</p>
+            {SITE.issues && <p>Found a mistake, or a major event that’s missing? <a class="link" href={SITE.issues} target="_blank" rel="noopener">Open an issue on GitHub</a> with a link to the source.</p>}
+          </div>
+        )
+      }
     </div>
   </section>
 
   <section class="ab-sec wrap axis" aria-labelledby="eras-h">
+    <h2 id="eras-h" class="reveal">{t({ zh: '年轮与能力线', en: 'Rings and capability lines' })}</h2>
     <div class="side">
       <ol class="ab-stages">
-          {
-            eras.map((e) => (
-              <li>
-                <a href={`/chronicle/#year-${e.key}`}>{e.title}</a>
-                <span class="num">{e.name}，{dotDate(e.start)} 起</span>
-              </li>
-            ))
-          }
-        </ol>
+        {
+          eras.map((e) => (
+            <li>
+              <a href={href(`/chronicle/#year-${e.key}`)}>{e.title}</a>
+              <span class="num">{t({ zh: `${e.name}，${dotDate(e.start)} 起`, en: `${e.name}, from ${dotDate(e.start)}` })}</span>
+            </li>
+          ))
+        }
+      </ol>
     </div>
     <div class="ab-main">
-      <h2 id="eras-h" class="reveal">年轮与能力线</h2>
+      {
+        lang === 'zh' ? (
+          <div class="prose">
+            <p>网站按年轮分期：每一圈是一个“AI 年”，从 11 月 30 日到下一个 11 月 29 日。分期只表示时间，不代表那一年只发生了一种事；每一圈的标题是编者对这一年的概括。每到 11 月 30 日，年轮会自动长出新的一圈。</p>
+            <p>能力另用四条线来看：会说、会看会听、会想、会做。它们不是接力，而是叠加，新能力出现以后，旧能力并没有退场。每条线标出三个节点：第一次以产品形态面向公众（出现）、能力或可用性的质变（突破）、进入大规模使用（普及）。节点由编者选定。</p>
+          </div>
+        ) : (
+          <div class="prose">
+            <p>The site is divided by rings: each turn is one “AI year,” from November 30 to the following November 29. The division marks time only; it doesn’t mean only one kind of thing happened that year. Each ring’s title is the editor’s summary of the year. Every November 30, the rings grow a new turn on their own.</p>
+            <p>Capabilities are tracked separately along four lines: talks, sees and hears, thinks, acts. They are not a relay but a stack: when a new capability appears, the old ones don’t leave. Each line marks three points, chosen by the editor: when it first reached the public as a product (First), a step change in capability or usability (Breakthrough), and use at scale (Mainstream).</p>
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="ab-sec wrap axis" aria-labelledby="subscribe-h">
+    <h2 id="subscribe-h" class="reveal">{t({ zh: '订阅', en: 'Subscribe' })}</h2>
+    <p class="side ab-side">{t({ zh: '两种语言，各一个地址', en: 'One address per language' })}</p>
+    <div class="ab-main">
       <div class="prose">
-          <p>网站按年轮分期：每一圈是一个“AI 年”，从 11 月 30 日到下一个 11 月 29 日。分期只表示时间，不代表那一年只发生了一种事；每一圈的标题是编者对这一年的概括。每到 11 月 30 日，年轮会自动长出新的一圈。</p>
-          <p>能力另用四条线来看：会说、会看会听、会想、会做。它们不是接力，而是叠加，新能力出现以后，旧能力并没有退场。每条线标出三个节点：第一次以产品形态面向公众（出现）、能力或可用性的质变（突破）、进入大规模使用（普及）。节点由编者选定。</p>
-        </div>
+        <p>
+          {t({
+            zh: 'RSS 是网站发布更新的通用格式，不用注册，也不用留邮箱。把下面的地址加进 RSS 阅读器（Feedly、Inoreader、NetNewsWire 等），以后新收录的大事会自己出现在阅读器里。订阅里是日期最近的 60 件事，里程碑的标题前标有“【里程碑】”。',
+            en: 'RSS is the standard format websites use to publish updates; no sign-up, no email address. Add the address below to a feed reader (Feedly, Inoreader, NetNewsWire and so on), and newly added events will show up there on their own. The feed carries the 60 most recent events, with milestones marked “[Milestone]” before the title.',
+          })}
+        </p>
+      </div>
+      <ul class="ab-feeds">
+        {
+          feeds.map((fd) => (
+            <li>
+              <span class="ab-feed-name" lang={fd.lang === 'zh' ? 'zh-CN' : 'en'}>{fd.name}</span>
+              <code class="ab-feed-url" id={`feed-${fd.lang}`}>{fd.url}</code>
+              <button class="ab-copy" type="button" data-copy={fd.url} data-copy-target={`feed-${fd.lang}`} data-done={t({ zh: '已复制', en: 'Copied' })} aria-label={t({ zh: `复制${fd.name}订阅地址`, en: `Copy the ${fd.name} feed address` })}>
+                {t({ zh: '复制', en: 'Copy' })}
+              </button>
+              <span class="visually-hidden" role="status" />
+            </li>
+          ))
+        }
+      </ul>
+      <p class="ab-note">{t({ zh: '在浏览器里直接打开这个地址，多数浏览器会显示一页说明和最近的条目。', en: 'Open the address in a browser and most browsers will show a short explanation and the latest entries.' })}</p>
     </div>
   </section>
 
   <section class="ab-sec wrap axis" aria-labelledby="data-h">
-    <p class="side ab-side">5 个文件，每次构建时随数据一起重新生成</p>
+    <h2 id="data-h" class="reveal">{t({ zh: '开放数据', en: 'Open data' })}</h2>
+    <p class="side ab-side">{t({ zh: `${files.length} 个 JSON 文件，每次构建时随数据一起重新生成`, en: `${files.length} JSON files, regenerated with the data on every build` })}</p>
     <div class="ab-main">
-      <h2 id="data-h" class="reveal">数据与订阅</h2>
       <div class="prose">
-          <p>全部数据可以直接下载，欢迎引用或再利用，请注明来源并保留原始链接。</p>
-        </div>
-        <ul class="ab-links">
-          <li class="reveal"><a class="link" href="/data/events.json">events.json</a><span>{events.length} 件事，含日期、类别、所属年轮、线索、来源</span></li>
-          <li class="reveal"><a class="link" href="/data/threads.json">threads.json</a><span>{threads.length} 条线索与其事件</span></li>
-          <li class="reveal"><a class="link" href="/data/predictions.json">predictions.json</a><span>{predictions.length} 条预测与判定</span></li>
-          <li class="reveal"><a class="link" href="/data/metrics.json">metrics.json</a><span>周活、API 价格、估值三组数据</span></li>
-          <li class="reveal"><a class="link" href="/rss.xml">rss.xml</a><span>新收录的事件会出现在这里</span></li>
-        </ul>
+        {
+          lang === 'zh' ? (
+            <p>
+              本站的文字和数据以 <a class="link" href={ccUrl} target="_blank" rel="noopener">CC BY 4.0</a> 许可发布：可以复制、改编，也可以商用，注明来源即可。图片各有自己的许可，见下面的“图片来源”；来源链接指向的原始页面属于各自的网站。
+            </p>
+          ) : (
+            <p>
+              The site’s text and data are published under <a class="link" href={ccUrl} target="_blank" rel="noopener">CC BY 4.0</a>: copy, adapt and use them commercially, as long as you credit this site. Images carry their own licenses, listed under “Photo credits” below; the original pages behind source links belong to their own sites. The files below are the English edition; the Chinese edition is at the same paths without /en.
+            </p>
+          )
+        }
+      </div>
+      <table class="ab-files">
+        <thead>
+          <tr>
+            <th scope="col">{t({ zh: '文件', en: 'File' })}</th>
+            <th scope="col">{t({ zh: '内容', en: 'Contents' })}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            files.map((r) => (
+              <tr>
+                <th scope="row">
+                  <a class="link" href={href(`/data/${r.file}`)}>{r.file}</a>
+                </th>
+                <td>{t(r)}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+
+      <h3 class="ab-h3">{t({ zh: '引用格式', en: 'How to cite' })}</h3>
+      <p class="ab-cite">
+        {
+          lang === 'zh' ? (
+            <>AI 纪年（Eraweave），“{first.title}”，{citeUrl}，{today} 访问。</>
+          ) : (
+            <>Eraweave (AI 纪年), “{first.title},” {citeUrl}, accessed {today}.</>
+          )
+        }
+      </p>
+      <p class="ab-note">{t({ zh: '引用单件事时，链接写到这件事（/chronicle/#e 加编号）；引用整理过的数据，写数据文件的地址。', en: 'When citing a single event, link to it (/chronicle/#e plus its id); when citing the compiled data, give the data file’s address.' })}</p>
+
+      <h3 class="ab-h3">{t({ zh: 'events.json 的字段', en: 'Fields in events.json' })}</h3>
+      <dl class="ab-fields">
+        {
+          fields.map(([k, zh, en]) => (
+            <div>
+              <dt>
+                <code>{k}</code>
+              </dt>
+              <dd>{t({ zh, en })}</dd>
+            </div>
+          ))
+        }
+      </dl>
     </div>
   </section>
 
   <section class="ab-sec wrap axis" id="credits" aria-labelledby="credits-h">
-    <p class="side ab-side">共 {PHOTOS.length + PORTRAITS.length} 张，全部来自开放许可的图库</p>
+    <h2 id="credits-h" class="reveal">{t({ zh: '图片来源', en: 'Photo credits' })}</h2>
+    <p class="side ab-side">{t({ zh: `共 ${photos.length} 张，全部来自开放许可的图库`, en: `${photos.length} images, all from openly licensed collections` })}</p>
     <div class="ab-main">
-      <h2 id="credits-h" class="reveal">图片来源</h2>
       <div class="prose">
-          <p>大事记里每一卷扉页的照片与预测记分板的人像都来自 Wikimedia Commons，均为公有领域或知识共享许可（CC BY / CC BY-SA），记录的是当年真实的场合与人物。第三年的短片截自白宫官方视频。</p>
-        </div>
-        <ul class="ab-links">
-          {
-            [...PHOTOS, ...PORTRAITS].map((p) => (
-              <li>
-                <a class="link" href={p.source} target="_blank" rel="noopener">{p.credit}</a>
-              </li>
-            ))
-          }
-        </ul>
+        <p>
+          {t({
+            zh: '大事记里每一卷扉页的照片与预测记分板的人像都来自 Wikimedia Commons，均为公有领域或知识共享许可（CC BY / CC BY-SA），记录的是当年真实的场合与人物。第三年的短片截自白宫官方视频。',
+            en: 'The photo opening each volume of the timeline and the portraits on the prediction scorecard all come from Wikimedia Commons, in the public domain or under Creative Commons licenses (CC BY / CC BY-SA), and show real occasions and people from the time. The Year 3 clip is taken from official White House video.',
+          })}
+        </p>
+      </div>
+      <ul class="ab-credits">
+        {
+          photos.map((p) => (
+            <li>
+              <a class="link" href={p.source} target="_blank" rel="noopener">{p.credit}</a>
+            </li>
+          ))
+        }
+      </ul>
     </div>
   </section>
 
-  <section class="ab-sec wrap axis" aria-labelledby="log-h">
-    <p class="side ab-side">最近收录 <span class="num">{dotDate(LAST_EVENT.date)}</span></p>
+  <section class="ab-sec ab-sec--log wrap axis" aria-labelledby="log-h">
+    <h2 id="log-h" class="reveal">{t({ zh: '更新记录', en: 'Changelog' })}</h2>
+    <p class="side ab-side">{t({ zh: '最近收录', en: 'Last added' })} <span class="num">{dotDate(LAST_EVENT.date)}</span></p>
     <div class="ab-main">
-      <h2 id="log-h" class="reveal">更新记录</h2>
-      <ul class="ab-log">
-          <li class="reveal"><span class="num">2026.10.31</span>改版：整站按一本布面精装的年鉴重排。年轮的一圈就是一卷，首页的卷会收成书脊，大事记每一卷先翻到封面色的扉页；标题与正文从 42% 的轴线起笔，日期、类别等旁注靠在轴线左侧；字体统一为衬线（Erode 与思源宋体）。</li>
-          <li class="reveal"><span class="num">2026.10.30</span>定名：中文名 AI 纪年，英文名 Eraweave；标语“在变化中，看见脉络。”（A living history of AI.）</li>
-          <li class="reveal"><span class="num">2026.10.30</span>分期改为年轮：每一圈是一个“AI 年”（11 月 30 日起），各有一个主题；原来的“会说 / 会看会听 / 会想 / 会做”四个阶段，改成四条叠加的能力线，首页新增能力线图。</li>
-          <li class="reveal"><span class="num">2026.10.30</span>事实核查与补充：逐条核对原有 242 件事、23 条预测与三组数据，修正 30 余处日期与表述，6 条“待核实”全部核清；新增 31 件事，时间线收录至 {dotDate(LAST_EVENT.date)}；补充 OpenAI 2026 年融资、Anthropic Haiku 系列价格等数据点。</li>
-          <li class="reveal"><span class="num">2026.10.29</span>上线：242 件事、10 条线索、23 条预测。</li>
-        </ul>
+      {
+        lang === 'zh' ? (
+          <ul class="ab-log">
+            <li class="reveal"><span class="num">2026.10.31</span>英文版上线：全部页面、事件、线索、预测与数据都有了英文版，网址在 /en/ 下；导航栏右侧可切换语言。中文仍是底本。英文标语改为“Explore the milestones. Follow the threads.”</li>
+            <li class="reveal"><span class="num">2026.10.31</span>改版：整站按一本布面精装的年鉴重排。年轮的一圈就是一卷，首页的卷会收成书脊，大事记每一卷先翻到封面色的扉页；标题与正文从 42% 的轴线起笔，日期、类别等旁注靠在轴线左侧；字体统一为衬线（Erode 与思源宋体）。</li>
+            <li class="reveal"><span class="num">2026.10.30</span>定名：中文名 AI 纪年，英文名 Eraweave；标语“在变化中，看见脉络。”（A living history of AI.）</li>
+            <li class="reveal"><span class="num">2026.10.30</span>分期改为年轮：每一圈是一个“AI 年”（11 月 30 日起），各有一个主题；原来的“会说 / 会看会听 / 会想 / 会做”四个阶段，改成四条叠加的能力线，首页新增能力线图。</li>
+            <li class="reveal"><span class="num">2026.10.30</span>事实核查与补充：逐条核对原有 242 件事、23 条预测与三组数据，修正 30 余处日期与表述，6 条“待核实”全部核清；新增 31 件事，时间线收录至 {dotDate(LAST_EVENT.date)}；补充 OpenAI 2026 年融资、Anthropic Haiku 系列价格等数据点。</li>
+            <li class="reveal"><span class="num">2026.10.29</span>上线：242 件事、10 条线索、23 条预测。</li>
+          </ul>
+        ) : (
+          <ul class="ab-log">
+            <li class="reveal"><span class="num">2026.10.31</span>English edition: every page, event, thread, prediction and data file now has an English version under /en/; switch languages from the right side of the navigation bar. The Chinese edition remains the reference text. The English tagline is now “Explore the milestones. Follow the threads.”</li>
+            <li class="reveal"><span class="num">2026.10.31</span>Redesign: the whole site reset as a clothbound annual. Each ring is a volume; on the home page the volumes fold into spines, and each volume of the timeline opens on a title page in its cover color. Headings and text start from an axis at 42%, with side notes such as dates and categories to its left; type is all serif (Erode and Source Han Serif).</li>
+            <li class="reveal"><span class="num">2026.10.30</span>Naming: AI 纪年 in Chinese, Eraweave in English; tagline “A living history of AI.”</li>
+            <li class="reveal"><span class="num">2026.10.30</span>Rings: each turn became an “AI year” (from November 30) with its own theme; the earlier four stages (talks / sees and hears / thinks / acts) became four stacked capability lines, with a new capability chart on the home page.</li>
+            <li class="reveal"><span class="num">2026.10.30</span>Fact-check and additions: the original 242 events, 23 predictions and three datasets checked one by one, 30-plus dates and phrasings corrected, and all 6 “unverified” entries resolved; 31 events added, bringing the timeline to {dotDate(LAST_EVENT.date)}; new data points including OpenAI’s 2026 funding and Anthropic Haiku pricing.</li>
+            <li class="reveal"><span class="num">2026.10.29</span>Launch: 242 events, 10 threads, 23 predictions.</li>
+          </ul>
+        )
+      }
     </div>
   </section>
 </Base>
 
 <style>
+  /* 关于页沿用年鉴的轴线：标题与正文从 42% 起笔，旁注（示意图、数字、卷目）在左栏靠轴线右对齐。
+     源码里标题总在最前，窄屏单栏时读的顺序就是源码顺序，不靠 CSS 重排 */
   .side {
     padding-right: clamp(24px, 3vw, 48px);
     text-align: right;
@@ -135,6 +361,14 @@ const sourceCount = new Set(events.flatMap((e) => e.sources)).size;
   .ab-head {
     align-items: end;
     padding-block: clamp(56px, 10vh, 112px) clamp(40px, 5vw, 64px);
+  }
+  .ab-head-main {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .ab-head-side {
+    grid-column: 1;
+    grid-row: 1;
   }
   .ab-head h1 {
     font: 500 var(--fs-display) / 0.95 var(--serif);
@@ -159,24 +393,76 @@ const sourceCount = new Set(events.flatMap((e) => e.sources)).size;
     font-weight: 600;
     color: var(--ink);
   }
+  /* 本页目录：旁注里一列小字链接 */
+  .ab-toc {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    margin-top: 28px;
+    font-size: var(--fs-small);
+  }
+  .ab-toc a {
+    padding-block: 3px;
+    color: var(--ink-2);
+  }
+  .ab-toc a:hover {
+    color: var(--accent-ink);
+  }
   .ab-sec {
-    padding-top: clamp(96px, 9vw, 140px);
+    grid-template-rows: auto 1fr;
     align-items: start;
+    padding-top: clamp(96px, 9vw, 140px);
   }
-  .ab-main {
-    max-width: 46em;
-  }
-  .ab-main h2 {
+  .ab-sec > h2 {
+    grid-column: 2;
+    grid-row: 1;
     margin-bottom: 24px;
     font: 500 var(--fs-h2) / 1.1 var(--serif);
     letter-spacing: -0.02em;
+    scroll-margin-top: calc(var(--nav-h) + 32px);
+  }
+  .ab-sec > .side {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+  .ab-sec > .ab-main {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .ab-main {
+    max-width: 46em;
   }
   .ab-figure {
     display: flex;
     justify-content: flex-end;
   }
   .ab-figure :global(.spiral) {
-    width: min(100%, 300px);
+    width: min(100%, 440px);
+  }
+  /* 正文里指向示意图的编号：和图上的一样，墨色圆点、纸色数字 */
+  .ab-key {
+    display: inline-grid;
+    place-items: center;
+    width: 1.5em;
+    height: 1.5em;
+    margin-inline: 3px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--paper);
+    font: 600 var(--fs-small) / 1 var(--text);
+    font-style: normal;
+    font-variant-numeric: tabular-nums;
+    vertical-align: 0.15em;
+  }
+  /* 和大事记里的“待核实”“日期说明”同一种小标签 */
+  .ab-tag {
+    margin-inline: 6px;
+    padding: 2px 8px;
+    border-radius: 3px;
+    background: var(--paper-3);
+    font-size: var(--fs-small);
+    color: var(--ink-2);
+    white-space: nowrap;
   }
   .ab-facts {
     display: grid;
@@ -197,7 +483,7 @@ const sourceCount = new Set(events.flatMap((e) => e.sources)).size;
   }
   .ab-stages {
     display: grid;
-    gap: 12px;
+    gap: 4px;
   }
   .ab-stages li {
     display: flex;
@@ -205,32 +491,157 @@ const sourceCount = new Set(events.flatMap((e) => e.sources)).size;
     align-items: flex-end;
   }
   .ab-stages a {
+    padding-top: 8px;
     font: 500 var(--fs-lead) / 1.3 var(--serif);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: var(--ink-5);
+    text-underline-offset: 0.25em;
   }
   .ab-stages a:hover {
     color: var(--accent-ink);
+    text-decoration-color: currentColor;
   }
   .ab-stages .num {
     font-size: var(--fs-small);
     color: var(--ink-3);
   }
-  .ab-links {
+
+  /* 订阅地址：一行一个，地址可整段选中，复制按钮够 44px 高 */
+  .ab-feeds {
     display: grid;
-    margin-top: 14px;
+    margin-top: 20px;
+    border-top: 1px solid var(--rule);
   }
-  .ab-links li {
+  .ab-feeds li {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: 4px 16px;
-    align-items: baseline;
-    padding: 8px 0;
+    padding-block: 10px;
+    border-bottom: 1px solid var(--rule);
   }
-  .ab-links a {
-    font: 500 var(--fs-ui) var(--text);
-  }
-  .ab-links span {
+  .ab-feed-name {
+    min-width: 5em;
     font-size: var(--fs-small);
+    color: var(--ink-3);
+  }
+  .ab-feed-url {
+    flex: 1 1 18em;
+    min-width: 0;
+    font: 400 var(--fs-ui) / 1.5 var(--text);
+    overflow-wrap: anywhere;
+    user-select: all;
+  }
+  .ab-copy {
+    min-height: 44px;
+    padding: 0 18px;
+    background: var(--paper-2);
+    font-size: var(--fs-small);
+    transition: background 0.2s;
+  }
+  .ab-copy:hover {
+    background: var(--paper-3);
+  }
+  .ab-note {
+    margin-top: 12px;
+    font-size: var(--fs-small);
+    line-height: 1.7;
+    color: var(--ink-3);
+  }
+
+  /* 数据文件：两列小表，文件名是链接 */
+  .ab-files {
+    width: 100%;
+    margin-top: 20px;
+    border-collapse: collapse;
+    font-size: var(--fs-ui);
+  }
+  .ab-files th,
+  .ab-files td {
+    padding: 0 16px 0 0;
+    border-bottom: 1px solid var(--rule);
+    text-align: left;
+    vertical-align: baseline;
+  }
+  .ab-files thead th {
+    padding-block: 0 8px;
+    font-weight: 400;
+    font-size: var(--fs-small);
+    color: var(--ink-3);
+  }
+  .ab-files tbody th {
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .ab-files tbody th a {
+    display: inline-block;
+    padding-block: 12px;
+  }
+  .ab-files td {
+    padding-block: 12px;
     color: var(--ink-2);
+  }
+  .ab-h3 {
+    margin-top: 48px;
+    font: 500 var(--fs-lead) / 1.3 var(--serif);
+  }
+  .ab-cite {
+    margin-top: 12px;
+    padding: 14px 18px;
+    background: var(--paper-2);
+    font-size: var(--fs-ui);
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+  }
+  .ab-fields {
+    display: grid;
+    margin: 16px 0 0;
+    font-size: var(--fs-ui);
+    line-height: 1.6;
+  }
+  .ab-fields div {
+    display: grid;
+    grid-template-columns: 9.5em minmax(0, 1fr);
+    gap: 16px;
+    padding-block: 8px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .ab-fields dd {
+    margin: 0;
+    color: var(--ink-2);
+  }
+  code {
+    font-family: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+  .ab-fields code {
+    font-weight: 500;
+  }
+
+  /* 图片来源：密排的两栏小字 */
+  .ab-credits {
+    margin-top: 16px;
+    columns: 2;
+    column-gap: 32px;
+    font-size: var(--fs-small);
+    line-height: 1.5;
+  }
+  .ab-credits li {
+    break-inside: avoid;
+    padding-block: 4px;
+  }
+  .ab-credits a {
+    color: var(--ink-2);
+    text-decoration-color: var(--ink-5);
+  }
+  .ab-credits a:hover {
+    text-decoration-color: currentColor;
+  }
+
+  /* 更新记录是附录：标题降一档 */
+  .ab-sec--log > h2 {
+    font-size: var(--fs-h3);
   }
   .ab-log li {
     display: grid;
@@ -245,27 +656,37 @@ const sourceCount = new Set(events.flatMap((e) => e.sources)).size;
     color: var(--ink-3);
     padding-top: 3px;
   }
+
   @media (max-width: 1023px) {
     .side {
       text-align: left;
       padding-right: 0;
     }
-    .ab-head .ab-side,
-    .ab-sec .side {
-      order: 2;
-      margin-top: 24px;
+    .ab-head-main,
+    .ab-head-side,
+    .ab-sec > h2,
+    .ab-sec > .side,
+    .ab-sec > .ab-main {
+      grid-column: 1;
+      grid-row: auto;
     }
-    .ab-head,
-    .ab-sec {
-      display: flex;
-      flex-direction: column;
-      align-items: stretch;
+    .ab-head-side {
+      margin-top: 28px;
+    }
+    .ab-toc {
+      flex-direction: row;
+      flex-wrap: wrap;
+      column-gap: 20px;
+      align-items: center;
+    }
+    .ab-sec > .side {
+      margin-bottom: 28px;
     }
     .ab-figure {
       justify-content: flex-start;
     }
     .ab-figure :global(.spiral) {
-      width: 200px;
+      width: min(100%, 380px);
     }
     .ab-facts {
       grid-auto-flow: column;
@@ -274,6 +695,28 @@ const sourceCount = new Set(events.flatMap((e) => e.sources)).size;
     }
     .ab-stages li {
       align-items: flex-start;
+    }
+  }
+  @media (max-width: 560px) {
+    .ab-credits {
+      columns: 1;
+    }
+    .ab-fields div {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2px;
+    }
+  }
+  /* 触屏：目录、卷目、来源链接上下扩到 44px */
+  @media (hover: none), (max-width: 720px) {
+    .ab-toc a {
+      padding-block: 11px;
+    }
+    .ab-credits li {
+      padding-block: 0;
+    }
+    .ab-credits a {
+      display: inline-block;
+      padding-block: 11px;
     }
   }
 </style>

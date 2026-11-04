@@ -1,17 +1,29 @@
 ---
-// 结果印章：说中（朱底白字）、部分说中（朱文）、说错（墨）、尚无定论（浅底）。
-// 两字印竖排；四字印按现代阅读习惯排成两行（左到右、上到下），避免被读成“定尚论无”。
+// 结果印章：说中（实底）、部分说中（描边）、说错（墨底）、未到期（虚线边、不歪：像年轮上还没走完的虚线）、无法检验（浅底、不歪）。
+// 两字、三字印竖排；四字印按现代阅读习惯排成两行（左到右、上到下），避免被读成“检无验法”。
+// 英文版是一枚横排的长条章。
+import { verdictLabel } from '../config';
+import { i18n } from '../i18n';
+
 interface Props {
-  verdict: '说中' | '部分说中' | '说错' | '尚无定论';
+  verdict: '说中' | '部分说中' | '说错' | '未到期' | '无法检验';
   size?: 'sm' | 'md';
 }
 const { verdict, size = 'md' } = Astro.props;
-const kind = { 说中: 'hit', 部分说中: 'partial', 说错: 'miss', 尚无定论: 'open' }[verdict];
+const kind = { 说中: 'hit', 部分说中: 'partial', 说错: 'miss', 未到期: 'due', 无法检验: 'open' }[verdict];
+const { lang } = i18n(Astro.url);
+const label = verdictLabel(verdict, lang);
 ---
 
-<span class:list={['seal', `seal--${kind}`, `seal--${size}`, { 'seal--four': verdict.length === 4 }]} role="img" aria-label={verdict}>
+<span
+  class:list={['seal', `seal--${kind}`, `seal--${size}`, { 'seal--four': lang === 'zh' && verdict.length === 4, 'seal--three': lang === 'zh' && verdict.length === 3, 'seal--en': lang === 'en' }]}
+  role="img"
+  aria-label={label}
+>
   {
-    verdict.length === 4 ? (
+    lang === 'en' ? (
+      <span aria-hidden="true">{label}</span>
+    ) : verdict.length === 4 ? (
       <span aria-hidden="true">
         {verdict.slice(0, 2)}
         <br />
@@ -66,6 +78,25 @@ const kind = { 说中: 'hit', 部分说中: 'partial', 说错: 'miss', 尚无定
     width: 36px;
     height: 36px;
   }
+  .seal--en {
+    width: auto;
+    height: 26px;
+    padding: 0 8px;
+    font: 500 11px / 1 var(--text);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .seal--en > span {
+    writing-mode: horizontal-tb;
+    letter-spacing: inherit;
+  }
+  .seal--sm.seal--en {
+    width: auto;
+    height: 20px;
+    padding: 0 6px;
+    font-size: 9.5px;
+  }
   .seal--partial {
     --c: var(--accent-ink);
   }
@@ -78,7 +109,20 @@ const kind = { 说中: 'hit', 部分说中: 'partial', 说错: 'miss', 尚无定
     background: var(--ink);
     color: var(--paper);
   }
-  /* 还没盖章：只有底色，不歪 */
+  /* 三字印竖排：字小一号，装进同样高的印面 */
+  .seal--md.seal--three {
+    font-size: 14.5px;
+  }
+  .seal--sm.seal--three {
+    font-size: 10.5px;
+  }
+  /* 未到期：还没到盖章的时候，虚线边、不歪 */
+  .seal--due {
+    --c: var(--ink-2);
+    border-style: dashed;
+    transform: none;
+  }
+  /* 无法检验：没有可以盖章的标准，只有底色，不歪 */
   .seal--open {
     --c: var(--ink);
     border-color: var(--paper-3);

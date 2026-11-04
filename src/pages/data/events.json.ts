@@ -1,13 +1,17 @@
 import type { APIRoute } from 'astro';
-import { events } from '../../lib/data';
+import { getData } from '../../lib/data';
+import { categoryLabel } from '../../config';
+import { langOf } from '../../i18n';
 
-// 开放数据：派生字段（纪元天数、所在的 AI 年）一并给出
-export const GET: APIRoute = () =>
-  new Response(
+// 开放数据：派生字段（纪元天数、所在的 AI 年）一并给出。英文版由 /en/data/events.json 复用
+export const GET: APIRoute = ({ url }) => {
+  const lang = langOf(url.pathname);
+  return new Response(
     JSON.stringify(
-      events.map(({ era, year, month, dayOfMonth, ...e }) => ({ ...e, era: era.name })),
+      getData(lang).events.map(({ era, year, month, dayOfMonth, ...e }) => ({ ...e, category: categoryLabel(e.category, lang), era: era.name })),
       null,
       2,
     ),
     { headers: { 'Content-Type': 'application/json; charset=utf-8' } },
   );
+};

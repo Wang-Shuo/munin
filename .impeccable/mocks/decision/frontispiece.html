@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>扉页</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500&display=swap">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1440px; height: 900px; overflow: hidden; }
+  body { background: #1f4a35; color: #f1f0ed; font: 400 16px/1.7 'Noto Serif SC', serif; }
+  nav { height: 60px; background: #e5e1d8; color: #2a1d17; display: flex; align-items: center; gap: 28px; padding: 0 64px; }
+  nav b { font-weight: 500; font-size: 19px; margin-right: auto; }
+  nav span { color: #4c3b32; }
+  .page { position: relative; height: 840px; display: grid; justify-items: center; align-content: start; padding-top: 28px; }
+  .title { text-align: center; }
+  h1 { font: 500 44px/1.1 'Noto Serif SC', serif; letter-spacing: .12em; }
+  .sub { margin-top: 6px; font-size: 22px; letter-spacing: .06em; color: rgba(241,240,237,.86); }
+  svg { width: 560px; height: 560px; margin-top: 12px; }
+  .center { position: absolute; top: 330px; left: 50%; transform: translateX(-50%); text-align: center; }
+  .center b { display: block; font: 500 76px/1 'Noto Serif SC', serif; letter-spacing: -.04em; }
+  .foot { text-align: center; margin-top: 8px; }
+  .foot p { font-size: 16px; color: rgba(241,240,237,.86); }
+  .foot .pick { margin-top: 10px; font-size: 22px; }
+  .foot .pick u { color: #d4ae55; text-underline-offset: .3em; }
+  .corner { position: absolute; font-size: 15px; color: rgba(241,240,237,.78); width: 240px; }
+  .corner b { display: block; font: 500 18px/1.4 'Noto Serif SC', serif; color: #f1f0ed; }
+  .l { left: 64px; bottom: 64px; }
+  .r { right: 64px; bottom: 64px; text-align: right; }
+  .btn { display: inline-flex; align-items: center; height: 48px; padding: 0 24px; background: #d4ae55; color: #2a1d17; font-size: 16px; }
+  .tiplabel { position: absolute; top: 150px; right: 400px; font-size: 13px; color: #d4ae55; }
+</style>
+</head>
+<body>
+<nav><b>AI 纪年 Eraweave</b><span>大事记</span><span>线索</span><span>预测</span><span>关于</span><span>第 1431 天</span></nav>
+<section class="page">
+  <div class="title">
+    <h1>AI 纪年</h1>
+    <p class="sub">在变化中，看见脉络。</p>
+  </div>
+  <svg viewBox="-280 -280 560 560" aria-hidden="true">
+    <g fill="none" stroke="rgba(241,240,237,.35)"><circle r="80"/><circle r="130"/><circle r="180"/><circle r="230"/></g>
+    <circle r="262" fill="none" stroke="rgba(241,240,237,.3)" stroke-dasharray="4 6"/>
+    <line x1="0" y1="-72" x2="0" y2="-272" stroke="rgba(241,240,237,.5)"/>
+    <line x1="0" y1="0" x2="-120" y2="-205" stroke="#d4ae55" stroke-dasharray="3 5"/>
+    <g fill="rgba(241,240,237,.55)">
+      <circle cx="50" cy="-70" r="3"/><circle cx="120" cy="-90" r="3"/><circle cx="125" cy="55" r="3"/><circle cx="-70" cy="110" r="3"/>
+      <circle cx="160" cy="-80" r="3"/><circle cx="-160" cy="70" r="3"/><circle cx="70" cy="165" r="3"/><circle cx="-130" cy="-135" r="3"/>
+      <circle cx="205" cy="95" r="3"/><circle cx="-190" cy="-125" r="3"/><circle cx="15" cy="228" r="3"/><circle cx="-222" cy="48" r="3"/>
+    </g>
+    <g fill="#d4ae55"><circle cx="0" cy="-80" r="5"/><circle cx="100" cy="95" r="5"/><circle cx="-165" cy="-48" r="5"/><circle cx="180" cy="-142" r="5"/><circle cx="-118" cy="-207" r="6"/></g>
+  </svg>
+  <span class="tiplabel">最近收录 · 10.26</span>
+  <div class="center"><b>1431</b>天 · ChatGPT 之后</div>
+  <div class="foot">
+    <p>从 2022 年 11 月 30 日起逐日记下 AI 的大事，每条附原始来源。</p>
+    <p class="pick">往年今日，10 月 31 日 · <u>把指针转到你的那一天</u></p>
+  </div>
+  <div class="corner l"><span class="btn">▶ 一分钟回放</span></div>
+  <div class="corner r">年轮的尖端<b>Anthropic 公开递交 IPO 招股书</b>2026.10.26 · 浏览大事记 →</div>
+</section>
+</body>
+</html>

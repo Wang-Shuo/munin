@@ -1,5 +1,5 @@
 ---
-// 一条线索在四年里的分布：每件事一道刻度，里程碑更高。
+// 一条线索从第 0 天到今天的分布：每件事一道刻度，里程碑更高。
 import { BUILD_DAY } from '../lib/data';
 
 interface Props {
@@ -15,7 +15,8 @@ const x = (d: number) => Math.round((d / BUILD_DAY) * W * 10) / 10;
 
 <svg class:list={['strip', cls]} viewBox={`0 0 ${W} 16`} preserveAspectRatio="none" aria-hidden="true">
   <line class="strip-base" x1="0" y1="15.5" x2={W} y2="15.5"></line>
-  {marks.map((m) => <line class="strip-mark" x1={x(m)} y1="9" x2={x(m)} y2="16" />)}
+  {/* 每一圈年轮的起点：比普通刻度矮，但颜色深一级，看得出分卷 */}
+  {marks.map((m) => <line class="strip-mark" x1={x(m)} y1="5" x2={x(m)} y2="16" />)}
   {days.map((d) => <line class:list={['strip-tick', { core: d.core }]} x1={x(d.day)} y1={d.core ? 1 : 7} x2={x(d.day)} y2="15" />)}
 </svg>
 
@@ -31,7 +32,7 @@ const x = (d: number) => Math.round((d / BUILD_DAY) * W * 10) / 10;
     vector-effect: non-scaling-stroke;
   }
   .strip-mark {
-    stroke: var(--ink-5);
+    stroke: var(--ink-4);
     stroke-width: 1;
     vector-effect: non-scaling-stroke;
   }

@@ -1,33 +1,115 @@
 ---
 import Base from '../layouts/Base.astro';
+import Spiral from '../components/Spiral.astro';
 import { BUILD_DAY } from '../lib/data';
+import { i18n } from '../i18n';
+
+const { t, href } = i18n(Astro.url);
 ---
 
-<Base title="找不到这一页">
-  <div class="wrap nf">
-    <h1>这一天还没有发生</h1>
-    <p>404：你要找的页面不存在，也许它在第 <span data-today-count>{BUILD_DAY}</span> 天之后。</p>
-    <div class="nf-actions">
-      <a class="btn btn--ink" href="/">回到年轮</a>
-      <a class="btn" href="/chronicle/">浏览大事记</a>
+<Base title={t({ zh: '找不到这一页', en: 'Page not found' })}>
+  <div class="wrap axis nf">
+    <div class="side nf-side">
+      <Spiral variant="mini" interactive={false} kicker="" unit={t({ zh: '天', en: 'days' })} label={t({ zh: `年轮：今天是 ChatGPT 发布后的第 ${BUILD_DAY} 天`, en: `The rings: today is day ${BUILD_DAY} since ChatGPT` })} />
+    </div>
+    <div class="nf-main">
+      <h1>{t({ zh: '这一天还没有发生', en: 'This day hasn’t happened yet' })}</h1>
+      <p class="nf-lede">
+        {t({ zh: '404：你要找的页面不存在，也许它在第', en: '404: the page you’re looking for doesn’t exist. Maybe it comes after day' })}
+        <span class="num" data-today-count>{BUILD_DAY}</span>{t({ zh: ' 天之后。', en: '.' })}
+      </p>
+      <div class="nf-actions">
+        <a class="btn btn--ink" href={href('/')}>{t({ zh: '回到年轮', en: 'Back to the rings' })}</a>
+        <a class="btn" href={href('/chronicle/')}>{t({ zh: '浏览大事记', en: 'Browse the timeline' })}</a>
+      </div>
+      <p class="nf-note">
+        {t({
+          zh: '在找某一件事？大事记里每件事的链接都写成 /chronicle/#e 加编号，比如 ChatGPT 发布是 ',
+          en: 'Looking for a particular event? Each one in the timeline links as /chronicle/#e plus its number; ChatGPT’s launch, for instance, is ',
+        })}
+        <a class="link" href={href('/chronicle/#e1')}>/chronicle/#e1</a>{t({ zh: '。', en: '.' })}
+      </p>
+      <nav class="nf-more" aria-label={t({ zh: '其他页面', en: 'Other pages' })}>
+        <a href={href('/threads/')}>{t({ zh: '线索', en: 'Threads' })}</a>
+        <a href={href('/predictions/')}>{t({ zh: '预测记分板', en: 'Prediction scorecard' })}</a>
+        <a href={href('/about/')}>{t({ zh: '关于与方法', en: 'About & method' })}</a>
+        <a href={href('/about/#data-h')}>{t({ zh: '开放数据', en: 'Open data' })}</a>
+      </nav>
     </div>
   </div>
 </Base>
 
 <style>
+  /* 404 也在年鉴的轴线上：左栏是到今天为止的年轮，标题从 42% 起笔 */
   .nf {
-    padding: 18vh 0 10vh;
+    align-items: center;
+    padding-block: clamp(48px, 14vh, 160px) clamp(32px, 6vh, 64px);
+  }
+  .nf-main {
+    grid-column: 2;
+    grid-row: 1;
+    max-width: 40em;
+  }
+  .nf-side {
+    grid-column: 1;
+    grid-row: 1;
+    display: flex;
+    justify-content: flex-end;
+    padding-right: clamp(24px, 3vw, 48px);
+  }
+  .nf-side :global(.spiral) {
+    width: min(100%, 240px);
   }
   .nf h1 {
     font: 500 var(--fs-h2) / 1.12 var(--serif);
     margin-bottom: 20px;
   }
-  .nf p {
+  .nf-lede {
     font-size: var(--fs-lead);
   }
   .nf-actions {
     display: flex;
+    flex-wrap: wrap;
     gap: 12px;
     margin-top: 32px;
+  }
+  .nf-note {
+    margin-top: 32px;
+    font-size: var(--fs-ui);
+    line-height: 1.7;
+    color: var(--ink-2);
+  }
+  .nf-more {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 24px;
+    margin-top: 12px;
+    font-size: var(--fs-ui);
+  }
+  .nf-more a {
+    padding-block: 12px;
+    text-decoration: underline;
+    text-decoration-color: var(--ink-5);
+    text-underline-offset: 0.25em;
+  }
+  .nf-more a:hover {
+    color: var(--accent-ink);
+    text-decoration-color: currentColor;
+  }
+  @media (max-width: 1023px) {
+    .nf-main,
+    .nf-side {
+      grid-column: 1;
+      grid-row: auto;
+    }
+    /* 窄屏：年轮是页面开头的图，标题接在它下面 */
+    .nf-side {
+      justify-content: flex-start;
+      margin-bottom: 32px;
+      padding-right: 0;
+    }
+    .nf-side :global(.spiral) {
+      width: 160px;
+    }
   }
 </style>

@@ -1,0 +1,26 @@
+# metrics.yaml 的英文文案。数据点本身只在 metrics.yaml 里维护；
+# sources / companies 以中文原文为键，只翻译含中文的那几条。
+wau:
+  title: ChatGPT weekly active users
+  unit: millions
+  note: "Intervals are uneven. The August 2025 figure is OpenAI’s “will hit this week” claim; the 1 billion for July 2026 was announced on Aug 6; 1.2 billion was first cited at DevDay on 2026-09-29 and confirmed in an official post on Oct 7."
+prices:
+  title: API list prices
+  unit: USD / 1M tokens
+  note: Standard prices as shown on the source page at the time or at launch; for tiered pricing, the lowest tier.
+  sourceNotes:
+    "$0.03/$0.06 每千 token": "$0.03/$0.06 per 1K tokens"
+    "openai.com/pricing 的存档": "archived openai.com/pricing"
+    "仍列 gpt-4o-2024-05-13": "still lists gpt-4o-2024-05-13"
+    "缓存未命中价": "cache-miss price"
+    "研究预览": "research preview"
+    "20 万 token 以内的起步价；更长请求按 4 / 12": "base price up to 200K tokens; longer requests 4 / 12"
+    "10 万 token 以内的请求；更长请求按 0.50 / 2.50": "requests up to 100K tokens; longer requests 0.50 / 2.50"
+valuations:
+  title: Valuation milestones
+  unit: USD billions
+  note: "Post-money valuations. OpenAI’s October 2025 figure is from an employee share sale and its October 2026 figure is a pre-money valuation under negotiation; Anthropic’s November 2025 figure is as reported."
+  companies:
+    智谱: Zhipu AI
+  sourceNotes:
+    "开盘市值 528.3 亿港元": "HK$52.83 billion at the open"

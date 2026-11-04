@@ -1,26 +1,36 @@
 ---
 // 分享卡片（1200×630）的渲染页：不进导航、不被索引。
-// 重新生成：npm run build && npm run preview，然后用浏览器在 1200×630 视口截取 /og/ 存为 public/og.png。
+// 中英两张：/og/ 存为 public/og.png，/en/og/ 存为 public/og-en.png。
+// 重新生成：npm run build && npm run og（需要 Playwright，脚本里写了怎么装）。
 import '@fontsource/noto-serif-sc/500.css';
 import '../styles/global.css';
 import Spiral from '../components/Spiral.astro';
 import { SITE } from '../config';
-import { events, predictions, threads } from '../lib/data';
+import { getData } from '../lib/data';
+import { i18n } from '../i18n';
+
+const { lang, t } = i18n(Astro.url);
+const { events, predictions, threads } = getData(lang);
 ---
 
 <!doctype html>
-<html lang="zh-CN" data-theme="light">
+<html lang={t({ zh: 'zh-CN', en: 'en' })} data-theme="light">
   <head>
     <meta charset="utf-8" />
     <meta name="robots" content="noindex" />
-    <title>{SITE.name} · 分享卡片</title>
+    <title>{t({ zh: `${SITE.name} · 分享卡片`, en: `${SITE.nameEn} · share card` })}</title>
   </head>
   <body>
     <div class="og">
       <div class="og-text">
-        <h1>{SITE.name}</h1>
-        <p class="og-tag">{SITE.tagline}</p>
-        <p class="og-meta num">2022.11.30 至今，{events.length} 件大事，{threads.length} 条线索，{predictions.length} 条预测</p>
+        <h1>{t({ zh: SITE.name, en: SITE.nameEn })}</h1>
+        <p class="og-tag">{t({ zh: SITE.tagline, en: SITE.taglineEn })}</p>
+        <p class="og-meta num">
+          {t({
+            zh: `2022.11.30 至今，${events.length} 件大事，${threads.length} 条线索，${predictions.length} 条预测`,
+            en: `Since 2022.11.30: ${events.length} events, ${threads.length} threads, ${predictions.length} predictions`,
+          })}
+        </p>
       </div>
       <div class="og-viz">
         <Spiral variant="hero" interactive={false} />
@@ -49,6 +59,7 @@ import { events, predictions, threads } from '../lib/data';
   }
   .og-tag {
     font: 500 34px/1.4 var(--serif);
+    text-wrap: balance;
     margin-top: 18px;
   }
   .og-meta {

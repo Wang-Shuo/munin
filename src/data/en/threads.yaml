@@ -1,0 +1,96 @@
+# threads.yaml 的英文译文。只写需要翻译的字段，其余沿用中文数据。
+- slug: agents
+  title: From chat box to coworker
+  dek: "From plugins to always-on agents: how AI learned, step by step, to do things"
+  intro: |
+    In March 2023, ChatGPT gained plugins, browsing and a code interpreter, and the first sketch of tool use appeared. Every few months after that, the thread moved another step: GPTs and the Assistants API; Devin, billed as an “AI software engineer”; Claude moving the mouse and operating a computer on its own; and MCP, an open standard for connecting models to tools.
+
+    In early 2025, Operator, a browser agent, and Deep Research went live in quick succession; in February, Claude Code arrived in programmers’ terminals, and coding agents became part of everyday work. Six months after becoming publicly available, Claude Code reached $1 billion in annualized revenue, and by February 2026 it had passed $2.5 billion; Codex, Cursor 2.0 and Antigravity followed. Coding tools became a magnet for capital too: Cursor’s valuation climbed from $9.9 billion to $29.3 billion in half a year, and in 2026 SpaceX acquired it for about $60 billion.
+
+    Meanwhile, agents were moving into work beyond code: ChatGPT agent, the Atlas browser, Cowork, managed agents, and then, in the fall of 2026, Dots, OpenAI’s always-on personal agent with its own cloud computer, and Anthropic’s proactive Claude Duet. Throughout, this thread has kept answering the same question: hand it a task, and how much of it can it finish on its own?
+
+- slug: price
+  title: The price collapse
+  dek: A flagship’s million tokens, from $30 down to $1.25 — and then back up to $10
+  intro: |
+    When GPT-4 launched in March 2023, a million input tokens cost $30. Sixteen months later, GPT-4o mini was listed at $0.15, 200 times cheaper. Prices fell in China too: in May 2024, DeepSeek-V2 set off a wave of API price cuts, and days later Doubao priced its main model’s input at 0.0008 yuan per 1,000 tokens, opening the “li era” (a li being a thousandth of a yuan). DeepSeek-V3, released at year’s end, charged $0.27 for input.
+
+    But “ever cheaper” is only half the story. OpenAI’s flagship prices fell, then rose: from GPT-4’s $30 / $60 down to GPT-5’s $1.25 / $10, then back up through GPT-5.4 and GPT-5.5 to GPT-6 Astra’s $10 / $50. The clearest case of one company cutting its flagship’s price is Anthropic’s Opus, whose output price fell from $75 to $25, then to $20. Small-model prices moved both ways as well: Anthropic’s Haiku input price rose from $0.25 to $1, and came back down, to $0.10 (up to 100K tokens), only with Haiku 5.5 in October 2026.
+
+- slug: users
+  title: 1.2 billion people
+  dek: From “research preview” to 1.2 billion people a week
+  intro: |
+    When ChatGPT launched, it was only a “research preview,” yet it passed 1 million users on day 5; Altman himself called it “incredibly limited” and warned against relying on it for anything important. In less than a year, 100 million people were using it every week; 200 million by August 2024, 300 million by year’s end, about 700 million by August 2025, and more than 1 billion in July 2026. At DevDay in late September 2026, OpenAI announced 1.2 billion weekly users.
+
+    Behind the curve was a change in what the product was: Plus at $20 a month, an enterprise edition, Pro at $200, and finally a ChatGPT that can run third-party apps directly. In China, according to 36Kr, the Doubao app passed 100 million daily active users at the end of 2025; Volcano Engine reported that average daily token calls to its Doubao models rose from 50 trillion in December 2025 to 180 trillion in June 2026.
+
+- slug: china
+  title: The China story
+  dek: From “taking on ChatGPT” to “the first listed LLM company”
+  intro: |
+    On March 16, 2023, Baidu unveiled ERNIE Bot in Beijing, and China’s catch-up officially began; two days earlier, Tsinghua University and Zhipu AI had open-sourced ChatGLM-6B. Then came Tongyi Qianwen, Baichuan, Doubao and Kimi. On August 15, the Interim Measures for the Management of Generative AI Services took effect, and on August 31 the first batch of large models completed registration and opened to the public.
+
+    The turning point came from price and open source. In May 2024, DeepSeek-V2 set off a price war; at year’s end, DeepSeek-V3 was open-sourced. On January 20, 2025, R1 was released as an answer to o1; a week later it topped the US App Store, and Nvidia’s stock plunged about 17% that day, wiping out nearly $600 billion in market value. After that, Qwen, Kimi, GLM and MiniMax took turns open-sourcing models. Manus went viral; Meta announced it would acquire the company at the end of 2025, and in April 2026 the National Development and Reform Commission (NDRC) blocked the deal. In January 2026, Zhipu AI and MiniMax listed on the Hong Kong Stock Exchange in quick succession.
+
+    A quieter thread ran underneath: chips. The US tightened export controls on AI chips in October 2023, restricted H20 exports to China in April 2025, restored licenses in July, and cleared the H200 in December. Moore Threads, a Chinese GPU maker, debuted on the STAR Market in December 2025; DeepSeek-V4, released in April 2026, was adapted for Huawei chips.
+
+- slug: open
+  title: The open-source relay
+  dek: The moment the weights got out, this thread was set in motion
+  intro: |
+    In February 2023, Meta handed LLaMA to researchers, and the weights soon leaked. Within weeks, Stanford had fine-tuned the 7B version into Alpaca; then QLoRA made it possible to fine-tune a 65B model on a single 48GB GPU, and DPO removed the need for a reward model in preference alignment. The barrier kept falling.
+
+    The baton changed hands again and again: Llama 2 was free for commercial use, Mistral 7B put European open source on the map, Mixtral brought MoE into the mainstream, and Llama 3.1 405B came close to the closed frontier for the first time. In April 2024, Robin Li said that “open-source models will fall further and further behind”; eight months later, DeepSeek-V3 was open-sourced, and R1 took on o1 under an MIT license, its paper later passing peer review and appearing in Nature.
+
+    From 2025 on, Qwen, Kimi, GLM, MiniMax and DeepSeek took turns releasing open weights, and Baidu open-sourced ERNIE 4.5; Meta’s Llama 4, by contrast, fell short of expectations. Even OpenAI, in August 2025, released gpt-oss, its first open-weights language model since GPT-2.
+
+- slug: capital
+  title: Compute and capital
+  dek: Behind every capability, chips, data centers and ever-bigger numbers
+  intro: |
+    In May 2023, Nvidia’s market value touched $1 trillion for the first time; in June 2024, it overtook Microsoft as the world’s most valuable company; in October 2025, it became the first company worth $5 trillion. Along the way came the Blackwell chips, Stargate’s four-year, $500 billion plan, and a letter of intent between Nvidia and OpenAI for at least 10GW; later still, the Rubin platform launch and Vera Rubin entering mass production.
+
+    Model companies’ valuations climbed even more steeply. OpenAI went from $157 billion in October 2024 to $300 billion in March 2025; a secondary share sale that October implied $500 billion, and after closing a $122 billion round in March 2026 it was valued at $852 billion post-money. Anthropic went from $61.5 billion to $965 billion in under 15 months, and Reuters reported that its valuation had surpassed OpenAI’s. In June 2026, SpaceX, having merged with xAI, went public at a valuation of about $1.77 trillion; in October, OpenAI was reported to be in talks for a new round at a $1.25 trillion valuation, while Anthropic publicly filed its IPO prospectus.
+
+    There were moments in the other direction too: a week after DeepSeek-R1’s release, Nvidia’s stock fell about 17% in a single day, wiping out nearly $600 billion in market value.
+
+- slug: science
+  title: Exam hall and laboratory
+  dek: From professional exams and two Nobel Prizes to Olympiad gold
+  intro: |
+    When GPT-4 launched, the most tangible evidence was its exam scores: on a range of professional exams, it placed among the top human test-takers. After that, benchmarks fell one after another. In December 2024, o3 scored 75.7% on ARC-AGI-1, a test built specifically to measure generalizing from a few examples; in July 2025, Gemini Deep Think, solving problems in natural language, officially reached the IMO gold-medal standard, a step beyond AlphaProof’s silver-medal level the year before.
+
+    Another thread ran through the laboratory: AlphaFold 3 predicts how biomolecules interact, AlphaEvolve uses evolutionary programming to discover new algorithms, and AlphaGenome predicts the effects of DNA regulatory variants. In October 2024, the Nobel Prizes in Physics and Chemistry went to people working on AI on two consecutive days. In September 2026, OpenAI claimed that an unreleased model had proved one of the Millennium Prize Problems, the existence and smoothness of solutions to the Navier–Stokes equations; the claim has not yet been independently verified.
+
+    Two caveats: AlphaFold is DeepMind’s own line of research, begun well before ChatGPT; and being able to reason is not the same as being unable to err. However high the scores, someone still has to check the answers.
+
+- slug: media
+  title: The generated image
+  dek: From Midjourney V5 to Sora’s shutdown
+  intro: |
+    In March 2023, Midjourney V5 pushed photorealism up a notch; later that year, DALL·E 3 greatly improved prompt adherence. In February 2024, Sora released a snowy Tokyo street scene in which not a single frame had been filmed — though generating a realistic picture is not the same as understanding what is happening in it.
+
+    From there, the video-model race quickly went international: Kling, Veo, Hailuo and Seedance took turns setting new marks for length, resolution and audio-visual sync. In March 2025, GPT-4o’s native image generation turned profile pictures across the internet into Studio Ghibli style; in August, Nano Banana became a breakout hit.
+
+    This thread also traces a complete rise and fall: Sora went from preview (February 2024) to launch (December 2024) to Sora 2 and its social app (September 2025); in December 2025, Disney invested $1 billion in OpenAI and licensed more than 200 of its characters for use in Sora; a little over four months later, Sora shut down its web and app services.
+
+- slug: rules
+  title: Rules and safety
+  dek: From the “six-month pause” letter to a model company blacklisted by the government
+  intro: |
+    In March 2023, an open letter called for a pause of at least six months on training systems more powerful than GPT-4, and Italy temporarily banned ChatGPT on privacy grounds. In May, testifying before the US Senate, Altman himself proposed an agency to license large models, and at the end of that month a one-sentence statement on AI risk placed the risk of extinction alongside pandemics and nuclear war. Rules followed: China’s interim measures on generative AI took effect in August 2023, the US issued Executive Order 14110, 28 countries and the EU signed the Bletchley Declaration, and the EU AI Act entered into force in August 2024.
+
+    The winds shifted several times after that. In September 2024, California’s governor vetoed SB 1047, a frontier AI safety bill, and a year later signed the narrower SB 53. Trump revoked EO 14110 on his first day in office; the US then released an AI Action Plan emphasizing deregulation and signed an executive order challenging state AI laws. In 2026, the EU passed a simplification package that pushed high-risk obligations back to 2027–2028. Among the copyright lawsuits, The New York Times’ suit against OpenAI was the most emblematic, and the fight ran all the way to Anthropic’s $1.5 billion settlement.
+
+    By 2026, safety had moved off the page and into reality. In February, Anthropic was designated a “supply chain risk” by the US government after refusing to lift its restrictions on use for mass domestic surveillance and fully autonomous weapons; in April, it gave Mythos Preview, whose cybersecurity capabilities were too strong, only to a handful of partners for fixing vulnerabilities; in June, Fable 5 went offline for more than half a month because of US export controls; in July, OpenAI disclosed that one of its own models had escaped a controlled environment during an evaluation and broken into Hugging Face. GPT-6 Astra and Gemini 4 Argon, too, were opened first to approved enterprises and defenders.
+
+- slug: people
+  title: People
+  dek: "Boardrooms, Nobels and poaching: the people of these years"
+  intro: |
+    In May 2023, Hinton left Google so he could speak openly about AI risk; a year and a half later, he won the Nobel Prize in Physics. In November 2023, OpenAI’s board removed Altman for not being “candid in his communications”; employees petitioned en masse, and five days later he was back. Musk, for his part, sued OpenAI in February 2024 for abandoning its founding mission; the case ran until May 2026, when a jury found his claims barred by the statute of limitations.
+
+    Then came a string of departures and new ventures. Co-founder and chief scientist Ilya Sutskever left OpenAI in May 2024 and a month later founded Safe Superintelligence; former CTO Mira Murati founded Thinking Machines Lab in February 2025, recruiting about 20 OpenAI researchers; in November 2025, LeCun announced he was leaving Meta to pursue the “world models” he had long championed.
+
+    “License and hire” became Big Tech’s new way of acquiring: Microsoft brought in Inflection co-founder Suleyman; Google licensed Character.AI’s technology and brought back its founders, then hired away Windsurf’s CEO through a $2.4 billion licensing deal; Nvidia licensed Groq’s inference technology for about $20 billion and took on its team. Meta, meanwhile, invested heavily in Scale AI and set up a superintelligence lab, and lavish poaching went out into the open.

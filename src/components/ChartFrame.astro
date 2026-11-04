@@ -1,13 +1,18 @@
 ---
 // 图表外框：标题、图例、两种尺寸的 SVG、悬停提示、数据表与注释。
+import { i18n } from '../i18n';
+
 interface Props {
   title: string;
   unit?: string;
   note?: string;
-  legend?: { label: string; kind: 'line' | 'line-muted' | 'line-faint' | 'hollow' | 'square' | 'accent' | 'dash' | 'thick' }[];
-  table: { head: string[]; rows: (string | number)[][] };
+  /** wideOnly：只在宽图上出现的标记，窄屏上图例也不列 */
+  legend?: { label: string; kind: 'line' | 'line-muted' | 'line-faint' | 'hollow' | 'square' | 'accent' | 'dash' | 'thick' | 'dot-muted' | 'diamond'; wideOnly?: boolean }[];
+  /** 来源单元格：{ href, note }。href 是网址就链过去，旁边小字写注；还没有网址的照原文写，并注明“未附链接” */
+  table: { head: string[]; rows: (string | number | { href: string; note?: string })[][] };
 }
 const { title, unit, note, legend = [], table } = Astro.props;
+const { t } = i18n(Astro.url);
 const isUrl = (v: unknown) => typeof v === 'string' && /^https?:\/\//.test(v);
 const host = (u: string) => {
   try {
@@ -28,7 +33,7 @@ const host = (u: string) => {
     legend.length > 0 && (
       <ul class="chart-legend">
         {legend.map((l) => (
-          <li>
+          <li class:list={{ 'lg-wide-only': l.wideOnly }}>
             <i class={`lg lg--${l.kind}`} aria-hidden="true" />
             {l.label}
           </li>
@@ -45,7 +50,7 @@ const host = (u: string) => {
     </div>
   </div>
   <details class="chart-table">
-    <summary class="num">数据表</summary>
+    <summary class="num">{t({ zh: `数据表与来源（${table.rows.length}）`, en: `Data and sources (${table.rows.length})` })}</summary>
     <div class="chart-table-scroll">
       <table>
         <thead>
@@ -56,11 +61,21 @@ const host = (u: string) => {
             table.rows.map((r) => (
               <tr>
                 {r.map((c) =>
-                  isUrl(c) ? (
+                  typeof c === 'object' ? (
+                    <td class="chart-src">
+                      {isUrl(c.href) ? (
+                        <a class="link" href={c.href} target="_blank" rel="noopener" title={c.href}>{host(c.href)}</a>
+                      ) : (
+                        <>
+                          {c.href}
+                          <span class="chart-src-note">{t({ zh: '（未附链接）', en: ' (no link yet)' })}</span>
+                        </>
+                      )}
+                      {c.note && <span class="chart-src-note">{t({ zh: `（${c.note}）`, en: ` (${c.note})` })}</span>}
+                    </td>
+                  ) : isUrl(c) ? (
                     <td>
-                      <a class="link" href={String(c)} target="_blank" rel="noopener">
-                        {host(String(c))}
-                      </a>
+                      <a class="link" href={String(c)} target="_blank" rel="noopener">{host(String(c))}</a>
                     </td>
                   ) : (
                     <td>{c}</td>
@@ -154,15 +169,15 @@ const host = (u: string) => {
   }
   .lg--line-faint {
     width: 18px;
-    height: 1.5px;
-    background: var(--ink-5);
+    height: 0;
+    border-top: 1.5px dashed var(--ink-4);
     position: relative;
   }
   .lg--line-faint::after {
     content: '';
     position: absolute;
     left: 5px;
-    top: -3.5px;
+    top: -4.5px;
     width: 7px;
     height: 7px;
     border-radius: 1px;
@@ -174,6 +189,19 @@ const host = (u: string) => {
     height: 9px;
     border-radius: 50%;
     box-shadow: inset 0 0 0 1.5px var(--ink-3); /* taste-skill-ignore: 图例里的空心符号 */
+  }
+  .lg--dot-muted {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--ink-4);
+  }
+  .lg--diamond {
+    width: 7px;
+    height: 7px;
+    margin-inline: 1px;
+    transform: rotate(45deg);
+    box-shadow: inset 0 0 0 1.5px var(--ink); /* taste-skill-ignore: 图例里的空心菱形 */
   }
   .lg--accent {
     width: 18px;
@@ -194,6 +222,9 @@ const host = (u: string) => {
     display: none;
   }
   @media (max-width: 600px) {
+    .chart-legend .lg-wide-only {
+      display: none;
+    }
     .chart-svg--wide {
       display: none;
     }
@@ -235,9 +266,11 @@ const host = (u: string) => {
   .c-line--muted {
     stroke: var(--ink-4);
   }
+  /* 第三条线（Anthropic Haiku）：浅一级的墨色虚线，对比度够 3:1，又和两条实线分得开 */
   .c-line--faint {
-    stroke: var(--ink-5);
+    stroke: var(--ink-4);
     stroke-width: 1.5;
+    stroke-dasharray: 5 4;
   }
   .c-line--accent {
     stroke: var(--accent);
@@ -310,7 +343,6 @@ const host = (u: string) => {
     padding: 9px 12px;
     background: var(--ink);
     color: var(--paper);
-    border-radius: 6px;
     font-size: 13px;
     line-height: 1.4;
     transform: translate(-50%, calc(-100% - 14px));
@@ -329,9 +361,12 @@ const host = (u: string) => {
   .chart-table summary {
     cursor: pointer;
     padding: 10px 0;
-    font-size: 13px;
-    color: var(--ink-3);
+    font-size: var(--fs-ui);
+    color: var(--ink-2);
     list-style: none;
+  }
+  .chart-src-note {
+    color: var(--ink-3);
   }
   .chart-table summary::before {
     content: '+ ';
@@ -367,6 +402,7 @@ const host = (u: string) => {
     color: var(--ink-3);
   }
   .chart-note {
+    max-width: 54ch;
     margin-top: 10px;
     font-size: 13px;
     line-height: 1.7;

@@ -1,37 +1,67 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Spiral from '../../components/Spiral.astro';
-import { threads } from '../../lib/data';
+import { getData, YEARS_SINCE } from '../../lib/data';
 import { dotDate } from '../../lib/dates';
+import { countWord, i18n } from '../../i18n';
+
+const { lang, t, href } = i18n(Astro.url);
+const { threads, metrics } = getData(lang);
+// 带图表的线索在目录里注明图表的名字
+const chartName = {
+  price: t({ zh: '一百万 token 的标价', en: 'List price per million tokens' }),
+  users: metrics.wau.title,
+  capital: metrics.valuations.title,
+};
 ---
 
-<Base current="threads" title="线索" description="十条穿过时间的线：Agent、价格、用户、中国、开源、资本、科学、影像、规则与人物。">
+<Base
+  current="threads"
+  title={t({ zh: '线索', en: 'Threads' })}
+  description={t({
+    zh: '十条穿过时间的线：Agent、价格、用户、中国、开源、资本、科学、影像、规则与人物。',
+    en: 'Ten threads running through time: agents, price, users, China, open source, capital, science, images, rules and people.',
+  })}
+>
   <header class="toc-head wrap axis">
-    <p class="side toc-side">{threads.length} 条线索，按收录的事件多少排列在年轮上</p>
-    <div>
-      <h1>穿过时间的线</h1>
-      <p class="lede">同一张年轮，换一条线去读。每条线索把散落在四年里的事件，按时间先后串成一串。</p>
+    <div class="toc-head-main">
+      <h1>{t({ zh: '穿过时间的线', en: 'Threads through time' })}</h1>
+      <p class="lede">
+        {t({
+          zh: `同一张年轮，换一条线去读。每条线索把散落在${countWord('zh', YEARS_SINCE)}年里的事件，按时间先后串成一串。`,
+          en: `The same rings, read along a different line. Each thread strings together, in order, events scattered across ${countWord('en', YEARS_SINCE)} years.`,
+        })}
+      </p>
     </div>
+    <p class="side toc-side">{t({ zh: `${threads.length} 条线索，每一条都在年轮上串起它收录的事`, en: `${threads.length} threads, each traced on the rings` })}</p>
   </header>
   <ol class="toc wrap">
     {
-      threads.map((t) => {
-        const first = t.events[0];
-        const last = t.events[t.events.length - 1];
+      threads.map((th) => {
+        const first = th.events[0];
+        const last = th.events[th.events.length - 1];
+        const n = th.events.length;
         return (
-          <li class="reveal">
-            <a class="toc-row axis" href={`/threads/${t.slug}/`}>
-              <span class="side toc-viz">
-                <Spiral variant="mini" thread={t.slug} interactive={false} kicker="" value={String(t.events.length)} unit="件" label={`${t.title}：${t.events.length} 件事在年轮上的分布`} />
-              </span>
-              <span class="toc-text">
-                <span class="toc-title">{t.title}</span>
-                <span class="toc-dek">{t.dek}</span>
-                <span class="toc-meta num">
-                  {t.events.length} 件事，{dotDate(first.date).slice(0, 7)} — {dotDate(last.date).slice(0, 7)}
-                </span>
-              </span>
-            </a>
+          <li class="toc-row axis reveal">
+            {/* 整行可点：链接只包标题，用伪元素铺满这一行；迷你年轮只是装饰，读屏只念标题 */}
+            <span class="side toc-viz" aria-hidden="true">
+              <Spiral variant="mini" thread={th.slug} interactive={false} kicker="" value={String(n)} unit={t({ zh: '件', en: 'events' })} label="" />
+            </span>
+            <div class="toc-text">
+              <h2 class="toc-title">
+                <a href={href(`/threads/${th.slug}/`)}>{th.title}</a>
+              </h2>
+              <p class="toc-dek">{th.dek}</p>
+              <p class="toc-meta num">
+                {t({ zh: `${n} 件事，`, en: `${n} events, ` })}
+                {dotDate(first.date).slice(0, 7)} — {dotDate(last.date).slice(0, 7)}
+                {th.chart && <span class="toc-chart">{t({ zh: `附图表：${chartName[th.chart]}`, en: `With chart: ${chartName[th.chart]}` })}</span>}
+              </p>
+              <p class="toc-last">
+                <span class="num">{t({ zh: '最近一件', en: 'Latest' })}</span>
+                {last.title}
+              </p>
+            </div>
           </li>
         );
       })
@@ -50,8 +80,14 @@ import { dotDate } from '../../lib/dates';
     padding-block: clamp(56px, 10vh, 112px) clamp(56px, 6vw, 96px);
   }
   .toc-side {
+    grid-column: 1;
+    grid-row: 1;
     font-size: var(--fs-ui);
     color: var(--ink-3);
+  }
+  .toc-head-main {
+    grid-column: 2;
+    grid-row: 1;
   }
   .toc-head h1 {
     font: 500 var(--fs-display) / 0.95 var(--serif);
@@ -68,13 +104,27 @@ import { dotDate } from '../../lib/dates';
     gap: 4px;
   }
   .toc-row {
+    position: relative;
     align-items: center;
     padding-block: 20px;
     transition: background 0.25s;
   }
   .toc-row:hover,
-  .toc-row:focus-visible {
+  .toc-row:has(a:focus-visible) {
     background: var(--paper-2);
+  }
+  /* 标题链接铺满整行；焦点框画在整行上 */
+  .toc-title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .toc-title a:focus-visible {
+    outline: none;
+  }
+  .toc-title a:focus-visible::after {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
   }
   .toc-viz {
     display: flex;
@@ -86,6 +136,12 @@ import { dotDate } from '../../lib/dates';
   }
   .toc-row:hover .toc-viz :global(.spiral) {
     transform: rotate(-12deg) scale(1.04);
+  }
+  /* 减少动态效果时不转 */
+  @media (prefers-reduced-motion: reduce) {
+    .toc-row:hover .toc-viz :global(.spiral) {
+      transform: none;
+    }
   }
   .toc-viz :global(.sp-count) {
     font-size: 21cqi;
@@ -113,7 +169,30 @@ import { dotDate } from '../../lib/dates';
     font-size: var(--fs-body);
   }
   .toc-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 12px;
     font-size: var(--fs-small);
+    color: var(--ink-3);
+  }
+  /* 和事件条目的“待核实”同一种小标签 */
+  .toc-chart {
+    padding: 2px 8px;
+    border-radius: 3px;
+    background: var(--paper-3);
+    color: var(--ink-2);
+  }
+  .toc-row:hover .toc-chart {
+    background: var(--paper-3);
+  }
+  .toc-last {
+    font-size: var(--fs-small);
+    line-height: 1.6;
+    color: var(--ink-2);
+  }
+  .toc-last .num {
+    margin-right: 10px;
     color: var(--ink-3);
   }
   @media (max-width: 1023px) {
@@ -121,14 +200,13 @@ import { dotDate } from '../../lib/dates';
       text-align: left;
       padding-right: 0;
     }
-    .toc-head .toc-side {
-      order: 2;
-      margin-top: 24px;
+    .toc-head .toc-side,
+    .toc-head-main {
+      grid-column: 1;
+      grid-row: auto;
     }
-    .toc-head {
-      display: flex;
-      flex-direction: column;
-      align-items: stretch;
+    .toc-head .toc-side {
+      margin-top: 24px;
     }
     .toc-row {
       grid-template-columns: 96px minmax(0, 1fr);

@@ -1,7 +1,9 @@
 // 大事记页：筛选与搜索、左侧标尺（滚动同步 + 拖动跳转）、锚点高亮。
 import { isoOfDay } from '../lib/dates';
+import { dayName, docLang } from '../i18n';
 
 export function initChronicle() {
+  const lang = docLang();
   const rows = [...document.querySelectorAll<HTMLElement>('.ev[data-id]')];
   const months = [...document.querySelectorAll<HTMLElement>('.mo')];
   const years = [...document.querySelectorAll<HTMLElement>('.st')];
@@ -9,6 +11,10 @@ export function initChronicle() {
   const q = document.querySelector<HTMLInputElement>('[data-f-q]')!;
   const countEl = document.querySelector<HTMLElement>('[data-f-count]')!;
   const empty = document.querySelector<HTMLElement>('[data-f-empty]')!;
+  const emptyMsg = empty.querySelector<HTMLElement>('[data-f-empty-msg]');
+  const emptyActs = empty.querySelector<HTMLElement>('[data-f-empty-acts]');
+  const jump = document.querySelector<HTMLSelectElement>('[data-f-jump]');
+  const railBox = document.querySelector<HTMLElement>('[data-rail-box]');
   const filters = document.querySelector<HTMLElement>('[data-filters]')!;
   const track = document.querySelector<HTMLElement>('[data-rail]');
   const cursor = document.querySelector<HTMLElement>('[data-rail-cursor]');
@@ -16,6 +22,8 @@ export function initChronicle() {
   const pill = document.querySelector<HTMLElement>('[data-pos-pill]');
   const ticks = new Map([...document.querySelectorAll<HTMLElement>('.rail-tick')].map((t) => [t.dataset.id!, t]));
   const railYears = [...document.querySelectorAll<HTMLElement>('.rail-year')];
+  const railYs = [...document.querySelectorAll<HTMLElement>('.rail-y')];
+  railYs.forEach((y) => (y.dataset.pct = String(parseFloat(y.style.top))));
   const total = Number(document.querySelector('[data-today-count]')?.textContent) || 1;
   const lastDay = Math.max(...rows.map((r) => Number(r.dataset.day)));
   const maxDay = Math.max(total, lastDay);
@@ -30,27 +38,52 @@ export function initChronicle() {
   q.value = state.q;
 
   let visible: HTMLElement[] = rows;
+  // 和 EventRow 生成搜索文本时同一个规则：小写，去掉空格、连字符、点等
+  const norm = (s: string) => s.toLowerCase().replace(/[\s\-._·・/—–]+/g, '');
+  const catLabel = (cat: string) => chips.find((c) => c.dataset.cat === cat)?.title || cat;
+  const zh = lang !== 'en';
 
   function apply(push = true) {
-    const needle = state.q.trim().toLowerCase();
+    const needle = norm(state.q.trim());
+    const hasCore = (r: HTMLElement) => r.dataset.core === '1';
+    const hasText = (r: HTMLElement) => !needle || (r.dataset.text ?? '').includes(needle);
     visible = [];
     for (const r of rows) {
-      const ok =
-        (!state.core || r.dataset.core === '1') &&
-        (!state.cat || r.dataset.cat === state.cat) &&
-        (!needle || (r.dataset.text ?? '').includes(needle));
+      const ok = (!state.core || hasCore(r)) && (!state.cat || r.dataset.cat === state.cat) && hasText(r);
       r.hidden = !ok;
       ticks.get(r.dataset.id!)?.classList.toggle('is-out', !ok);
       if (ok) visible.push(r);
     }
+    // 每个筛选按钮上的数字按“加上它以后”有几件来算；凑在一起一件都没有的变淡
+    for (const c of chips) {
+      const f = c.dataset.f;
+      const n =
+        f === 'all'
+          ? rows.filter(hasText).length
+          : f === 'core'
+            ? rows.filter((r) => hasCore(r) && (!state.cat || r.dataset.cat === state.cat) && hasText(r)).length
+            : rows.filter((r) => r.dataset.cat === c.dataset.cat && (!state.core || hasCore(r)) && hasText(r)).length;
+      const nEl = c.querySelector('.n');
+      if (nEl) nEl.textContent = String(n);
+      c.classList.toggle('is-zero', n === 0);
+    }
     for (const m of months) m.hidden = !m.querySelector('.ev:not([hidden])');
     for (const s of years) s.hidden = !s.querySelector('.ev:not([hidden])');
     empty.hidden = visible.length > 0;
+    if (!visible.length) renderEmpty();
     const filtered = state.core || state.cat || needle;
-    countEl.textContent = filtered ? `显示 ${visible.length} / ${rows.length} 件` : `共 ${rows.length} 件`;
+    countEl.textContent =
+      lang === 'en'
+        ? filtered
+          ? `Showing ${visible.length} of ${rows.length}`
+          : `${rows.length} events`
+        : filtered
+          ? `显示 ${visible.length} / ${rows.length} 件`
+          : `共 ${rows.length} 件`;
     for (const c of chips) {
       const f = c.dataset.f;
-      const on = f === 'all' ? !filtered : f === 'core' ? state.core : state.cat === c.dataset.cat;
+      // “全部”指不限类别、不限里程碑；搜索词另算，按“全部”不会清掉它
+      const on = f === 'all' ? !state.core && !state.cat : f === 'core' ? state.core : state.cat === c.dataset.cat;
       c.setAttribute('aria-pressed', String(on));
     }
     if (push) {
@@ -71,13 +104,58 @@ export function initChronicle() {
       if (f === 'all') {
         state.core = false;
         state.cat = null;
-        state.q = '';
-        q.value = '';
       } else if (f === 'core') state.core = !state.core;
       else state.cat = state.cat === c.dataset.cat ? null : c.dataset.cat!;
       apply();
-      if (filters.getBoundingClientRect().top <= navH() + 1) scrollToRow(visible[0], 'auto');
+      if (filters.getBoundingClientRect().top <= navH() + 1) {
+        if (visible.length) scrollToRow(visible[0], 'auto');
+        else scrollToFilters();
+      }
     });
+  }
+
+  // 没有结果：说清是哪几个条件凑在一起，每个条件一个“去掉”的按钮；并把这句话挪进视野（不然页面塌下去，只看得到页脚）
+  function renderEmpty() {
+    if (!emptyMsg || !emptyActs) return;
+    const parts: { label: string; drop: () => void }[] = [];
+    if (state.core) parts.push({ label: zh ? '里程碑' : 'milestones', drop: () => (state.core = false) });
+    if (state.cat) parts.push({ label: catLabel(state.cat), drop: () => (state.cat = null) });
+    if (state.q.trim())
+      parts.push({
+        label: zh ? `搜索“${state.q.trim()}”` : `search “${state.q.trim()}”`,
+        drop: () => {
+          state.q = '';
+          q.value = '';
+        },
+      });
+    const names = parts.map((p) => p.label).join(' + ');
+    // 只有一个条件时不说“同时”：比如“没有符合搜索“xyz”的事。”
+    emptyMsg.textContent =
+      parts.length > 1
+        ? zh
+          ? `${names}：没有同时符合这些条件的事。`
+          : `No events match ${names} together.`
+        : zh
+          ? `没有符合${names}的事。`
+          : `No events match ${names}.`;
+    emptyActs.replaceChildren(
+      ...(parts.length > 1 ? parts : []).map((p) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'chip';
+        b.textContent = zh ? `去掉${p.label}` : `Drop ${p.label}`;
+        b.addEventListener('click', () => {
+          p.drop();
+          apply();
+          scrollToFilters();
+        });
+        return b;
+      }),
+    );
+  }
+  function scrollToFilters() {
+    const top = docTop(filters) - navH();
+    if (scrollY > top) scrollTo({ top, behavior: 'auto' });
   }
   let qTimer = 0;
   q.addEventListener('input', () => {
@@ -85,6 +163,7 @@ export function initChronicle() {
     qTimer = window.setTimeout(() => {
       state.q = q.value;
       apply();
+      if (!visible.length) scrollToFilters();
     }, 120);
   });
   q.addEventListener('keydown', (e) => {
@@ -158,13 +237,22 @@ export function initChronicle() {
       const year = currentYear(line) ?? row.closest<HTMLElement>('.st') ?? undefined;
       // 年份标题已越过定位线、这一年的第一条还没到：位置记在这一年的第一天
       const day = year && !year.contains(row) ? Number(year.dataset.start) : Number(row.dataset.day);
-      const label = `${isoOfDay(day).replaceAll('-', '.').slice(0, 7)} · 第 ${day} 天`;
+      const month = isoOfDay(day).replaceAll('-', '.').slice(0, 7);
+      const label = `${month} · ${dayName(lang, day)}`;
       if (cursor && cursorLabel) {
         cursor.style.top = `${(day / maxDay) * 100}%`;
-        cursorLabel.textContent = label;
+        // 游标的标签压到某个年份刻度上时，那个年份先收起
+        const pct = (day / maxDay) * 100;
+        const trackH = track?.clientHeight || 1;
+        railYs.forEach((y) => y.classList.toggle('is-covered', Math.abs(((Number(y.dataset.pct) - pct) / 100) * trackH) < 14));
+        // 标尺上只写年月：写长了会压到右边大号的月份
+        cursorLabel.textContent = month;
+        cursorLabel.title = label;
       }
       railYears.forEach((s) => s.classList.toggle('is-current', s.dataset.year === year?.dataset.year));
-      if (pill && scrollY > 300) {
+      // 页脚进入视野后不再弹出位置提示：页脚变矮以后，提示会压在页脚的图片来源上
+      const footTop = document.querySelector('footer')?.getBoundingClientRect().top ?? Infinity;
+      if (pill && scrollY > 300 && footTop > innerHeight) {
         pill.textContent = label;
         pill.classList.add('on');
         clearTimeout(pillTimer);
@@ -176,6 +264,71 @@ export function initChronicle() {
   addEventListener('resize', () => {
     measure();
     onScroll();
+  });
+
+  // 筛选栏的实际高度（会折成两三行）：标尺和吸顶的月份都从它下沿开始
+  const setFiltersH = () => document.documentElement.style.setProperty('--filters-h', `${filters.offsetHeight}px`);
+  setFiltersH();
+  if ('ResizeObserver' in window) new ResizeObserver(setFiltersH).observe(filters);
+
+  // 标尺什么时候让开：筛选栏还没吸顶时（刊头和第一页扉页在屏幕上）、扉页经过屏幕中间时、页脚进入视野时
+  if (railBox) {
+    const openerEls = [...document.querySelectorAll<HTMLElement>('[data-opener]')];
+    let footerIn = false;
+    const syncRail = () => {
+      const below = navH() + filters.offsetHeight;
+      const stuck = filters.getBoundingClientRect().top <= navH() + 1;
+      // 扉页一出现在筛选栏下沿以下就让开（不等它到屏幕中间）：标尺是整条竖的，扉页任何一段进来都会被它压住。
+      // 下沿按筛选栏的实际高度算，折成两三行时也对
+      const opener = openerEls.some((o) => {
+        if (o.closest('[hidden]')) return false;
+        const r = o.getBoundingClientRect();
+        return r.bottom > below && r.top < innerHeight;
+      });
+      railBox.classList.toggle('is-away', !stuck || opener || footerIn);
+    };
+    if ('IntersectionObserver' in window) {
+      const foot = document.querySelector('footer');
+      if (foot)
+        new IntersectionObserver((entries) => {
+          footerIn = entries.some((en) => en.isIntersecting);
+          syncRail();
+        }).observe(foot);
+    }
+    addEventListener('scroll', syncRail, { passive: true });
+    syncRail();
+  }
+
+  // 扉页上的循环视频：右下角的按钮暂停 / 播放
+  document.querySelectorAll<HTMLButtonElement>('[data-vid-toggle]').forEach((b) => {
+    const v = b.parentElement?.querySelector('video');
+    if (!v) return;
+    const sync = () => {
+      b.classList.toggle('is-paused', v.paused);
+      b.setAttribute('aria-label', (v.paused ? b.dataset.labelPlay : b.dataset.labelPause) ?? '');
+    };
+    b.addEventListener('click', () => {
+      if (v.paused) v.play().catch(() => {});
+      else v.pause();
+    });
+    v.addEventListener('play', sync);
+    v.addEventListener('pause', sync);
+    sync();
+  });
+
+  // 窄屏的跳转选单：跳到某一卷的扉页，或最新一件
+  jump?.addEventListener('change', () => {
+    const v = jump.value;
+    jump.value = '';
+    if (!v) return;
+    if (v === 'latest') return scrollToRow(visible[visible.length - 1], 'auto');
+    const sec = document.getElementById(v);
+    if (sec && !sec.hidden) scrollTo({ top: docTop(sec) - navH() - filters.offsetHeight, behavior: 'auto' });
+    else {
+      // 这一卷被筛选掉了：跳到它之后最近的一件
+      const start = Number(sec?.dataset.start ?? 0);
+      scrollToRow(visible.find((r) => Number(r.dataset.day) >= start) ?? visible[visible.length - 1], 'auto');
+    }
   });
   document.fonts?.ready.then(() => {
     measure();

@@ -2,9 +2,13 @@
 import Base from '../layouts/Base.astro';
 import EventRow from '../components/EventRow.astro';
 import { CATEGORIES } from '../config';
-import { BUILD_DAY, eraEvents, eras, events } from '../lib/data';
+import { BUILD_DAY, getData } from '../lib/data';
 import { dayOf, dotDate } from '../lib/dates';
-import { PHOTOS, photoOfEra } from '../lib/photos';
+import { photoOfEra, photosIn } from '../lib/photos';
+import { i18n, monthShort } from '../i18n';
+
+const { lang, t } = i18n(Astro.url);
+const { eraEvents, eras, events } = getData(lang);
 
 const pct = (d: number) => `${((d / BUILD_DAY) * 100).toFixed(3)}%`;
 
@@ -24,10 +28,10 @@ const sections = eras.map((s) => {
     months,
     count: evs.length,
     core: evs.filter((e) => e.core).length,
-    range: `${dotDate(s.start)} — ${s.current ? '至今' : dotDate(s.end)}`,
+    range: `${dotDate(s.start)} — ${s.current ? t({ zh: '至今', en: 'present' }) : dotDate(s.end)}`,
     top: pct(s.startDay),
     height: pct(endDay - s.startDay),
-    photo: photoOfEra(s.no),
+    photo: photoOfEra(s.no, lang),
   };
 });
 
@@ -40,13 +44,21 @@ const sourceCount = new Set(events.flatMap((e) => e.sources)).size;
 const verifyCount = events.filter((e) => e.verify).length;
 ---
 
-<Base current="chronicle" credits={PHOTOS} title="大事记" description={`自 2022 年 11 月 30 日 ChatGPT 发布起的 ${events.length} 件 AI 大事，按时间排列，每条附来源。`}>
-  <aside class="rail" aria-label="时间标尺" data-rail-box>
+<Base
+  current="chronicle"
+  credits={photosIn(lang)}
+  title={t({ zh: '大事记', en: 'Timeline' })}
+  description={t({
+    zh: `自 2022 年 11 月 30 日 ChatGPT 发布起的 ${events.length} 件 AI 大事，按时间排列，每条附来源。`,
+    en: `${events.length} AI events since ChatGPT launched on November 30, 2022, in date order, each with sources.`,
+  })}
+>
+  <aside class="rail" aria-label={t({ zh: '时间标尺', en: 'Time ruler' })} data-rail-box>
     <div class="rail-inner">
       <div class="rail-head num">
         <span>2022.11.30</span>
       </div>
-      <div class="rail-track" data-rail title="点击或拖动，跳到那一天">
+      <div class="rail-track" data-rail title={t({ zh: '点击或拖动，跳到那一天', en: 'Click or drag to jump to a day' })}>
         {
           sections.map((s) => (
             <a class="rail-year" href={`#year-${s.key}`} style={`top:${s.top};height:${s.height}`} data-year={s.key}>
@@ -66,20 +78,25 @@ const verifyCount = events.filter((e) => e.verify).length;
           <span class="num" data-rail-label>2022.11.30</span>
         </div>
       </div>
-      <div class="rail-foot num">今天，第 <span data-today-count>{BUILD_DAY}</span> 天</div>
+      <div class="rail-foot num">
+        {t({ zh: '今天，第', en: 'Today, day' })} <span data-today-count>{BUILD_DAY}</span>{lang === 'zh' && ' 天'}
+      </div>
     </div>
   </aside>
 
   <header class="chron-head wrap axis">
     <dl class="side chron-facts">
-      <div><dt>件事，按日期排列</dt><dd class="num">{events.length}</dd></div>
-      <div><dt>个里程碑</dt><dd class="num">{coreCount}</dd></div>
-      <div><dt>个来源页面</dt><dd class="num">{sourceCount}</dd></div>
+      <div><dt>{t({ zh: '件事，按日期排列', en: 'events, in date order' })}</dt><dd class="num">{events.length}</dd></div>
+      <div><dt>{t({ zh: '个里程碑', en: 'milestones' })}</dt><dd class="num">{coreCount}</dd></div>
+      <div><dt>{t({ zh: '个来源页面', en: 'source pages' })}</dt><dd class="num">{sourceCount}</dd></div>
     </dl>
     <div class="chron-title">
-      <h1>大事记</h1>
+      <h1>{t({ zh: '大事记', en: 'Timeline' })}</h1>
       <p class="chron-lede">
-        从 2022 年 11 月 30 日 ChatGPT 发布起，按年轮分成 {sections.length} 卷，每条附原始来源；日期、数字或来源尚待确认的 {verifyCount > 0 ? `${verifyCount} 条` : '条目'}标为“待核实”。
+        {t({
+          zh: `从 2022 年 11 月 30 日 ChatGPT 发布起，按年轮分成 ${sections.length} 卷，每条附原始来源；日期、数字或来源尚待确认的${verifyCount > 0 ? ` ${verifyCount} 条` : '条目'}标为“待核实”。`,
+          en: `From ChatGPT’s launch on November 30, 2022, in ${sections.length} volumes, one per ring, each entry linked to its original sources. ${verifyCount === 1 ? 'The 1 entry whose' : verifyCount > 1 ? `The ${verifyCount} entries whose` : 'Entries whose'} date, figures or sources are still being checked ${verifyCount === 1 ? 'is' : 'are'} marked “Unverified.”`,
+        })}
       </p>
     </div>
   </header>
@@ -88,24 +105,35 @@ const verifyCount = events.filter((e) => e.verify).length;
     <div class="wrap axis filters-inner">
       <p class="side f-count num" data-f-count aria-live="polite"></p>
       <div class="filters-controls">
-        <div class="chips" role="group" aria-label="筛选">
-          <button class="chip" type="button" aria-pressed="true" data-f="all">全部 <span class="n">{events.length}</span></button>
-          <button class="chip" type="button" aria-pressed="false" data-f="core"><i class="chip-dot"></i>里程碑 <span class="n">{coreCount}</span></button>
+        <div class="chips" role="group" aria-label={t({ zh: '筛选', en: 'Filter' })}>
+          <button class="chip" type="button" aria-pressed="true" data-f="all">{t({ zh: '全部', en: 'All' })} <span class="n">{events.length}</span></button>
+          <button class="chip" type="button" aria-pressed="false" data-f="core"><i class="chip-dot"></i>{t({ zh: '里程碑', en: 'Milestones' })} <span class="n">{coreCount}</span></button>
           <span class="chips-sep" aria-hidden="true"></span>
           {
             CATEGORIES.map((c) => (
-              <button class="chip" type="button" aria-pressed="false" data-f="cat" data-cat={c.name} title={c.name}>
-                {c.short} <span class="n">{catCount(c.name)}</span>
+              <button class="chip" type="button" aria-pressed="false" data-f="cat" data-cat={c.name} title={t({ zh: c.name, en: c.en })}>
+                {t({ zh: c.short, en: c.enShort })} <span class="n">{catCount(c.name)}</span>
               </button>
             ))
           }
         </div>
+        <div class="f-row">
         <label class="search">
           <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.5"></circle><path d="M13 13l4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg>
-          <span class="visually-hidden">搜索事件</span>
-          <input type="search" placeholder="搜索公司、模型、人物" data-f-q autocomplete="off" />
+          <span class="visually-hidden">{t({ zh: '搜索事件', en: 'Search events' })}</span>
+          <input type="search" placeholder={t({ zh: '搜索公司、模型、人物', en: 'Search companies, models, people' })} data-f-q autocomplete="off" />
           <kbd class="num">/</kbd>
         </label>
+        {/* 窄屏没有左侧标尺：用一个跳转选单代替，跳到某一卷或最新 */}
+        <label class="f-jump">
+          <span class="visually-hidden">{t({ zh: '跳到', en: 'Jump to' })}</span>
+          <select data-f-jump>
+            <option value="">{t({ zh: '跳到…', en: 'Jump to…' })}</option>
+            {sections.map((s) => <option value={`year-${s.key}`}>{s.name}</option>)}
+            <option value="latest">{t({ zh: '最新', en: 'Latest' })}</option>
+          </select>
+        </label>
+        </div>
       </div>
     </div>
   </div>
@@ -120,9 +148,27 @@ const verifyCount = events.filter((e) => e.verify).length;
                 <figure class="st-photo">
                   <div class="reveal-pic">
                     {s.photo.video ? (
-                      <video src={s.photo.video} poster={s.photo.src} width={s.photo.width} height={s.photo.height} muted loop playsinline autoplay preload="metadata" aria-label={s.photo.caption} data-motion-video />
+                      <>
+                        <video src={s.photo.video} poster={s.photo.src.replace(/\.jpg$/, '-800.jpg')} width={s.photo.width} height={s.photo.height} muted loop playsinline autoplay preload="metadata" aria-label={s.photo.caption} data-motion-video />
+                        {/* 循环视频要能停下来：右下角一个方块按钮 */}
+                        <button class="st-vid-btn" type="button" data-vid-toggle aria-label={t({ zh: '暂停视频', en: 'Pause video' })} data-label-play={t({ zh: '播放视频', en: 'Play video' })} data-label-pause={t({ zh: '暂停视频', en: 'Pause video' })}>
+                          <svg viewBox="0 0 16 16" aria-hidden="true">
+                            <path class="i-pause" d="M4 3h3v10H4zM9 3h3v10H9z" fill="currentColor" />
+                            <path class="i-play" d="M4 2.5l9 5.5-9 5.5z" fill="currentColor" />
+                          </svg>
+                        </button>
+                      </>
                     ) : (
-                      <img src={s.photo.src} width={s.photo.width} height={s.photo.height} alt={s.photo.caption} decoding="async" />
+                      <img
+                        src={s.photo.src}
+                        srcset={`${s.photo.src.replace(/\.jpg$/, '-800.jpg')} 800w, ${s.photo.src} ${s.photo.width}w`}
+                        sizes="(min-width: 1024px) 36vw, calc(100vw - 32px)"
+                        width={s.photo.width}
+                        height={s.photo.height}
+                        alt={s.photo.caption}
+                        loading="lazy"
+                        decoding="async"
+                      />
                     )}
                   </div>
                   <figcaption>{s.photo.caption}</figcaption>
@@ -134,24 +180,24 @@ const verifyCount = events.filter((e) => e.verify).length;
             <div class="st-text">
               <h2 class="st-verb reveal">{s.title}</h2>
               <p class="st-meta num reveal">
-                {s.name}，{s.range}
+                {s.name}{t({ zh: '，', en: ', ' })}{s.range}
               </p>
               <p class="st-desc reveal">{s.desc}</p>
               <p class="st-count num reveal">
-                {s.count} 件事，{s.core} 个里程碑
+                {t({ zh: `${s.count} 件事，${s.core} 个里程碑`, en: `${s.count} events, ${s.core} milestones` })}
               </p>
             </div>
           </div>
         </header>
         {s.months.map((m) => (
           <section class="mo wrap" data-month={m.key}>
-            <h3 class="mo-h num">
-              <span class="mo-m">{m.m} 月</span>
-              <span class="mo-y">{m.y} 年</span>
+            <h3 class="mo-h num" aria-label={t({ zh: `${m.y} 年 ${m.m} 月`, en: `${monthShort(lang, m.m)} ${m.y}` })}>
+              <span class="mo-m">{t({ zh: `${m.m} 月`, en: monthShort(lang, m.m) })}</span>
+              <span class="mo-y">{t({ zh: `${m.y} 年`, en: String(m.y) })}</span>
             </h3>
             <div class="mo-list">
               {m.events.map((e) => (
-                <EventRow e={e} />
+                <EventRow e={e} level={4} />
               ))}
             </div>
           </section>
@@ -159,9 +205,18 @@ const verifyCount = events.filter((e) => e.verify).length;
       </section>
     ))
   }
-  <p class="chron-empty wrap" data-f-empty hidden>没有符合条件的事件。<button type="button" class="link" data-f-reset>清除筛选</button></p>
+  {/* 没有结果：说清是哪几个条件凑在一起没有结果，每个条件给一个“去掉”的按钮（chronicle.ts 填写） */}
+  <div class="chron-empty wrap axis" data-f-empty hidden>
+    <div class="chron-empty-body">
+    <p data-f-empty-msg>{t({ zh: '没有符合条件的事件。', en: 'No events match.' })}</p>
+    <p class="chron-empty-acts" data-f-empty-acts></p>
+    <button type="button" class="link" data-f-reset>{t({ zh: '清除全部筛选', en: 'Clear all filters' })}</button>
+    </div>
+  </div>
   <p class="chron-end wrap num" id="latest">
-    <span>持续更新中，今天是第 <span data-today-count>{BUILD_DAY}</span> 天。</span>
+    <span>
+      {t({ zh: '持续更新中，今天是第', en: 'Still being updated. Today is day' })} <span data-today-count>{BUILD_DAY}</span>{t({ zh: ' 天。', en: '.' })}
+    </span>
   </p>
   <div class="pos-pill num" data-pos-pill aria-hidden="true"></div>
 </Base>
@@ -170,20 +225,6 @@ const verifyCount = events.filter((e) => e.verify).length;
   import { initChronicle } from '../scripts/chronicle';
   initChronicle();
 
-  // 扉页是整幅色块，标尺在它上面时先让开
-  const rail = document.querySelector<HTMLElement>('[data-rail-box]');
-  if (rail && 'IntersectionObserver' in window) {
-    const showing = new Set<Element>();
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const en of entries) en.isIntersecting ? showing.add(en.target) : showing.delete(en.target);
-        rail.classList.toggle('is-away', showing.size > 0);
-      },
-      // 只在扉页经过屏幕中间时让开，刚进入或快离开时标尺照常显示
-      { rootMargin: '-35% 0px -35% 0px' },
-    );
-    document.querySelectorAll('[data-opener]').forEach((el) => io.observe(el));
-  }
 </script>
 
 <style>
@@ -203,7 +244,8 @@ const verifyCount = events.filter((e) => e.verify).length;
     position: fixed;
     z-index: 15;
     left: max(var(--gutter), calc((100vw - var(--wrap)) / 2 + var(--gutter)));
-    top: calc(var(--nav-h) + 72px);
+    /* 从筛选栏下沿开始（筛选栏折成两三行时也不压住“第一年”）；--filters-h 由 chronicle.ts 量出来 */
+    top: calc(var(--nav-h) + var(--filters-h, 64px) + 12px);
     bottom: 16px;
     width: 132px;
     transition: opacity 0.35s var(--ease);
@@ -261,6 +303,9 @@ const verifyCount = events.filter((e) => e.verify).length;
     transform: translateY(-50%);
     font-size: var(--fs-small);
     color: var(--ink-3);
+  }
+  .rail-y.is-covered {
+    opacity: 0;
   }
   .rail-tick {
     position: absolute;
@@ -368,6 +413,33 @@ const verifyCount = events.filter((e) => e.verify).length;
   .chips-sep {
     width: 8px;
   }
+  .f-row {
+    display: flex;
+    gap: 10px;
+    flex: 1;
+    min-width: 220px;
+    max-width: 480px;
+  }
+  .f-jump {
+    display: none;
+  }
+  .f-jump select {
+    height: 36px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 0;
+    background: var(--paper-2);
+    color: var(--ink);
+    font: 400 var(--fs-small) / 1 var(--text);
+  }
+  .f-jump select:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .search input::placeholder {
+    color: var(--ink-3);
+    opacity: 1;
+  }
   .search {
     position: relative;
     display: flex;
@@ -448,6 +520,41 @@ const verifyCount = events.filter((e) => e.verify).length;
     line-height: 1.6;
     opacity: 0.86;
   }
+  .reveal-pic {
+    position: relative;
+  }
+  .st-vid-btn {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    background: var(--ink);
+    color: var(--paper);
+    transition: background 0.2s;
+  }
+  .st-vid-btn:hover {
+    background: var(--accent);
+  }
+  .st-vid-btn svg {
+    width: 14px;
+    height: 14px;
+  }
+  .st-vid-btn .i-play,
+  .st-vid-btn.is-paused .i-pause {
+    display: none;
+  }
+  .st-vid-btn.is-paused .i-play {
+    display: inline;
+  }
+  @media (hover: none), (max-width: 720px) {
+    .st-vid-btn {
+      width: 44px;
+      height: 44px;
+    }
+  }
   .st-side-name {
     font: 500 var(--fs-h2) / 1 var(--serif);
   }
@@ -491,11 +598,24 @@ const verifyCount = events.filter((e) => e.verify).length;
     font-size: var(--fs-ui);
     color: var(--ink-3);
   }
+  /* 宽屏：月份写在左侧旁注区，读这个月时一直贴在筛选栏下面，读到这个月的末尾才被推走。
+     月份和事件列表叠在同一个网格格子里：月份有真实的高度，下个月的月份到来之前它已经离开，不会叠在一起 */
   @media (min-width: 1024px) {
+    .mo {
+      display: grid;
+    }
+    .mo-h,
+    .mo-list {
+      grid-area: 1 / 1;
+    }
     .mo-h {
-      position: absolute;
-      top: calc(80px + 26px);
-      left: calc(var(--gutter) + 160px);
+      position: sticky;
+      top: calc(var(--nav-h) + var(--filters-h, 64px) + 26px);
+      z-index: 1;
+      align-self: start;
+      justify-self: start;
+      margin: 26px 0 0 160px;
+      pointer-events: none;
     }
   }
   .mo-list :global(.ev) {
@@ -524,8 +644,23 @@ const verifyCount = events.filter((e) => e.verify).length;
   }
 
   .chron-empty {
-    padding: 80px 0 80px var(--axis);
-    color: var(--ink-3);
+    padding-block: 48px 80px;
+    color: var(--ink-2);
+  }
+  .chron-empty-body {
+    grid-column: 2;
+  }
+  .chron-empty-acts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-block: 16px;
+  }
+  .chron-empty-acts:empty {
+    display: none;
+  }
+  .chron-empty .link {
+    font-size: var(--fs-ui);
   }
   .chron-end {
     margin-top: 96px;
@@ -558,8 +693,18 @@ const verifyCount = events.filter((e) => e.verify).length;
       flex-direction: column;
       align-items: stretch;
     }
+    /* 窄屏放不下计数：画面上收起，读屏仍会播报“显示 n / 273 件” */
     .filters-inner .f-count {
-      display: none;
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .f-jump {
+      display: block;
+      flex: none;
     }
     .st-open-inner {
       gap: 40px;
@@ -576,9 +721,11 @@ const verifyCount = events.filter((e) => e.verify).length;
     .mo-m {
       font-size: var(--fs-h3);
     }
-    .chron-empty,
     .chron-end {
       padding-left: 0;
+    }
+    .chron-empty-body {
+      grid-column: auto;
     }
     .chron-end {
       padding-left: var(--gutter);
@@ -616,8 +763,10 @@ const verifyCount = events.filter((e) => e.verify).length;
     }
   }
   @media (max-width: 720px) {
+    /* 纵向排列时不能再换行：否则每一“列”按最宽的内容算宽度，横向滚动的筛选条会被撑到七百多像素，整页左右晃 */
     .filters-controls {
       flex-direction: column;
+      flex-wrap: nowrap;
       align-items: stretch;
       gap: 10px;
     }
@@ -630,6 +779,16 @@ const verifyCount = events.filter((e) => e.verify).length;
     }
     .filters .chips::-webkit-scrollbar {
       display: none;
+    }
+    .f-row {
+      max-width: none;
+      min-width: 0;
+    }
+    .f-row .search {
+      min-width: 0;
+    }
+    .f-jump select {
+      max-width: 8.5em;
     }
     .search {
       max-width: none;

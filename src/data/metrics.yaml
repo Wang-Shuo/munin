@@ -44,13 +44,15 @@ prices:
       model: GPT-4 (8K)
       input: 30
       output: 60
-      source: openai.com/index/gpt-4-research（$0.03/$0.06 每千 token）
+      source: https://openai.com/index/gpt-4-research/
+      sourceNote: "$0.03/$0.06 每千 token"
       vendor: OpenAI
     - date: 2023-11-06
       model: GPT-4 Turbo
       input: 10
       output: 30
-      source: web.archive.org 存档的 openai.com/pricing
+      source: https://web.archive.org/web/20231107002212/https://openai.com/pricing
+      sourceNote: openai.com/pricing 的存档
       vendor: OpenAI
     - date: 2024-03-04
       model: Claude 3 Opus
@@ -68,7 +70,8 @@ prices:
       model: GPT-4o
       input: 5
       output: 15
-      source: openai.com/api/pricing（仍列 gpt-4o-2024-05-13）
+      source: https://openai.com/api/pricing/
+      sourceNote: 仍列 gpt-4o-2024-05-13
       vendor: OpenAI
     - date: 2024-07-18
       model: GPT-4o mini
@@ -80,19 +83,21 @@ prices:
       model: DeepSeek-V3
       input: 0.27
       output: 1.1
-      source: https://api-docs.deepseek.com/news/news1226（缓存未命中价）
+      source: https://api-docs.deepseek.com/news/news1226
+      sourceNote: 缓存未命中价
       vendor: DeepSeek
     - date: 2025-02-27
       model: GPT-4.5
       input: 75
       output: 150
-      source: https://openai.com/index/introducing-gpt-4-5/（研究预览）
+      source: https://openai.com/index/introducing-gpt-4-5/
+      sourceNote: 研究预览
       vendor: OpenAI
     - date: 2025-08-07
       model: GPT-5
       input: 1.25
       output: 10
-      source: developers.openai.com/api/docs/pricing
+      source: https://developers.openai.com/api/docs/pricing
       vendor: OpenAI
     - date: 2025-10-15
       model: Claude Haiku 4.5
@@ -104,76 +109,78 @@ prices:
       model: GPT-5.4
       input: 2.5
       output: 15
-      source: developers.openai.com 模型页
+      source: https://developers.openai.com/api/docs/models/gpt-5.4
       vendor: OpenAI
-    - date: 2026-04-24
+    - date: 2026-04-23
       model: GPT-5.5
       input: 5
       output: 30
-      source: developers.openai.com 模型页
+      source: https://developers.openai.com/api/docs/models/gpt-5.5
       vendor: OpenAI
     - date: 2026-09-03
       model: GPT-6 Astra
       input: 10
       output: 50
-      source: developers.openai.com 模型页
+      source: https://developers.openai.com/api/docs/models/gpt-6-astra
       vendor: OpenAI
     - date: 2025-05-22
       model: Claude Opus 4
       input: 15
       output: 75
-      source: anthropic.com/news/claude-4
+      source: https://www.anthropic.com/news/claude-4
       vendor: Anthropic
     - date: 2025-11-24
       model: Claude Opus 4.5
       input: 5
       output: 25
-      source: anthropic.com/news/claude-opus-4-5
+      source: https://www.anthropic.com/news/claude-opus-4-5
       vendor: Anthropic
     - date: 2026-09-21
       model: Grok 4.7
       input: 2
       output: 6
-      source: https://x.ai/news/grok-4-7（20 万 token 以内的起步价；更长请求按 4 / 12）
+      source: https://x.ai/news/grok-4-7
+      sourceNote: 20 万 token 以内的起步价；更长请求按 4 / 12
       vendor: xAI
     - date: 2026-09-22
       model: Claude Opus 5.5
       input: 4
       output: 20
-      source: anthropic.com/claude-opus-5-5
+      source: https://www.anthropic.com/claude-opus-5-5
       vendor: Anthropic
     - date: 2026-10-07
       model: Claude Haiku 5.5
       input: 0.1
       output: 0.5
-      source: platform.claude.com 定价页（10 万 token 以内的请求；更长请求按 0.50 / 2.50）
+      source: https://platform.claude.com/docs/en/about-claude/pricing
+      sourceNote: 10 万 token 以内的请求；更长请求按 0.50 / 2.50
       vendor: Anthropic
 valuations:
   title: 估值里程碑
   unit: 十亿美元
-  note: 投后估值；OpenAI 2025-10 为员工老股转让对应估值，2026-10 为洽谈中的投前估值；Anthropic 2025-11 为据报道的估值；智谱为 IPO 开盘市值（港元）。
+  note: 投后估值；OpenAI 2025-10 为员工老股转让对应估值，2026-10 为洽谈中的投前估值；Anthropic 2025-11 为据报道的估值。
   points:
     - date: 2024-10-02
       company: OpenAI
       value: 157
-      source: openai.com/index/scale-the-benefits-of-ai
+      source: https://openai.com/index/scale-the-benefits-of-ai/
     - date: 2025-03-03
       company: Anthropic
       value: 61.5
-      source: anthropic.com Series E
+      source: https://www.anthropic.com/news/anthropic-raises-series-e-at-usd61-5b-post-money-valuation
     - date: 2025-03-31
       company: OpenAI
       value: 300
-      source: openai.com/index/march-funding-updates
+      source: https://openai.com/index/march-funding-updates/
     - date: 2025-09-02
       company: Anthropic
       value: 183
-      source: anthropic.com Series F
+      source: https://www.anthropic.com/news/anthropic-raises-series-f-at-usd183b-post-money-valuation
     - date: 2025-09-10
       company: Perplexity
       value: 20
       reported: true
-      source: techcrunch.com 2025-09-10
+      source: https://techcrunch.com/2025/09/10/perplexity-reportedly-raised-200m-at-20b-valuation/
     - date: 2025-10-02
       company: OpenAI
       value: 500
@@ -182,7 +189,7 @@ valuations:
     - date: 2025-11-13
       company: Cursor
       value: 29.3
-      source: cursor.com/blog/series-d
+      source: https://cursor.com/blog/series-d
     - date: 2025-11-18
       company: Anthropic
       value: 350
@@ -192,11 +199,12 @@ valuations:
       company: 智谱
       value: 52.83
       currency: HKD
-      source: prnewswire.com（开盘市值 528.3 亿港元）
+      source: https://www.prnewswire.com/news-releases/chinas-agi-pioneer-and-leader-zai-listed-on-hong-kong-stock-exchange-302656265.html
+      sourceNote: 开盘市值 528.3 亿港元
     - date: 2026-02-12
       company: Anthropic
       value: 380
-      source: anthropic.com Series G
+      source: https://www.anthropic.com/news/anthropic-raises-30-billion-series-g-funding-380-billion-post-money-valuation
     - date: 2026-03-31
       company: OpenAI
       value: 852
@@ -204,7 +212,7 @@ valuations:
     - date: 2026-05-28
       company: Anthropic
       value: 965
-      source: anthropic.com/news/series-h
+      source: https://www.anthropic.com/news/series-h
     - date: 2026-10-22
       company: OpenAI
       value: 1250

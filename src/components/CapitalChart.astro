@@ -1,11 +1,20 @@
 ---
 // 估值：OpenAI 与 Anthropic 两条线；OpenAI 最后一段是洽谈中的投前估值，用虚线与空心点。
 import ChartFrame from './ChartFrame.astro';
-import { metrics } from '../lib/data';
+import { getData } from '../lib/data';
 import { dayOf, dotDate } from '../lib/dates';
-import { linePath, linear, r1, SIZES, yiFromBillions } from '../lib/chart';
+import { linePath, linear, r1, SIZES, yiFromBillions as yiOf } from '../lib/chart';
+import { i18n } from '../i18n';
 
-const all = metrics.valuations.points.map((p) => ({ ...p, day: dayOf(p.date) }));
+const { lang, t } = i18n(Astro.url);
+const { metrics } = getData(lang);
+const yiFromBillions = (b: number) => yiOf(b, lang);
+// 金额：中文写“9650 亿美元”，英文写“$965B”（不写成“$9650 亿”）
+const money = (b: number) => t({ zh: `${yiOf(b, 'zh')}美元`, en: `$${yiOf(b, 'en')}` });
+const anTimes = (last: number, first: number) => Math.round(last / first);
+
+// 数据表按日期排
+const all = metrics.valuations.points.map((p) => ({ ...p, day: dayOf(p.date) })).sort((a, b) => a.day - b.day);
 const usdPts = all.filter((p) => p.currency !== 'HKD');
 const oa = usdPts.filter((p) => p.company === 'OpenAI');
 const an = usdPts.filter((p) => p.company === 'Anthropic');
@@ -37,8 +46,8 @@ const views = SIZES.map((s) => {
     hover: usdPts.map((p) => ({
       x: xy(p)[0],
       y: xy(p)[1],
-      v: `$${yiFromBillions(p.value)}`,
-      l: `${p.company}${p.pending ? '（洽谈中，投前）' : p.reported ? '（据报道）' : p.secondary ? '（老股转让）' : ''}`,
+      v: money(p.value),
+      l: `${p.company}${p.pending ? t({ zh: '（洽谈中，投前）', en: ' (in talks, pre-money)' }) : p.reported ? t({ zh: '（据报道）', en: ' (reported)' }) : p.secondary ? t({ zh: '（老股转让）', en: ' (share sale)' }) : ''}`,
       s: dotDate(p.date),
     })),
   };
@@ -46,28 +55,41 @@ const views = SIZES.map((s) => {
 ---
 
 <ChartFrame
-  title="估值里程碑"
-  unit="美元 · 投后"
-  note={`${metrics.valuations.note}图中不含以港元计的智谱（开盘市值 528.3 亿港元），见数据表。`}
+  title={metrics.valuations.title}
+  unit={t({ zh: '美元 · 多为投后', en: 'USD · mostly post-money' })}
+  note={t({
+    zh: `${metrics.valuations.note}图中不含以港元计的智谱（开盘市值 528.3 亿港元），见数据表。`,
+    en: `${metrics.valuations.note} The chart leaves out Zhipu AI, valued in HK dollars (HK$52.83 billion at the open); see the data table.`,
+  })}
   legend={[
     { label: 'OpenAI', kind: 'line' },
     { label: 'Anthropic', kind: 'line-muted' },
-    { label: 'Cursor、Perplexity', kind: 'hollow' },
+    { label: t({ zh: 'Cursor、Perplexity', en: 'Cursor, Perplexity' }), kind: 'dot-muted', wideOnly: true },
+    { label: t({ zh: '空心：据报道或洽谈中', en: 'Hollow: reported or in talks' }), kind: 'hollow' },
+    { label: t({ zh: '菱形：员工老股转让', en: 'Diamond: employee share sale' }), kind: 'diamond' },
   ]}
   table={{
-    head: ['日期', '公司', '估值', '说明', '来源'],
+    head: t({ zh: ['日期', '公司', '估值', '说明', '来源'], en: ['Date', 'Company', 'Valuation', 'Basis', 'Source'] }),
     rows: all.map((p) => [
       dotDate(p.date),
       p.company,
-      p.currency === 'HKD' ? `${yiFromBillions(p.value)}港元` : `$${yiFromBillions(p.value)}`,
-      p.pending ? '洽谈中，投前' : p.reported ? '据报道' : p.secondary ? '员工老股转让' : p.currency === 'HKD' ? 'IPO 开盘市值' : '投后',
-      p.source,
+      p.currency === 'HKD' ? t({ zh: `${yiFromBillions(p.value)}港元`, en: `HK$${yiFromBillions(p.value)}` }) : money(p.value),
+      p.pending
+        ? t({ zh: '洽谈中，投前', en: 'In talks, pre-money' })
+        : p.reported
+          ? t({ zh: '据报道', en: 'Reported' })
+          : p.secondary
+            ? t({ zh: '员工老股转让', en: 'Employee share sale' })
+            : p.currency === 'HKD'
+              ? t({ zh: 'IPO 开盘市值', en: 'Market value at IPO open' })
+              : t({ zh: '投后', en: 'Post-money' }),
+      { href: p.source, note: p.sourceNote },
     ]),
   }}
 >
   {
     views.map((v) => (
-      <svg class={`chart-svg chart-svg--${v.s.name}`} viewBox={`0 0 ${v.s.w} ${v.s.h}`} data-points={JSON.stringify(v.hover)} role="img" aria-label="OpenAI 与 Anthropic 估值随时间变化">
+      <svg class={`chart-svg chart-svg--${v.s.name}`} viewBox={`0 0 ${v.s.w} ${v.s.h}`} data-points={JSON.stringify(v.hover)} role="img" aria-label={t({ zh: 'OpenAI 与 Anthropic 估值随时间变化', en: 'OpenAI and Anthropic valuations over time' })}>
         {v.ticks.map((t) => (
           <g>
             <line class="c-grid" x1={v.s.m.l} x2={v.s.w - v.s.m.r} y1={t.y} y2={t.y} />
@@ -85,35 +107,55 @@ const views = SIZES.map((s) => {
         <path class="c-line c-line--muted" d={v.anLine} />
         <path class="c-line" d={v.oaLine} />
         {v.oaPendLine && <path class="c-line c-line--pending" d={v.oaPendLine} />}
-        {v.otherDots.map((d) => (
-          <circle class="c-dot c-dot--hollow" cx={d.c[0]} cy={d.c[1]} r="3.5" />
-        ))}
+        {/* 其他公司：小一号的浅色实心点；据报道的是空心 */}
+        {/* 其他公司：只在宽图上画（窄图上它们挤在零线上，放不下名字；数据表里都有） */}
+        {v.wide &&
+          v.otherDots.map((d) => (
+            <circle class:list={['c-dot', d.p.reported ? 'c-dot--hollow' : 'c-dot--muted']} cx={d.c[0]} cy={d.c[1]} r="3.5" />
+          ))}
+        {/* 宽图上给其他公司的点标上名字和金额：它们离零线很近，不标会被读成 0 */}
+        {v.wide &&
+          v.otherDots.map((d, k) => (
+            // 一个在零线下方偏左、一个在点的右上，避开年份刻度；“据报道”由空心点和图例说明
+            <text class="c-label" x={d.c[0] + (k % 2 ? 6 : -6)} y={d.c[1] + (k % 2 ? -10 : 14)} text-anchor={k % 2 ? 'start' : 'end'}>
+              {`${d.p.company} ${t({ zh: yiOf(d.p.value, 'zh'), en: `$${yiOf(d.p.value, 'en')}` })}`}
+            </text>
+          ))}
         {v.anDots.map((d) => (
           <rect class:list={['c-dot', d.p.reported ? 'c-dot--hollow' : 'c-dot--muted']} x={d.c[0] - 4.5} y={d.c[1] - 4.5} width="9" height="9" rx="1" />
         ))}
-        {v.oaDots.map((d) => (
-          <circle class:list={['c-dot', { 'c-dot--hollow': d.p.pending }]} cx={d.c[0]} cy={d.c[1]} r="4.5" />
-        ))}
+        {/* 员工老股转让不是一轮融资：菱形，和投后估值的实心圆分开 */}
+        {v.oaDots.map((d) =>
+          d.p.secondary ? (
+            <rect class="c-dot c-dot--hollow" x={d.c[0] - 4} y={d.c[1] - 4} width="8" height="8" transform={`rotate(45 ${d.c[0]} ${d.c[1]})`} />
+          ) : (
+            <circle class:list={['c-dot', { 'c-dot--hollow': d.p.pending }]} cx={d.c[0]} cy={d.c[1]} r="4.5" />
+          ),
+        )}
+        {/* 末端标签总写公司名；Anthropic 的放在点的左下方，不压在 OpenAI 那段洽谈中的虚线上 */}
         {v.anDots.length > 1 && (
-          <text class="c-label c-label--strong" x={v.anDots[v.anDots.length - 1].c[0] + (v.wide ? 12 : -12)} y={v.anDots[v.anDots.length - 1].c[1] + (v.wide ? 20 : 0)} text-anchor={v.wide ? 'start' : 'end'}>
-            {v.wide ? 'Anthropic ' : ''}${yiFromBillions(anLast.value)}
+          <text class="c-label c-label--strong" x={v.anDots[v.anDots.length - 1].c[0] + (v.wide ? 10 : -10)} y={v.anDots[v.anDots.length - 1].c[1] + (v.wide ? 20 : 4)} text-anchor={v.wide ? 'start' : 'end'}>
+            Anthropic {money(anLast.value)}
           </text>
         )}
         {v.oaDots.map((d, i) =>
           i === v.oaDots.length - 1 ? (
             <text class="c-label" x={d.c[0] - 12} y={d.c[1] - 2} text-anchor="end">
-              {v.wide ? 'OpenAI ' : ''}${yiFromBillions(d.p.value)}
-              {d.p.pending ? '（洽谈中）' : ''}
+              {`OpenAI ${money(d.p.value)}${d.p.pending ? t({ zh: '（洽谈中）', en: ' (in talks)' }) : ''}`}
             </text>
           ) : v.wide ? (
-            <text class="c-label" x={d.c[0]} y={d.c[1] - 16} text-anchor="middle">
-              ${yiFromBillions(d.p.value)}
+            // 最后一个已完成的点紧挨着 Anthropic 的末端：标签放到左上，不压在那颗方点上
+            <text class="c-label" x={i === v.oaDots.length - 2 ? d.c[0] - 8 : d.c[0]} y={d.c[1] - 14} text-anchor={i === v.oaDots.length - 2 ? 'end' : 'middle'}>
+              {money(d.p.value)}
             </text>
           ) : null,
         )}
         {v.wide && (
           <text class="c-anno-text" x={v.anDots[1].c[0] + 14} y={v.anDots[1].c[1] + 4}>
-            Anthropic：不到 {anMonths} 个月，涨到约 {Math.round(anLast.value / anFirst.value)} 倍
+            {t({
+              zh: `Anthropic：不到 ${anMonths} 个月，涨到约 ${anTimes(anLast.value, anFirst.value)} 倍`,
+              en: `Anthropic: about ${anTimes(anLast.value, anFirst.value)}× in under ${anMonths} months`,
+            })}
           </text>
         )}
       </svg>

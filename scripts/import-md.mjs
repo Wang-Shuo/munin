@@ -182,7 +182,7 @@ const predictions = tableAfter('### 当年的预测').map((cells) => {
   const [who, quote, zh, result] = cells;
   const [date, nameRaw, srcRaw] = who.split('<br>');
   const [src] = links(srcRaw ?? '');
-  const verdictMatch = result.match(/^\*\*(说中|部分说中|说错|尚无定论)\*\*/);
+  const verdictMatch = result.match(/^\*\*(说中|部分说中|说错|未到期|无法检验|尚无定论)\*\*/);
   return {
     date: date.trim(),
     who: strip(nameRaw),

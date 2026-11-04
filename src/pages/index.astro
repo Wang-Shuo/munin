@@ -2,17 +2,27 @@
 import Base from '../layouts/Base.astro';
 import Spiral from '../components/Spiral.astro';
 import Strip from '../components/Strip.astro';
-import Sparkline from '../components/Sparkline.astro';
 import Seal from '../components/Seal.astro';
 import CapabilityChart from '../components/CapabilityChart.astro';
-import { SITE } from '../config';
-import { BUILD_DAY, capabilities, eraEvents, eras, events, metrics, predictions, threads } from '../lib/data';
+import { SITE, SCORED_VERDICTS, isScored, verdictLabel } from '../config';
+import { BUILD_DAY, getData, YEARS_SINCE } from '../lib/data';
 import { anniversaryOffset, dayOf, dotDate, isoOfDay } from '../lib/dates';
+import { countWord, i18n, monthDay, volumeName } from '../i18n';
+
+const { lang, t, href } = i18n(Astro.url);
+const { capabilities, eraEvents, eras, events, metrics, predictions, threads } = getData(lang);
 
 const core = events.filter((e) => e.core);
+const threadTitle = (slug: string) => threads.find((x) => x.slug === slug)!.title;
 const eraStarts = eras.slice(1).map((e) => e.startDay);
 
-// 四圈年轮：每一年一张卡
+// 文案里的“四年”“十条”都从数据算（年数见 YEARS_SINCE）
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const yearsZh = `${countWord('zh', YEARS_SINCE)}年`;
+const yearsEn = `${countWord('en', YEARS_SINCE)} year${YEARS_SINCE === 1 ? '' : 's'}`;
+const threadsHead = t({ zh: `${countWord('zh', threads.length)}条线索`, en: `${cap(countWord('en', threads.length))} threads` });
+
+// 每一圈年轮是一卷，每卷一张卡
 const rings = eras.map((e) => {
   const evs = eraEvents(e);
   return {
@@ -20,7 +30,7 @@ const rings = eras.map((e) => {
     events: evs,
     core: evs.filter((x) => x.core),
     days: Math.min(e.endDay, BUILD_DAY) - e.startDay + 1,
-    range: `${dotDate(e.start)} — ${e.current ? '今天' : dotDate(e.end)}`,
+    range: `${dotDate(e.start)} — ${e.current ? t({ zh: '今天', en: 'today' }) : dotDate(e.end)}`,
   };
 });
 
@@ -33,9 +43,6 @@ const capDays = capabilities.map((c) => {
 const slowest = [...capDays].sort((a, b) => b.days - a.days)[0];
 const fastest = [...capDays].sort((a, b) => a.days - b.days)[0];
 
-const recent = [...events].reverse().slice(0, 6);
-const latest = recent[0];
-
 // 往年今日（构建日的版本；浏览器会按访客当天重新计算）
 const buildDate = new Date(isoOfDay(BUILD_DAY) + 'T12:00:00');
 const withOff = events
@@ -46,27 +53,82 @@ const onThisDay = (exact.length ? exact : withOff.filter((x) => x.off <= 3))
   .sort((a, b) => b.e.day - a.e.day)
   .slice(0, 3)
   .map((x) => x.e);
-const onThisDayLabel = `${exact.length ? '往年今日' : '往年这几天'}，${buildDate.getMonth() + 1} 月 ${buildDate.getDate()} 日`;
+const onThisDayLabel = `${exact.length ? t({ zh: '往年今日', en: 'On this day' }) : t({ zh: '往年这几天', en: 'Around this day' })}${t({ zh: '，', en: ', ' })}${monthDay(lang, buildDate.getMonth() + 1, buildDate.getDate())}`;
 
-// 数据卡片
-const wau = metrics.wau.points;
-const wauLast = wau[wau.length - 1];
-const priceGpt4 = metrics.prices.points.find((p) => p.model.startsWith('GPT-4 ('))!;
-const priceMini = metrics.prices.points.find((p) => p.model === 'GPT-4o mini')!;
-const priceLine = metrics.prices.points
-  .filter((p) => ['GPT-4 (8K)', 'GPT-4 Turbo', 'GPT-4o', 'GPT-4o mini'].includes(p.model))
-  .map((p) => ({ x: dayOf(p.date), y: p.input }));
-const anth = metrics.valuations.points.filter((p) => p.company === 'Anthropic');
+// 刊头往下滚的生长段：只有一卷卷封面。封面里是这一卷的全部里程碑，读到哪一件，右边的年轮就长到那一天；
+// 里程碑之间按相隔的天数拉开（一年大约半屏多一点），卷与卷之间也一样；总长有上限，年数多了按比例压缩
+const GROW_SVH_PER_DAY = Math.min(60 / 365, 480 / Math.max(1, BUILD_DAY));
+const gapOf = (days: number) => `--gap:${(Math.max(0, days) * GROW_SVH_PER_DAY).toFixed(1)}svh`;
+const lastDayOf = (r: (typeof rings)[number]) => r.core[r.core.length - 1]?.day ?? r.startDay;
+
+// 每卷末尾的年度统计。挑选规则写在这里，数据更新后自动跟着变：
+// 周活：这一卷里收录的第一个和最后一个数；
+// API：收录的模型里最低的输入标价，从卷首（含之前收录的）到卷末；只在收录的模型里比，不说成全市场；
+// 估值：这一卷里每家公司最近一次已完成的融资估值（不算媒体报道、老股转让、尚未完成的轮次，只比美元口径），按金额取前三家
+type Stat = { label: string; href: string; value: string };
+type Valuation = (typeof metrics.valuations.points)[number] & { reported?: boolean; secondary?: boolean; pending?: boolean; currency?: string };
+const wauText = (v: number) => t({ zh: `${v / 100} 亿`, en: v >= 1000 ? `${v / 1000}B` : `${v}M` });
+// 不到一美元的标价写两位小数（$0.10，不写成 $0.1），整数照写（$30）
+const usdPrice = (v: number) => `$${v < 1 ? v.toFixed(2) : v}`;
+// 型号名里的连字符不断开（“o1- / preview”）：标题里带连字符的词整体不折行
+const keepTokens = (s: string) => s.split(/([\w.]+(?:-[\w.]+)+)/);
+const prices = [...metrics.prices.points].sort((a, b) => dayOf(a.date) - dayOf(b.date));
+const lowestBy = (upTo: number) =>
+  prices.filter((p) => dayOf(p.date) <= upTo).reduce<(typeof prices)[number] | undefined>((m, p) => (!m || p.input < m.input ? p : m), undefined);
+const statsOf = (r: (typeof rings)[number]): Stat[] => {
+  const end = Math.min(r.endDay, BUILD_DAY);
+  const inRing = (d: number) => d >= r.startDay && d <= end;
+  const out: Stat[] = [];
+  const wau = metrics.wau.points.filter((p) => inRing(dayOf(p.month)));
+  if (wau.length) {
+    const a = wau[0].value;
+    const z = wau[wau.length - 1].value;
+    out.push({ label: t({ zh: '周活', en: 'Weekly users' }), href: href('/threads/users/'), value: a === z ? wauText(z) : `${wauText(a)} → ${wauText(z)}` });
+  }
+  const zEnd = lowestBy(end);
+  const aStart = lowestBy(r.startDay - 1) ?? prices.find((p) => inRing(dayOf(p.date)));
+  if (zEnd && aStart) {
+    const range = aStart.input === zEnd.input ? usdPrice(zEnd.input) : `${usdPrice(aStart.input)} → ${usdPrice(zEnd.input)}`;
+    out.push({ label: t({ zh: 'API 最低标价', en: 'Lowest API price' }), href: href('/threads/price/'), value: `${range}${t({ zh: `（${zEnd.model}）`, en: ` (${zEnd.model})` })}` });
+  }
+  const latest = new Map<string, Valuation>();
+  for (const p of metrics.valuations.points as Valuation[]) {
+    if (!inRing(dayOf(p.date)) || p.reported || p.secondary || p.pending || p.currency) continue;
+    const prev = latest.get(p.company);
+    if (!prev || dayOf(prev.date) <= dayOf(p.date)) latest.set(p.company, p);
+  }
+  const top = [...latest.values()].sort((a, b) => b.value - a.value).slice(0, 3);
+  if (top.length)
+    out.push({
+      label: t({ zh: '估值', en: 'Valuations' }),
+      href: href('/threads/capital/'),
+      value: t({
+        zh: `${top.map((p) => `${p.company} ${(p.value * 10).toLocaleString('en-US')}`).join('、')}（亿美元）`,
+        en: top.map((p) => `${p.company} $${p.value}B`).join(' · '),
+      }),
+    });
+  return out;
+};
+const covers = rings.map((r, i) => ({ ...r, stats: statsOf(r), gap: gapOf(i === 0 ? 0 : r.startDay - lastDayOf(rings[i - 1])) }));
+const todayGap = gapOf(BUILD_DAY - lastDayOf(rings[rings.length - 1]));
+
+// 刊头副标题：按短句分开，窄屏只在句与句之间换行
+const mastPhrases = t({ zh: SITE.tagline.match(/[^，]+，?/g)!, en: SITE.taglineEn.match(/[^.]+\.\s*/g)!.map((p) => p.trim()) });
 
 // 下一卷：当前这一圈结束后的第二天
-const nextVolume = dotDate(isoOfDay(eras[eras.length - 1].endDay + 1));
+const nextVolumeDay = eras[eras.length - 1].endDay + 1;
+const nextVolume = dotDate(isoOfDay(nextVolumeDay));
+const nextVolumeName = volumeName(lang, eras.length + 1);
 
-const verdictOrder = ['说中', '部分说中', '说错', '尚无定论'] as const;
-const verdictCount = verdictOrder.map((v) => ({ v, n: predictions.filter((p) => p.verdict === v).length }));
+// 判定条：计分的四种，最后一段是不计分的（无法检验的，反问、自我承诺）
+const verdictCount = [
+  ...SCORED_VERDICTS.map((v) => ({ v, label: verdictLabel(v, lang), n: predictions.filter((p) => isScored(p) && p.verdict === v).length })),
+  { v: '不计分', label: t({ zh: '不计分', en: 'Not scored' }), n: predictions.filter((p) => !isScored(p)).length },
+];
 const featured = [
-  predictions.find((p) => p.who === 'Sam Altman' && p.date === '2022-12-11')!,
-  predictions.find((p) => p.who === '李彦宏')!,
-  predictions.find((p) => p.who === 'Dario Amodei')!,
+  predictions.find((p) => p.speaker === 'Sam Altman' && p.date === '2022-12-11')!,
+  predictions.find((p) => p.speaker === '李彦宏')!,
+  predictions.find((p) => p.speaker === 'Elon Musk')!,
 ];
 ---
 
@@ -74,139 +136,220 @@ const featured = [
   <section class="mast" aria-labelledby="mast-h" data-eras={JSON.stringify(rings.map((r) => ({ key: r.key, name: r.name, title: r.title })))}>
     <div class="mast-inner wrap">
       <div class="mast-text">
-        <h1 class="mast-title" id="mast-h"><span>{SITE.name}</span> <span>ChatGPT 之后的编年史</span></h1>
-        <p class="mast-lede">从 2022 年 11 月 30 日起逐日记下 AI 的大事，每条附原始来源，持续更新。</p>
+        <h1 class="mast-title" id="mast-h">
+          <span>{t({ zh: SITE.name, en: SITE.nameEn })}</span>
+          <span>{mastPhrases.map((p, k) => (k > 0 && lang === 'en' ? [' ', <i>{p}</i>] : <i>{p}</i>))}</span>
+        </h1>
+        <p class="mast-lede">
+          {t({
+            zh: '从 2022 年 11 月 30 日起逐日记下 AI 的大事，每条附原始来源，持续更新。',
+            en: 'The major events in AI, recorded day by day since November 30, 2022, each with its original sources, continuously updated.',
+          })}
+        </p>
         <div class="mast-actions">
           <button class="btn btn--solid" type="button" data-play>
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5l9 5.5-9 5.5z" fill="currentColor"></path></svg>
-            一分钟回放
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path class="i-play" d="M4 2.5l9 5.5-9 5.5z" fill="currentColor"></path>
+              <path class="i-pause" d="M4 3h3v10H4zM9 3h3v10H9z" fill="currentColor"></path>
+            </svg>
+            <span data-play-label>{t({ zh: `一分钟回放${yearsZh}`, en: `Replay ${yearsEn} in a minute` })}</span>
           </button>
-          <a class="mast-link" href="/chronicle/">浏览大事记 →</a>
+          <a class="mast-link" href={href('/chronicle/')}>{t({ zh: '浏览大事记 →', en: 'Browse the timeline →' })}</a>
         </div>
-        <div class="mast-cards">
-          <a class="mast-card" href={`/chronicle/#e${latest.id}`}>
-            <span class="mast-card-label">最近收录，<span class="num">{dotDate(latest.date).slice(5)}</span></span>
-            <span class="mast-card-title">{latest.title}</span>
+        {/* 第一屏只有一个往下的出口，紧跟在两个主操作下面；想跳过逐年统计的，生长段开头有“跳过这一段” */}
+        <p class="mast-cues">
+          <a class="mast-cue" href="#grow-notes" data-grow-cue={t({ zh: '往下读，年轮从第 0 天重新长到今天\u00a0↓', en: 'Read on: the rings grow again from day zero to today\u00a0↓' })}>
+            {t({ zh: '往下读：逐年翻开\u00a0↓', en: 'Read on: year by year\u00a0↓' })}
           </a>
-          <form class="mast-card mast-day" action="/chronicle/" method="get" data-day>
-            <div class="mast-day-head">
-              <span class="mast-card-label" data-day-label>{onThisDayLabel}</span>
-              <label class="mast-day-pick">
-                <span>换一天</span>
-                <input type="date" name="d" min="1900-01-01" max={isoOfDay(BUILD_DAY)} data-day-input />
-              </label>
-            </div>
-            <p class="mast-day-sum" data-day-sum hidden></p>
-            <div data-day-list>
-              {
-                onThisDay.length ? (
-                  onThisDay.slice(0, 2).map((e) => (
-                    <a class="now-item" href={`/chronicle/#e${e.id}`}>
-                      <span class="num">{e.year}</span>
-                      <span>{e.title}</span>
-                    </a>
-                  ))
-                ) : (
-                  <p class="mast-day-none">往年这几天没有收录的事。</p>
-                )
-              }
-            </div>
-            <noscript><button class="btn" type="submit">去大事记看这一天</button></noscript>
-          </form>
-        </div>
-      </div>
-      <div class="mast-visual">
-        <Spiral variant="hero" lines="all" intro />
-        <p class="visual-hint">
-          每圈一年，从 11 月 30 日开始；金色是里程碑，虚线指向今天。
-          <span class="hint-hover">悬停珠子看是哪件事，点击展开。</span><span class="hint-touch">点按珠子展开详情。</span>
         </p>
       </div>
-    </div>
-  </section>
-
-  <section class="facts wrap" aria-labelledby="facts-h">
-    <div class="facts-top">
-      <h2 id="facts-h" class="reveal">四年，{events.length} 件事</h2>
-      <p class="facts-note reveal">每一件都按日期排进年轮，附原始来源；日期或数字尚待确认的，标为“待核实”。</p>
-    </div>
-    <dl class="facts-row">
-      <div class="reveal"><dt>ChatGPT 发布，第 0 天</dt><dd class="num">2022.11.30</dd></div>
-      <div class="reveal"><dt>今天，第五卷还有 <span data-days-left={eras[eras.length - 1].endDay + 1}>{eras[eras.length - 1].endDay + 1 - BUILD_DAY}</span> 天开始</dt><dd class="num">第 <span data-today-count>{BUILD_DAY}</span> 天</dd></div>
-      <div class="reveal"><dt>个里程碑，年轮上大一号的珠子</dt><dd class="num">{core.length}</dd></div>
-      <div class="reveal"><dt>条当年的预测，逐条判定</dt><dd class="num">{predictions.length}</dd></div>
-    </dl>
-  </section>
-
-  <section class="vols" aria-labelledby="vols-h">
-    <div class="wrap vols-head">
-      <h2 id="vols-h" class="reveal">{rings.length} 卷年鉴</h2>
-      <p class="note reveal">年轮的一圈就是一卷，每年 11 月 30 日开新的一卷</p>
-    </div>
-    <div class="vols-pin" data-vols>
-    <div class="vols-stage">
-      <div class="wrap vols-inner">
-        <ol class="vols-deck" data-vols-deck style={`--n:${rings.length}`}>
+      <div class="mast-visual">
+        <div class="mast-ring">
+          <Spiral variant="hero" lines="all" intro tipNote />
+          {/* 窄屏上年轮太小，尖端的标注放不下：最近收录写在年轮正下方 */}
+          <a class="mast-latest" href={href(`/chronicle/#e${events[events.length - 1].id}`)}>
+            <span class="num">{dotDate(events[events.length - 1].date)}</span>
+            {events[events.length - 1].title}
+          </a>
+        </div>
+        {/* 读图说明紧贴年轮：生长时也在（宽屏），金色是什么、一圈是什么，随时看得到 */}
+        <p class="visual-hint">
+          <span class="hint-base">{t({ zh: '每圈一年，从 11 月 30 日开始；金色是里程碑。悬停或点按珠子，看是哪件事。', en: 'One ring per year, from Nov 30; gold beads are milestones. Hover or tap a bead to see the event.' })}</span>
+          {/* 键盘的用法只在年轮拿到焦点时出现 */}
+          <span class="hint-keys" id="ring-keys">{t({ zh: '方向键逐件看，PageUp / PageDown 跳一年，Enter 展开，Esc 收起。', en: 'Arrow keys step through events, PageUp / PageDown jump a year, Enter opens, Esc closes.' })}</span>
+          {/* 回放时只有这几个键有用 */}
+          <span class="hint-play" id="ring-play">{t({ zh: '回放中：← / → 快退快进，空格暂停，Esc 结束。', en: 'Replaying: ← / → to skip, Space to pause, Esc to stop.' })}</span>
+        </p>
+        {/* 往年今日与“你的那一天”：年轮正下方的一行；选了日期，指针转过去，结果接在下面 */}
+        <form class="mast-day" data-day>
+          <p class="mast-day-label" data-day-label>{onThisDayLabel}</p>
+          <div class="mast-day-list" data-day-today>
+            {
+              onThisDay.length ? (
+                onThisDay.map((e) => (
+                  <a class="now-item" href={href(`/chronicle/#e${e.id}`)}>
+                    <span class="num">{e.year}</span>
+                    <span>{e.title}</span>
+                  </a>
+                ))
+              ) : (
+                <span class="mast-day-none">{t({ zh: '往年这几天没有收录的事。', en: 'Nothing recorded around this day in past years.' })}</span>
+              )
+            }
+          </div>
+          {/* 换日期要靠脚本计算；脚本没运行时只显示往年今日，不放一个没用的输入框。放在结果上面：选了日期，结果接在下面，输入框不被挤走 */}
+          <div class="mast-day-pick" hidden>
+            <label for="day-input">{t({ zh: '把指针转到你的那一天（比如生日）', en: 'Turn the hand to your day (a birthday, say)' })}</label>
+            <span class="mast-day-field">
+              <input id="day-input" type="date" name="d" min="1900-01-01" max={isoOfDay(BUILD_DAY)} data-day-input />
+              <button class="mast-day-clear" type="button" data-day-reset hidden aria-label={t({ zh: '清除，回到往年今日', en: 'Clear and go back to today' })}>
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" fill="none"></path></svg>
+              </button>
+            </span>
+          </div>
+          <p class="mast-day-sum" data-day-sum hidden></p>
+          <div class="mast-day-list" data-day-list hidden></div>
+        </form>
+      </div>
+      {/* 年鉴的逐年翻开：一卷卷封面，封面里的里程碑按日子排开；读到哪一件，右边的年轮就长到那一天 */}
+      <div class="grow" data-grow>
+        <a class="grow-skip" href="#threads-h">{t({ zh: '跳过这一段，往下看 ↓', en: 'Skip ahead ↓' })}</a>
+        <p class="grow-intro">
+          {t({
+            zh: '逐年翻开：每到 11 月 30 日翻开新的一卷，卷里是这一年的里程碑，读到哪一件，右边的年轮就长到那一天。卷末记下这一年 ChatGPT 的周活、收录的 API 最低标价，和几家公司最近一次融资的估值。点一行看那件事和它的来源。',
+            en: 'Year by year: a new volume opens every November 30 with that year’s milestones; as you read each one, the rings grow to that day. Each volume closes with the year’s ChatGPT weekly users, the lowest API list price among the models we track, and the latest funding valuations of the leading companies. Click a line for the entry and its sources.',
+          })}
+        </p>
+        {/* 读屏的大纲：先是这一段的标题，下面每卷一个三级标题，最后是收束的“四年，273 件事” */}
+        <h2 class="visually-hidden" id="grow-list-h">{t({ zh: '逐年翻开', en: 'Year by year' })}</h2>
+        <ol class="grow-notes" id="grow-notes" aria-labelledby="grow-list-h">
           {
-            rings.map((s, i) => (
-              <li class={`vol binding-${i % 4}`} data-vol={i}>
-                <button class="vol-spine" type="button" tabindex="-1" aria-label={`翻到${s.name}：${s.title}`}>
-                  <span>{s.title.replace(/[，、：。]/g, ' ')}</span>
-                </button>
-                <a class="vol-card" href={`/chronicle/#year-${s.key}`}>
-                  <h3 class="vol-title">{s.title}</h3>
-                  <p class="vol-desc">{s.desc}</p>
-                  <ul class="vol-core">
-                    {s.core.slice(0, 6).map((e) => (
-                      <li>
-                        <span class="num">{dotDate(e.date).slice(2)}</span>
-                        {e.title}
+            covers.map((v) => (
+              // 每卷：整块封面色，卷名、起止、简介；这一卷的里程碑一行一件，按日子拉开，是生长段的读线；末尾是事件刻度和年度统计
+              <li class:list={['gv', `binding-${(v.n - 1) % 4}`]} id={`vol-${v.key}`} data-day={v.startDay} style={v.gap}>
+                <h3 class="gv-title">
+                  <span class="visually-hidden">{volumeName(lang, v.n)}{t({ zh: '：', en: ': ' })}</span>
+                  {v.title}
+                </h3>
+                <p class="gv-range num">
+                  <span aria-hidden="true">{volumeName(lang, v.n)}{' · '}</span>
+                  {v.range}
+                </p>
+                <p class="gv-desc">{v.desc}</p>
+                {v.core.length ? (
+                  <ul class="gv-core">
+                    {v.core.map((e, k) => (
+                      <li data-day={e.day} data-id={e.id} style={gapOf(e.day - (k ? v.core[k - 1].day : v.startDay))}>
+                        {/* 整行是一个链接：日期和标题都能点，读屏念出来是“日期 标题” */}
+                        <a class="gv-row" href={href(`/chronicle/#e${e.id}`)}>
+                          <span class="gv-date num">{dotDate(e.date)}</span>
+                          <span class="gv-name">{keepTokens(e.title).map((part, k) => (k % 2 ? <span class="nowrap">{part}</span> : part))}</span>
+                        </a>
                       </li>
                     ))}
                   </ul>
-                  <span class="vol-foot">
-                    <span class="num">
-                      {s.name}，{s.range}
-                    </span>
-                    <span>这一年的 {s.events.length} 件事 →</span>
-                  </span>
-                </a>
+                ) : (
+                  <p class="gv-empty">{t({ zh: '这一卷还没有收录的事。', en: 'Nothing recorded in this volume yet.' })}</p>
+                )}
+                {/* 这一卷的每件事一道刻度，按日子排开，里程碑高一截；当前这一卷只画到今天，看得出还在长 */}
+                <svg class="gv-strip" viewBox="0 0 1000 24" preserveAspectRatio="none" aria-hidden="true">
+                  <line class="gv-base" x1="0" x2="1000" y1="23.5" y2="23.5" />
+                  {v.current && (
+                    <line
+                      class="gv-now"
+                      x1={(((BUILD_DAY - v.startDay) / Math.max(1, v.endDay - v.startDay)) * 1000).toFixed(1)}
+                      x2={(((BUILD_DAY - v.startDay) / Math.max(1, v.endDay - v.startDay)) * 1000).toFixed(1)}
+                      y1="0"
+                      y2="24"
+                    />
+                  )}
+                  {v.events.map((e) => {
+                    const x = (((e.day - v.startDay) / Math.max(1, v.endDay - v.startDay)) * 1000).toFixed(1);
+                    return <line class:list={['gv-tick', { core: e.core }]} x1={x} x2={x} y1={e.core ? 1 : 11} y2="23" />;
+                  })}
+                </svg>
+                {/* 年度统计：这一年的周活、收录的最低 API 标价、几家公司的估值；栏目名链到线索页，那里有图表、数据表和来源 */}
+                {v.stats.length > 0 && (
+                  <dl class="gv-stats">
+                    {v.stats.map((st) => (
+                      <div>
+                        <dt>
+                          <a href={st.href}>{st.label}</a>
+                        </dt>
+                        <dd class="num">{st.value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
+                {v.events.length > 0 && (
+                  <a class="gv-more" href={href(`/chronicle/#year-${v.key}`)}>
+                    {t({ zh: `这一年的 ${v.events.length} 件事 →`, en: `This year’s ${v.events.length} events →` })}
+                  </a>
+                )}
               </li>
             ))
           }
         </ol>
-        <p class="vols-after">
-          共 {rings.length} 卷，{events.length} 件事；第 {rings.length + 1} 卷从 <span class="num">{nextVolume}</span> 开始。
-          <a class="link" href="/chronicle/">完整大事记 →</a>
+        <p class="grow-today num" data-day={BUILD_DAY} style={todayGap}>
+          {/* 天数跟着访客当天更新（Base.astro 刷新 data-today-count），不停在构建那天 */}
+          {lang === 'zh' ? (
+            <>今天，第 <span data-today-count>{BUILD_DAY}</span> 天</>
+          ) : (
+            <>Today, day <span data-today-count>{BUILD_DAY}</span></>
+          )}
         </p>
       </div>
-    </div>
+      {/* 收束：在刊头网格的第三行，年轮一直吸顶到这一段读完，长完的年轮和这句话同时在屏幕上 */}
+      <div class="grow-end axis">
+        <div class="grow-end-text">
+          <h2 id="grow-h">{t({ zh: `${yearsZh}，${events.length} 件事`, en: `${cap(yearsEn)}, ${events.length} events` })}</h2>
+          <p class="grow-note">
+            {t({
+              zh: `每一件都按日期排进年轮，附原始来源；其中 ${core.length} 件是里程碑，另有 ${predictions.length} 条当年的预测逐条判定。日期或数字尚待确认的，标为“待核实”。`,
+              en: `Each one placed on the rings by date, with its original sources; ${core.length} are milestones, and ${predictions.length} predictions from the time are judged one by one. Where a date or figure is still being checked, it is marked “Unverified.”`,
+            })}
+          </p>
+        </div>
+      </div>
     </div>
   </section>
 
   <section class="threads wrap axis" aria-labelledby="threads-h">
     <div class="axis-side">
       <div class="axis-sticky">
-        <Spiral variant="page" lines="all" kicker="十条线索" value={String(threads.length)} unit="条" label="年轮：悬停一条线索，属于它的事件会被串起来" />
-        <p class="axis-note">同一张年轮，换一条线去读：每条线索把散落在四年里的事件按时间串起来。</p>
+        <Spiral
+          variant="page"
+          lines="all"
+          kicker={t({ zh: `跨越${yearsZh}`, en: `across ${yearsEn}` })}
+          value={String(threads.length)}
+          unit={t({ zh: '条线索', en: 'threads' })}
+          label={t({ zh: '年轮：悬停一条线索，属于它的事件会被串起来', en: 'The rings: hover a thread to string its events together' })}
+        />
+        <p class="axis-now" data-axis-now aria-hidden="true">{t({ zh: `跨越${yearsZh}`, en: `Across ${yearsEn}` })}</p>
+        <p class="axis-note">
+          {t({
+            zh: `同一张年轮，换一条线去读：每条线索把散落在${yearsZh}里的事件按时间串起来。`,
+            en: `The same rings, read along a different line: each thread strings together, in order, events scattered across ${yearsEn}.`,
+          })}
+        </p>
       </div>
     </div>
     <div class="axis-main">
       <div class="section-head reveal">
-        <h2 id="threads-h">十条线索</h2>
-        <a class="note link" href="/threads/">全部线索 →</a>
+        <h2 id="threads-h">{threadsHead}</h2>
+        <a class="note link" href={href('/threads/')}>{t({ zh: '全部线索 →', en: 'All threads →' })}</a>
       </div>
       <ul class="trows">
         {
-          threads.map((t) => (
+          threads.map((th) => (
             <li class="reveal">
-              <a class="trow" href={`/threads/${t.slug}/`} data-thread={t.slug}>
+              <a class="trow" href={href(`/threads/${th.slug}/`)} data-thread={th.slug} data-title={th.title} data-count={th.events.length}>
                 <span class="trow-head">
-                  <span class="trow-title">{t.title}</span>
-                  <span class="trow-n num">{t.events.length} 件</span>
+                  <span class="trow-title">{th.title}</span>
+                  <span class="trow-n num">{t({ zh: `${th.events.length} 件`, en: `${th.events.length} events` })}</span>
                 </span>
-                <span class="trow-dek">{t.dek}</span>
-                <Strip days={t.events} marks={eraStarts} class="trow-strip" />
+                <span class="trow-dek">{th.dek}</span>
+                <Strip days={th.events} marks={eraStarts} class="trow-strip" />
               </a>
             </li>
           ))
@@ -217,61 +360,41 @@ const featured = [
 
   <section class="wrap section" aria-labelledby="cap-h">
     <div class="section-head reveal">
-      <h2 id="cap-h">能力是一层层叠上去的</h2>
-      <p class="note">会说，会看会听，会想，会做</p>
+      <h2 id="cap-h">{t({ zh: '能力是一层层叠上去的', en: 'Capabilities stack up, layer on layer' })}</h2>
+      <p class="note">{t({ zh: '会说，会看会听，会想，会做', en: 'Talks, sees & hears, thinks, acts' })}</p>
     </div>
     <div class="cap-section">
       <p class="cap-lede reveal">
-        四年里，AI 先后学会了说、看与听、想、做，但新能力并没有替换旧能力，而是叠在上面。最早萌芽的不一定最早成熟：“{slowest.verb}”在 {dotDate(slowest.first.date).slice(0, 7)}（{slowest.first.title}）就出现了，到普及用了 {slowest.days} 天；“{fastest.verb}”只用了 {fastest.days} 天。
+        {t({
+          zh: `${yearsZh}里，AI 先后学会了说、看与听、想、做，但新能力并没有替换旧能力，而是叠在上面。最早萌芽的不一定最早成熟：“${slowest.verb}”在 ${dotDate(slowest.first.date).slice(0, 7)}（${slowest.first.title}）就出现了，到普及用了 ${slowest.days} 天；“${fastest.verb}”只用了 ${fastest.days} 天。`,
+          en: `Over ${yearsEn} AI learned to talk, to see and hear, to think and to act, but each new capability didn’t replace the old ones; it stacked on top. What sprouts first doesn’t always mature first: “${slowest.verb}” appeared in ${dotDate(slowest.first.date).slice(0, 7)} (${slowest.first.title}) and took ${slowest.days} days to go mainstream; “${fastest.verb}” took only ${fastest.days}.`,
+        })}
       </p>
       <div class="reveal"><CapabilityChart /></div>
     </div>
   </section>
 
-  <section class="data-band" aria-labelledby="data-h">
-    <div class="wrap">
-      <div class="section-head reveal">
-        <h2 id="data-h">三条曲线</h2>
-      </div>
-      <div class="tiles">
-        <a class="tile reveal" href="/threads/users/">
-          <span class="tile-value">{wauLast.value / 100}<small> 亿</small></span>
-          <span class="tile-label">ChatGPT 每周活跃用户</span>
-          <span class="tile-delta num">{wau[0].month.replace('-', '.')} 是 {wau[0].value / 100} 亿，到 {wauLast.month.replace('-', '.')}</span>
-          <Sparkline points={wau.map((p) => ({ x: dayOf(p.month), y: p.value }))} label="ChatGPT 周活从 1 亿增长到 12 亿" />
-          <span class="tile-more">十二亿人 →</span>
-        </a>
-        <a class="tile reveal" href="/threads/price/">
-          <span class="tile-value"><small>$</small>{priceMini.input}</span>
-          <span class="tile-label">一百万 token 输入价</span>
-          <span class="tile-delta num">GPT-4 首发 ${priceGpt4.input}，到 GPT-4o mini 便宜 {Math.round(priceGpt4.input / priceMini.input)} 倍</span>
-          <Sparkline points={priceLine} log label="GPT-4 到 GPT-4o mini 的输入价下降曲线（对数）" />
-          <span class="tile-more">价格崩塌 →</span>
-        </a>
-        <a class="tile reveal" href="/threads/capital/">
-          <span class="tile-value"><small>$</small>{(anth[anth.length - 1].value * 10).toLocaleString('en-US')}<small> 亿</small></span>
-          <span class="tile-label">Anthropic 投后估值</span>
-          <span class="tile-delta num">{dotDate(anth[0].date).slice(0, 7)} 是 ${anth[0].value * 10} 亿，约 {Math.round(anth[anth.length - 1].value / anth[0].value)} 倍</span>
-          <Sparkline points={anth.map((p) => ({ x: dayOf(p.date), y: p.value }))} label="Anthropic 估值从 615 亿美元到 9650 亿美元" />
-          <span class="tile-more">算力与资本 →</span>
-        </a>
-      </div>
-    </div>
-  </section>
-
   <section class="wrap section" aria-labelledby="pred-h">
     <div class="section-head reveal">
-      <h2 id="pred-h">预测记分板</h2>
-      <p class="note">说中的多是方向，猜错的是速度</p>
+      <h2 id="pred-h">{t({ zh: '预测记分板', en: 'Prediction scorecard' })}</h2>
+      <p class="note">{t({ zh: '说中的多是方向；错的一条错在路线，Musk 的 2025 错在速度', en: 'Mostly right on direction; the miss got the path wrong, and Musk’s 2025 the speed' })}</p>
     </div>
     <div class="pred-teaser">
-      <div class="verdict-bar reveal" role="img" aria-label={verdictCount.map((v) => `${v.v} ${v.n} 条`).join('，')}>
-        {verdictCount.map((v) => <span class={`vb vb--${v.v}`} style={`flex:${v.n}`}><b>{v.n}</b> {v.v}</span>)}
+      <div
+        class="verdict-bar reveal"
+        role="img"
+        aria-label={verdictCount.map((v) => t({ zh: `${v.label} ${v.n} 条`, en: `${v.label}: ${v.n}` })).join(t({ zh: '，', en: ', ' }))}
+      >
+        {verdictCount.map((v) => <span class={`vb vb--${v.v}`} style={`flex:${v.n}`}><b>{v.n}</b> {v.label}</span>)}
       </div>
+      {/* 手机上条太窄放不下字，判定的名字列在条下面（读屏已经从上面的 aria-label 读到，这里不重复） */}
+      <ul class="vb-legend" aria-hidden="true">
+        {verdictCount.map((v) => <li><i class={`vb--${v.v}`}></i><b class="num">{v.n}</b> {v.label}</li>)}
+      </ul>
       <div class="pred-cards">
         {
           featured.map((p) => (
-            <a class="pcard reveal" href={`/predictions/#${p.id}`}>
+            <a class="pcard reveal" href={href(`/predictions/#${p.id}`)}>
               <div class="pcard-head">
                 <span>
                   <span class="pcard-who">{p.who}</span>
@@ -279,370 +402,44 @@ const featured = [
                 </span>
                 <Seal verdict={p.verdict} size="sm" />
               </div>
-              <blockquote class="pcard-quote">{p.zh || p.quote}</blockquote>
+              {/* p.zh 是译文（中文版里是英文原话的中译，英文版里是中文原话的英译）：注明是译文，原话在预测页上 */}
+              {p.zh ? (
+                <p class="pcard-quote">
+                  <span class="pcard-tr">{t({ zh: '译文', en: 'Translation' })}</span>
+                  {p.zh}
+                </p>
+              ) : (
+                <blockquote class="pcard-quote">{p.quote}</blockquote>
+              )}
             </a>
           ))
         }
       </div>
-      <a class="btn reveal" href="/predictions/">看全部 {predictions.length} 条</a>
+      <a class="btn reveal" href={href('/predictions/')}>{t({ zh: `看全部 ${predictions.length} 条`, en: `See all ${predictions.length}` })}</a>
     </div>
   </section>
 
-  <section class="wrap section" aria-labelledby="recent-h">
-    <div class="section-head reveal">
-      <h2 id="recent-h">最近收录</h2>
-      <a class="note link" href="/chronicle/#latest">完整大事记 →</a>
+  {/* 收尾：下一卷什么时候开始。刊头已经有“最近收录”，这里不再重复 */}
+  <section class="wrap section next-vol" aria-labelledby="next-h">
+    <div class="axis">
+      <p class="next-side num">{nextVolume}</p>
+      <div>
+        <h2 id="next-h" data-days-left={nextVolumeDay} data-volume={nextVolumeName}>
+          {t({ zh: `${nextVolumeDay - BUILD_DAY} 天后，${nextVolumeName}开始`, en: `${nextVolumeName} begins in ${nextVolumeDay - BUILD_DAY} days` })}
+        </h2>
+        <p class="next-note">
+          {t({
+            zh: `每过一个 11 月 30 日，年轮就向外长出一圈，年鉴也多出一卷；之后收录的事都记进${nextVolumeName}。`,
+            en: `Every November 30 the rings grow by one turn and the annual gains a volume; everything recorded after that goes into ${nextVolumeName}.`,
+          })}
+        </p>
+      </div>
     </div>
-    <ol class="recent">
-      {
-        recent.map((e) => (
-          <li class="reveal">
-            <a href={`/chronicle/#e${e.id}`}>
-              <span class="recent-meta num">{dotDate(e.date)}，{e.category}</span>
-              <span class="recent-title">{e.title}</span>
-            </a>
-          </li>
-        ))
-      }
-    </ol>
   </section>
 </Base>
 
 <script>
-  import { getSpiral } from '../scripts/spiral';
-  import { anniversaryOffset, isoOfDay, todayDay } from '../lib/dates';
-
-  const spiral = getSpiral(document.querySelector('.spiral--hero'));
-  const desktop = matchMedia('(min-width: 1024px)');
-  const still = matchMedia('(prefers-reduced-motion: reduce)');
-
-  if (spiral) {
-    // ---- 往年今日与“你的那一天”：同一张卡片，默认看今天，换一天就看那一天 ----
-    const form = document.querySelector<HTMLFormElement>('[data-day]');
-    if (form) {
-      type Bead = (typeof spiral.beads)[number];
-      const label = form.querySelector<HTMLElement>('[data-day-label]')!;
-      const input = form.querySelector<HTMLInputElement>('[data-day-input]')!;
-      const sum = form.querySelector<HTMLElement>('[data-day-sum]')!;
-      const list = form.querySelector<HTMLElement>('[data-day-list]')!;
-      const now = new Date();
-      const today = todayDay(now);
-      input.max = isoOfDay(today);
-
-      const CN = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
-      const ringOf = (day: number) => {
-        const n = Math.floor(day / 365.25) + 1;
-        return `第${CN[n] ?? n}年`;
-      };
-      // 月日在一年里的位置（按平年算），用来比较“往年的同一天”
-      const dayOfYear = (m: number, d: number) => Math.round((Date.UTC(2001, m - 1, d) - Date.UTC(2001, 0, 1)) / 86_400_000);
-      const gap = (a: number, b: number) => {
-        const g = Math.abs(a - b) % 365;
-        return Math.min(g, 365 - g);
-      };
-      const monthDay = (b: Bead) => {
-        const [, m, d] = b.dt.split('.').map(Number);
-        return d ? dayOfYear(m, d) : null;
-      };
-
-      const render = (items: { b: Bead; tag: string }[], empty: string) => {
-        if (!items.length) {
-          const p = document.createElement('p');
-          p.className = 'mast-day-none';
-          p.textContent = empty;
-          list.replaceChildren(p);
-          return;
-        }
-        list.replaceChildren(
-          ...items.map(({ b, tag }) => {
-            const a = document.createElement('a');
-            a.className = 'now-item';
-            a.href = `/chronicle/#e${b.id}`;
-            const y = document.createElement('span');
-            y.className = 'num';
-            y.textContent = tag;
-            const t = document.createElement('span');
-            t.textContent = b.t;
-            a.append(y, t);
-            return a;
-          }),
-        );
-      };
-
-      // 默认：往年今日（只看至少 300 天前的事）
-      const showToday = () => {
-        const all = spiral.beads
-          .map((b) => ({ b, off: anniversaryOffset(b.dt.replaceAll('.', '-'), now) }))
-          .filter((x): x is { b: Bead; off: number } => x.off !== null);
-        const exact = all.filter((x) => x.off === 0);
-        const pick = (exact.length ? exact : all.filter((x) => x.off <= 3)).sort((a, z) => z.b.d - a.b.d).slice(0, 2);
-        label.textContent = `${exact.length ? '往年今日' : '往年这几天'}，${now.getMonth() + 1} 月 ${now.getDate()} 日`;
-        sum.hidden = true;
-        render(
-          pick.map(({ b }) => ({ b, tag: b.dt.slice(0, 4) })),
-          '往年这几天没有收录的事。',
-        );
-        spiral.pick(null);
-      };
-
-      const show = (iso: string) => {
-        const [y, m, d] = iso.split('-').map(Number);
-        if (!y || !m || !d) return showToday();
-        const day = todayDay(new Date(y, m - 1, d));
-        const dot = iso.replaceAll('-', '.');
-        label.textContent = `你的那一天，${dot}`;
-        if (day >= 0 && day <= today) {
-          // 在这几年里：指向那一天，列出前后三天
-          const byGap = [...spiral.beads].sort((a, z) => Math.abs(a.d - day) - Math.abs(z.d - day));
-          const near = byGap.filter((b) => Math.abs(b.d - day) <= 3).slice(0, 3);
-          const shown = near.length ? near : byGap.slice(0, 1);
-          sum.textContent = `那天是 ChatGPT 之后第 ${day} 天，在${ringOf(day)}。${near.length ? '前后三天里：' : '前后三天里没有收录的事，离它最近的一件是：'}`;
-          render(shown.map((b) => ({ b, tag: b.dt.slice(5) })), '');
-          spiral.pick({ ids: shown.map((b) => b.id), day, top: dot, title: `第 ${day} 天`, meta: ringOf(day) });
-        } else {
-          // 不在这几年里（比如生日）：指向这个月日最近一次落在年轮上的那天，列出往年这几天
-          let target = 0;
-          for (let k = now.getFullYear(); k >= 2022; k--) {
-            const t = todayDay(new Date(k, m - 1, d));
-            if (t >= 0 && t <= today) {
-              target = t;
-              break;
-            }
-          }
-          const ref = dayOfYear(m, d);
-          const near = spiral.beads
-            .filter((b) => {
-              const md = monthDay(b);
-              return md !== null && gap(md, ref) <= 3;
-            })
-            .sort((a, z) => z.d - a.d)
-            .slice(0, 4);
-          sum.textContent = `${m} 月 ${d} 日在每一圈年轮上都会经过一次。${near.length ? '往年这几天：' : ''}`;
-          render(near.map((b) => ({ b, tag: b.dt.slice(0, 4) })), '往年这几天没有收录的事。');
-          spiral.pick({ ids: near.map((b) => b.id), day: target, top: dot, title: `${m} 月 ${d} 日`, meta: `落在${ringOf(target)}` });
-        }
-        sum.hidden = false;
-      };
-
-      const apply = () => {
-        if (input.value) {
-          show(input.value);
-          history.replaceState(null, '', `#day=${input.value}`);
-        } else {
-          showToday();
-          history.replaceState(null, '', location.pathname);
-        }
-      };
-      input.addEventListener('change', apply);
-      form.addEventListener('submit', (ev) => {
-        ev.preventDefault();
-        apply();
-      });
-
-      // 分享出去的链接带着那一天；同一页里改了网址里的日期也跟着换
-      const fromHash = () => {
-        const shared = location.hash.match(/^#day=(\d{4}-\d{2}-\d{2})$/);
-        if (shared) {
-          input.value = shared[1];
-          show(shared[1]);
-        } else {
-          input.value = '';
-          showToday();
-        }
-      };
-      addEventListener('hashchange', fromHash);
-      fromHash();
-    }
-
-    document.querySelector('[data-play]')?.addEventListener('click', () => {
-      if (!desktop.matches) spiral.root.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      spiral.play();
-      spiral.root.focus({ preventScroll: true });
-    });
-  }
-
-  // ---- 招牌动效：刊头年轮的几圈轮流亮起，每一圈淡入 1.6 秒、停 5 秒多，像光在房间里移动 ----
-  // 访客一碰年轮、选了日期、开始回放、刊头离开视野或切走标签页，就停下来把年轮还给访客
-  if (spiral) {
-    const mast = document.querySelector<HTMLElement>('.mast')!;
-    const eras = JSON.parse(mast.dataset.eras || '[]') as { key: string; name: string; title: string }[];
-    const caption = spiral.root.querySelector<HTMLElement>('.sp-caption');
-    const original = caption?.textContent ?? '';
-    const dayInput = document.querySelector<HTMLInputElement>('[data-day-input]');
-    const HOLD = 5600;
-    let step = -1;
-    let timer = 0;
-    let swap = 0;
-    let inView = true;
-    let engaged = false;
-
-    const quiet = () =>
-      still.matches || document.hidden || !inView || engaged || spiral.playing || !!dayInput?.value || spiral.root.classList.contains('is-drawing');
-    const setCaption = (text: string) => {
-      if (!caption || caption.textContent === text) return;
-      caption.classList.add('is-swapping');
-      clearTimeout(swap);
-      swap = window.setTimeout(() => {
-        caption.textContent = text;
-        caption.classList.remove('is-swapping');
-      }, 600);
-    };
-    const rest = () => {
-      clearTimeout(timer);
-      timer = 0;
-      step = -1;
-      if (!spiral.root.classList.contains('is-ambient')) return;
-      spiral.root.classList.remove('is-ambient');
-      clearTimeout(swap);
-      if (caption) {
-        caption.classList.remove('is-swapping');
-        caption.textContent = original;
-      }
-      if (!dayInput?.value && !spiral.playing) spiral.clearMode();
-    };
-    const tick = () => {
-      timer = 0;
-      if (quiet()) return rest();
-      step = (step + 1) % (eras.length + 1);
-      spiral.root.classList.add('is-ambient');
-      const era = eras[step];
-      if (era) {
-        spiral.setEra(era.key);
-        setCaption(`${era.name}：${era.title}`);
-      } else {
-        spiral.clearMode();
-        setCaption(original);
-      }
-      timer = window.setTimeout(tick, HOLD);
-    };
-    const wake = () => {
-      if (!timer && !quiet()) timer = window.setTimeout(tick, step < 0 ? 1600 : HOLD);
-    };
-
-    const engage = () => {
-      engaged = true;
-      rest();
-    };
-    const release = () => {
-      engaged = false;
-      wake();
-    };
-    spiral.root.addEventListener('pointerenter', engage);
-    spiral.root.addEventListener('pointerleave', release);
-    spiral.root.addEventListener('focusin', engage);
-    spiral.root.addEventListener('focusout', release);
-    dayInput?.addEventListener('change', () => (dayInput.value ? rest() : wake()));
-    spiral.on('play', rest);
-    spiral.on('stop', wake);
-    document.addEventListener('visibilitychange', () => (document.hidden ? rest() : wake()));
-    new IntersectionObserver(
-      ([en]) => {
-        inView = en.isIntersecting;
-        if (inView) wake();
-        else rest();
-      },
-      { threshold: 0.4 },
-    ).observe(mast);
-    // 开场生长动画结束后再开始
-    window.setTimeout(wake, 3200);
-  }
-
-  // ---- 线索：悬停或滚到哪一条，左侧年轮就串起哪一条 ----
-  const side = getSpiral(document.querySelector('.axis-side .spiral'));
-  if (side) {
-    const rows = [...document.querySelectorAll<HTMLElement>('.trow')];
-    let hover: string | null = null;
-    let current: string | null = null;
-    const apply = () => {
-      const key = hover ?? current;
-      if (key) side.setThread(key);
-      else side.clearMode();
-    };
-    rows.forEach((row) => {
-      const key = row.dataset.thread!;
-      row.addEventListener('pointerenter', () => ((hover = key), apply()));
-      row.addEventListener('pointerleave', () => ((hover = null), apply()));
-      row.addEventListener('focusin', () => ((hover = key), apply()));
-      row.addEventListener('focusout', () => ((hover = null), apply()));
-    });
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (!desktop.matches) return;
-        for (const en of entries) {
-          const el = en.target as HTMLElement;
-          el.classList.toggle('is-current', en.isIntersecting);
-          if (en.isIntersecting) current = el.dataset.thread!;
-          else if (current === el.dataset.thread) current = null;
-        }
-        apply();
-      },
-      { rootMargin: '-46% 0px -46% 0px' },
-    );
-    rows.forEach((r) => io.observe(r));
-  }
-
-  // ---- 距下一卷还有几天：按访客当天计算 ----
-  const left = document.querySelector<HTMLElement>('[data-days-left]');
-  if (left) left.textContent = String(Math.max(0, Number(left.dataset.daysLeft) - todayDay()));
-
-  // ---- 四卷年鉴：滚动时下一卷滑入，前面的收成书脊 ----
-  const vols = document.querySelector<HTMLElement>('[data-vols]');
-  const deck = vols?.querySelector<HTMLElement>('[data-vols-deck]');
-  const cards = deck ? [...deck.querySelectorAll<HTMLElement>('.vol')] : [];
-  if (vols && deck && cards.length > 1) {
-    const SPINE = 120;
-    let active = -1;
-    const pinned = () => desktop.matches && !still.matches;
-    const range = () => vols.offsetHeight - innerHeight;
-    const topOf = () => vols.getBoundingClientRect().top + scrollY;
-
-    const layout = (i: number) => {
-      if (i === active) return;
-      active = i;
-      const width = deck.clientWidth;
-      cards.forEach((c, k) => {
-        c.classList.toggle('is-spine', k < i);
-        c.classList.toggle('is-open', k === i);
-        // 还没翻到的卷整张停在屏幕外，而不只是被裁掉
-        c.style.transform = `translateX(${k <= i ? k * SPINE : Math.max(width, innerWidth) + 40}px)`;
-        c.querySelector('a')!.tabIndex = k === i ? 0 : -1;
-        c.querySelector('button')!.tabIndex = k < i ? 0 : -1;
-        c.setAttribute('aria-hidden', String(k > i));
-      });
-    };
-    const onScroll = () => {
-      if (!pinned()) return;
-      const p = Math.min(1, Math.max(0, (scrollY - topOf()) / range()));
-      layout(Math.min(cards.length - 1, Math.floor(p * cards.length)));
-    };
-    const goTo = (i: number) => {
-      const y = topOf() + ((i + 0.5) / cards.length) * range();
-      scrollTo({ top: y, behavior: still.matches ? 'auto' : 'smooth' });
-    };
-    const setMode = () => {
-      vols.classList.toggle('is-pinned', pinned());
-      active = -1;
-      if (pinned()) onScroll();
-      else
-        cards.forEach((c) => {
-          c.style.transform = '';
-          c.classList.remove('is-spine', 'is-open');
-          c.removeAttribute('aria-hidden');
-          c.querySelector('a')!.tabIndex = 0;
-          c.querySelector('button')!.tabIndex = -1;
-        });
-    };
-    // 点书脊：把那一卷翻回来
-    cards.forEach((c, k) => c.querySelector('button')!.addEventListener('click', () => goTo(k)));
-    addEventListener('scroll', onScroll, { passive: true });
-    addEventListener('resize', () => {
-      active = -1;
-      onScroll();
-    });
-    desktop.addEventListener('change', setMode);
-    still.addEventListener('change', setMode);
-    setMode();
-  }
+  import '../scripts/home';
 </script>
 
 <style>
@@ -664,6 +461,7 @@ const featured = [
   .mast :global(.sp-card) {
     --paper: var(--card);
     --paper-2: var(--card-2);
+    --paper-3: var(--card-3);
     --ink: var(--card-ink);
     --ink-2: var(--card-ink);
     --ink-3: var(--card-ink-3);
@@ -672,20 +470,46 @@ const featured = [
     --accent-ink: var(--card-accent-ink);
     color: var(--ink);
   }
+  /* 刊头：左栏是书名和导语，往下接年鉴的逐年统计；右栏的年轮吸顶，读到哪条旁注就长到那一天 */
   .mast-inner {
     display: grid;
     grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-    gap: clamp(24px, 4vw, 64px);
-    align-items: center;
+    /* 三行：书名与导语、逐年统计、收束一段；右栏的年轮跨三行吸顶，读到收束一段结束才松开 */
+    grid-template-rows: auto auto auto;
+    column-gap: clamp(24px, 4vw, 64px);
+  }
+  .mast-text {
+    grid-column: 1;
+    grid-row: 1;
+    display: flex;
+    flex-direction: column;
     min-height: calc(100svh - var(--nav-h));
-    padding-block: clamp(32px, 5vh, 64px);
+    padding-top: clamp(32px, 12vh, 140px);
   }
   .mast-title {
     font: 500 var(--fs-h2) / 1.08 var(--serif);
     letter-spacing: -0.025em;
   }
-  .mast-title span {
+  .mast-title > span {
     display: block;
+  }
+  .mast-title i {
+    display: inline-block;
+    font-style: normal;
+  }
+  /* 英文句与句之间留一个词距；中文的全角逗号自带留白 */
+  :root:lang(en) .mast-title i:not(:last-child) {
+    margin-right: 0.25em;
+  }
+  /* 导语和里程碑标题这类短句：中文不在词中间断开（“每条附原 / 始来源”），只在空格和标点处换行，实在放不下再断。
+     卷简介是一整段长句，只能在标点处断会排得参差：它照中文书的习惯逐字换行，用 pretty 避免末行只剩一两个字 */
+  .mast-lede:lang(zh),
+  .gv-name:lang(zh) {
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  .gv-desc {
+    text-wrap: pretty;
   }
   .mast-lede {
     margin-top: 24px;
@@ -701,6 +525,13 @@ const featured = [
     gap: 16px 28px;
     margin-top: 36px;
   }
+  .mast-actions :global(.btn) .i-pause,
+  .mast-actions :global(.btn.is-playing) .i-play {
+    display: none;
+  }
+  .mast-actions :global(.btn.is-playing) .i-pause {
+    display: inline;
+  }
   .mast-link {
     font-size: var(--fs-body);
     text-decoration: underline;
@@ -710,99 +541,516 @@ const featured = [
   .mast-link:hover {
     color: var(--gold);
   }
-  .mast-cards {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
-    gap: 16px;
-    margin-top: clamp(48px, 9vh, 96px);
+  /* 触屏，以及 720px 以下的窄窗口（哪怕用鼠标）：刊头文字链接的点击区扩到 44px 上下 */
+  @media (hover: none), (max-width: 720px) {
+    .mast-link {
+      display: inline-block;
+      padding-block: 7px;
+    }
+    .mast-day :global(.now-item) {
+      padding-block: 10px;
+    }
+    /* 触屏：刊头的几条文字链接，用伪元素把可点区域扩到 44px 上下，排版不变 */
+    .mast-cue,
+    .grow-skip {
+      position: relative;
+    }
+    .mast-cue::after,
+    .grow-skip::after {
+      content: '';
+      position: absolute;
+      inset: -12px -6px;
+    }
+    /* 封面里的里程碑一行一个链接：触屏上每行上下各多 8px，够 44px，行与行挨着、不重叠 */
+    .gv-core .gv-row {
+      padding-block: 8px;
+    }
   }
-  .mast-card {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding: 20px 22px 22px;
-    background: var(--card);
-    color: var(--card-ink);
-    transition: transform 0.3s var(--ease);
+  /* 第一屏唯一的往下出口：紧跟在两个主操作下面，UI 档，比旁注一级亮 */
+  .mast-cues {
+    margin-top: 28px;
+    font-size: var(--fs-ui);
+    color: var(--ink-2);
   }
-  a.mast-card:hover {
-    transform: translateY(-4px);
+  .mast-cue {
+    transition: color 0.2s;
   }
-  .mast-card[hidden] {
+  .mast-cue:hover {
+    color: var(--gold);
+  }
+  .mast-visual {
+    grid-column: 2;
+    grid-row: 1 / 4;
+    align-self: start;
+    position: sticky;
+    top: var(--nav-h);
+    padding-top: clamp(16px, 3vh, 32px);
+  }
+  /* 年轮比原来的 720px 小一圈：下面要放往年今日、换日期和一句读图说明，整块要在一屏里 */
+  .mast-ring {
+    width: min(100%, calc(100svh - var(--nav-h) - 250px));
+    margin-inline: auto;
+  }
+  .mast-latest {
     display: none;
   }
-  /* 你的那一天：标签说明现在显示的是哪一天，旁边是换日期的输入框 */
-  .mast-day {
-    gap: 12px;
+  /* 矮的桌面窗口（1366×650 这类笔记本）：往年今日和“你的那一天”挪到左栏“往下读”的下面（home.ts 移动节点，
+     文档顺序和画面一致），右边只剩年轮和读图说明，年轮不再给下面那一块让出 250px */
+  @media (min-width: 1024px) and (max-height: 800px) {
+    .mast-ring {
+      width: min(100%, calc(100svh - var(--nav-h) - 96px));
+    }
+    .mast-text .mast-day {
+      align-items: flex-start;
+      max-width: 30em;
+      margin: 36px 0 0;
+      text-align: left;
+    }
+    .mast-text .mast-day-list {
+      justify-items: start;
+    }
+    .mast-text :is(.mast-day-pick, .mast-day-pick label) {
+      justify-content: flex-start;
+    }
   }
-  .mast-day-head {
+
+  /* 往年今日与“你的那一天”：年轮正下方。先说是哪一天，再一句说明（选了日期时），再一行一件事 */
+  /* 平时：往年今日 → 它的结果 → 换日期；选了日期：你的那一天 → 换日期 → 说明 → 结果（结果出现时输入框不被挤走）。
+     两块结果在文档里各在各的位置，用 hidden 切换，不靠 CSS order，键盘和读屏的顺序与画面一致 */
+  .mast-day {
     display: flex;
-    flex-wrap: wrap;
+    flex-direction: column;
     align-items: center;
-    justify-content: space-between;
-    gap: 8px 12px;
+    max-width: 36em;
+    margin: 14px auto 0;
+    text-align: center;
+    font-size: var(--fs-ui);
+    line-height: 1.6;
+    color: var(--ink-2);
+  }
+  /* 往下读、年轮在生长时，这几行说的都是“今天”或你选的那天：整块收起，也不让键盘落进去（home.ts 加 inert） */
+  .mast-day,
+  .visual-hint,
+  .mast-latest {
+    transition: opacity 0.3s, visibility 0.3s;
+  }
+  /* 往下读以后（生长中和读完之后）往年今日收起，回到页首才出现；最近收录只在生长时收起。
+     读图说明在宽屏上留着（它贴着年轮，生长时正用得上），窄屏上它不在吸顶的年轮带里，跟着收起 */
+  .mast.is-reading .mast-day,
+  .mast.is-scrubbing .mast-latest {
+    opacity: 0;
+    visibility: hidden;
+  }
+  @media (min-width: 1024px) {
+    /* 收起的往年今日不再占高度：吸顶的那一栏只剩年轮和读图说明，读到收束一段时整张年轮还在屏幕上，不被导航压住 */
+    .mast.is-reading .mast-visual .mast-day {
+      position: absolute;
+      inset-inline: 0;
+    }
+  }
+  @media (max-width: 1023px) {
+    .mast.is-reading .visual-hint {
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+  /* 选了日期，结果占了地方：读图说明先让开，整块留在一屏里 */
+  .mast-visual:has(.mast-day.has-pick) .visual-hint {
+    display: none;
+  }
+
+  .mast-day-label {
+    font-size: var(--fs-small);
+    color: var(--ink-3);
+  }
+  .mast-day-list {
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    margin-top: 4px;
+  }
+  .mast-day :global(.now-item) {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5em;
+    font: 500 var(--fs-ui) / 1.5 var(--serif);
+    color: var(--ink);
+    text-wrap: balance;
+  }
+  .mast-day :global(.now-item .num) {
+    margin-right: 0.35em;
+    font-size: var(--fs-small);
+    color: var(--ink-3);
+  }
+  .mast-day :global(.now-item:hover) {
+    color: var(--gold);
+  }
+  .mast-day-none {
+    color: var(--ink-3);
+  }
+  .mast-day-sum {
+    margin-top: 2px;
+    font-size: var(--fs-small);
+    color: var(--ink-2);
   }
   .mast-day-pick {
     display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
     align-items: center;
-    gap: 8px;
+    gap: 6px 10px;
+    margin-block: 6px 4px;
     font-size: var(--fs-small);
-    color: var(--card-ink-3);
+    color: var(--ink-3);
+  }
+  /* 日期框和清除按钮永远挨在一起 */
+  .mast-day-field {
+    display: inline-flex;
+    align-items: center;
   }
   .mast-day-pick input {
-    height: 40px;
+    height: 44px;
+    max-width: 100%;
     padding: 0 10px;
     border: 0;
     border-radius: 0;
-    background: var(--card-2);
-    color: var(--card-ink);
-    color-scheme: inherit;
+    background: var(--paper-2);
+    color: var(--ink);
+    /* 墨绿底上日历图标要用浅色 */
+    color-scheme: dark;
     font: 400 var(--fs-ui) / 1 var(--text);
     font-variant-numeric: tabular-nums;
     transition: background 0.2s;
   }
   .mast-day-pick input:hover {
-    background: var(--card-3);
+    background: var(--paper-3);
   }
   .mast-day-pick input:focus-visible {
     outline: 2px solid var(--gold);
     outline-offset: 2px;
   }
-  .mast-day-sum {
-    font-size: var(--fs-ui);
-    line-height: 1.6;
+  .mast-day-clear {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    color: var(--ink-3);
+    transition: color 0.2s;
   }
-  .mast-day-none {
-    font-size: var(--fs-ui);
-    color: var(--card-ink-3);
+  .mast-day-clear:hover {
+    color: var(--ink);
   }
-  .mast-card-label {
-    font-size: var(--fs-small);
-    color: var(--card-ink-3);
+  .mast-day-clear svg {
+    width: 14px;
+    height: 14px;
   }
-  .mast-card-title,
-  .mast-card :global(.now-item) {
-    font: 500 var(--fs-body) / 1.45 var(--serif);
-  }
-  .mast-card :global(.now-item) {
+
+  /* 逐年翻开：一卷卷封面，封面里的里程碑是读线。
+     没有脚本或要求减少动态时，它就是一份按时间排好的静态年鉴 */
+  .grow {
+    grid-column: 1;
+    grid-row: 2;
     display: flex;
-    gap: 10px;
-    align-items: baseline;
+    flex-direction: column;
+    padding-top: clamp(48px, 6vw, 96px);
   }
-  .mast-card :global(.now-item .num) {
-    flex: none;
+  .grow-skip {
+    display: none;
+  }
+  /* 收束一段：刊头网格的第三行。生长时在左栏，年轮还在右边；不生长时（静态统计页）铺满整宽、落在 42% 轴线上 */
+  .grow-end {
+    grid-column: 1;
+    grid-row: 3;
+    display: block;
+    padding-block: 18svh clamp(96px, 10vw, 160px);
+  }
+  .grow-intro {
+    max-width: 34em;
+    margin-top: 16px;
     font-size: var(--fs-small);
-    color: var(--card-ink-3);
+    line-height: 1.7;
+    color: var(--ink-3);
   }
-  .mast-card :global(.now-item:hover) {
-    color: var(--card-accent-ink);
+  .grow-end h2 {
+    font: 500 var(--fs-h2) / 1.1 var(--serif);
+    letter-spacing: -0.025em;
+  }
+  .grow-note {
+    max-width: 30em;
+    margin-top: 16px;
+    font-size: var(--fs-body);
+    line-height: 1.8;
+    color: var(--ink-2);
+  }
+  .grow-notes {
+    margin-top: 40px;
+  }
+  /* 点“往下读”跳过来时，第一条旁注停在读线附近（屏幕中间），年轮从第 0 天开始长 */
+  .mast.is-growing .grow-notes {
+    /* 根元素已有 scroll-padding-top（导航高 + 24px），这里再补到读线（55%）上面一点 */
+    scroll-margin-top: calc(55svh - var(--nav-h) - 40px);
+  }
+  .grow-today {
+    padding-left: 32px;
+    margin-top: 16px;
+    font-size: var(--fs-ui);
+    color: var(--ink-3);
+  }
+  /* 生长模式（home.ts 在有脚本、不要求减少动态时加 is-growing）：
+     旁注按日子拉开距离，还没读到的淡，正在读的那条日期变金色；标题挪到最后，当作这一段的收束 */
+  .mast.is-growing .grow-skip {
+    display: inline-block;
+    align-self: flex-start;
+    order: 0;
+    font-size: var(--fs-small);
+    color: var(--ink-3);
     text-decoration: underline;
+    text-underline-offset: 0.3em;
+  }
+  .mast.is-growing .grow-notes {
+    order: 1;
+    margin-top: 24px;
+  }
+  /* 卷与卷之间按相隔的天数拉开，至少 32px；封面里的里程碑之间也按天数拉开 */
+  .mast.is-growing .grow-notes > li {
+    margin-top: max(var(--gap, 0px), 32px);
+  }
+  .mast.is-growing .gv-core > li {
+    margin-top: var(--gap, 0px);
+  }
+  /* 已经往下读了：顶上那行“往下读”的提示收起 */
+  .mast.is-reading .mast-cues {
+    visibility: hidden;
+  }
+  .mast.is-growing .grow-today {
+    order: 2;
+    margin-top: max(var(--gap, 0px), 32px);
+    color: var(--gold);
+  }
+  /* 每卷开始：一整块封面色的卷，翻开在生长段里。卷名用 Title 档，里程碑的日期链到大事记，底部一条这一年的事件刻度 */
+  .grow-notes > li.gv {
+    /* 日期一栏的宽度按 UI 字号定：里程碑（16px）和年度统计（13px）的右栏左缘对齐 */
+    --gv-col: calc(var(--fs-ui) * 7);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding: 32px;
+    background: var(--field);
+    color: var(--field-ink);
+  }
+  /* 第一卷的封面色就是刊头的墨绿：在刊头里用更深一级的墨绿，看得出是一块封面 */
+  .mast .gv.binding-0 {
+    --field: var(--paper-3);
+  }
+  /* 第三卷的赭黄太接近金色，放在墨绿刊头里会和里程碑的金色混在一起：刊头里用深一级的赭褐，字用封面白 */
+  .mast .gv.binding-2 {
+    --field: var(--umber);
+    --field-ink: var(--on-field);
+  }
+  .gv-title {
+    font: 500 var(--fs-h3) / 1.15 var(--serif);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  .gv-range {
+    margin-top: 8px;
+    font-size: var(--fs-small);
+    opacity: 0.8;
+  }
+  .gv-desc {
+    max-width: 34em;
+    margin-top: 16px;
+    font-size: var(--fs-ui);
+    line-height: 1.7;
+  }
+  .gv-core {
+    display: grid;
+    margin-top: 20px;
+    font-size: var(--fs-ui);
+  }
+  /* 一行一个链接：左边等宽数字的日期，右边标题 */
+  .gv-row {
+    display: grid;
+    grid-template-columns: var(--gv-col) minmax(0, 1fr);
+    gap: 0 12px;
+    align-items: baseline;
+    padding-block: 3px;
+  }
+  .gv-date {
+    position: relative;
+    font-size: var(--fs-small);
+    opacity: 0.85;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
     text-underline-offset: 0.25em;
   }
-  .mast-visual {
-    justify-self: end;
-    width: min(100%, calc(100svh - var(--nav-h) - 120px));
+  .gv-name {
+    text-wrap: balance;
+  }
+  .gv-name .nowrap {
+    white-space: nowrap;
+  }
+  .gv-row:hover .gv-name {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+  }
+  .gv-row:hover .gv-date {
+    opacity: 1;
+  }
+  /* 生长时，封面里的里程碑就是读线：还没读到的淡一些（0.78，四种封面色上都不低于 4.5:1），
+     读过的日期前一颗金色小珠子，正在读的那行最亮、珠子最实。赭褐封面上金色的字不够对比度，所以“正在读”靠珠子和亮度，不把日期染金 */
+  .gv-date::before {
+    content: '';
+    position: absolute;
+    left: -14px;
+    top: 0.5em;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--gold);
+    opacity: 0;
+    transition: opacity 0.4s var(--ease);
+  }
+  .mast.is-growing .gv-core > li .gv-row {
+    opacity: 0.78;
+    transition: opacity 0.4s var(--ease);
+  }
+  .mast.is-growing .gv-core > li .gv-date {
+    opacity: 1;
+  }
+  /* 三级亮度：没读到 0.78、读过 0.9、正在读 1。日期在行里不再另减淡（赭褐封面上 0.9 × 0.85 会掉到 4.5:1 以下） */
+  .mast.is-growing .gv-core > li.is-reached .gv-row {
+    opacity: 0.9;
+  }
+  .mast.is-growing .gv-core > li.is-current .gv-row {
+    opacity: 1;
+  }
+  .mast.is-growing .gv-core > li.is-reached .gv-date::before {
+    opacity: 0.6;
+  }
+  .mast.is-growing .gv-core > li.is-current .gv-date,
+  .mast.is-growing .gv-core > li.is-current .gv-date::before {
+    opacity: 1;
+  }
+  /* 年度统计：栏目名（链到线索页）+ 一句数字，小号，在刻度下面 */
+  .gv-stats {
+    display: grid;
+    gap: 2px;
+    margin-top: 16px;
+    font-size: var(--fs-small);
+    line-height: 1.6;
+  }
+  .gv-stats > div {
+    display: grid;
+    grid-template-columns: var(--gv-col) minmax(0, 1fr);
+    gap: 0 12px;
+    align-items: baseline;
+  }
+  .gv-stats dd {
+    margin: 0;
+  }
+  .gv-stats dt a {
+    opacity: 0.85;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+  }
+  .gv-stats dt a:hover {
+    opacity: 1;
+  }
+  .gv-empty {
+    margin-top: 20px;
+    font-size: var(--fs-ui);
+    opacity: 0.8;
+  }
+  .gv-strip {
+    width: 100%;
+    height: 28px;
+    margin-top: 24px;
+    overflow: visible;
+  }
+  .gv-tick {
+    stroke: currentColor;
+    stroke-opacity: 0.5;
+    stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
+  }
+  .gv-tick.core {
+    stroke-opacity: 1;
+  }
+  /* 这一年的底线，和当前这一卷“今天”的位置（虚线）：空卷也看得出是一年刚开了个头 */
+  .gv-base {
+    stroke: currentColor;
+    stroke-opacity: 0.3;
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+  .gv-now {
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-dasharray: 3 3;
+    vector-effect: non-scaling-stroke;
+  }
+  .gv-more {
+    justify-self: start;
+    margin-top: 12px;
+    font-size: var(--fs-ui);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.3em;
+  }
+  .gv a:focus-visible {
+    outline-color: var(--field-ink);
+  }
+
+  /* 没有生长的时候（减少动态、没有脚本）：卷封面铺在 42% 轴线右边，紧排成一张静态年鉴 */
+  @media (min-width: 1024px) {
+    .mast:not(.is-growing) .mast-visual {
+      grid-row: 1;
+      position: static;
+    }
+    .mast:not(.is-growing) .grow {
+      grid-column: 1 / -1;
+    }
+    .mast:not(.is-growing) .grow-notes > li.gv {
+      margin: 32px 0 24px var(--axis);
+    }
+    .mast:not(.is-growing) .grow-today {
+      padding-left: var(--axis);
+    }
+    .mast:not(.is-growing) .grow-intro {
+      margin-left: var(--axis);
+    }
+    .mast:not(.is-growing) .grow-end {
+      grid-column: 1 / -1;
+      display: grid;
+      padding-top: 48px;
+    }
+    .mast:not(.is-growing) .grow-end-text {
+      grid-column: 2;
+    }
+  }
+  .hint-keys {
+    display: none;
+  }
+  .hint-play {
+    display: none;
+  }
+  /* 回放时（home.ts 给 .mast-visual 加 is-replaying）只留回放的按键说明 */
+  .mast-visual.is-replaying .hint-play {
+    display: inline;
+  }
+  .mast-visual.is-replaying .hint-base,
+  .mast-visual.is-replaying .hint-keys {
+    display: none !important;
+  }
+  /* 只有用键盘把焦点放到年轮上时，才换成键盘的用法；用鼠标点珠子、点回放、在日期框里输入时，读图说明留着 */
+  .mast-visual:has(.spiral--hero:focus-visible) .hint-keys {
+    display: inline;
+  }
+  .mast-visual:has(.spiral--hero:focus-visible) .hint-base {
+    display: none;
   }
   .visual-hint {
     margin: 16px auto 0;
@@ -813,212 +1061,6 @@ const featured = [
     color: var(--ink-3);
   }
 
-  /* ---- 引言：标题、短注、一行数字 ---- */
-  .facts {
-    padding-block: clamp(96px, 10vw, 140px) clamp(80px, 8vw, 120px);
-  }
-  .facts-top {
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: 24px;
-    align-items: end;
-  }
-  .facts-top h2 {
-    grid-column: 1 / 7;
-    font: 400 var(--fs-h2) / 1.05 var(--serif);
-    letter-spacing: -0.025em;
-  }
-  .facts-note {
-    grid-column: 10 / 13;
-    font-size: var(--fs-ui);
-    line-height: 1.6;
-  }
-  .facts-row {
-    display: flex;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 32px 48px;
-    margin: clamp(72px, 8vw, 120px) 0 0;
-  }
-  .facts-row div {
-    display: flex;
-    flex-direction: column-reverse;
-    gap: 8px;
-  }
-  .facts-row dd {
-    margin: 0;
-    font: 400 var(--fs-h3) / 1 var(--serif);
-    letter-spacing: -0.02em;
-  }
-  .facts-row dt {
-    font-size: var(--fs-small);
-    color: var(--ink-3);
-  }
-
-  /* ---- 四卷年鉴 ---- */
-  .vols {
-    margin-top: clamp(40px, 4vw, 80px);
-  }
-  .vols-head {
-    display: flex;
-    align-items: baseline;
-    gap: 24px;
-    margin-bottom: 48px;
-  }
-  .vol {
-    position: relative;
-  }
-  .vol-spine {
-    display: none;
-  }
-  .vols-head h2 {
-    font: 500 var(--fs-h2) / 1.05 var(--serif);
-    letter-spacing: -0.025em;
-  }
-  .vols-head .note {
-    margin-left: auto;
-    font-size: var(--fs-ui);
-  }
-  .vols-deck {
-    display: grid;
-    gap: 12px;
-  }
-  .vol-card {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    min-height: 300px;
-    padding: 32px;
-    background: var(--field);
-    color: var(--field-ink);
-  }
-  .vol-title {
-    font: 500 var(--fs-h3) / 1.1 var(--serif);
-    letter-spacing: -0.02em;
-    white-space: nowrap;
-  }
-  .vol-core {
-    display: grid;
-    gap: 4px;
-    font-size: var(--fs-ui);
-  }
-  .vol-core li {
-    display: flex;
-    gap: 14px;
-  }
-  .vol-core .num {
-    flex: none;
-    width: 66px;
-    opacity: 0.8;
-  }
-  .vol-desc {
-    font-size: var(--fs-ui);
-    line-height: 1.7;
-    max-width: 34em;
-  }
-  .vol-foot {
-    display: flex;
-    justify-content: space-between;
-    gap: 16px;
-    margin-top: auto;
-    font-size: var(--fs-ui);
-  }
-  .vols-after {
-    margin-top: 48px;
-    font-size: var(--fs-body);
-  }
-
-  /* 宽屏：钉住一屏，卷子从右边滑进来，前面的收成 120px 的书脊 */
-  .vols-pin.is-pinned {
-    height: 200svh;
-  }
-  .vols-pin.is-pinned .vols-stage {
-    position: sticky;
-    top: var(--nav-h);
-    height: calc(100svh - var(--nav-h));
-    display: flex;
-    align-items: flex-start;
-    padding-top: 24px;
-  }
-  .vols-pin.is-pinned .vols-inner {
-    width: 100%;
-  }
-  .vols-pin.is-pinned .vols-deck {
-    --open: calc(100% - (var(--n) - 1) * 120px);
-    position: relative;
-    display: block;
-    height: min(68svh, 620px);
-    overflow: hidden;
-  }
-  /* 打开的一卷占满剩下的宽度；收起时真的变窄成书脊，内容宽度不变，只被裁掉 */
-  .vols-pin.is-pinned .vol {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: var(--open);
-    height: 100%;
-    overflow: hidden;
-    transition: transform 0.8s var(--ease), width 0.8s var(--ease);
-  }
-  .vols-pin.is-pinned .vol-card {
-    width: calc((100vw - 2 * var(--gutter)) - (var(--n) - 1) * 120px);
-    max-width: calc(var(--wrap) - 2 * var(--gutter) - (var(--n) - 1) * 120px);
-    height: 100%;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-rows: auto auto 1fr auto;
-    column-gap: 48px;
-  }
-  .vols-pin.is-pinned .vol-title,
-  .vols-pin.is-pinned .vol-desc {
-    grid-column: 1;
-  }
-  .vols-pin.is-pinned .vol-core {
-    grid-column: 2;
-    grid-row: 1 / 4;
-    align-content: start;
-  }
-  .vols-pin.is-pinned .vol-foot {
-    grid-column: 1 / -1;
-  }
-  .vols-pin.is-pinned .vol.is-spine {
-    width: 120px;
-  }
-  /* 书脊：卷名竖排，像书架上的一排书 */
-  .vols-pin.is-pinned .vol-spine {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    display: flex;
-    justify-content: center;
-    padding-top: 32px;
-    background: var(--field);
-    color: var(--field-ink);
-    font: 500 var(--fs-lead) / 1 var(--serif);
-    letter-spacing: 0.08em;
-    writing-mode: vertical-rl;
-    cursor: pointer;
-    animation: spine-in 0.5s var(--ease) both;
-  }
-  .vols-pin.is-pinned .vol:not(.is-spine) .vol-spine {
-    display: none;
-  }
-  @keyframes spine-in {
-    from {
-      opacity: 0;
-    }
-  }
-  .vols-pin.is-pinned .vol.is-spine .vol-spine:hover {
-    filter: brightness(1.08);
-  }
-  /* 收成书脊后卡片内容不再渲染，书脊的竖排卷名盖在上面 */
-  .vols-pin.is-pinned .vol.is-spine .vol-card {
-    display: none;
-  }
-  .vols-pin.is-pinned .vol.is-spine .vol-card:hover {
-    filter: brightness(1.06);
-  }
-
   /* ---- 轴线：标题从 42% 起笔，左侧放旁注（.axis 在全局样式里） ---- */
   .axis-side {
     padding-right: clamp(32px, 4vw, 64px);
@@ -1026,6 +1068,9 @@ const featured = [
   .axis-sticky {
     position: sticky;
     top: calc(var(--nav-h) + 32px);
+  }
+  .axis-now {
+    display: none;
   }
   .axis-note {
     margin-top: 16px;
@@ -1042,10 +1087,10 @@ const featured = [
     gap: 4px;
   }
   .trow {
+    --bleed: min(20px, var(--gutter));
     display: block;
-    padding: 20px 20px 18px;
-    margin: 0 -20px;
-    border-radius: 4px;
+    padding: 20px var(--bleed) 18px;
+    margin: 0 calc(-1 * var(--bleed));
     transition: background 0.25s;
   }
   .trow-head {
@@ -1094,63 +1139,6 @@ const featured = [
     font: 500 var(--fs-lead) / 1.75 var(--serif);
   }
 
-  /* ---- 数据：整条换底色 ---- */
-  .data-band {
-    margin-top: clamp(120px, 12vw, 200px);
-    padding: clamp(72px, 8vw, 120px) 0;
-    background: var(--deep);
-    color: var(--on-field);
-    --band-fg: var(--on-field);
-    --band-bg: var(--deep);
-    --ink-2: color-mix(in srgb, var(--on-field) 78%, var(--deep));
-    --ink-3: color-mix(in srgb, var(--on-field) 64%, var(--deep));
-  }
-  .data-band .note {
-    color: var(--ink-3);
-  }
-  .tiles {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 88px clamp(32px, 4vw, 64px);
-  }
-  .tile {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-  .tile-label {
-    font: 500 var(--fs-lead) / 1.4 var(--serif);
-  }
-  .tile-value {
-    font: 500 var(--fs-h2) / 1 var(--serif);
-    letter-spacing: -0.03em;
-    margin-bottom: 12px;
-  }
-  .tile-value small {
-    font-size: var(--fs-h3);
-    letter-spacing: 0;
-    color: var(--ink-2);
-  }
-  .tile-delta {
-    font-size: var(--fs-small);
-    color: var(--ink-3);
-  }
-  .tile :global(.spark) {
-    margin: 24px 0 12px;
-    --ink: var(--band-fg);
-    --paper: var(--band-bg);
-  }
-  .tile-more {
-    font-size: var(--fs-ui);
-    color: var(--ink-2);
-    margin-top: auto;
-    transition: color 0.2s, transform 0.25s var(--ease);
-  }
-  .tile:hover .tile-more {
-    color: var(--accent);
-    transform: translateX(4px);
-  }
-
   /* ---- 预测 ---- */
   .pred-teaser {
     display: grid;
@@ -1172,14 +1160,14 @@ const featured = [
     font-size: var(--fs-small);
     white-space: nowrap;
     overflow: hidden;
-    border-radius: 2px;
   }
   .vb b {
     font: 500 var(--fs-lead) / 1 var(--serif);
   }
+  /* 和印章一样用纸色字：浅色模式是墨绿底，深色模式强调色换成金色，白字就看不清了 */
   .vb--说中 {
     background: var(--accent);
-    color: #fff;
+    color: var(--paper);
   }
   .vb--部分说中 {
     background: var(--accent-wash);
@@ -1189,9 +1177,18 @@ const featured = [
     background: var(--ink);
     color: var(--paper);
   }
-  .vb--尚无定论 {
-    background: var(--paper-3);
+  .vb--未到期 {
+    background: var(--paper-2);
     color: var(--ink);
+  }
+  /* 不计分的一段和计分的四段之间留一道缝 */
+  .vb--不计分 {
+    margin-left: 4px;
+    background: var(--paper-3);
+    color: var(--ink-2);
+  }
+  .vb-legend {
+    display: none;
   }
   .pred-cards {
     display: grid;
@@ -1221,123 +1218,260 @@ const featured = [
     margin-top: 14px;
     transition: color 0.2s;
   }
+  .pcard-tr {
+    margin-right: 8px;
+    padding: 2px 8px;
+    border-radius: 3px;
+    background: var(--paper-3);
+    font: 400 var(--fs-small) / 1.4 var(--text);
+    color: var(--ink-2);
+    vertical-align: 0.2em;
+  }
   .pcard:hover .pcard-quote {
     color: var(--accent-ink);
   }
 
-  /* ---- 最近 ---- */
-  .recent {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 36px clamp(32px, 4vw, 64px);
+  /* ---- 收尾：下一卷 ---- */
+  .next-vol {
+    padding-bottom: 0;
   }
-  .recent a {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-  .recent-meta {
-    font-size: var(--fs-small);
+  .next-side {
+    padding-right: clamp(32px, 4vw, 64px);
+    padding-top: 0.9em;
+    text-align: right;
+    font-size: var(--fs-ui);
     color: var(--ink-3);
   }
-  .recent-title {
-    font: 500 var(--fs-lead) / 1.45 var(--serif);
-    transition: color 0.2s;
+  .next-vol h2 {
+    font: 500 var(--fs-h2) / 1.12 var(--serif);
+    letter-spacing: -0.025em;
+    text-wrap: balance;
   }
-  .recent a:hover .recent-title {
-    color: var(--accent-ink);
+  .next-note {
+    max-width: 34em;
+    margin-top: 20px;
+    font-size: var(--fs-body);
+    line-height: 1.8;
+    color: var(--ink-2);
   }
 
   @media (max-width: 1023px) {
     .cap-section {
       grid-template-columns: minmax(0, 1fr);
     }
+    /* 窄屏：一栏。年轮在最上面吸顶（整条墨绿底，下面的字从它底下滚过），书名、往年今日、读图说明、逐年统计依次往下 */
     .mast-inner {
       grid-template-columns: minmax(0, 1fr);
-      min-height: 0;
-      padding-block: 48px 64px;
-    }
-    .mast-visual {
-      grid-row: 1;
-      justify-self: center;
-      width: min(100%, 560px);
-    }
-    .mast-cards {
-      margin-top: 48px;
-    }
-    .facts-top h2,
-    .facts-note {
-      grid-column: 1 / -1;
-    }
-    .axis-side {
-      display: none;
-    }
-    .mast-text {
-      padding-top: 64px;
-    }
-    .tiles,
-    .pred-cards {
-      grid-template-columns: 1fr;
-    }
-    .tile :global(.spark) {
-      max-width: 440px;
-    }
-    .recent {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-  @media (max-width: 720px) {
-    .vols-head {
-      flex-wrap: wrap;
-      row-gap: 6px;
-    }
-    .vols-head .note {
-      flex-basis: 100%;
-      margin-left: 0;
-    }
-  }
-  @media (max-width: 560px) {
-    /* 手机：年轮缩小，标题回到第一屏；读图提示挪到卡片下面 */
-    .mast-inner {
-      padding-block: 24px 48px;
+      grid-template-rows: none;
+      padding-bottom: 64px;
     }
     .mast-visual {
       display: contents;
     }
-    .mast-visual :global(.spiral) {
+    .mast-ring {
       grid-row: 1;
-      justify-self: center;
-      width: min(100%, 300px);
+      position: sticky;
+      top: var(--nav-h);
+      z-index: 3;
+      width: auto;
+      margin: 0 calc(-1 * var(--gutter));
+      padding: 16px var(--gutter) 12px;
+      background: var(--paper);
     }
-    .visual-hint {
-      grid-row: 3;
-      margin-top: 8px;
-      text-align: left;
+    .mast-ring :global(.spiral) {
+      width: min(100%, 420px);
+      margin-inline: auto;
+      transition: width 0.4s var(--ease);
+    }
+    /* 往下读、年轮在生长时，吸顶的年轮带缩小，给正在读的旁注多留地方 */
+    .mast.is-scrubbing .mast-ring :global(.spiral) {
+      width: min(100%, 220px);
+    }
+    .mast-latest {
+      display: block;
+      max-width: 30em;
+      margin: 0 auto;
+      padding-block: 11px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      text-align: center;
+      font-size: var(--fs-small);
+      color: var(--ink-2);
+    }
+    .mast-latest .num {
+      margin-right: 0.4em;
+      color: var(--accent-ink);
+    }
+    /* 不生长时（减少动态、没有脚本）年轮带不吸顶：它不会变，不必一直占着屏幕上的四成 */
+    .mast:not(.is-growing) .mast-ring {
+      position: relative;
+      top: auto;
     }
     .mast-text {
-      padding-top: 24px;
+      grid-row: 2;
+      min-height: 0;
+      padding-top: 32px;
     }
-    .mast-cards {
+    .mast-cues {
+      margin-top: 24px;
+      padding-block: 0;
+    }
+    .mast-day {
+      grid-row: 3;
+      margin-top: 32px;
+    }
+    .visual-hint {
+      grid-row: 4;
+    }
+    .grow {
+      grid-row: 5;
+    }
+    .grow-end {
+      grid-row: 6;
+      padding-top: 64px;
+    }
+    .grow-end-text {
+      grid-column: auto;
+    }
+    /* 窄屏：线索区的年轮不藏起来，缩成吸顶的一条：左边小年轮，右边写着现在串起的是哪条线 */
+    .axis-side {
+      position: sticky;
+      top: var(--nav-h);
+      z-index: 2;
+      margin: 0 calc(-1 * var(--gutter));
+      padding: 10px var(--gutter);
+      background: var(--paper);
+    }
+    .axis-sticky {
+      position: static;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .axis-sticky :global(.spiral) {
+      flex: none;
+      width: 128px;
+    }
+    .axis-sticky :global(.sp-center),
+    .axis-sticky :global(.sp-labels),
+    .axis-note {
+      display: none;
+    }
+    .axis-now {
+      display: block;
+      font: 500 var(--fs-lead) / 1.35 var(--serif);
+    }
+    .next-side {
+      padding: 0 0 8px;
+      text-align: left;
+    }
+    .pred-cards {
       grid-template-columns: 1fr;
     }
-    .facts-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 32px 24px;
+  }
+  @media (max-width: 560px) {
+    /* 手机：年轮缩小，标题回到第一屏 */
+    .mast-ring {
+      padding-block: 10px 8px;
     }
-    .vol-title {
-      font-size: 24px;
-      white-space: normal;
+    .mast-ring :global(.spiral) {
+      width: min(100%, 300px);
     }
-    .recent {
-      grid-template-columns: 1fr;
+    .mast-text {
+      padding-top: 20px;
     }
+    .mast-day {
+      align-items: flex-start;
+      text-align: left;
+    }
+    .mast-day-list {
+      justify-items: start;
+    }
+    .mast-day-pick,
+    .mast-day-pick label {
+      justify-content: flex-start;
+    }
+    .visual-hint {
+      justify-self: stretch;
+      max-width: none;
+      margin: 8px 0 0;
+      text-align: left;
+    }
+    /* 手机：卷与卷、里程碑与里程碑之间的距离按天数的六成，生长段短一些 */
+    .mast.is-growing .grow-notes > li {
+      margin-top: max(calc(var(--gap, 0px) * 0.6), 32px);
+    }
+    .mast.is-growing .gv-core > li {
+      margin-top: calc(var(--gap, 0px) * 0.6);
+    }
+    .grow-today {
+      padding-left: 0;
+    }
+    .mast.is-growing .grow-today {
+      margin-top: max(calc(var(--gap, 0px) * 0.6), 32px);
+    }
+    .gv {
+      padding: 24px var(--gutter);
+      margin-inline: calc(-1 * var(--gutter));
+    }
+    .gv-title {
+      font-size: var(--fs-h3);
+    }
+    .grow-notes > li.gv {
+      --gv-col: calc(var(--fs-ui) * 6.5);
+    }
+    /* 条只留数字，判定的名字放到下面的图例里 */
     .vb {
       padding: 0 8px;
       font-size: 0;
     }
     .vb b {
-      font-size: 18px;
+      font-size: var(--fs-body);
     }
+    .vb-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 20px;
+      margin-top: -28px;
+      font-size: var(--fs-small);
+      color: var(--ink-2);
+    }
+    .vb-legend li {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .vb-legend i {
+      width: 10px;
+      height: 10px;
+    }
+    .vb-legend b {
+      font-weight: 500;
+      color: var(--ink);
+    }
+  }
+
+  /* 360 上下的手机：英文标题会折成四行，年轮和导语收小一点，让回放按钮留在第一屏 */
+  @media (max-width: 400px) {
+    .mast-ring :global(.spiral) {
+      width: min(100%, 240px);
+    }
+    .mast-text {
+      padding-top: 16px;
+    }
+    .mast-lede {
+      margin-top: 16px;
+      font-size: var(--fs-body);
+    }
+    .mast-actions {
+      margin-top: 24px;
+    }
+  }
+
+  /* 大字号的标题里，全角逗号、句号会留出半个字的空洞：标题一律做标点挤压。
+     各标题用 font 简写定字号，简写会把 font-feature-settings 重置掉，所以这条放在最后、选择器也更具体 */
+  :is(.mast, .threads, .section) :is(h1, h2, h3) {
+    font-feature-settings: 'halt';
   }
 </style>

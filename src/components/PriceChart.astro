@@ -1,9 +1,13 @@
 ---
 // API 标价（对数轴）：OpenAI 旗舰与 Anthropic Opus 两条线，其余为空心点；强调色只给“便宜 N 倍”这一笔。
 import ChartFrame from './ChartFrame.astro';
-import { metrics } from '../lib/data';
+import { getData } from '../lib/data';
 import { dayOf, dotDate } from '../lib/dates';
 import { linePath, log, linear, r1, SIZES } from '../lib/chart';
+import { i18n } from '../i18n';
+
+const { lang, t } = i18n(Astro.url);
+const { metrics } = getData(lang);
 
 type Key = 'input' | 'output';
 const SHORT: Record<string, string> = {
@@ -31,9 +35,12 @@ const pts = metrics.prices.points.map((p) => ({ ...p, day: dayOf(p.date), name: 
 const d0 = dayOf('2023-01-01');
 const d1 = Math.max(...pts.map((p) => p.day)) + 30;
 
+// 唯一的一笔强调：旗舰对旗舰（GPT-4 → GPT-5），同一档位比，不拿旗舰去比小模型
 const gpt4 = pts.find((p) => p.model === 'GPT-4 (8K)')!;
-const mini = pts.find((p) => p.model === 'GPT-4o mini')!;
-const months = Math.round((mini.day - gpt4.day) / 30.4);
+const gpt5 = pts.find((p) => p.model === 'GPT-5')!;
+const months = Math.round((gpt5.day - gpt4.day) / 30.4);
+// 数据表按发布日期排
+const tablePts = [...pts].sort((a, b) => a.day - b.day);
 
 const views = SIZES.map((s) => {
   const x = linear(d0, d1, s.m.l, s.w - s.m.r);
@@ -45,17 +52,18 @@ const views = SIZES.map((s) => {
       return [x(p.day), y(p[k])] as [number, number];
     };
     const a = at('GPT-4 (8K)');
-    const b = at('GPT-4o mini');
-    const c: [number, number] = [a[0] + (b[0] - a[0]) * 0.12, b[1] + 6];
+    const b = at('GPT-5');
     // “便宜 N 倍”放在曲线竖直段右侧的空白处，避开 2024 年的小模型标签。
     // 注意：同一行里不要在模板字符串前写除法（/），Astro 的 frontmatter 扫描器会误判成正则，吞掉结尾的 ---。
+    const times = Math.round(gpt4[k] / gpt5[k]);
     return {
       k,
       flagship: linePath(FLAGSHIP.map(at)),
       opus: linePath(OPUS.map(at)),
       haiku: linePath(HAIKU.map(at)),
-      anno: `M${r1(a[0])} ${r1(a[1] + 10)}Q${r1(c[0])} ${r1(c[1])} ${r1(b[0] - 9)} ${r1(b[1])}`,
-      annoText: { x: r1(a[0] + 14), y: r1((a[1] + b[1]) * 0.5), t: `${months} 个月，便宜 ${Math.round(gpt4[k] / mini[k])} 倍` },
+      // 两个端点各套一个强调色的圈，说明写在 GPT-4 上方的空白里；不再画一条长弧线（看着像又一条数据线）
+      annoRings: [a, b].map(([px, py]) => ({ x: r1(px), y: r1(py) })),
+      annoText: { x: r1(a[0] + 12), y: r1(a[1] - 22), t: t({ zh: `${months} 个月，旗舰便宜 ${times} 倍`, en: `Flagship ${times}× cheaper in ${months} months` }) },
       dots: pts.map((p) => {
         const [px, py] = [x(p.day), y(p[k])];
         const kind = FLAGSHIP.includes(p.model) ? 'flag' : OPUS.includes(p.model) ? 'opus' : HAIKU.includes(p.model) ? 'haiku' : 'other';
@@ -63,7 +71,8 @@ const views = SIZES.map((s) => {
         const left = pl === 'l' || pl === 'al' || pl === 'bl';
         const lab = pl
           ? {
-              x: r1(pl === 'r' ? px + 10 : left ? px - (pl === 'l' ? 10 : 4) : px),
+              // 套了强调圈的两个点（GPT-4、GPT-5），标签再让出圈的半径
+              x: r1((pl === 'r' ? px + 10 : left ? px - (pl === 'l' ? 10 : 4) : px) + (p.model === 'GPT-4 (8K)' && pl === 'r' ? 4 : 0)),
               y: r1(pl === 'a' || pl === 'al' ? py - 14 : pl === 'b' || pl === 'bl' ? py + 16 : py),
               anchor: pl === 'r' ? 'start' : left ? 'end' : 'middle',
             }
@@ -82,7 +91,7 @@ const views = SIZES.map((s) => {
         x: d.px,
         y: d.py,
         v: `$${d.p[g.k]}`,
-        l: `${d.p.model} · ${g.k === 'input' ? '输入' : '输出'}`,
+        l: `${d.p.model} · ${g.k === 'input' ? t({ zh: '输入', en: 'input' }) : t({ zh: '输出', en: 'output' })}`,
         s: dotDate(d.p.date),
         g: g.k,
       })),
@@ -92,27 +101,27 @@ const views = SIZES.map((s) => {
 ---
 
 <ChartFrame
-  title="一百万 token 的标价"
-  unit="美元 · 对数轴"
-  note={`${metrics.prices.note} 对数轴上每一格是十倍。`}
+  title={t({ zh: '一百万 token 的标价', en: 'List price per million tokens' })}
+  unit={t({ zh: '美元 · 对数轴', en: 'USD · log scale' })}
+  note={t({ zh: `${metrics.prices.note} 对数轴上每一格是十倍。`, en: `${metrics.prices.note} Each gridline on the log scale is a factor of ten.` })}
   legend={[
-    { label: 'OpenAI 旗舰', kind: 'line' },
+    { label: t({ zh: 'OpenAI 旗舰', en: 'OpenAI flagship' }), kind: 'line' },
     { label: 'Anthropic Opus', kind: 'line-muted' },
     { label: 'Anthropic Haiku', kind: 'line-faint' },
-    { label: '其他（GPT-4o mini、GPT-4.5、DeepSeek-V3、Grok）', kind: 'hollow' },
+    { label: t({ zh: '其他（GPT-4o mini、GPT-4.5、DeepSeek-V3、Grok）', en: 'Others (GPT-4o mini, GPT-4.5, DeepSeek-V3, Grok)' }), kind: 'hollow' },
   ]}
   table={{
-    head: ['发布', '模型', '输入', '输出', '来源'],
-    rows: pts.map((p) => [dotDate(p.date), p.model, `$${p.input}`, `$${p.output}`, p.source]),
+    head: t({ zh: ['发布', '模型', '输入', '输出', '来源'], en: ['Released', 'Model', 'Input', 'Output', 'Source'] }),
+    rows: tablePts.map((p) => [dotDate(p.date), p.model, `$${p.input}`, `$${p.output}`, { href: p.source, note: p.sourceNote }]),
   }}
 >
-  <div class="seg" slot="controls" role="group" aria-label="价格类型">
-    <button type="button" class="seg-btn" data-group-btn="input" aria-pressed="true">输入</button>
-    <button type="button" class="seg-btn" data-group-btn="output" aria-pressed="false">输出</button>
+  <div class="seg" slot="controls" role="group" aria-label={t({ zh: '价格类型', en: 'Price type' })}>
+    <button type="button" class="seg-btn" data-group-btn="input" aria-pressed="true">{t({ zh: '输入', en: 'Input' })}</button>
+    <button type="button" class="seg-btn" data-group-btn="output" aria-pressed="false">{t({ zh: '输出', en: 'Output' })}</button>
   </div>
   {
     views.map((v) => (
-      <svg class={`chart-svg chart-svg--${v.s.name} price-svg`} viewBox={`0 0 ${v.s.w} ${v.s.h}`} data-points={JSON.stringify(v.hover)} role="img" aria-label="各模型 API 标价随时间变化（对数轴）">
+      <svg class={`chart-svg chart-svg--${v.s.name} price-svg`} viewBox={`0 0 ${v.s.w} ${v.s.h}`} data-points={JSON.stringify(v.hover)} role="img" aria-label={t({ zh: '各模型 API 标价随时间变化（对数轴）', en: 'API list prices by model over time (log scale)' })}>
         {v.ticks.map((t) => (
           <g>
             <line class="c-grid" x1={v.s.m.l} x2={v.s.w - v.s.m.r} y1={t.y} y2={t.y} />
@@ -129,7 +138,9 @@ const views = SIZES.map((s) => {
         <line class="c-axis" x1={v.s.m.l} x2={v.s.w - v.s.m.r} y1={v.s.h - v.s.m.b} y2={v.s.h - v.s.m.b} />
         {v.groups.map((g) => (
           <g class={`pg pg--${g.k}`}>
-            <path class="c-anno" d={g.anno} />
+            {g.annoRings.map((r) => (
+              <circle class="c-anno" cx={r.x} cy={r.y} r="8" />
+            ))}
             <text class="c-anno-text" x={g.annoText.x} y={g.annoText.y}>
               {g.annoText.t}
             </text>
@@ -165,19 +176,28 @@ const views = SIZES.map((s) => {
   [data-chart][data-group='output'] .pg--input {
     display: none;
   }
+  /* 输入 / 输出：和筛选按钮一样方角，两块紧挨 */
   .seg {
     display: inline-flex;
+    gap: 2px;
     margin-left: auto;
-    padding: 3px;
-    background: var(--paper-2);
-    border-radius: 999px;
   }
   .seg-btn {
-    height: 30px;
+    height: 36px;
     padding: 0 14px;
-    border-radius: 999px;
+    background: var(--paper-2);
     font-size: var(--fs-small);
     color: var(--ink-2);
+    transition: background 0.18s, color 0.18s;
+  }
+  .seg-btn:hover {
+    background: var(--paper-3);
+    color: var(--ink);
+  }
+  @media (hover: none), (max-width: 720px) {
+    .seg-btn {
+      height: 44px;
+    }
   }
   .seg-btn[aria-pressed='true'] {
     background: var(--ink);

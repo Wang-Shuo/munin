@@ -1,0 +1,119 @@
+# predictions.yaml 的英文译文。只写需要翻译的字段，其余沿用中文数据。
+- date: "2022-12-11"
+  who: Sam Altman
+  reason: "“A preview of progress” proved right: this timeline records ChatGPT passing 1 billion weekly users in July 2026 (announced Aug 6), and GPT-5 (Aug 2025) and GPT-6 (opened to approved enterprises in Sept 2026, to all users in October) followed; hallucination is still not fully solved."
+  sourceLabel: Tweet
+- date: "2023-01-24"
+  who: Andrej Karpathy
+  reason: "Natural-language programming went mainstream: coding agents such as Claude Code (Feb 2025) and Codex spread widely, and Anthropic reported Claude Code’s annualized revenue topped $2.5 billion in Feb 2026 (site data)."
+  sourceLabel: Tweet
+- date: "2023-03-13"
+  who: Zhou Hongyi
+  quote: "In the ChatGPT field, China has a chance to catch up within 2–3 years."
+  reason: "About two years later, DeepSeek-R1 (Jan 2025) was open-sourced and Qwen, Kimi, GLM and others joined the global top tier; but gaps remain in frontier closed models and compute (chip export controls)."
+  sourceLabel: News report (rmzxw.com.cn)
+- date: "2023-03-13"
+  who: Zhou Hongyi
+  quote: "Strong AI like ChatGPT already has a certain capacity for cognition and understanding. Through continued training and improvement, it will inevitably develop self-cognition and self-awareness."
+  reason: "As of Oct 2026, there is no scientific consensus that models are self-aware; Anthropic and others have begun “model welfare” research, but the question remains open."
+  sourceLabel: News report (rmzxw.com.cn)
+- date: "2023-03-21"
+  who: Bill Gates
+  reason: "Three-plus years on, 1 billion weekly ChatGPT users and AI capital spending and valuations (OpenAI’s $1.25 trillion target valuation, Oct 2026) show its platform-level status."
+  sourceLabel: Essay
+- date: "2023-05-12"
+  who: Geoffrey Hinton
+  reason: "“Surpassing human intelligence” has no accepted measure; the window he gave is 2028–2043, and in a Dec 2024 Nobel interview he revised it to “4 to 19 years” (nobelprize.org transcript)."
+  sourceLabel: Interview (El País)
+  window:
+    claim: Surpasses human intelligence
+- date: "2023-09-28"
+  who: Andrej Karpathy
+  reason: "MCP (Nov 2024) became the standard tool interface and was handed to the Agentic AI Foundation (Dec 2025); agents calling tools, files and browsers became the dominant form."
+  sourceLabel: Tweet
+- date: "2023-10-25"
+  who: Sam Altman
+  reason: "From 2025, “AI sycophancy” and emotional dependence on AI became public issues (in Apr 2025 OpenAI rolled back an overly sycophantic GPT-4o update), but there is no accepted measure of “superhuman persuasion.”"
+  sourceLabel: Tweet
+- date: "2023-11-25"
+  who: Yann LeCun
+  reason: "The debate continued after reasoning models reached IMO gold-medal level (Jul 2025); in Nov 2025 LeCun announced he was leaving Meta to found world-model company AMI Labs, his position unchanged."
+  sourceLabel: Tweet
+- date: "2023-11-25"
+  who: Geoffrey Hinton
+  reason: "A public exchange with LeCun on X the same day; still unresolved."
+  sourceLabel: Tweet
+- date: "2023-11-29"
+  who: Jensen Huang
+  reason: "Achieved in under two years: Gemini Deep Think and an OpenAI model reached IMO gold-medal level in Jul 2025, and many human exams have been far surpassed (window ran to 2028)."
+  sourceLabel: Interview report (CNBC, DealBook Summit)
+  window:
+    claim: AI passes those tests
+  context: "On when AGI arrives: if AGI is defined as a computer that can complete tests in a “fairly competitive” way to human intelligence"
+- date: "2024-02-12"
+  who: Jensen Huang
+  reason: "“Vibe coding” and coding agents let non-programmers build apps; but professional programmers have not disappeared, and are in fact the core users of Claude Code and Codex."
+  sourceLabel: Speech (World Governments Summit, Nvidia official blog)
+- date: "2024-02-20"
+  who: Yann LeCun
+  reason: "As of Oct 2026, Figure 03, Optimus and others are still mostly demos and pilots; no household robot has entered homes at scale."
+  sourceLabel: Tweet
+- date: "2024-03-01"
+  who: Yang Zhilin
+  quote: "From GPT-4 to GPT-4.5 to GPT-5, it will very likely keep unlocking more applications, perhaps even exponentially more."
+  reason: "GPT-4.5 (Feb 27, 2025) and GPT-5 (Aug 7, 2025) have both shipped, and agent, coding and other applications have proliferated; but there is no measurable basis for “exponential” growth in applications."
+  sourceLabel: Interview (Tencent News, Qianwang)
+- date: "2024-03-01"
+  who: Yang Zhilin
+  quote: "There will be AGI to some degree. Much of what we do today, AI will be able to do too, maybe even better."
+  context: "Answering “What will we see three years from now?”"
+  reason: "“AGI to some degree” has no measurable standard; the stated check was early 2027."
+  sourceLabel: Interview (Tencent News, Qianwang)
+  window:
+    claim: AGI to some degree
+- date: "2024-03-13"
+  who: Elon Musk
+  reason: "“Smarter than any individual in 2025” is not widely recognized as achieved (AI beats humans in single areas such as math competitions, but long-horizon agent tasks and embodied abilities remain weak); the 2029 part awaits verification."
+  sourceLabel: Tweet
+  window:
+    claim: Smarter than all humans combined
+    checkpoint:
+      label: Smarter than any single human
+  test: "By the end of 2029, if there is no accepted evidence that AI outperforms all humans combined on most cognitive tasks, it is judged wrong (the same standard used for the 2025 half)."
+- date: "2024-04-16"
+  who: Robin Li
+  quote: "People used to use open source because they thought it was cheap, but in large-model scenarios, open source is actually the most expensive. So open-source models will fall further and further behind."
+  reason: "Once open-sourced, DeepSeek-V3/R1 (Dec 2024/Jan 2025) were on par with top closed models; Baidu itself open-sourced the ERNIE 4.5 series on Jun 30, 2025."
+  sourceLabel: Speech (Create 2024, Baidu AI Cloud official transcript)
+- date: "2024-05-23"
+  who: Yann LeCun
+  reason: "The LLM-plus-RL reasoning approach keeps breaking through, but “world models / embodiment” remain an acknowledged hard problem; in Nov 2025 LeCun announced he was leaving Meta to found world-model company AMI Labs, which closed a $1.03 billion seed round in Mar 2026."
+  sourceLabel: Tweet
+- date: "2024-07-17"
+  who: Liang Wenfeng
+  quote: "What we see is that Chinese AI cannot stay in the position of a follower forever. We often say Chinese AI is a year or two behind the US, but the real gap is the gap between originality and imitation."
+  reason: "Six months later, DeepSeek-R1’s original training method, built on large-scale reinforcement learning (R1-Zero used pure RL), shook the world and triggered Nvidia’s one-day plunge on Jan 27, 2025."
+  sourceLabel: Interview (36Kr, Waves)
+- date: "2024-07-17"
+  who: Liang Wenfeng
+  quote: "We won’t go closed-source. We think having a strong technology ecosystem first matters more."
+  reason: "V3, R1, V3.1 and the V4 preview (Apr 2026) were all released with open weights."
+  sourceLabel: Interview (36Kr, Waves)
+- date: "2024-07-17"
+  who: Liang Wenfeng
+  quote: "Maybe 2 or 3 will survive. Everyone is still burning money, so those with a clear sense of who they are and more disciplined operations stand a better chance of surviving."
+  context: "Answering “What is the endgame for the six LLM startups besides DeepSeek?”"
+  reason: "The shakeout came as expected: from Mar 2025, 01.AI stopped pretraining very large models and turned to DeepSeek-based enterprise solutions; but Zhipu AI and MiniMax have listed in Hong Kong, and Moonshot AI and StepFun are still releasing new models, so it is not yet down to “only 2–3 left.”"
+  sourceLabel: Interview (36Kr, Waves)
+- date: "2024-09-23"
+  who: Sam Altman
+  reason: "“Superintelligence” has no accepted measure; “a few thousand days” points to around 2030, and he said it may take longer."
+  sourceLabel: Essay (The Intelligence Age)
+  window:
+    claim: Superintelligence
+- date: "2024-10-11"
+  who: Dario Amodei
+  reason: "It gives only a lower bound (“as early as 2026”) and says it could take much longer, so there is no deadline and it cannot turn out wrong; Claude Opus 5.5 (Sept 2026) and others are not widely recognized as reaching his definition of a “country of geniuses in a datacenter.”"
+  sourceLabel: Essay (Machines of Loving Grace)
+  window:
+    claim: Powerful AI

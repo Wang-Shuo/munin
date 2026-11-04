@@ -1,6 +1,6 @@
 # AI 纪年 · Eraweave
 
-在变化中，看见脉络。／ A living history of AI.
+在变化中，看见脉络。／ Explore the milestones. Follow the threads.
 
 从 2022-11-30 ChatGPT 发布起逐日记录 AI 大事的静态网站：年轮式时间线、十条线索专题、三组数据曲线、预测记分板。数据来自《AI四年-大事记.md》，每条事件附原始来源。
 
@@ -11,9 +11,10 @@
 ```bash
 npm install
 npm run dev        # 开发：http://localhost:4321（端口被占用时会自动顺延）
-npm run build      # 先校验数据，再输出静态站点到 dist/
+npm run build      # 先校验数据、检查浏览器脚本的类型，再输出静态站点到 dist/
 npm run preview    # 本地预览构建结果
 npm run validate   # 只校验数据
+npm run typecheck  # 只做类型检查（src/scripts、src/lib；页面里的 <script> 查不到，逻辑尽量写进 src/scripts）
 npm run sync:md    # 把 YAML 数据同步回《AI四年-大事记.md》的几张表
 ```
 
@@ -27,6 +28,7 @@ npm run sync:md    # 把 YAML 数据同步回《AI四年-大事记.md》的几�
 | `/predictions/` | 23 条预测的印章判定与倒计时 |
 | `/about/` | 读图说明、收录与核实方法、数据下载 |
 | `/data/*.json`、`/rss.xml` | 开放数据与订阅 |
+| `/en/...` | 英文版：上面每一页（含 `/en/data/*.json`、`/en/rss.xml`）都有对应的英文页，导航栏右侧切换语言 |
 
 ## 数据：唯一来源是 `src/data/*.yaml`
 
@@ -67,6 +69,16 @@ npm run sync:md    # 把 YAML 数据同步回《AI四年-大事记.md》的几�
 - `src/config.ts`：站点名、类别。
 
 `npm run validate` 会检查日期格式、类别、线索引用、来源链接、id 重复等，构建前自动执行。
+
+### 英文版
+
+中文是底本，英文译文放在 `src/data/en/`，只写需要翻译的字段，构建时合并到中文数据上：
+
+- `en/events.yaml`：按 `id` 对应，写 `title`、`summary`，以及原文有的 `note` / `dateNote` / `verify` / `videoLabel`（视频标题含中文时加 `videoTitle`）。新增事件后在这里补一条；没补的，英文页先沿用中文，`npm run validate` 会提示。
+- `en/threads.yaml`（按 `slug`）、`en/eras.yaml`（按 `no` / `key` / 事件 `id`）、`en/metrics.yaml`（标题、单位、注释，以及含中文的来源说明）。
+- `en/predictions.yaml`：与 `predictions.yaml` **同样顺序**逐条对应；原话是中文的写英译 `quote`，原话是英文的不用写。
+
+界面文案就地写成 `t({ zh: '…', en: '…' })`（见 `src/i18n.ts`）；英文页面 `src/pages/en/*` 只是复用中文页面，语言由网址判断。
 
 ### 同步回 Markdown 文档
 

@@ -1,0 +1,44 @@
+# eras.yaml 的英文译文。只写需要翻译的字段，其余沿用中文数据。
+years:
+  - no: 1
+    title: The machine that talks
+    desc: ChatGPT ignites the field, GPT-4 and LLaMA arrive in turn, Chinese large models launch one after another, and regulators start to catch up. The year ends with the OpenAI board crisis.
+  - no: 2
+    title: Seeing, hearing, and getting cheaper
+    desc: "Sora and GPT-4o let models see, hear and speak; DeepSeek-V2 and Doubao set off a price war. In the second half, o1 begins to “think before it answers,” Claude learns to operate a computer, and MCP connects models to tools."
+  - no: 3
+    title: Think first, then act
+    desc: "o3 and DeepSeek-R1 bring reasoning to the masses, and Nvidia suffers the biggest single-day loss of market value in US stock market history; Claude Code makes coding agents part of everyday work, AI wins Olympiad gold, and GPT-5 opens to everyone."
+  - no: 4
+    title: From tool to coworker
+    desc: "Cowork, Dots and Duet take agents beyond code; Mythos is too powerful to release for now, and GPT-6 opens to everyone. It is also a year of IPOs and controls: Zhipu AI, MiniMax and SpaceX go public in turn, and Anthropic, shut out by the US government, then publicly files for its IPO."
+
+capabilities:
+  - key: talk
+    verb: Talks
+    desc: Converses, writes and answers questions in natural language.
+    milestones:
+      - { id: 1, label: ChatGPT }
+      - { id: 10, label: GPT-4 }
+      - { id: 46, label: 100M weekly users }
+  - key: sense
+    verb: Sees & hears
+    desc: Reads images, hears sound and speaks aloud, and generates images and video.
+    milestones:
+      - { id: 37, label: ChatGPT sees & hears }
+      - { id: 71, label: GPT-4o live voice }
+      - { id: 120, label: Native image gen goes viral }
+  - key: reason
+    verb: Thinks
+    desc: Reasons before answering, nearing expert level in math and coding.
+    milestones:
+      - { id: 86, label: o1-preview }
+      - { id: 102, label: DeepSeek-R1 open-sourced }
+      - { id: 158, label: GPT-5 for everyone }
+  - key: act
+    verb: Acts
+    desc: Uses tools, operates computers and completes multistep tasks on its own.
+    milestones:
+      - { id: 17, label: ChatGPT plugins }
+      - { id: 114, label: Claude Code }
+      - { id: 179, label: $1B annualized revenue }

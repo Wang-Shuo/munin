@@ -5,85 +5,116 @@ import EventRow from '../../components/EventRow.astro';
 import PriceChart from '../../components/PriceChart.astro';
 import UsersChart from '../../components/UsersChart.astro';
 import CapitalChart from '../../components/CapitalChart.astro';
-import { threads, type ThreadWithEvents } from '../../lib/data';
+import { getData } from '../../lib/data';
 import { dotDate } from '../../lib/dates';
+import { countWord, i18n } from '../../i18n';
 
+// 英文版 src/pages/en/threads/[slug].astro 复用这一页，按网址取语言
 export function getStaticPaths() {
-  return threads.map((t, i) => ({
-    params: { slug: t.slug },
-    props: { t, prev: threads[i - 1] ?? threads[threads.length - 1], next: threads[i + 1] ?? threads[0] },
-  }));
+  return getData('zh').threads.map((th) => ({ params: { slug: th.slug } }));
 }
 
-interface Props {
-  t: ThreadWithEvents;
-  prev: ThreadWithEvents;
-  next: ThreadWithEvents;
-}
-const { t, prev, next } = Astro.props;
-const paras = t.intro.trim().split(/\n\s*\n/);
-const first = t.events[0];
-const last = t.events[t.events.length - 1];
-const core = t.events.filter((e) => e.core).length;
+const { lang, t, href } = i18n(Astro.url);
+const { threads } = getData(lang);
+const i = threads.findIndex((th) => th.slug === Astro.params.slug);
+const th = threads[i];
+const prev = threads[i - 1] ?? threads[threads.length - 1];
+const next = threads[i + 1] ?? threads[0];
+const paras = th.intro.trim().split(/\n\s*\n/);
+const first = th.events[0];
+const last = th.events[th.events.length - 1];
+const core = th.events.filter((e) => e.core).length;
+const n = th.events.length;
 ---
 
-<Base current="threads" title={t.title} description={`${t.dek}。${paras[0].slice(0, 80)}…`}>
+<Base current="threads" title={th.title} description={t({ zh: `${th.dek}。${paras[0].slice(0, 80)}…`, en: `${th.dek}. ${paras[0].slice(0, 160)}…` })}>
   <article class="thread wrap">
+    {/* 年轮在文档里排在正文前面：键盘和读屏先遇到它，不必走完整张列表；宽屏上它仍在左边吸顶 */}
+    <aside class="t-side" aria-label={t({ zh: '这条线在年轮上', en: 'This thread on the rings' })}>
+      <div class="t-side-inner" data-thread-spiral>
+        <Spiral
+          variant="page"
+          thread={th.slug}
+          kicker={t({ zh: '这条线', en: 'This thread' })}
+          value={String(n)}
+          unit={t({ zh: '件', en: 'events' })}
+          label={t({ zh: `年轮图：“${th.title}”这条线的 ${n} 件事，按时间排在年轮上，一根线把它们串起来`, en: `Ring chart: the ${n} events of “${th.title}”, placed on the rings by date and strung together by one line` })}
+        />
+        <p class="t-side-hint">
+          <span class="hint-hover">{t({ zh: '悬停珠子或下方条目预览，点击珠子展开详情', en: 'Hover a bead or an entry below to preview; click a bead for details' })}</span><span class="hint-touch">{t({ zh: '点按珠子展开详情', en: 'Tap a bead for details' })}</span>
+          <span class="visually-hidden" id="t-ring-keys">{t({ zh: '方向键逐件看这条线上的事，Enter 展开详情，Esc 收起。', en: 'Arrow keys step through the events on this thread; Enter opens the details, Esc closes them.' })}</span>
+        </p>
+      </div>
+    </aside>
     <div class="t-main">
       <header class="t-head">
-        <h1>{t.title}</h1>
-        <p class="t-dek">{t.dek}</p>
+        {/* 中文标题有指定断点时，词组整体不折行，只在断点处换行（窄屏不会断成“从对话 / 框到同事”） */}
+        {lang === 'zh' && th.titleBreak ? (
+          <h1 class="t-h1-break">
+            {th.titleBreak.split('/').map((part, k) => (
+              <>
+                {k > 0 && <wbr />}
+                {part}
+              </>
+            ))}
+          </h1>
+        ) : (
+          <h1>{th.title}</h1>
+        )}
+        <p class="t-dek">{lang === 'zh' ? th.dek.replace(/([A-Za-z0-9]) (?=[\u4e00-\u9fff])/g, '$1\u00a0') : th.dek}</p>
         <p class="t-meta num">
-          <a class="link" href="/threads/">十条线索</a>之一，{t.events.length} 件事，{dotDate(first.date)} — {dotDate(last.date)}{core ? `，${core} 个里程碑` : ''}
+          {
+            lang === 'zh' ? (
+              <>
+                <a class="link" href={href('/threads/')}>{countWord('zh', threads.length)}条线索</a>之一，{n} 件事，{dotDate(first.date)} — {dotDate(last.date)}{core ? `，${core} 个里程碑` : ''}
+              </>
+            ) : (
+              <>
+                One of <a class="link" href={href('/threads/')}>{countWord('en', threads.length)} threads</a>: {n} events, {dotDate(first.date)} — {dotDate(last.date)}{core ? `, ${core} milestones` : ''}
+              </>
+            )
+          }
         </p>
       </header>
 
-      <div class="t-viz t-viz--mobile" aria-hidden="true"></div>
+      <div class="t-viz t-viz--mobile"></div>
 
       <div class="prose t-prose">
         {paras.map((p) => <p>{p}</p>)}
       </div>
 
       {
-        t.chart && (
+        th.chart && (
           <section class="t-chart">
-            {t.chart === 'price' && <PriceChart />}
-            {t.chart === 'users' && <UsersChart />}
-            {t.chart === 'capital' && <CapitalChart />}
+            {th.chart === 'price' && <PriceChart />}
+            {th.chart === 'users' && <UsersChart />}
+            {th.chart === 'capital' && <CapitalChart />}
           </section>
         )
       }
 
       <section class="t-events" aria-labelledby="t-events-h">
         <div class="t-events-h">
-          <h2 id="t-events-h">这条线上的 {t.events.length} 件事</h2>
-          <a class="note link" href="/chronicle/">完整大事记 →</a>
+          <h2 id="t-events-h">{t({ zh: `这条线上的 ${n} 件事`, en: `${n} events on this thread` })}</h2>
+          <a class="note link" href={href('/chronicle/')}>{t({ zh: '完整大事记 →', en: 'The full timeline →' })}</a>
         </div>
         <div data-thread-list>
-          {t.events.map((e) => <EventRow e={e} compact exceptThread={t.slug} />)}
+          {th.events.map((e) => <EventRow e={e} compact exceptThread={th.slug} />)}
         </div>
       </section>
 
-      <nav class="t-pager" aria-label="其他线索">
-        <a href={`/threads/${prev.slug}/`}>
-          <span class="t-pager-dir">← 上一条</span>
+      <nav class="t-pager" aria-label={t({ zh: '其他线索', en: 'Other threads' })}>
+        <a href={href(`/threads/${prev.slug}/`)}>
+          <span class="t-pager-dir">{t({ zh: '← 上一条', en: '← Previous' })}</span>
           <span class="t-pager-title">{prev.title}</span>
         </a>
-        <a href={`/threads/${next.slug}/`} class="t-pager-next">
-          <span class="t-pager-dir">下一条 →</span>
+        <a href={href(`/threads/${next.slug}/`)} class="t-pager-next">
+          <span class="t-pager-dir">{t({ zh: '下一条 →', en: 'Next →' })}</span>
           <span class="t-pager-title">{next.title}</span>
         </a>
       </nav>
     </div>
 
-    <aside class="t-side">
-      <div class="t-side-inner" data-thread-spiral>
-        <Spiral variant="page" thread={t.slug} kicker="这条线" value={String(t.events.length)} unit="件" />
-        <p class="t-side-hint">
-          <span class="hint-hover">悬停珠子或下方条目预览，点击珠子展开详情</span><span class="hint-touch">点按珠子展开详情</span>
-        </p>
-      </div>
-    </aside>
   </article>
 </Base>
 
@@ -100,6 +131,8 @@ const core = t.events.filter((e) => e.core).length;
   wide.addEventListener('change', place);
 
   const spiral = getSpiral(holder.querySelector('.spiral'));
+  // 读屏：年轮的说明是键盘的用法
+  spiral?.root.setAttribute('aria-describedby', 't-ring-keys');
   if (spiral) {
     const rows = [...document.querySelectorAll<HTMLElement>('[data-thread-list] .ev')];
     let hovering = false;
@@ -154,6 +187,15 @@ const core = t.events.filter((e) => e.core).length;
     margin-top: 16px;
     font: 500 var(--fs-h3) / 1.4 var(--serif);
   }
+  /* 中文副题不在词中间断开。大标题本身就是一个短词组，加 keep-all 会被当成一个不能断的整体，放不下时把最后一个字甩到下一行；
+     大标题交给 text-wrap: balance 两行均分 */
+  .t-h1-break {
+    word-break: keep-all;
+  }
+  .t-dek:lang(zh) {
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
   .t-meta {
     margin-top: 18px;
     font-size: var(--fs-small);
@@ -181,6 +223,15 @@ const core = t.events.filter((e) => e.core).length;
   .t-events-h h2 {
     font: inherit;
   }
+  .t-events-h h2:lang(zh) {
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  @media (max-width: 600px) {
+    .t-events-h {
+      flex-wrap: wrap;
+    }
+  }
   .t-events-h a {
     font-size: var(--fs-small);
     color: var(--ink-3);
@@ -197,7 +248,6 @@ const core = t.events.filter((e) => e.core).length;
     gap: 6px;
     padding: 24px;
     background: var(--paper-2);
-    border-radius: 4px;
     transition: background 0.2s;
   }
   .t-pager a:hover {

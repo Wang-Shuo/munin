@@ -1,0 +1,10 @@
+---
+import Page from '../../threads/[slug].astro';
+import { getData } from '../../../lib/data';
+
+export function getStaticPaths() {
+  return getData('en').threads.map((th) => ({ params: { slug: th.slug } }));
+}
+---
+
+<Page />

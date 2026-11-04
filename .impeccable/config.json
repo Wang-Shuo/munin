@@ -1,0 +1,35 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "design-system-font",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/grown.html"
+        ],
+        "createdAt": "2026-10-31T09:31:03.656Z",
+        "reason": "Claude: decision sketch may only load Google Fonts; uses Noto Serif SC from DESIGN.md's own stack (Erode is self-hosted, not on Google Fonts)"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/frontispiece.html"
+        ],
+        "createdAt": "2026-10-31T09:31:03.705Z",
+        "reason": "Claude: decision sketch may only load Google Fonts; uses Noto Serif SC from DESIGN.md's own stack (Erode is self-hosted, not on Google Fonts)"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/thumbindex.html"
+        ],
+        "createdAt": "2026-10-31T09:31:03.778Z",
+        "reason": "Claude: decision sketch may only load Google Fonts; uses Noto Serif SC from DESIGN.md's own stack (Erode is self-hosted, not on Google Fonts)"
+      }
+    ]
+  }
+}

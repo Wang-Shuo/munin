@@ -1,12 +1,16 @@
 ---
 // ChatGPT 周活：单一序列，强调色是主角；第一年没有官方数据，留白并说明。
 import ChartFrame from './ChartFrame.astro';
-import { BUILD_DAY, metrics } from '../lib/data';
+import { BUILD_DAY, getData } from '../lib/data';
 import { dayOf } from '../lib/dates';
 import { linear, linePath, r1, SIZES } from '../lib/chart';
+import { i18n } from '../i18n';
 
+const { lang, t } = i18n(Astro.url);
+const { metrics } = getData(lang);
 const pts = metrics.wau.points.map((p) => ({ ...p, day: dayOf(p.month) }));
-const fmt = (v: number) => `${+(v / 100).toFixed(1)} 亿`;
+// 数据以百万计：100 → 1 亿 / 100M
+const fmt = (v: number) => (lang === 'en' ? (v >= 1000 ? `${+(v / 1000).toFixed(1)}B` : `${v}M`) : `${+(v / 100).toFixed(1)} 亿`);
 const years = [2023, 2024, 2025, 2026, 2027].map((y) => ({ y, d: dayOf(`${y}-01-01`) })).filter((y) => y.d < BUILD_DAY);
 
 const views = SIZES.map((s) => {
@@ -30,7 +34,7 @@ const views = SIZES.map((s) => {
     base,
     first,
     last,
-    ticks: [0, 400, 800, 1200].map((v) => ({ v, y: r1(y(v)), label: v ? `${v / 100} 亿` : '0' })),
+    ticks: [0, 400, 800, 1200].map((v) => ({ v, y: r1(y(v)), label: v ? fmt(v) : '0' })),
     years: years.map((yy) => ({ ...yy, x: r1(x(yy.d)) })),
     launchX: r1(x(0)),
     gapMid: r1((x(0) + first[0]) / 2),
@@ -41,16 +45,16 @@ const views = SIZES.map((s) => {
 
 <ChartFrame
   title={metrics.wau.title}
-  unit="每周活跃用户"
+  unit={t({ zh: '每周活跃用户', en: 'Weekly active users' })}
   note={metrics.wau.note}
   table={{
-    head: ['时间', '周活跃用户', '来源'],
-    rows: pts.map((p) => [p.month.replace('-', '.'), fmt(p.value), p.source]),
+    head: t({ zh: ['时间', '周活跃用户', '来源'], en: ['Month', 'Weekly active users', 'Source'] }),
+    rows: pts.map((p) => [p.month.replace('-', '.'), fmt(p.value), { href: p.source }]),
   }}
 >
   {
     views.map((v) => (
-      <svg class={`chart-svg chart-svg--${v.s.name}`} viewBox={`0 0 ${v.s.w} ${v.s.h}`} data-points={JSON.stringify(v.hover)} role="img" aria-label="ChatGPT 周活跃用户曲线：2023 年 11 月 1 亿，2026 年 10 月 12 亿">
+      <svg class={`chart-svg chart-svg--${v.s.name}`} viewBox={`0 0 ${v.s.w} ${v.s.h}`} data-points={JSON.stringify(v.hover)} role="img" aria-label={t({ zh: 'ChatGPT 周活跃用户曲线：2023 年 11 月 1 亿，2026 年 10 月 12 亿', en: 'ChatGPT weekly active users: 100 million in November 2023, 1.2 billion in October 2026' })}>
         {v.ticks.map((t) => (
           <g>
             <line class="c-grid" x1={v.s.m.l} x2={v.right} y1={t.y} y2={t.y} />
@@ -67,14 +71,14 @@ const views = SIZES.map((s) => {
         <line class="c-axis" x1={v.s.m.l} x2={v.right} y1={v.base} y2={v.base} />
         <line class="c-marker-line" x1={v.launchX} x2={v.launchX} y1={v.base} y2={v.s.m.t + 8} />
         <text class="c-note" x={v.launchX + 6} y={v.s.m.t + 14}>
-          ChatGPT 发布
+          {t({ zh: 'ChatGPT 发布', en: 'ChatGPT launches' })}
         </text>
         <text class="c-note c-note--muted" x={v.launchX + 6} y={v.s.m.t + 30}>
-          5 天破 100 万用户（总数）
+          {t({ zh: '5 天破 100 万用户（总数）', en: '1M users in 5 days (total)' })}
         </text>
         <text class="c-note c-note--muted" x={v.gapMid} y={r1(v.y(330))} text-anchor="middle">
-          <tspan x={v.gapMid}>此前未收录</tspan>
-          <tspan x={v.gapMid} dy="15">周活数据</tspan>
+          <tspan x={v.gapMid}>{t({ zh: '此前未收录', en: 'No weekly' })}</tspan>
+          <tspan x={v.gapMid} dy="15">{t({ zh: '周活数据', en: 'figures yet' })}</tspan>
         </text>
         <path class="c-area c-area--accent" d={v.area} />
         <path class="c-line c-line--accent" d={v.line} />
@@ -82,7 +86,7 @@ const views = SIZES.map((s) => {
           <circle class="c-dot c-dot--accent" cx={r1(px)} cy={r1(py)} r="4" />
         ))}
         <text class="c-label" x={r1(v.first[0])} y={r1(v.first[1]) - 14} text-anchor="middle">
-          1 亿
+          {fmt(pts[0].value)}
         </text>
         <text class="c-label c-label--strong" x={r1(v.last[0]) + 10} y={r1(v.last[1]) + 5}>
           {fmt(pts[pts.length - 1].value)}

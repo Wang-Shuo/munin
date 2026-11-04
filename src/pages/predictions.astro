@@ -1,12 +1,25 @@
 ---
 import Base from '../layouts/Base.astro';
 import Seal from '../components/Seal.astro';
-import { BUILD_DAY, predictions } from '../lib/data';
+import PredItem from '../components/PredItem.astro';
+import { BUILD_DAY, getData } from '../lib/data';
 import { dayOf, dotDate, isoOfDay } from '../lib/dates';
-import { PORTRAITS, portraitOf } from '../lib/photos';
+import { portraitsIn } from '../lib/photos';
+import { SCORED_VERDICTS, isScored, verdictLabel, type Verdict } from '../config';
+import { i18n } from '../i18n';
 
-const VERDICTS = ['说中', '部分说中', '说错', '尚无定论'] as const;
-const counts = VERDICTS.map((v) => ({ v, n: predictions.filter((p) => p.verdict === v).length }));
+const { lang, t, href } = i18n(Astro.url);
+const { predictions, events } = getData(lang);
+const vl = (v: Verdict) => verdictLabel(v, lang);
+const eventById = new Map(events.map((e) => [e.id, e]));
+// 英文版：原话是中文的，正文用译文，原话放在下面；中文版：原话是英文的，下面附中译
+const quoteOf = (p: (typeof predictions)[number]) =>
+  lang === 'en' && p.zh ? { main: p.zh, extra: p.quote } : { main: p.quote, extra: p.zh };
+
+// 记分只算四种：说中、部分说中、说错、未到期。没有可测量标准的（无法检验）和不是预测的（反问、自我承诺）放在最后，不计分
+const scored = predictions.filter(isScored);
+const debated = predictions.filter((p) => !isScored(p));
+const counts = SCORED_VERDICTS.map((v) => ({ v, n: scored.filter((p) => p.verdict === v).length }));
 const today = isoOfDay(BUILD_DAY);
 
 // 时间窗：横轴 2023 → 2044，按年线性
@@ -32,46 +45,77 @@ const windows = predictions
   })
   .sort((a, b) => a.sortKey - b.sortKey);
 const ticks = [2025, 2030, 2035, 2040].map((y) => ({ y, left: pos(String(y)) }));
-// 记分：按结果分四栏，每栏列出说话的人
-const columns = VERDICTS.map((v) => ({ v, items: predictions.filter((p) => p.verdict === v) }));
-// 整幅色页上的那一句：说中、而且最短的一条
-const featured = predictions.filter((p) => p.verdict === '说中').sort((a, b) => a.quote.length - b.quote.length)[0];
+// 记分：按结果分四栏，每栏列出说话的人（链到下面那一条）
+const columns = SCORED_VERDICTS.map((v) => ({ v, items: scored.filter((p) => p.verdict === v) }));
+// 整幅色页上的那一句，按规则选：下一个到期的预测（截止日最近、还没过的“未到期”）；都过了就选最短的一条说中
+// 只给了下限的窗口（open）没有截止日，不参与“下一个到期”
+const nextDue = windows.filter((x) => x.p.verdict === '未到期' && !x.w.open && x.endIso >= today).sort((a, b) => a.endIso.localeCompare(b.endIso))[0];
+const featured = nextDue?.p ?? predictions.filter((p) => p.verdict === '说中').sort((a, b) => a.quote.length - b.quote.length)[0];
+const featuredEnd = nextDue?.endIso;
+// 截止日按原话写到哪一级就显示到哪一级（“2027-03”只写到月），不显示推算出来的那一天
+const featuredEndLabel = nextDue ? (nextDue.w.to ?? nextDue.w.from ?? '').replaceAll('-', '.') : '';
 const isEn = (s: string) => /^[\x00-\x7F“”’‘…—–]+$/.test(s.replace(/\s/g, ''));
+// 名单里同一个人同一年有两条时，链接写上他说的是什么，读屏才分得清
+const claimOf = (p: (typeof predictions)[number]) => (p.window?.claim ?? quoteOf(p).main).slice(0, 18);
+const dupKey = (p: (typeof predictions)[number]) => `${p.who}|${p.date.slice(0, 4)}`;
+const dupCount = new Map<string, number>();
+for (const p of predictions) dupCount.set(dupKey(p), (dupCount.get(dupKey(p)) ?? 0) + 1);
 ---
 
-<Base current="predictions" credits={PORTRAITS} title="预测记分板" description="2022–2024 年 23 条公开预测，逐字引用原文，按截至 2026 年 10 月的时间线判定：说中、部分说中、说错、尚无定论。">
+<Base
+  current="predictions"
+  credits={portraitsIn(lang)}
+  title={t({ zh: '预测记分板', en: 'Prediction scorecard' })}
+  description={t({
+    zh: `2022–2024 年 ${predictions.length} 条公开预测，逐字引用原文，按本站时间线判定：说中、部分说中、说错、未到期；没有可测量标准的单独列出。`,
+    en: `${predictions.length} public predictions from 2022–2024, quoted verbatim and judged against this site’s timeline: right, partly right, wrong or not yet due; those with no measurable test are listed separately.`,
+  })}
+>
   <header class="pr-head wrap axis">
     <dl class="side pr-tally">
       {
         counts.map((c) => (
           <div>
-            <dt>条{c.v}</dt>
+            <dt>{t({ zh: `条${c.v}`, en: vl(c.v) })}</dt>
             <dd class="num">{c.n}</dd>
           </div>
         ))
       }
     </dl>
     <div>
-      <h1>当年的预测</h1>
+      <h1>{t({ zh: '当年的预测', en: 'What they predicted' })}</h1>
       <p class="pr-lede">
-        2022–2024 年的 {predictions.length} 条公开预测，判定截至 {dotDate(today).slice(0, 7)}。引文都从原始推文或网页逐字摘录，没能核实的一律不收；结果依据本站时间线判定。说中的多是方向，猜错的是速度。
+        {t({
+          zh: `2022–2024 年的 ${predictions.length} 条公开预测，判定截至 ${dotDate(today).slice(0, 7)}。引文都从原始推文或网页逐字摘录，没能核实的一律不收；结果依据本站时间线判定。说中的多是方向；说错的一条错在路线（开源会落后）；Musk 那条的 2025 一半错在速度，2029 一半还没到期。另有 ${debated.length} 条不计分：没有可以测量的标准的，或者其实不是预测的（反问、自我承诺），单独放在最后。`,
+          en: `${predictions.length} public predictions from 2022–2024, judged as of ${dotDate(today).slice(0, 7)}. Every quote is taken verbatim from the original tweet or web page, and anything we couldn’t verify is left out; verdicts are based on this site’s timeline. Most of the hits are about direction; the one miss got the path wrong (open source falling behind), and the 2025 half of Musk’s prediction got the speed wrong while its 2029 half is not yet due. ${debated.length} more aren’t scored: those with no measurable test, and those that aren’t really predictions (a rhetorical question, an own pledge). They are listed separately at the end.`,
+        })}
       </p>
     </div>
   </header>
 
   <section class="board wrap" aria-labelledby="board-h">
-    <h2 id="board-h" class="reveal">记分</h2>
-    <div class="board-cols" role="group" aria-label="按结果筛选">
+    <h2 id="board-h" class="reveal">{t({ zh: '记分', en: 'The score' })}</h2>
+    <div class="board-cols">
       {
         columns.map((c) => (
           <div class="board-col reveal">
-            <button type="button" class="board-kind" data-v={c.v} aria-pressed="false">
-              {c.v}，<span class="num">{c.items.length}</span> 条
-            </button>
+            <h3 class="board-kind">
+              {
+                lang === 'zh' ? (
+                  <>
+                    {c.v}，<span class="num">{c.items.length}</span> 条
+                  </>
+                ) : (
+                  <>
+                    {vl(c.v)}, <span class="num">{c.items.length}</span>
+                  </>
+                )
+              }
+            </h3>
             <ul>
               {c.items.map((p) => (
                 <li>
-                  <a href={`#${p.id}`}>
+                  <a href={`#${p.id}`} data-board-link aria-label={dupCount.get(dupKey(p))! > 1 ? `${p.who} ${p.date.slice(0, 4)}：${claimOf(p)}` : undefined}>
                     {p.who.replace(/^Jensen Huang /, '')} <span class="num">{p.date.slice(0, 4)}</span>
                   </a>
                 </li>
@@ -80,34 +124,73 @@ const isEn = (s: string) => /^[\x00-\x7F“”’‘…—–]+$/.test(s.replace
           </div>
         ))
       }
+      <p class="board-debate">
+        <a href="#debate-h">{t({ zh: `另有 ${debated.length} 条不计分，放在最后 ↓`, en: `${debated.length} more aren’t scored; they are listed at the end ↓` })}</a>
+      </p>
     </div>
   </section>
 
-  <section class="feature binding-0" aria-label="一条说中的预测">
+  {/* 怎么判定：五种判定的定义、怎么挑的、数据在哪 */}
+  <section class="rules wrap axis" aria-labelledby="rules-h">
+    <p class="side rules-side num">{t({ zh: `判定截至 ${dotDate(today).slice(0, 7)}`, en: `Judged as of ${dotDate(today).slice(0, 7)}` })}</p>
+    <div>
+      <h2 id="rules-h" class="reveal">{t({ zh: '怎么判定', en: 'How we judge' })}</h2>
+      <dl class="rules-list">
+        <div><dt><Seal verdict="说中" size="sm" /></dt><dd>{t({ zh: '可以检验的判断，按字面或明确的方向已经成立。', en: 'A testable claim that has come true as worded or in its clear direction.' })}</dd></div>
+        <div><dt><Seal verdict="部分说中" size="sm" /></dt><dd>{t({ zh: '复合的判断只成立了一部分，或者方向对、程度或时间明显偏了。', en: 'Only part of a compound claim came true, or the direction was right but the degree or timing clearly off.' })}</dd></div>
+        <div><dt><Seal verdict="说错" size="sm" /></dt><dd>{t({ zh: '截止时间已过却没有成立，或者已被明显反驳。复合预测分段判定，过期的一段单独盖章。', en: 'The deadline passed without it coming true, or it has been clearly refuted. Compound predictions are judged in parts; a part that has expired gets its own seal.' })}</dd></div>
+        <div><dt><Seal verdict="未到期" size="sm" /></dt><dd>{t({ zh: '给了明确的时间窗和可以测量的标准，窗口还没结束；每条写明到期时怎么判，过了截止日会标出“已到期，待判定”。', en: 'It gives a clear time window and a measurable test, and the window hasn’t closed; each states how it will be judged, and once the deadline passes it is marked “Due, awaiting a verdict.”' })}</dd></div>
+        <div><dt><Seal verdict="无法检验" size="sm" /></dt><dd>{t({ zh: '没有可以测量的标准（意识、理解、超级智能这类），不计入记分，放在最后；反问和说话人对自己公司的承诺也不计分，一起放在那里。', en: 'There is no measurable test (consciousness, understanding, superintelligence and the like); not scored and listed at the end, together with rhetorical questions and speakers’ pledges about their own companies, which aren’t scored either.' })}</dd></div>
+      </dl>
+      <p class="rules-note">
+        {t({
+          zh: '收的是 2022–2024 年有名有姓、公开说过的预测，引文都从原始推文或网页逐字摘录，没能核实的一律不收。每条的理由下面列出它依据的事件，点开是大事记里的那一条和它的来源。',
+          en: 'These are public predictions from 2022–2024 by named people, each quoted verbatim from the original tweet or web page; anything we couldn’t verify is left out. Under each reason are the events it rests on, linking to the timeline entry and its sources.',
+        })}
+        {' '}
+        <a class="link" href={href('/data/predictions.json')}>{t({ zh: '全部预测（JSON）', en: 'All predictions (JSON)' })}</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="feature binding-0" aria-label={featuredEnd ? t({ zh: '下一个到期的预测', en: 'The next prediction to come due' }) : t({ zh: '一条说中的预测', en: 'A prediction that came true' })}>
     <figure class="wrap axis feature-inner">
       <figcaption class="side feature-side">
         <span>{featured.who}</span>
         <span class="num">{dotDate(featured.date)}</span>
-        <span>说中</span>
+        <span>{vl(featured.verdict)}</span>
+        {featuredEnd && (
+          <span class="num" data-countdown={featuredEnd}>
+            {t({ zh: `截止 ${featuredEndLabel}`, en: `Due ${featuredEndLabel}` })}
+          </span>
+        )}
       </figcaption>
-      <blockquote class="feature-quote reveal" lang={isEn(featured.quote) ? 'en' : 'zh-CN'}>
-        <p>“{featured.quote}”</p>
-        {featured.zh && <p class="feature-zh">{featured.zh}</p>}
+      <blockquote class="feature-quote reveal" lang={isEn(quoteOf(featured).main) ? 'en' : 'zh-CN'}>
+        {/* 英文版里中文原话的译文不加引号，前面注明是译文（和下面列表里的写法一样） */}
+        {lang === 'en' && featured.zh ? (
+          <p>
+            <span class="feature-tr">Translation</span>
+            {quoteOf(featured).main}
+          </p>
+        ) : (
+          <p>“{quoteOf(featured).main}”</p>
+        )}
+        {quoteOf(featured).extra && <p class="feature-zh" lang={isEn(quoteOf(featured).extra!) ? 'en' : 'zh-CN'}>{quoteOf(featured).extra}</p>}
       </blockquote>
     </figure>
   </section>
 
   <section class="pr-windows wrap" aria-labelledby="win-h">
     <div class="pr-win-head axis">
-      <p class="side">给出了期限的预测，竖线是今天</p>
-      <h2 id="win-h" class="reveal">还在倒计时</h2>
+      <p class="side">{t({ zh: '竖线是今天；无法检验的只画出时间窗，不倒计时', en: 'The vertical line is today; untestable ones show their window but no countdown' })}</p>
+      <h2 id="win-h" class="reveal">{t({ zh: '给了期限的预测', en: 'Predictions with a deadline' })}</h2>
     </div>
     <div class="win">
       <div class="win-axis" aria-hidden="true">
         <span class="win-label"></span>
         <div class="win-track">
-          {ticks.map((t) => <span class="win-tick num" style={`left:${t.left}`}>{t.y}</span>)}
-          <span class="win-today num" style={`left:${todayPos}`}>今天</span>
+          {ticks.map((tk) => <span class="win-tick num" style={`left:${tk.left}`}>{tk.y}</span>)}
+          <span class="win-today num" style={`left:${todayPos}`}>{t({ zh: '今天', en: 'Today' })}</span>
         </div>
       </div>
       {
@@ -116,8 +199,9 @@ const isEn = (s: string) => /^[\x00-\x7F“”’‘…—–]+$/.test(s.replace
           const from = w.from ? pos(w.from) : said;
           const to = w.to ? pos(endIso) : null;
           const done = p.verdict === '说中';
+          const unscored = !isScored(p);
           return (
-            <a class:list={['win-row', 'reveal', { 'is-met': done }]} href={`#${p.id}`}>
+            <a class:list={['win-row', 'reveal', { 'is-met': done, 'is-unscored': unscored }]} href={`#${p.id}`}>
               <span class="win-label">
                 <span class="win-who">{short(p.who)}</span>
                 <span class="win-claim">{w.claim}</span>
@@ -126,12 +210,27 @@ const isEn = (s: string) => /^[\x00-\x7F“”’‘…—–]+$/.test(s.replace
                 <i class="win-line" style={`left:${said};width:calc(${to ?? from} - ${said})`} />
                 {w.from && w.to && <i class="win-band" style={`left:${from};width:calc(${to} - ${from})`} />}
                 {w.open && <i class="win-open" style={`left:${from}`} />}
-                <i class="win-said" style={`left:${said}`} title={`${dotDate(p.date)} 说`} />
-                {w.checkpoint && <i class="win-check" style={`left:${pos(w.checkpoint.date + '-12-31')}`} title={`${w.checkpoint.date}：${w.checkpoint.label}`} />}
+                <i class="win-said" style={`left:${said}`} title={t({ zh: `${dotDate(p.date)} 说`, en: `Said ${dotDate(p.date)}` })} />
+                {w.checkpoint && (
+                  <i
+                    class:list={['win-check', { 'win-check--miss': w.checkpoint.verdict === '说错' }]}
+                    style={`left:${pos(w.checkpoint.date + '-12-31')}`}
+                    title={`${w.checkpoint.date}${t({ zh: '：', en: ': ' })}${w.checkpoint.label}${w.checkpoint.verdict ? t({ zh: `（${w.checkpoint.verdict}）`, en: ` (${vl(w.checkpoint.verdict)})` }) : ''}`}
+                  />
+                )}
                 {to && !w.from && <i class:list={['win-end', { 'win-end--approx': w.approx }]} style={`left:${to}`} />}
-                {w.met && <i class="win-met" style={`left:${pos(w.met)}`} title={`${dotDate(w.met)} 兑现`} />}
-                <span class:list={['win-note', 'num', { 'win-note--left': frac(w.open ? w.from! : endIso) > 0.72 }]} style={`left:${w.open ? from : to ?? from}`} data-countdown={done ? undefined : w.from && w.to ? `${w.from}-01-01` : w.to ? endIso : `${w.from}-12-31`} data-countdown-label={w.from && w.to ? '进入窗口' : undefined}>
-                  {done ? `${dotDate(w.met!)} 提前兑现` : w.approx ? `约 ${w.to} 年` : w.open ? `最早 ${w.from} 年` : w.from ? `${w.from}–${w.to}` : dotDate(w.to!)}
+                {w.met && <i class="win-met" style={`left:${pos(w.met)}`} title={t({ zh: `${dotDate(w.met)} 兑现`, en: `Came true ${dotDate(w.met)}` })} />}
+                <span class:list={['win-note', 'num', { 'win-note--left': frac(w.open ? w.from! : endIso) > 0.72 }]} style={`left:${w.open ? `max(${from}, ${todayPos})` : to ?? from}`} data-countdown={done || w.open || unscored ? undefined : w.from && w.to ? `${w.from}-01-01` : endIso} data-countdown-label={w.from && w.to ? t({ zh: '进入窗口', en: 'until the window opens' }) : undefined}>
+                  {unscored && t({ zh: '无法检验 ·', en: 'Untestable ·' })}
+                  {done
+                    ? t({ zh: `${dotDate(w.met!)} 提前兑现`, en: `Came true early, ${dotDate(w.met!)}` })
+                    : w.approx
+                      ? t({ zh: `约 ${w.to} 年`, en: `Around ${w.to}` })
+                      : w.open
+                        ? t({ zh: `最早 ${w.from} 年`, en: `${w.from} at the earliest` })
+                        : w.from
+                          ? `${w.from}–${w.to}`
+                          : dotDate(w.to!)}
                 </span>
               </span>
             </a>
@@ -144,33 +243,35 @@ const isEn = (s: string) => /^[\x00-\x7F“”’‘…—–]+$/.test(s.replace
 
   <section class="pr-list wrap" aria-labelledby="list-h">
     <div class="pr-list-head axis">
-      <p class="side" data-filter-note>按日期排列</p>
-      <h2 id="list-h" class="reveal">{predictions.length} 条原话</h2>
+      <p class="side" data-filter-note aria-live="polite">{t({ zh: '按日期排列', en: 'In date order' })}</p>
+      <div>
+        <h2 id="list-h" class="reveal">{t({ zh: `${scored.length} 条原话`, en: `${scored.length} quotes` })}</h2>
+        {/* 按结果筛选：就在列表上面，点了立刻看到变化；状态写进网址（?v=说错） */}
+        <div class="chips pr-chips" role="group" aria-label={t({ zh: '按结果筛选', en: 'Filter by verdict' })}>
+          <button class="chip" type="button" data-v="" aria-pressed="true">{t({ zh: '全部', en: 'All' })} <span class="n">{scored.length}</span></button>
+          {counts.map((c) => (
+            <button class="chip" type="button" data-v={c.v} aria-pressed="false">
+              {vl(c.v)} <span class="n">{c.n}</span>
+            </button>
+          ))}
+        </div>
+      </div>
     </div>
     {
-      predictions.map((p) => (
-        <article class="pred axis reveal" id={p.id} data-verdict={p.verdict}>
-          <div class="side pred-side">
-            {portraitOf(p.who) && (
-              <img class="pred-face" src={portraitOf(p.who)!.src} style={`object-position:${portraitOf(p.who)!.position}`} width="144" height="144" alt={p.who} decoding="async" />
-            )}
-            <span class="pred-who">{p.who}</span>
-            <span class="pred-date num">{dotDate(p.date)}</span>
-            <Seal verdict={p.verdict} />
-          </div>
-          <div class="pred-main">
-            <blockquote class:list={['pred-quote', { 'pred-quote--en': isEn(p.quote) }]} lang={isEn(p.quote) ? 'en' : 'zh-CN'}>{p.quote}</blockquote>
-            {p.zh && <p class="pred-zh">{p.zh}</p>}
-            {p.context && <p class="pred-context num">{p.context}</p>}
-            <p class="pred-reason">
-              <span class={`pred-verdict pred-verdict--${p.verdict}`}>{p.verdict}</span>
-              {p.reason}
-            </p>
-            <a class="pred-src num" href={p.source} target="_blank" rel="noopener">
-              {p.sourceLabel} ↗
-            </a>
-          </div>
-        </article>
+      scored.map((p) => (
+        <PredItem p={p} eventById={eventById} />
+      ))
+    }
+  </section>
+
+  <section class="pr-list pr-debate wrap" aria-labelledby="debate-h">
+    <div class="pr-list-head axis">
+      <p class="side">{t({ zh: '没有可以测量的标准，或者不是预测', en: 'No measurable test, or not a prediction' })}</p>
+      <h2 id="debate-h" class="reveal">{t({ zh: `不计分，${debated.length} 条`, en: `Not scored: ${debated.length}` })}</h2>
+    </div>
+    {
+      debated.map((p) => (
+        <PredItem p={p} eventById={eventById} />
       ))
     }
   </section>
@@ -178,31 +279,74 @@ const isEn = (s: string) => /^[\x00-\x7F“”’‘…—–]+$/.test(s.replace
 
 <script>
   import { todayDay, dayOf } from '../lib/dates';
+  import { docLang } from '../i18n';
+  import { verdictLabel, type Verdict } from '../config';
 
-  // 结果筛选：记分栏的栏名就是开关，再点一次取消
-  const kinds = [...document.querySelectorAll<HTMLButtonElement>('.board-kind')];
-  const preds = [...document.querySelectorAll<HTMLElement>('.pred')];
+  const lang = docLang();
+  const zh = lang !== 'en';
+
+  // ---- 按结果筛选：列表上方的一排按钮；状态写进网址（?v=说错），读屏播报“显示 n / 18 条” ----
+  const chips = [...document.querySelectorAll<HTMLButtonElement>('.pr-chips [data-v]')];
+  const preds = [...document.querySelectorAll<HTMLElement>('.pr-list:not(.pr-debate) .pred')];
   const note = document.querySelector<HTMLElement>('[data-filter-note]');
-  const set = (v: string) => {
-    kinds.forEach((k) => k.setAttribute('aria-pressed', String(k.dataset.v === v)));
+  const set = (v: string, push = true) => {
+    chips.forEach((c) => c.setAttribute('aria-pressed', String((c.dataset.v ?? '') === v)));
     preds.forEach((p) => (p.hidden = !!v && p.dataset.verdict !== v));
-    if (note) note.textContent = v ? `只看“${v}”，再点一次栏名看全部` : '按日期排列';
+    const n = preds.filter((p) => !p.hidden).length;
+    if (note)
+      note.textContent = v
+        ? zh
+          ? `只看“${v}”，${n} / ${preds.length} 条`
+          : `Showing “${verdictLabel(v as Verdict, 'en')}”: ${n} of ${preds.length}`
+        : zh
+          ? '按日期排列'
+          : 'In date order';
+    if (push) {
+      const u = new URL(location.href);
+      if (v) u.searchParams.set('v', v);
+      else u.searchParams.delete('v');
+      history.replaceState(null, '', u);
+    }
   };
-  kinds.forEach((k) => k.addEventListener('click', () => set(k.getAttribute('aria-pressed') === 'true' ? '' : k.dataset.v!)));
+  chips.forEach((c) => c.addEventListener('click', () => set(c.dataset.v ?? '')));
+  const fromUrl = new URLSearchParams(location.search).get('v') ?? '';
+  if (fromUrl && chips.some((c) => c.dataset.v === fromUrl)) set(fromUrl, false);
 
-  // 倒计时跟着访客的日期走
+  // 记分名单里的名字：要去的那一条被筛选藏起来了，先取消筛选再跳过去
+  document.querySelectorAll<HTMLAnchorElement>('[data-board-link]').forEach((a) =>
+    a.addEventListener('click', () => {
+      const el = document.getElementById(a.hash.slice(1));
+      if (el?.hidden) set('');
+    }),
+  );
+
+  // ---- 倒计时跟着访客的日期走；过了截止日、判定还是“未到期”的，写“已到期，待判定” ----
   const today = todayDay();
   document.querySelectorAll<HTMLElement>('[data-countdown]').forEach((el) => {
     const left = dayOf(el.dataset.countdown!) - today;
-    if (left < 0) return;
+    const base = el.textContent!.trim();
+    if (left < 0) {
+      el.textContent = `${base} · ${zh ? '已到期，待判定' : 'due, awaiting a verdict'}`;
+      return;
+    }
     const until = el.dataset.countdownLabel;
-    const span = left > 400 ? `约 ${Math.round(left / 365.25)} 年` : `${left} 天`;
-    const txt = until ? `${span}后${until}` : left > 400 ? `还有${span}` : `还剩 ${left} 天`;
-    el.textContent = `${el.textContent!.trim()} · ${txt}`;
+    const years = Math.max(1, Math.round(left / 365.25));
+    const txt = zh
+      ? until
+        ? `${left > 400 ? `约 ${years} 年` : `${left} 天`}后${until}`
+        : left > 400
+          ? `还有约 ${years} 年`
+          : `还剩 ${left} 天`
+      : `${left > 400 ? `about ${years} year${years === 1 ? '' : 's'}` : `${left} day${left === 1 ? '' : 's'}`} ${until ?? 'to go'}`;
+    el.textContent = `${base} · ${txt}`;
+  });
+  document.querySelectorAll<HTMLElement>('[data-due-end]').forEach((el) => {
+    if (dayOf(el.dataset.dueEnd!) < today) el.hidden = false;
   });
 
-  // 从首页带锚点进来时闪一下
+  // 从首页带锚点进来时闪一下；要去的那一条被网址里的筛选藏起来了，先取消筛选
   const target = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+  if (target?.hidden) set('');
   if (target?.classList.contains('pred')) target.classList.add('is-target');
 </script>
 
@@ -263,20 +407,68 @@ const isEn = (s: string) => /^[\x00-\x7F“”’‘…—–]+$/.test(s.replace
     align-items: start;
   }
   .board-kind {
-    display: block;
     margin-bottom: 4px;
     font: 500 var(--fs-lead) / 1.5 var(--serif);
     color: var(--ink-3);
-    text-align: left;
-    text-decoration: underline;
-    text-decoration-color: transparent;
-    text-underline-offset: 0.3em;
-    transition: color 0.2s, text-decoration-color 0.2s;
   }
-  .board-kind:hover,
-  .board-kind[aria-pressed='true'] {
+  .board-debate {
+    grid-column: 1 / -1;
+    font-size: var(--fs-ui);
+    color: var(--ink-3);
+  }
+  .board-debate a {
+    text-decoration: underline;
+    text-decoration-color: var(--ink-5);
+    text-underline-offset: 0.3em;
+  }
+  .board-debate a:hover {
     color: var(--accent-ink);
-    text-decoration-color: currentColor;
+  }
+
+  /* ---- 怎么判定 ---- */
+  .rules {
+    padding-block: 0 clamp(80px, 8vw, 120px);
+    align-items: start;
+  }
+  .rules h2 {
+    font: 500 var(--fs-h3) / 1.1 var(--serif);
+  }
+  .rules-side {
+    padding-top: 10px;
+    font-size: var(--fs-small);
+    color: var(--ink-3);
+  }
+  .rules-list {
+    display: grid;
+    gap: 14px;
+    max-width: 44em;
+    margin: 24px 0 0;
+  }
+  /* 印章那一栏按最宽的印章定：英文版是横排长条章，比中文的竖排章宽得多 */
+  .rules-list div {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr);
+    gap: 0 16px;
+    /* 印章贴着定义的第一行：窄屏上定义折成几行时，印章不悬在中间 */
+    align-items: start;
+  }
+  :root:lang(en) .rules-list div {
+    grid-template-columns: 112px minmax(0, 1fr);
+  }
+  .rules-list dd {
+    margin: 0;
+    font-size: var(--fs-ui);
+    line-height: 1.7;
+  }
+  .rules-note {
+    max-width: 44em;
+    margin-top: 24px;
+    font-size: var(--fs-ui);
+    line-height: 1.8;
+    color: var(--ink-2);
+  }
+  .pr-chips {
+    margin-top: 20px;
   }
   .board-col li a {
     display: block;
@@ -312,6 +504,15 @@ const isEn = (s: string) => /^[\x00-\x7F“”’‘…—–]+$/.test(s.replace
     max-width: 18em;
     font: 500 clamp(22px, 3vw, 36px) / 1.35 var(--serif);
     letter-spacing: -0.01em;
+  }
+  .feature-tr {
+    margin-right: 10px;
+    padding: 2px 8px;
+    border-radius: 3px;
+    background: var(--paper-3);
+    font: 400 var(--fs-small) / 1.4 var(--text);
+    color: var(--ink-2);
+    vertical-align: 0.3em;
   }
   .feature-zh {
     margin-top: 20px;
@@ -448,6 +649,11 @@ const isEn = (s: string) => /^[\x00-\x7F“”’‘…—–]+$/.test(s.replace
     transform: rotate(45deg);
     background: var(--paper);
   }
+  /* 检查点已经过期、判定为说错：实心墨色 */
+  .win-check--miss {
+    border-color: var(--ink);
+    background: var(--ink);
+  }
   .win-met {
     width: 12px;
     height: 12px;
@@ -472,6 +678,17 @@ const isEn = (s: string) => /^[\x00-\x7F“”’‘…—–]+$/.test(s.replace
   .win-row.is-met .win-note {
     color: var(--accent-ink);
   }
+  /* 无法检验的：只画出说过的时间窗，整行淡一级 */
+  .win-row.is-unscored .win-claim,
+  .win-row.is-unscored .win-note {
+    color: var(--ink-3);
+  }
+  .win-row.is-unscored .win-line {
+    opacity: 0.5;
+  }
+  .win-row.is-unscored .win-band {
+    opacity: 0.07;
+  }
 
   /* ---- 列表 ---- */
 
@@ -479,101 +696,6 @@ const isEn = (s: string) => /^[\x00-\x7F“”’‘…—–]+$/.test(s.replace
   .pr-list {
     padding-top: clamp(120px, 12vw, 200px);
   }
-  .pred {
-    padding-block: 40px;
-    scroll-margin-top: calc(var(--nav-h) + 24px);
-  }
-  .pred-side {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 6px;
-  }
-  .pred-face {
-    width: 144px;
-    height: 144px;
-    margin-bottom: 12px;
-    object-fit: cover;
-    border-radius: 50%;
-    background: var(--paper-2);
-  }
-  .pred-who {
-    font: 500 var(--fs-body) / 1.4 var(--serif);
-  }
-  .pred-date {
-    margin-bottom: 8px;
-    font-size: var(--fs-small);
-    color: var(--ink-3);
-  }
-  .pred-main {
-    max-width: 48em;
-  }
-  .pred-quote {
-    font: 500 var(--fs-lead) / 1.6 var(--serif);
-    text-wrap: pretty;
-  }
-  .pred-quote::before {
-    content: '“';
-  }
-  .pred-quote::after {
-    content: '”';
-  }
-  .pred-quote--en {
-    line-height: 1.5;
-  }
-  .pred-zh {
-    margin-top: 12px;
-    font-size: var(--fs-body);
-    line-height: 1.85;
-  }
-  .pred-context {
-    margin-top: 10px;
-    font-size: var(--fs-small);
-    color: var(--ink-3);
-  }
-  .pred-reason {
-    margin-top: 18px;
-    padding: 14px 18px;
-    background: var(--paper-2);
-    font-size: var(--fs-ui);
-    line-height: 1.85;
-  }
-  .pred-verdict {
-    font-weight: 600;
-    margin-right: 10px;
-  }
-  .pred-verdict--说中,
-  .pred-verdict--部分说中 {
-    color: var(--accent-ink);
-  }
-  .pred-verdict--说错 {
-    color: var(--ink);
-  }
-  .pred-verdict--尚无定论 {
-    color: var(--ink-2);
-  }
-  .pred-src {
-    display: inline-block;
-    margin-top: 10px;
-    font-size: var(--fs-small);
-    color: var(--ink-3);
-  }
-  .pred-src:hover {
-    color: var(--ink);
-  }
-  .pred.is-target {
-    animation: pred-flash 2.2s var(--ease);
-  }
-  @keyframes pred-flash {
-    0%,
-    30% {
-      background: var(--accent-wash);
-    }
-    100% {
-      background: transparent;
-    }
-  }
-
   @media (max-width: 1023px) {
     .side {
       text-align: left;
@@ -606,23 +728,16 @@ const isEn = (s: string) => /^[\x00-\x7F“”’‘…—–]+$/.test(s.replace
       margin-top: 24px;
     }
     .pr-win-head .side,
-    .pr-list-head .side {
+    .pr-list-head .side,
+    .rules-side {
       order: 2;
     }
-    .pred-side {
-      flex-direction: row;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px 14px;
-      margin-bottom: 16px;
+    .rules {
+      display: flex;
+      flex-direction: column;
     }
-    .pred-face {
-      width: 72px;
-      height: 72px;
-      margin: 0;
-    }
-    .pred-date {
-      margin: 0;
+    .rules-side {
+      padding-top: 12px;
     }
   }
   @media (max-width: 760px) {

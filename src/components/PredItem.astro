@@ -1,0 +1,312 @@
+---
+// 预测记分板的一条：头像、名字、日期、印章是左侧旁注，引文挂在轴线上；理由下面列出它依据的事件（链到大事记）
+import Seal from './Seal.astro';
+import type { ChronicleEvent, Prediction } from '../lib/data';
+import { BUILD_DAY } from '../lib/data';
+import { dayOf, dotDate, isoOfDay } from '../lib/dates';
+import { portraitOf } from '../lib/photos';
+import { verdictLabel } from '../config';
+import { i18n } from '../i18n';
+
+interface Props {
+  p: Prediction;
+  eventById: Map<number, ChronicleEvent>;
+}
+const { p, eventById } = Astro.props;
+const { lang, t, href } = i18n(Astro.url);
+const vl = (v: Prediction['verdict']) => verdictLabel(v, lang);
+const isEn = (s: string) => /^[\x00-\x7F“”’‘…—–]+$/.test(s.replace(/\s/g, ''));
+// 英文版：原话是中文的，正文用译文，原话放在下面；中文版：原话是英文的，下面附中译
+const q = lang === 'en' && p.zh ? { main: p.zh, extra: p.quote, translated: true } : { main: p.quote, extra: p.zh, translated: false };
+const face = portraitOf(p.speaker);
+const evidence = (p.evidence ?? []).map((id) => eventById.get(id)).filter((e): e is ChronicleEvent => !!e);
+// 时间窗的截止日：“2026”按年底，“2027-03”按月底。未到期的预测过了截止日，在页面上写“已到期，待判定”（访客的日期由脚本再算一次）
+const w = p.window;
+// 只给了下限的窗口（open：“最早 2026 年”）没有截止日，不会“到期”
+const endRaw = w && !w.open ? (w.to ?? w.from) : undefined;
+const endIso = endRaw ? (/^\d{4}$/.test(endRaw) ? `${endRaw}-12-31` : /^\d{4}-\d{2}$/.test(endRaw) ? isoOfDay(dayOf(`${endRaw}-01`) + 27) : endRaw) : undefined;
+const due = p.verdict === '未到期' && endIso;
+const expired = due && dayOf(endIso!) < BUILD_DAY;
+const cp = w?.checkpoint?.verdict ? w.checkpoint : undefined;
+---
+
+<article class="pred axis" id={p.id} data-verdict={p.verdict}>
+  <div class="side pred-side">
+    {face && <img class="pred-face" src={face.src} style={`object-position:${face.position}`} width="144" height="144" alt="" loading="lazy" decoding="async" />}
+    <span class="pred-who">{p.who}</span>
+    <span class="pred-date num">{dotDate(p.date)}</span>
+    {/* 不是预测的（反问、自我承诺）不盖判定章，只有下面的标签 */}
+    {!p.kind && <Seal verdict={p.verdict} />}
+    {
+      cp && (
+        <span class="pred-check">
+          <span class="num">{t({ zh: `${cp.date} 年那一半`, en: `The ${cp.date} half` })}</span>
+          <Seal verdict={cp.verdict!} size="sm" />
+        </span>
+      )
+    }
+    {p.kind === 'pledge' && <span class="pred-tag">{t({ zh: '自我承诺，不计分', en: 'Own pledge, not scored' })}</span>}
+    {p.kind === 'rhetorical' && <span class="pred-tag">{t({ zh: '反问，不计分', en: 'Rhetorical, not scored' })}</span>}
+    {due && <span class="pred-tag pred-tag--due" data-due-end={endIso} hidden={!expired}>{t({ zh: '已到期，待判定', en: 'Due, awaiting a verdict' })}</span>}
+  </div>
+  <div class="pred-main">
+    {/* 英文版里中文原话的译文不加引号，前面注明是译文；原话放在下面 */}
+    {
+      q.translated ? (
+        <p class="pred-quote pred-quote--tr" lang="en">
+          <span class="pred-tr">{t({ zh: '译文', en: 'Translation' })}</span>
+          {q.main}
+        </p>
+      ) : (
+        <blockquote class:list={['pred-quote', { 'pred-quote--en': isEn(q.main) }]} lang={isEn(q.main) ? 'en' : 'zh-CN'}>{q.main}</blockquote>
+      )
+    }
+    {
+      q.extra && (
+        <p class="pred-zh" lang={isEn(q.extra) ? 'en' : 'zh-CN'}>
+          {lang === 'en' && 'Original: '}
+          {q.extra}
+        </p>
+      )
+    }
+    {p.context && <p class="pred-context num">{p.context}</p>}
+    <div class="pred-reason">
+      <p>
+        {
+          p.kind === 'pledge' ? (
+            <span class="pred-verdict pred-verdict--kind">{t({ zh: '已兑现', en: 'Kept' })}</span>
+          ) : p.kind ? null : (
+            <span class={`pred-verdict pred-verdict--${p.verdict}`}>{vl(p.verdict)}</span>
+          )
+        }
+        {p.reason}
+      </p>
+      {
+        p.test && (
+          <p class="pred-test">
+            <span class="pred-evidence-h">{t({ zh: '到期时这样判', en: 'How it will be judged' })}</span>
+            {p.test}
+          </p>
+        )
+      }
+      {
+        evidence.length > 0 && (
+          <p class="pred-evidence">
+            <span class="pred-evidence-h">{t({ zh: '依据', en: 'Evidence' })}</span>
+            {evidence.map((e) => (
+              <a href={href(`/chronicle/#e${e.id}`)}>
+                <span class="num">{dotDate(e.date)}</span> {e.title}
+              </a>
+            ))}
+          </p>
+        )
+      }
+    </div>
+    <a class="pred-src num" href={p.source} target="_blank" rel="noopener">
+      {p.sourceLabel} ↗
+    </a>
+  </div>
+</article>
+
+<style>
+  /* 左侧旁注：靠轴线右对齐 */
+  .side {
+    padding-right: clamp(24px, 3vw, 48px);
+    text-align: right;
+  }
+  .pred {
+    padding-block: 40px;
+    scroll-margin-top: calc(var(--nav-h) + 24px);
+  }
+  .pred-side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+  }
+  .pred-face {
+    width: 144px;
+    height: 144px;
+    margin-bottom: 12px;
+    object-fit: cover;
+    border-radius: 50%;
+    background: var(--paper-2);
+  }
+  .pred-who {
+    font: 500 var(--fs-body) / 1.4 var(--serif);
+  }
+  .pred-date {
+    margin-bottom: 8px;
+    font-size: var(--fs-small);
+    color: var(--ink-3);
+  }
+  .pred-main {
+    max-width: 48em;
+  }
+  .pred-quote {
+    font: 500 var(--fs-lead) / 1.6 var(--serif);
+    text-wrap: pretty;
+  }
+  .pred-quote::before {
+    content: '“';
+  }
+  .pred-quote::after {
+    content: '”';
+  }
+  .pred-quote--en {
+    line-height: 1.5;
+  }
+  .pred-zh {
+    margin-top: 12px;
+    font-size: var(--fs-body);
+    line-height: 1.85;
+  }
+  .pred-context {
+    margin-top: 10px;
+    font-size: var(--fs-small);
+    color: var(--ink-3);
+  }
+  .pred-reason {
+    margin-top: 18px;
+    padding: 14px 18px;
+    background: var(--paper-2);
+    font-size: var(--fs-ui);
+    line-height: 1.85;
+  }
+  .pred-verdict {
+    font-weight: 600;
+    margin-right: 10px;
+  }
+  .pred-verdict--说中,
+  .pred-verdict--部分说中 {
+    color: var(--accent-ink);
+  }
+  .pred-verdict--说错 {
+    color: var(--ink);
+  }
+  .pred-verdict--kind,
+  .pred-verdict--未到期,
+  .pred-verdict--无法检验 {
+    color: var(--ink-2);
+  }
+  .pred-src {
+    display: inline-block;
+    margin-top: 10px;
+    font-size: var(--fs-small);
+    color: var(--ink-3);
+  }
+  .pred-src:hover {
+    color: var(--ink);
+  }
+  .pred.is-target {
+    animation: pred-flash 2.2s var(--ease);
+  }
+  @keyframes pred-flash {
+    0%,
+    30% {
+      background: var(--accent-wash);
+    }
+    100% {
+      background: transparent;
+    }
+  }
+
+  /* 复合预测里已经过期的那一段：小一号的印章，前面写是哪一段 */
+  .pred-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 4px;
+    font-size: var(--fs-small);
+    color: var(--ink-3);
+  }
+  /* 小标签：自我承诺、已到期待判定（和事件条目的“待核实”同一种写法） */
+  .pred-tag {
+    margin-top: 4px;
+    padding: 2px 8px;
+    border-radius: 3px;
+    background: var(--paper-3);
+    font-size: var(--fs-small);
+    color: var(--ink-2);
+  }
+  .pred-tag[hidden] {
+    display: none;
+  }
+  .pred-tr {
+    margin-right: 8px;
+    padding: 2px 8px;
+    border-radius: 3px;
+    background: var(--paper-3);
+    font: 400 var(--fs-small) / 1.4 var(--text);
+    color: var(--ink-2);
+    vertical-align: 0.15em;
+  }
+  .pred-quote--tr::before,
+  .pred-quote--tr::after {
+    content: none;
+  }
+  .pred-evidence {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 16px;
+    margin-top: 8px;
+    font-size: var(--fs-small);
+    line-height: 1.7;
+  }
+  .pred-evidence-h {
+    margin-right: 12px;
+    color: var(--ink-3);
+  }
+  .pred-evidence .pred-evidence-h {
+    margin-right: 0;
+  }
+  .pred-test {
+    margin-top: 8px;
+    font-size: var(--fs-small);
+    line-height: 1.7;
+    color: var(--ink-2);
+  }
+  .pred-evidence a {
+    color: var(--ink-2);
+    text-decoration: underline;
+    text-decoration-color: var(--ink-5);
+    text-underline-offset: 0.25em;
+  }
+  .pred-evidence a:hover {
+    color: var(--accent-ink);
+  }
+  .pred-evidence .num {
+    color: var(--ink-3);
+  }
+  @media (max-width: 1023px) {
+    .side {
+      text-align: left;
+      padding-right: 0;
+    }
+    .pred-side {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 14px;
+      margin-bottom: 16px;
+    }
+    .pred-face {
+      width: 72px;
+      height: 72px;
+      margin: 0;
+    }
+    .pred-date {
+      margin: 0;
+    }
+  }
+  /* 触屏：理由下的依据和来源链接扩到 44px 上下 */
+  @media (hover: none), (max-width: 720px) {
+    .pred-evidence {
+      row-gap: 0;
+    }
+    .pred-evidence a,
+    .pred-src {
+      padding-block: 11px;
+    }
+  }
+</style>
