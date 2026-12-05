@@ -16,6 +16,8 @@ export const SITE = {
   /** 报错的地方：填上仓库的 Issues 地址（如 https://github.com/用户名/仓库/issues），
    *  关于页就会出现“发现错误？”那一行；留空时不显示 */
   issues: 'https://github.com/Wang-Shuo/munin/issues',
+  /** Cloudflare Web Analytics 公开前端 token（仅生产构建注入，留空不启用） */
+  cfBeaconToken: '20fc2d299e104bbd83a1b74a87eaa410',
 };
 
 /** name 是数据里的取值（也用作筛选的键），en 是英文版显示的名字 */

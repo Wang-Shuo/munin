@@ -11,7 +11,7 @@ import { basePath, HTML_LANG, i18n, localePath } from '../i18n';
 interface Props {
   title?: string;
   description?: string;
-  current?: 'home' | 'chronicle' | 'threads' | 'about';
+  current?: 'home' | 'chronicle' | 'threads' | 'data' | 'about';
   /** 这一页用到的图片，署名显示在页脚 */
   credits?: Credit[];
   /** 可选的结构化数据（JSON-LD） */
@@ -91,6 +91,11 @@ const alternates = [
       import { initBase } from '../scripts/base';
       initBase();
     </script>
+    {
+      import.meta.env.PROD && SITE.cfBeaconToken && (
+        <script is:inline type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: SITE.cfBeaconToken })} />
+      )
+    }
     <style is:global>
       .skip-link {
         position: absolute;
