@@ -47,6 +47,7 @@ prices:
       source: https://openai.com/index/gpt-4-research/
       sourceNote: "$0.03/$0.06 每千 token"
       vendor: OpenAI
+      series: flagship
     - date: 2023-11-06
       model: GPT-4 Turbo
       input: 10
@@ -54,25 +55,29 @@ prices:
       source: https://web.archive.org/web/20231107002212/https://openai.com/pricing
       sourceNote: openai.com/pricing 的存档
       vendor: OpenAI
+      series: flagship
     - date: 2024-03-04
       model: Claude 3 Opus
       input: 15
       output: 75
       source: https://www.anthropic.com/news/claude-3-family
       vendor: Anthropic
+      series: opus
     - date: 2024-03-04
       model: Claude 3 Haiku
       input: 0.25
       output: 1.25
       source: https://www.anthropic.com/news/claude-3-family
       vendor: Anthropic
+      series: haiku
     - date: 2024-05-13
       model: GPT-4o
       input: 5
       output: 15
-      source: https://openai.com/api/pricing/
-      sourceNote: 仍列 gpt-4o-2024-05-13
+      source: https://web.archive.org/web/20240514004229/https://openai.com/api/pricing/
+      sourceNote: openai.com/api/pricing 的存档
       vendor: OpenAI
+      series: flagship
     - date: 2024-07-18
       model: GPT-4o mini
       input: 0.15
@@ -84,7 +89,7 @@ prices:
       input: 0.27
       output: 1.1
       source: https://api-docs.deepseek.com/news/news1226
-      sourceNote: 缓存未命中价
+      sourceNote: 缓存未命中标准价；2025-02-08 前优惠价为 $0.14/$0.28
       vendor: DeepSeek
     - date: 2025-02-27
       model: GPT-4.5
@@ -93,48 +98,55 @@ prices:
       source: https://openai.com/index/introducing-gpt-4-5/
       sourceNote: 研究预览
       vendor: OpenAI
-    - date: 2025-08-07
-      model: GPT-5
-      input: 1.25
-      output: 10
-      source: https://developers.openai.com/api/docs/pricing
-      vendor: OpenAI
-    - date: 2025-10-15
-      model: Claude Haiku 4.5
-      input: 1
-      output: 5
-      source: https://www.anthropic.com/news/claude-haiku-4-5
-      vendor: Anthropic
-    - date: 2026-03-05
-      model: GPT-5.4
-      input: 2.5
-      output: 15
-      source: https://developers.openai.com/api/docs/models/gpt-5.4
-      vendor: OpenAI
-    - date: 2026-04-23
-      model: GPT-5.5
-      input: 5
-      output: 30
-      source: https://developers.openai.com/api/docs/models/gpt-5.5
-      vendor: OpenAI
-    - date: 2026-09-03
-      model: GPT-6 Astra
-      input: 10
-      output: 50
-      source: https://developers.openai.com/api/docs/models/gpt-6-astra
-      vendor: OpenAI
     - date: 2025-05-22
       model: Claude Opus 4
       input: 15
       output: 75
       source: https://www.anthropic.com/news/claude-4
       vendor: Anthropic
+      series: opus
+    - date: 2025-08-07
+      model: GPT-5
+      input: 1.25
+      output: 10
+      source: https://developers.openai.com/api/docs/pricing
+      vendor: OpenAI
+      series: flagship
+    - date: 2025-10-15
+      model: Claude Haiku 4.5
+      input: 1
+      output: 5
+      source: https://www.anthropic.com/news/claude-haiku-4-5
+      vendor: Anthropic
+      series: haiku
     - date: 2025-11-24
       model: Claude Opus 4.5
       input: 5
       output: 25
       source: https://www.anthropic.com/news/claude-opus-4-5
       vendor: Anthropic
+      series: opus
+    - date: 2026-03-05
+      model: GPT-5.4
+      input: 2.5
+      output: 15
+      source: https://developers.openai.com/api/docs/models/gpt-5.4
+      vendor: OpenAI
+      series: flagship
+    - date: 2026-04-23
+      model: GPT-5.5
+      input: 5
+      output: 30
+      source: https://developers.openai.com/api/docs/models/gpt-5.5
+      vendor: OpenAI
+      series: flagship
+    - date: 2026-09-03
+      model: GPT-6 Astra
+      input: 10
+      output: 50
+      source: https://developers.openai.com/api/docs/models/gpt-6-astra
+      vendor: OpenAI
+      series: flagship
     - date: 2026-09-21
       model: Grok 4.7
       input: 2
@@ -148,6 +160,7 @@ prices:
       output: 20
       source: https://www.anthropic.com/claude-opus-5-5
       vendor: Anthropic
+      series: opus
     - date: 2026-10-07
       model: Claude Haiku 5.5
       input: 0.1
@@ -155,10 +168,24 @@ prices:
       source: https://platform.claude.com/docs/en/about-claude/pricing
       sourceNote: 10 万 token 以内的请求；更长请求按 0.50 / 2.50
       vendor: Anthropic
+      series: haiku
+    - date: 2026-11-17
+      model: GPT-6.2 Astra
+      input: 8
+      output: 40
+      source: https://openai.com/index/introducing-gpt-6-2-astra-sol/
+      vendor: OpenAI
+      series: flagship
+    - date: 2026-11-18
+      model: Gemini 4 Neon
+      input: 3
+      output: 15
+      source: https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/
+      vendor: Google
 valuations:
   title: 估值里程碑
   unit: 十亿美元
-  note: 投后估值；OpenAI 2025-10 为员工老股转让对应估值，2026-10 为洽谈中的投前估值；Anthropic 2025-11 为据报道的估值。
+  note: 投后或上市/并购估值；OpenAI 2025-10 为员工老股转让对应估值，2026-10 为洽谈中的投前估值；Anthropic 2025-11 为据报道的估值。
   points:
     - date: 2024-10-02
       company: OpenAI
@@ -213,8 +240,356 @@ valuations:
       company: Anthropic
       value: 965
       source: https://www.anthropic.com/news/series-h
+    - date: 2026-08-14
+      company: Cursor
+      value: 60
+      source: https://techcrunch.com/2026/06/16/spacex-to-acquire-cursor-for-60b-in-stock-days-after-blockbuster-ipo/
+      sourceNote: SpaceX 全股票收购估值
     - date: 2026-10-22
       company: OpenAI
       value: 1250
       pending: true
       source: https://www.cnbc.com/2026/10/22/openai-funding-round-uae-investors.html
+    - date: 2026-11-19
+      company: Anthropic
+      value: 1500
+      source: https://www.anthropic.com/news/anthropic-prices-initial-public-offering
+      sourceNote: 纳斯达克 IPO 完全稀释估值
+compute:
+  title: NVIDIA 数据中心季度营收
+  unit: 十亿美元
+  note: NVIDIA 官方财报口径，按财季截止日排列（FY23 Q4 截至 2023-01-29，FY27 Q3 截至 2026-10-25）；灰色副线为公司季度总营收。
+  points:
+    - quarter: FY23 Q4
+      date: 2023-01-29
+      datacenter: 3.62
+      total: 6.05
+      source: https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-fourth-quarter-and-fiscal-2023
+    - quarter: FY24 Q1
+      date: 2023-04-30
+      datacenter: 4.28
+      total: 7.19
+      source: https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-first-quarter-fiscal-2024
+    - quarter: FY24 Q2
+      date: 2023-07-30
+      datacenter: 10.32
+      total: 13.51
+      source: https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-second-quarter-fiscal-2024
+    - quarter: FY24 Q3
+      date: 2023-10-29
+      datacenter: 14.51
+      total: 18.12
+      source: https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-third-quarter-fiscal-2024
+    - quarter: FY24 Q4
+      date: 2024-01-28
+      datacenter: 18.4
+      total: 22.1
+      source: https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-fourth-quarter-and-fiscal-2024
+    - quarter: FY25 Q1
+      date: 2024-04-28
+      datacenter: 22.6
+      total: 26.0
+      source: https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-first-quarter-fiscal-2025
+    - quarter: FY25 Q2
+      date: 2024-07-28
+      datacenter: 26.3
+      total: 30.0
+      source: https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-second-quarter-fiscal-2025
+    - quarter: FY25 Q3
+      date: 2024-10-27
+      datacenter: 30.8
+      total: 35.1
+      source: https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-third-quarter-fiscal-2025
+    - quarter: FY25 Q4
+      date: 2025-01-26
+      datacenter: 35.6
+      total: 39.3
+      source: https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-fourth-quarter-and-fiscal-2025
+    - quarter: FY26 Q1
+      date: 2025-04-27
+      datacenter: 39.1
+      total: 44.1
+      source: https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-first-quarter-fiscal-2026
+    - quarter: FY26 Q2
+      date: 2025-07-27
+      datacenter: 41.1
+      total: 46.7
+      source: https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-second-quarter-fiscal-2026
+    - quarter: FY26 Q3
+      date: 2025-10-26
+      datacenter: 51.2
+      total: 57.0
+      source: https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-third-quarter-fiscal-2026
+    - quarter: FY26 Q4
+      date: 2026-01-25
+      datacenter: 62.3
+      total: 68.1
+      source: https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-fourth-quarter-and-fiscal-2026
+    - quarter: FY27 Q1
+      date: 2026-04-26
+      datacenter: 75.2
+      total: 81.6
+      source: https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-first-quarter-fiscal-2027
+    - quarter: FY27 Q2
+      date: 2026-07-26
+      datacenter: 89.0
+      total: 96.2
+      source: https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-second-quarter-fiscal-2027
+    - quarter: FY27 Q3
+      date: 2026-10-25
+      datacenter: 107.6
+      total: 115.8
+      source: https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-third-quarter-fiscal-2027
+horizon:
+  title: AI 自主任务时长
+  unit: 分钟（人类专家耗时）
+  note: 来源为 METR Time Horizon 1.1 官方基准：衡量模型在软件工程与研究任务上以 50% 或 80% 成功率独立完成时，对应的人类专家完成时长（并非模型运行耗时）。2026 年 4 月超过 16 小时的点已逼近 v1.1 任务集上限，METR 标示置信区间较宽。
+  points:
+    - date: 2023-03-14
+      model: GPT-4
+      vendor: OpenAI
+      p50: 4.0
+      p80: 0.9
+      sota: true
+      source: https://metr.org/time-horizons/
+      sourceNote: METR-Horizon-v1.1 官方数据
+    - date: 2024-03-04
+      model: Claude 3 Opus
+      vendor: Anthropic
+      p50: 4.0
+      p80: 0.6
+      source: https://metr.org/time-horizons/
+      sourceNote: METR-Horizon-v1.1 官方数据
+    - date: 2024-05-13
+      model: GPT-4o
+      vendor: OpenAI
+      p50: 7.0
+      p80: 1.3
+      sota: true
+      source: https://metr.org/time-horizons/
+      sourceNote: METR-Horizon-v1.1 官方数据
+    - date: 2024-06-20
+      model: Claude 3.5 Sonnet
+      vendor: Anthropic
+      p50: 11.4
+      p80: 1.7
+      sota: true
+      source: https://metr.org/time-horizons/
+      sourceNote: METR-Horizon-v1.1 官方数据
+    - date: 2024-09-12
+      model: o1-preview
+      vendor: OpenAI
+      p50: 20.3
+      p80: 4.4
+      sota: true
+      source: https://metr.org/time-horizons/
+      sourceNote: METR-Horizon-v1.1 官方数据
+    - date: 2024-10-22
+      model: Claude 3.5 Sonnet (10-22)
+      vendor: Anthropic
+      p50: 20.5
+      p80: 2.6
+      sota: true
+      source: https://metr.org/time-horizons/
+      sourceNote: METR-Horizon-v1.1 官方数据
+    - date: 2024-12-05
+      model: o1
+      vendor: OpenAI
+      p50: 38.8
+      p80: 7.1
+      sota: true
+      source: https://metr.org/time-horizons/
+      sourceNote: METR-Horizon-v1.1 官方数据
+    - date: 2025-02-24
+      model: Claude 3.7 Sonnet
+      vendor: Anthropic
+      p50: 60.4
+      p80: 12.1
+      sota: true
+      source: https://metr.org/time-horizons/
+      sourceNote: METR-Horizon-v1.1 官方数据
+    - date: 2025-04-16
+      model: o3
+      vendor: OpenAI
+      p50: 119.7
+      p80: 30.0
+      sota: true
+      source: https://metr.org/time-horizons/
+      sourceNote: METR-Horizon-v1.1 官方数据
+    - date: 2025-05-22
+      model: Claude Opus 4
+      vendor: Anthropic
+      p50: 100.4
+      p80: 20.4
+      source: https://metr.org/time-horizons/
+      sourceNote: METR-Horizon-v1.1 官方数据
+    - date: 2025-08-07
+      model: GPT-5
+      vendor: OpenAI
+      p50: 203.0
+      p80: 38.3
+      sota: true
+      source: https://metr.org/time-horizons/
+      sourceNote: METR-Horizon-v1.1 官方数据
+    - date: 2025-11-18
+      model: Gemini 3 Pro
+      vendor: Google
+      p50: 224.3
+      p80: 54.1
+      sota: true
+      source: https://metr.org/time-horizons/
+      sourceNote: METR-Horizon-v1.1 官方数据
+    - date: 2025-11-24
+      model: Claude Opus 4.5
+      vendor: Anthropic
+      p50: 293.0
+      p80: 49.4
+      sota: true
+      source: https://metr.org/time-horizons/
+      sourceNote: METR-Horizon-v1.1 官方数据
+    - date: 2025-12-11
+      model: GPT-5.2
+      vendor: OpenAI
+      p50: 352.2
+      p80: 66.0
+      sota: true
+      source: https://metr.org/time-horizons/
+      sourceNote: METR-Horizon-v1.1 官方数据
+    - date: 2026-02-05
+      model: Claude Opus 4.6
+      vendor: Anthropic
+      p50: 718.8
+      p80: 69.9
+      sota: true
+      source: https://metr.org/time-horizons/
+      sourceNote: METR-Horizon-v1.1 官方数据
+    - date: 2026-02-19
+      model: Gemini 3.1 Pro
+      vendor: Google
+      p50: 384.1
+      p80: 89.8
+      source: https://metr.org/time-horizons/
+      sourceNote: METR-Horizon-v1.1 官方数据
+    - date: 2026-03-05
+      model: GPT-5.4
+      vendor: OpenAI
+      p50: 341.7
+      p80: 53.9
+      source: https://metr.org/time-horizons/
+      sourceNote: METR-Horizon-v1.1 官方数据
+    - date: 2026-04-07
+      model: Claude Mythos Preview
+      vendor: Anthropic
+      p50: 1044.8
+      p80: 185.9
+      sota: true
+      source: https://metr.org/time-horizons/
+      sourceNote: METR-Horizon-v1.1（超出 16 小时，置信区间较宽）
+context:
+  title: 模型上下文窗口
+  unit: 千 token
+  note: 均为官方发布页或 API 文档公布的最大输入上下文窗口（千 token）；部分模型百万级窗口处于预览阶段或按高档计价。
+  points:
+    - date: 2023-03-01
+      model: gpt-3.5-turbo
+      vendor: OpenAI
+      tokens: 4
+      series: openai
+      source: https://openai.com/index/introducing-chatgpt-and-whisper-apis/
+    - date: 2023-03-14
+      model: GPT-4
+      vendor: OpenAI
+      tokens: 8
+      series: openai
+      source: https://openai.com/index/gpt-4-research/
+      sourceNote: 另提供 32K 有限访问版
+    - date: 2023-07-11
+      model: Claude 2
+      vendor: Anthropic
+      tokens: 100
+      series: anthropic
+      source: https://www.anthropic.com/news/claude-2
+    - date: 2023-11-06
+      model: GPT-4 Turbo
+      vendor: OpenAI
+      tokens: 128
+      series: openai
+      source: https://openai.com/index/new-models-and-developer-products-announced-at-devday/
+    - date: 2023-11-21
+      model: Claude 2.1
+      vendor: Anthropic
+      tokens: 200
+      series: anthropic
+      source: https://www.anthropic.com/news/claude-2-1
+    - date: 2024-02-15
+      model: Gemini 1.5 Pro
+      vendor: Google
+      tokens: 1000
+      source: https://blog.google/technology/ai/google-gemini-next-generation-model-february-2024/
+      sourceNote: 实验性支持 100 万 token
+    - date: 2024-05-14
+      model: Gemini 1.5 Pro (2M)
+      vendor: Google
+      tokens: 2000
+      source: https://blog.google/technology/ai/google-gemini-update-flash-ai-assistant-io-2024/
+      sourceNote: Google I/O 公布 200 万窗口，6 月全面开放
+    - date: 2025-01-15
+      model: MiniMax-01
+      vendor: MiniMax
+      tokens: 4000
+      source: https://www.minimax.io/news/minimax-01-series-2
+      sourceNote: 开放权重，线性注意力
+    - date: 2025-04-05
+      model: Llama 4 Scout
+      vendor: Meta
+      tokens: 10000
+      source: https://ai.meta.com/blog/llama-4-multimodal-intelligence/
+      sourceNote: 开放权重
+    - date: 2025-08-07
+      model: GPT-5
+      vendor: OpenAI
+      tokens: 400
+      series: openai
+      source: https://openai.com/index/introducing-gpt-5/
+      sourceNote: API 400K 窗口
+    - date: 2026-02-17
+      model: Claude Sonnet 4.6
+      vendor: Anthropic
+      tokens: 1000
+      series: anthropic
+      source: https://support.claude.com/en/articles/12138966-release-notes
+      sourceNote: 1M 上下文（beta）
+    - date: 2026-03-05
+      model: GPT-5.4
+      vendor: OpenAI
+      tokens: 1000
+      series: openai
+      source: https://developers.openai.com/api/docs/models/gpt-5.4
+    - date: 2026-04-24
+      model: DeepSeek-V4
+      vendor: DeepSeek
+      tokens: 1000
+      source: https://www.deepseek.com/en/news/v4-preview/
+      sourceNote: 开放权重
+    - date: 2026-09-21
+      model: Grok 4.7
+      vendor: xAI
+      tokens: 500
+      source: https://x.ai/news/grok-4-7
+    - date: 2026-09-22
+      model: Claude Opus 5.5
+      vendor: Anthropic
+      tokens: 1000
+      series: anthropic
+      source: https://www.anthropic.com/claude-opus-5-5
+    - date: 2026-11-16
+      model: Qwen4-Max
+      vendor: Alibaba
+      tokens: 1000
+      source: https://qwen.ai/blog?id=qwen4-max
+    - date: 2026-11-18
+      model: Gemini 4 Neon
+      vendor: Google
+      tokens: 1000
+      source: https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/
+      sourceNote: 统一 1M 窗口（输入、思考与输出共享）

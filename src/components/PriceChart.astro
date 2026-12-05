@@ -3,7 +3,7 @@
 import ChartFrame from './ChartFrame.astro';
 import { getData } from '../lib/data';
 import { dayOf, dotDate } from '../lib/dates';
-import { linePath, log, linear, r1, SIZES } from '../lib/chart';
+import { linePath, log, logDecadeScale, linear, r1, SIZES, yearRange } from '../lib/chart';
 import { i18n } from '../i18n';
 
 const { lang, t } = i18n(Astro.url);
@@ -20,60 +20,64 @@ const SHORT: Record<string, string> = {
   'Claude Opus 5.5': 'Opus 5.5',
   'Claude Haiku 5.5': 'Haiku 5.5',
 };
-const FLAGSHIP = ['GPT-4 (8K)', 'GPT-4 Turbo', 'GPT-4o', 'GPT-5', 'GPT-5.4', 'GPT-5.5', 'GPT-6 Astra'];
-const OPUS = ['Claude 3 Opus', 'Claude Opus 4', 'Claude Opus 4.5', 'Claude Opus 5.5'];
-const HAIKU = ['Claude 3 Haiku', 'Claude Haiku 4.5', 'Claude Haiku 5.5'];
-// 标签位置：r 右、l 左、a 上、b 下、al 左上、bl 左下；窄屏只标关键几个点
+// 标签位置微调：r 右、l 左、a 上、b 下、al 左上、bl 左下；新增模型在宽屏默认放右侧
 const PLACE_WIDE: Record<string, string> = {
-  'GPT-4 (8K)': 'r', 'GPT-4 Turbo': 'bl', 'GPT-4o': 'a', 'GPT-4o mini': 'b', 'GPT-5': 'b', 'GPT-5.4': 'b', 'GPT-5.5': 'al',
-  'GPT-6 Astra': 'r', 'GPT-4.5': 'r', 'Claude 3 Opus': 'a', 'Claude Opus 4': 'a', 'Claude Opus 4.5': 'l', 'Grok 4.7': 'r',
-  'Claude Opus 5.5': 'r', 'Claude 3 Haiku': 'a', 'Claude Haiku 4.5': 'r', 'Claude Haiku 5.5': 'r', 'DeepSeek-V3': 'a',
+  'GPT-4 (8K)': 'r', 'GPT-4 Turbo': 'bl', 'GPT-4o': 'a', 'GPT-4o mini': 'b', 'GPT-5': 'a', 'GPT-5.4': 'b', 'GPT-5.5': 'al',
+  'GPT-6 Astra': 'al', 'GPT-6.2 Astra': 'r', 'GPT-4.5': 'r', 'Claude 3 Opus': 'a', 'Claude Opus 4': 'a', 'Claude Opus 4.5': 'l',
+  'Grok 4.7': 'b', 'Claude Opus 5.5': 'l', 'Gemini 4 Neon': 'r', 'Claude 3 Haiku': 'a', 'Claude Haiku 4.5': 'r', 'Claude Haiku 5.5': 'r', 'DeepSeek-V3': 'a',
 };
-const PLACE_NARROW: Record<string, string> = { 'GPT-4 (8K)': 'r', 'GPT-4o mini': 'r', 'GPT-6 Astra': 'l', 'Claude Haiku 5.5': 'l' };
+const PLACE_NARROW: Record<string, string> = { 'GPT-4 (8K)': 'r', 'GPT-4o mini': 'r', 'GPT-6.2 Astra': 'l', 'Claude Haiku 5.5': 'l' };
 
-const pts = metrics.prices.points.map((p) => ({ ...p, day: dayOf(p.date), name: SHORT[p.model] ?? p.model }));
+const pts = [...metrics.prices.points]
+  .map((p) => ({ ...p, day: dayOf(p.date), name: SHORT[p.model] ?? p.model.replace(/^Claude /, '') }))
+  .sort((a, b) => a.day - b.day);
+const bySeries = (s: 'flagship' | 'opus' | 'haiku') => pts.filter((p) => p.series === s);
+const flagshipPts = bySeries('flagship');
+const opusPts = bySeries('opus');
+const haikuPts = bySeries('haiku');
 const d0 = dayOf('2023-01-01');
 const d1 = Math.max(...pts.map((p) => p.day)) + 30;
+const yearList = yearRange(2023, d1, dayOf);
+const allPrices = pts.flatMap((p) => [p.input, p.output]);
+const yScale = logDecadeScale(Math.min(...allPrices), Math.max(...allPrices));
 
 // 唯一的一笔强调：旗舰对旗舰（GPT-4 → GPT-5），同一档位比，不拿旗舰去比小模型
-const gpt4 = pts.find((p) => p.model === 'GPT-4 (8K)')!;
-const gpt5 = pts.find((p) => p.model === 'GPT-5')!;
-const months = Math.round((gpt5.day - gpt4.day) / 30.4);
+const gpt4 = pts.find((p) => p.model === 'GPT-4 (8K)');
+const gpt5 = pts.find((p) => p.model === 'GPT-5');
+const months = gpt4 && gpt5 ? Math.round((gpt5.day - gpt4.day) / 30.4) : 0;
 // 数据表按发布日期排
-const tablePts = [...pts].sort((a, b) => a.day - b.day);
+const tablePts = pts;
 
 const views = SIZES.map((s) => {
   const x = linear(d0, d1, s.m.l, s.w - s.m.r);
-  const y = log(0.05, 120, s.h - s.m.b, s.m.t);
+  const y = log(yScale.domainMin, yScale.domainMax, s.h - s.m.b, s.m.t);
   const place = s.name === 'wide' ? PLACE_WIDE : PLACE_NARROW;
   const groups = (['input', 'output'] as Key[]).map((k) => {
-    const at = (m: string) => {
-      const p = pts.find((q) => q.model === m)!;
-      return [x(p.day), y(p[k])] as [number, number];
-    };
-    const a = at('GPT-4 (8K)');
-    const b = at('GPT-5');
+    const xyOf = (p: (typeof pts)[number]) => [x(p.day), y(p[k])] as [number, number];
+    const a = gpt4 ? xyOf(gpt4) : null;
+    const b = gpt5 ? xyOf(gpt5) : null;
     // “便宜 N 倍”放在曲线竖直段右侧的空白处，避开 2024 年的小模型标签。
     // 注意：同一行里不要在模板字符串前写除法（/），Astro 的 frontmatter 扫描器会误判成正则，吞掉结尾的 ---。
-    const times = Math.round(gpt4[k] / gpt5[k]);
+    const times = gpt4 && gpt5 ? Math.round(gpt4[k] / gpt5[k]) : 0;
     return {
       k,
-      flagship: linePath(FLAGSHIP.map(at)),
-      opus: linePath(OPUS.map(at)),
-      haiku: linePath(HAIKU.map(at)),
+      flagship: linePath(flagshipPts.map(xyOf)),
+      opus: linePath(opusPts.map(xyOf)),
+      haiku: linePath(haikuPts.map(xyOf)),
       // 两个端点各套一个强调色的圈，说明写在 GPT-4 上方的空白里；不再画一条长弧线（看着像又一条数据线）
-      annoRings: [a, b].map(([px, py]) => ({ x: r1(px), y: r1(py) })),
-      annoText: { x: r1(a[0] + 12), y: r1(a[1] - 22), t: t({ zh: `${months} 个月，旗舰便宜 ${times} 倍`, en: `Flagship ${times}× cheaper in ${months} months` }) },
+      annoRings: a && b ? [a, b].map(([px, py]) => ({ x: r1(px), y: r1(py) })) : [],
+      annoText: a && b ? { x: r1(a[0] + 12), y: r1(a[1] - 22), t: t({ zh: `${months} 个月，旗舰便宜 ${times} 倍`, en: `Flagship ${times}× cheaper in ${months} months` }) } : null,
       dots: pts.map((p) => {
-        const [px, py] = [x(p.day), y(p[k])];
-        const kind = FLAGSHIP.includes(p.model) ? 'flag' : OPUS.includes(p.model) ? 'opus' : HAIKU.includes(p.model) ? 'haiku' : 'other';
-        const pl = place[p.model];
+        const [px, py] = xyOf(p);
+        const kind = p.series === 'flagship' ? 'flag' : p.series ?? 'other';
+        const pl = place[p.model] ?? (s.name === 'wide' ? 'r' : undefined);
         const left = pl === 'l' || pl === 'al' || pl === 'bl';
+        const ringPad = p.model === 'GPT-4 (8K)' || p.model === 'GPT-5' ? 4 : 0;
         const lab = pl
           ? {
               // 套了强调圈的两个点（GPT-4、GPT-5），标签再让出圈的半径
-              x: r1((pl === 'r' ? px + 10 : left ? px - (pl === 'l' ? 10 : 4) : px) + (p.model === 'GPT-4 (8K)' && pl === 'r' ? 4 : 0)),
-              y: r1(pl === 'a' || pl === 'al' ? py - 14 : pl === 'b' || pl === 'bl' ? py + 16 : py),
+              x: r1((pl === 'r' ? px + 10 : left ? px - (pl === 'l' ? 10 : 4) : px) + (pl === 'r' ? ringPad : pl === 'l' ? -ringPad : 0)),
+              y: r1(pl === 'a' || pl === 'al' ? py - 14 - ringPad : pl === 'b' || pl === 'bl' ? py + 16 + ringPad : py),
               anchor: pl === 'r' ? 'start' : left ? 'end' : 'middle',
             }
           : null;
@@ -84,8 +88,8 @@ const views = SIZES.map((s) => {
   return {
     s,
     groups,
-    ticks: [0.1, 1, 10, 100].map((v) => ({ v, y: r1(y(v)), label: `$${v}` })),
-    years: [2023, 2024, 2025, 2026].map((yy) => ({ yy, x: r1(x(dayOf(`${yy}-01-01`))) })),
+    ticks: yScale.ticks.map((v) => ({ v, y: r1(y(v)), label: `$${v}` })),
+    years: yearList.map((yy) => ({ yy, x: r1(x(dayOf(`${yy}-01-01`))) })),
     hover: groups.flatMap((g) =>
       g.dots.map((d) => ({
         x: d.px,
@@ -108,7 +112,7 @@ const views = SIZES.map((s) => {
     { label: t({ zh: 'OpenAI 旗舰', en: 'OpenAI flagship' }), kind: 'line' },
     { label: 'Anthropic Opus', kind: 'line-muted' },
     { label: 'Anthropic Haiku', kind: 'line-faint' },
-    { label: t({ zh: '其他（GPT-4o mini、GPT-4.5、DeepSeek-V3、Grok）', en: 'Others (GPT-4o mini, GPT-4.5, DeepSeek-V3, Grok)' }), kind: 'hollow' },
+    { label: t({ zh: '其他（GPT-4o mini、GPT-4.5、DeepSeek-V3、Grok、Gemini）', en: 'Others (GPT-4o mini, GPT-4.5, DeepSeek-V3, Grok, Gemini)' }), kind: 'hollow' },
   ]}
   table={{
     head: t({ zh: ['发布', '模型', '输入', '输出', '来源'], en: ['Released', 'Model', 'Input', 'Output', 'Source'] }),
@@ -141,9 +145,11 @@ const views = SIZES.map((s) => {
             {g.annoRings.map((r) => (
               <circle class="c-anno" cx={r.x} cy={r.y} r="8" />
             ))}
-            <text class="c-anno-text" x={g.annoText.x} y={g.annoText.y}>
-              {g.annoText.t}
-            </text>
+            {g.annoText && (
+              <text class="c-anno-text" x={g.annoText.x} y={g.annoText.y}>
+                {g.annoText.t}
+              </text>
+            )}
             <path class="c-line c-line--faint" d={g.haiku} />
             <path class="c-line c-line--muted" d={g.opus} />
             <path class="c-line" d={g.flagship} />
@@ -175,32 +181,5 @@ const views = SIZES.map((s) => {
   [data-chart]:not([data-group='output']) .pg--output,
   [data-chart][data-group='output'] .pg--input {
     display: none;
-  }
-  /* 输入 / 输出：和筛选按钮一样方角，两块紧挨 */
-  .seg {
-    display: inline-flex;
-    gap: 2px;
-    margin-left: auto;
-  }
-  .seg-btn {
-    height: 36px;
-    padding: 0 14px;
-    background: var(--paper-2);
-    font-size: var(--fs-small);
-    color: var(--ink-2);
-    transition: background 0.18s, color 0.18s;
-  }
-  .seg-btn:hover {
-    background: var(--paper-3);
-    color: var(--ink);
-  }
-  @media (hover: none), (max-width: 720px) {
-    .seg-btn {
-      height: 44px;
-    }
-  }
-  .seg-btn[aria-pressed='true'] {
-    background: var(--ink);
-    color: var(--paper);
   }
 </style>

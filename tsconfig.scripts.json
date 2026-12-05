@@ -1,6 +1,6 @@
 {
-  // 构建前的类型检查：浏览器脚本与数据库函数（.astro 文件由 Astro 编译，不在这里检查）
+  // 构建前的类型检查：全部浏览器脚本、数据层与静态端点（.astro 模板由 Astro 编译）
   "extends": "./tsconfig.json",
   "compilerOptions": { "noEmit": true, "types": ["astro/client"] },
-  "include": ["src/scripts/**/*.ts", "src/lib/**/*.ts", "src/*.ts"]
+  "include": ["src/scripts/**/*.ts", "src/lib/**/*.ts", "src/pages/**/*.ts", "src/*.ts"]
 }

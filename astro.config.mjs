@@ -22,9 +22,10 @@ function trimFontFaces() {
     name: 'trim-font-faces',
     enforce: 'pre',
     transform(code, id) {
-      if (!/@fontsource\/[^/]+\/[\w-]+\.css/.test(id)) return;
+      const cleanId = id.split('?')[0];
+      if (!/@fontsource\/[^/]+\/[\w-]+\.css$/.test(cleanId)) return;
       let out = code.replace(/,\s*url\([^)]+\.woff\)\s*format\('woff'\)/g, '');
-      if (id.includes('noto-serif-sc')) {
+      if (cleanId.includes('noto-serif-sc')) {
         used ??= usedCodepoints();
         const [head, ...faces] = out.split('@font-face');
         const keep = [];
@@ -57,9 +58,9 @@ function trimFontFaces() {
   };
 }
 
-// 部署前把 site 改成正式域名（用于 RSS、分享卡片与 canonical 链接）
+// 正式域名（用于 RSS、分享卡片、sitemap 与 canonical 链接）
 export default defineConfig({
-  site: 'https://eraweave.example.com',
+  site: 'https://aimunin.com',
   trailingSlash: 'ignore',
   build: { format: 'directory' },
   devToolbar: { enabled: false },

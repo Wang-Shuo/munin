@@ -1,0 +1,40 @@
+---
+// 线索目录页等有多个迷你年轮时，用一份 SVG <defs> 复用相同的底轨与背景珠子，
+// 每个迷你年轮只需 <use> 叠加自己点亮的珠子，避免重复输出数千个 <circle>。
+import { BUILD_DAY, getData } from '../lib/data';
+import { dayOf } from '../lib/dates';
+import { layoutBeads, makeGeo, R0, trackPath } from '../lib/spiral';
+
+interface Props {
+  id?: string;
+}
+const { id = 'sp-mini-base' } = Astro.props;
+const { events, LAST_EVENT } = getData('zh');
+const geo = makeGeo(Math.max(BUILD_DAY, LAST_EVENT.day));
+const beads = layoutBeads(geo, events, 7.2, 4.4);
+const annivDay = dayOf(`${2022 + geo.turns}-11-30`);
+const f = (n: number) => Math.round(n * 10) / 10;
+---
+
+<svg class="sp-mini-defs" aria-hidden="true" focusable="false">
+  <defs>
+    <g id={id} class="spiral--mini">
+      <path class="sp-track" d={trackPath(geo, 0, BUILD_DAY)}></path>
+      <path class="sp-future" d={trackPath(geo, BUILD_DAY, annivDay)}></path>
+      <circle class="sp-hub" r={R0 - 24}></circle>
+      <g class="sp-beads">
+        {events.map((e, i) => <circle class="sp-bead" cx={f(beads[i].x)} cy={f(beads[i].y)} r={e.core ? 13 : 8.5} />)}
+      </g>
+    </g>
+  </defs>
+</svg>
+
+<style>
+  .sp-mini-defs {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+</style>

@@ -11,7 +11,10 @@ years:
     desc: "o3 and DeepSeek-R1 bring reasoning to the masses, and Nvidia suffers the biggest single-day loss of market value in US stock market history; Claude Code makes coding agents part of everyday work, AI wins Olympiad gold, and GPT-5 opens to everyone."
   - no: 4
     title: From tool to coworker
-    desc: "Cowork, Dots and Duet take agents beyond code; Mythos is too powerful to release for now, and GPT-6 opens to everyone. It is also a year of IPOs and controls: Zhipu AI, MiniMax and SpaceX go public in turn, and Anthropic, shut out by the US government, then publicly files for its IPO."
+    desc: "Cowork, Dots and Duet take agents beyond code; Mythos is too powerful to release for now, and GPT-6 opens to everyone. It is also a year of IPOs and upheaval: Zhipu AI, MiniMax, SpaceX and Anthropic go public in turn — Anthropic setting an all-time IPO fundraising record even after being blacklisted by the US government — and the year closes with Jensen Huang resigning and returning as Nvidia CEO within eleven days."
+  - no: 5
+    title: A new ring
+    desc: "The fifth AI year began on November 30, 2026. This volume has just opened; its theme will take shape as events unfold."
 
 capabilities:
   - key: talk

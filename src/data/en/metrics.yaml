@@ -11,16 +11,42 @@ prices:
   sourceNotes:
     "$0.03/$0.06 每千 token": "$0.03/$0.06 per 1K tokens"
     "openai.com/pricing 的存档": "archived openai.com/pricing"
-    "仍列 gpt-4o-2024-05-13": "still lists gpt-4o-2024-05-13"
-    "缓存未命中价": "cache-miss price"
+    "openai.com/api/pricing 的存档": "archived openai.com/api/pricing"
+    "缓存未命中标准价；2025-02-08 前优惠价为 $0.14/$0.28": "standard cache-miss price; $0.14/$0.28 promotional through 2025-02-08"
     "研究预览": "research preview"
     "20 万 token 以内的起步价；更长请求按 4 / 12": "base price up to 200K tokens; longer requests 4 / 12"
     "10 万 token 以内的请求；更长请求按 0.50 / 2.50": "requests up to 100K tokens; longer requests 0.50 / 2.50"
 valuations:
   title: Valuation milestones
   unit: USD billions
-  note: "Post-money valuations. OpenAI’s October 2025 figure is from an employee share sale and its October 2026 figure is a pre-money valuation under negotiation; Anthropic’s November 2025 figure is as reported."
+  note: "Post-money, IPO or acquisition valuations. OpenAI’s October 2025 figure is from an employee share sale and its October 2026 figure is a pre-money valuation under negotiation; Anthropic’s November 2025 figure is as reported."
   companies:
     智谱: Zhipu AI
   sourceNotes:
     "开盘市值 528.3 亿港元": "HK$52.83 billion at the open"
+    "SpaceX 全股票收购估值": "SpaceX all-stock acquisition valuation"
+    "纳斯达克 IPO 完全稀释估值": "fully diluted Nasdaq IPO valuation"
+compute:
+  title: NVIDIA Data Center quarterly revenue
+  unit: USD billions
+  note: "Official NVIDIA quarterly earnings, plotted by fiscal quarter end date (FY23 Q4 ended 2023-01-29; FY27 Q3 ended 2026-10-25). The muted line shows total quarterly revenue."
+horizon:
+  title: Autonomous task time horizon
+  unit: minutes (human-expert duration)
+  note: "From METR Time Horizon 1.1: the human-expert duration of software engineering and research tasks a model completes autonomously at a 50% or 80% success rate (not wall-clock runtime). Past 16 hours (April 2026), tasks approach v1.1 suite saturation and METR marks wide confidence intervals."
+  sourceNotes:
+    "METR-Horizon-v1.1 官方数据": "METR-Horizon-v1.1 official dataset"
+    "METR-Horizon-v1.1（超出 16 小时，置信区间较宽）": "METR-Horizon-v1.1 (above 16 hrs; wide confidence interval)"
+context:
+  title: Model context windows
+  unit: thousand tokens
+  note: "Maximum input context windows as published in launch posts or API docs (in thousands of tokens). Some 1M+ tiers launched in preview or carry higher long-context pricing."
+  sourceNotes:
+    "另提供 32K 有限访问版": "32K edition offered in limited access"
+    "实验性支持 100 万 token": "experimental 1M-token support"
+    "Google I/O 公布 200 万窗口，6 月全面开放": "2M window announced at Google I/O, generally available in June"
+    "开放权重，线性注意力": "open weights, linear attention"
+    "开放权重": "open weights"
+    "API 400K 窗口": "400K API context window"
+    "1M 上下文（beta）": "1M context (beta)"
+    "统一 1M 窗口（输入、思考与输出共享）": "unified 1M window across input, thinking and output"

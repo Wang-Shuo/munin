@@ -2,15 +2,15 @@
 import Base from '../layouts/Base.astro';
 import Spiral from '../components/Spiral.astro';
 import Strip from '../components/Strip.astro';
-import Seal from '../components/Seal.astro';
 import CapabilityChart from '../components/CapabilityChart.astro';
-import { SITE, SCORED_VERDICTS, isScored, verdictLabel } from '../config';
+import { SITE } from '../config';
 import { BUILD_DAY, getData, YEARS_SINCE } from '../lib/data';
 import { anniversaryOffset, dayOf, dotDate, isoOfDay } from '../lib/dates';
-import { countWord, i18n, monthDay, volumeName } from '../i18n';
+import { linear, linePath, log, r1, yiFromBillions } from '../lib/chart';
+import { countWord, HTML_LANG, i18n, monthDay, volumeName } from '../i18n';
 
 const { lang, t, href } = i18n(Astro.url);
-const { capabilities, eraEvents, eras, events, metrics, predictions, threads } = getData(lang);
+const { capabilities, eraEvents, eras, events, metrics, threads } = getData(lang);
 
 const core = events.filter((e) => e.core);
 const threadTitle = (slug: string) => threads.find((x) => x.slug === slug)!.title;
@@ -76,6 +76,7 @@ const prices = [...metrics.prices.points].sort((a, b) => dayOf(a.date) - dayOf(b
 const lowestBy = (upTo: number) =>
   prices.filter((p) => dayOf(p.date) <= upTo).reduce<(typeof prices)[number] | undefined>((m, p) => (!m || p.input < m.input ? p : m), undefined);
 const statsOf = (r: (typeof rings)[number]): Stat[] => {
+  if (!r.events.length) return [];
   const end = Math.min(r.endDay, BUILD_DAY);
   const inRing = (d: number) => d >= r.startDay && d <= end;
   const out: Stat[] = [];
@@ -85,9 +86,10 @@ const statsOf = (r: (typeof rings)[number]): Stat[] => {
     const z = wau[wau.length - 1].value;
     out.push({ label: t({ zh: '周活', en: 'Weekly users' }), href: href('/threads/users/'), value: a === z ? wauText(z) : `${wauText(a)} → ${wauText(z)}` });
   }
+  const hasRingPrices = prices.some((p) => inRing(dayOf(p.date)));
   const zEnd = lowestBy(end);
   const aStart = lowestBy(r.startDay - 1) ?? prices.find((p) => inRing(dayOf(p.date)));
-  if (zEnd && aStart) {
+  if (hasRingPrices && zEnd && aStart) {
     const range = aStart.input === zEnd.input ? usdPrice(zEnd.input) : `${usdPrice(aStart.input)} → ${usdPrice(zEnd.input)}`;
     out.push({ label: t({ zh: 'API 最低标价', en: 'Lowest API price' }), href: href('/threads/price/'), value: `${range}${t({ zh: `（${zEnd.model}）`, en: ` (${zEnd.model})` })}` });
   }
@@ -120,19 +122,197 @@ const nextVolumeDay = eras[eras.length - 1].endDay + 1;
 const nextVolume = dotDate(isoOfDay(nextVolumeDay));
 const nextVolumeName = volumeName(lang, eras.length + 1);
 
-// 判定条：计分的四种，最后一段是不计分的（无法检验的，反问、自我承诺）
-const verdictCount = [
-  ...SCORED_VERDICTS.map((v) => ({ v, label: verdictLabel(v, lang), n: predictions.filter((p) => isScored(p) && p.verdict === v).length })),
-  { v: '不计分', label: t({ zh: '不计分', en: 'Not scored' }), n: predictions.filter((p) => !isScored(p)).length },
+// 首页“三条曲线”：直接由 metrics.yaml 派生极简 SVG 曲线与关键数字，点击直达对应线索页的完整交互图与数据表
+const CW = 280;
+const CH = 76;
+const CP = 8;
+const moneyLabel = (b: number) => t({ zh: `${yiFromBillions(b, 'zh')}美元`, en: `$${yiFromBillions(b, 'en')}` });
+
+// 1. 周活曲线
+const wauPts = [...metrics.wau.points].map((p) => ({ ...p, day: dayOf(p.month) })).sort((a, b) => a.day - b.day);
+const wauX = linear(wauPts[0].day, wauPts[wauPts.length - 1].day, CP, CW - CP);
+const wauY = linear(0, Math.max(...wauPts.map((p) => p.value)) * 1.12, CH - CP, CP);
+const wauXY = wauPts.map((p) => [r1(wauX(p.day)), r1(wauY(p.value))] as [number, number]);
+const wauFirst = wauPts[0];
+const wauLast = wauPts[wauPts.length - 1];
+
+// 2. API 标价曲线（对数轴：OpenAI 旗舰主线 + Anthropic Opus 副线）
+const pricePts = [...metrics.prices.points].map((p) => ({ ...p, day: dayOf(p.date) })).sort((a, b) => a.day - b.day);
+const flagPts = pricePts.filter((p) => p.series === 'flagship');
+const opusPts = pricePts.filter((p) => p.series === 'opus');
+const priceInputs = pricePts.map((p) => p.input);
+const lowestInput = pricePts.reduce((m, p) => (p.input < m.input ? p : m), pricePts[0]);
+const priceX = linear(pricePts[0].day, pricePts[pricePts.length - 1].day, CP, CW - CP);
+const priceY = log(Math.min(...priceInputs) * 0.7, Math.max(...priceInputs) * 1.25, CH - CP, CP);
+const flagXY = flagPts.map((p) => [r1(priceX(p.day)), r1(priceY(p.input))] as [number, number]);
+const opusXY = opusPts.map((p) => [r1(priceX(p.day)), r1(priceY(p.input))] as [number, number]);
+const flagMin = flagPts.reduce((m, p) => (p.input < m.input ? p : m), flagPts[0]);
+
+// 3. 估值曲线（美元口径：OpenAI 主线 + 洽谈中虚线，Anthropic 副线）
+const valPts = [...metrics.valuations.points]
+  .filter((p) => p.currency !== 'HKD')
+  .map((p) => ({ ...p, day: dayOf(p.date) }))
+  .sort((a, b) => a.day - b.day);
+const oaDone = valPts.filter((p) => p.company === 'OpenAI' && !p.pending);
+const oaPend = valPts.filter((p) => p.company === 'OpenAI' && p.pending);
+const anVal = valPts.filter((p) => p.company === 'Anthropic');
+const valX = linear(valPts[0].day, valPts[valPts.length - 1].day, CP, CW - CP);
+const valY = linear(0, Math.max(...valPts.map((p) => p.value)) * 1.12, CH - CP, CP);
+const valXY = (p: { day: number; value: number }) => [r1(valX(p.day)), r1(valY(p.value))] as [number, number];
+const oaDoneXY = oaDone.map(valXY);
+const oaPendLine = oaPend.length && oaDone.length ? linePath([oaDoneXY[oaDoneXY.length - 1], ...oaPend.map(valXY)]) : '';
+const anValXY = anVal.map(valXY);
+const topDoneVal = valPts.filter((p) => !p.pending && !p.reported && !p.secondary).reduce((m, p) => (p.value > m.value ? p : m), valPts[0]);
+const latestPend = oaPend[oaPend.length - 1];
+
+// 4. NVIDIA 数据中心季度营收（主线：数据中心；副线：总营收）
+const compPts = [...metrics.compute.points].map((p) => ({ ...p, day: dayOf(p.date) })).sort((a, b) => a.day - b.day);
+const compX = linear(compPts[0].day, compPts[compPts.length - 1].day, CP, CW - CP);
+const compY = linear(0, Math.max(...compPts.map((p) => p.total)) * 1.12, CH - CP, CP);
+const compDcXY = compPts.map((p) => [r1(compX(p.day)), r1(compY(p.datacenter))] as [number, number]);
+const compTotXY = compPts.map((p) => [r1(compX(p.day)), r1(compY(p.total))] as [number, number]);
+const compFirst = compPts[0];
+const compLast = compPts[compPts.length - 1];
+const compRatio = Math.round(compLast.datacenter / compFirst.datacenter);
+
+// 5. METR 自主任务时长（对数轴：50% 前沿主线 + 80% 前沿副线）
+const horPts = [...metrics.horizon.points].map((p) => ({ ...p, day: dayOf(p.date) })).sort((a, b) => a.day - b.day);
+const horFront = (key: 'p50' | 'p80') => {
+  const out: (typeof horPts)[number][] = [];
+  let best = 0;
+  for (const p of horPts) {
+    if (p[key] >= best) {
+      best = p[key];
+      out.push(p);
+    }
+  }
+  return out;
+};
+const hor50 = horFront('p50');
+const hor80 = horFront('p80');
+const horX = linear(horPts[0].day, horPts[horPts.length - 1].day, CP, CW - CP);
+const horY = log(0.45, Math.max(...horPts.map((p) => p.p50)) * 1.35, CH - CP, CP);
+const hor50XY = hor50.map((p) => [r1(horX(p.day)), r1(horY(p.p50))] as [number, number]);
+const hor80XY = hor80.map((p) => [r1(horX(p.day)), r1(horY(p.p80))] as [number, number]);
+const fmtDur = (min: number) => {
+  if (min < 60) return lang === 'en' ? `${Math.round(min)} min` : `${Math.round(min)} 分钟`;
+  const hrs = Number((min / 60).toFixed(1));
+  return lang === 'en' ? `${hrs} hr` : `${hrs} 小时`;
+};
+
+// 6. 模型上下文窗口（对数轴：OpenAI 主线 + Anthropic 副线）
+const ctxPts = [...metrics.context.points].map((p) => ({ ...p, day: dayOf(p.date) })).sort((a, b) => a.day - b.day);
+const ctxOa = ctxPts.filter((p) => p.series === 'openai');
+const ctxAn = ctxPts.filter((p) => p.series === 'anthropic');
+const ctxX = linear(ctxPts[0].day, ctxPts[ctxPts.length - 1].day, CP, CW - CP);
+const ctxY = log(2.6, Math.max(...ctxPts.map((p) => p.tokens)) * 1.4, CH - CP, CP);
+const ctxOaXY = ctxOa.map((p) => [r1(ctxX(p.day)), r1(ctxY(p.tokens))] as [number, number]);
+const ctxAnXY = ctxAn.map((p) => [r1(ctxX(p.day)), r1(ctxY(p.tokens))] as [number, number]);
+const ctxPeak = ctxPts.reduce((m, p) => (p.tokens > m.tokens ? p : m), ctxPts[0]);
+const fmtCtx = (k: number) => (k >= 1000 ? `${Number((k / 1000).toFixed(1))}M` : `${k}K`);
+
+const curves = [
+  {
+    href: href('/data/#users'),
+    title: t({ zh: 'ChatGPT 周活跃用户', en: 'ChatGPT weekly users' }),
+    value: wauText(wauLast.value),
+    sub: t({
+      zh: `${wauFirst.month.replace('-', '.')} ${wauText(wauFirst.value)} → ${wauLast.month.replace('-', '.')} ${wauText(wauLast.value)}`,
+      en: `${wauText(wauFirst.value)} (${wauFirst.month.replace('-', '.')}) → ${wauText(wauLast.value)} (${wauLast.month.replace('-', '.')})`,
+    }),
+    primary: linePath(wauXY),
+    secondary: '',
+    dashed: '',
+    dot: wauXY[wauXY.length - 1],
+  },
+  {
+    href: href('/data/#price'),
+    title: t({ zh: 'API 输入标价（对数轴）', en: 'API input price (log)' }),
+    value: usdPrice(lowestInput.input),
+    sub: t({
+      zh: `最低（${lowestInput.model}）；旗舰 ${usdPrice(flagPts[0].input)} → ${usdPrice(flagMin.input)} → ${usdPrice(flagPts[flagPts.length - 1].input)}`,
+      en: `Lowest (${lowestInput.model}); flagship ${usdPrice(flagPts[0].input)} → ${usdPrice(flagMin.input)} → ${usdPrice(flagPts[flagPts.length - 1].input)}`,
+    }),
+    primary: linePath(flagXY),
+    secondary: linePath(opusXY),
+    dashed: '',
+    dot: flagXY[flagXY.length - 1],
+  },
+  {
+    href: href('/data/#capital'),
+    title: t({ zh: '头部公司估值', en: 'Leading company valuations' }),
+    value: moneyLabel(topDoneVal.value),
+    sub: latestPend
+      ? t({
+          zh: `${topDoneVal.company} 已完成；${latestPend.company} 洽谈 ${moneyLabel(latestPend.value)}`,
+          en: `${topDoneVal.company} closed; ${latestPend.company} in talks at ${moneyLabel(latestPend.value)}`,
+        })
+      : `${topDoneVal.company} (${dotDate(topDoneVal.date)})`,
+    primary: linePath(oaDoneXY),
+    secondary: linePath(anValXY),
+    dashed: oaPendLine,
+    dot: anValXY[anValXY.length - 1],
+  },
+  {
+    href: href('/data/#compute'),
+    title: t({ zh: 'NVIDIA 数据中心季度营收', en: 'NVIDIA Data Center revenue' }),
+    value: moneyLabel(compLast.datacenter),
+    sub: t({
+      zh: `${compFirst.quarter} ${moneyLabel(compFirst.datacenter)} → ${compLast.quarter}（约 ${compRatio} 倍）`,
+      en: `${moneyLabel(compFirst.datacenter)} (${compFirst.quarter}) → ${compLast.quarter} (~${compRatio}×)`,
+    }),
+    primary: linePath(compDcXY),
+    secondary: linePath(compTotXY),
+    dashed: '',
+    dot: compDcXY[compDcXY.length - 1],
+  },
+  {
+    href: href('/data/#horizon'),
+    title: t({ zh: 'AI 自主任务时长（METR · 对数轴）', en: 'Autonomous task horizon (METR · log)' }),
+    value: fmtDur(hor50[hor50.length - 1].p50),
+    sub: t({
+      zh: `50% 成功率：${hor50[0].model} ${fmtDur(hor50[0].p50)} → ${hor50[hor50.length - 1].model}`,
+      en: `50% horizon: ${hor50[0].model} ${fmtDur(hor50[0].p50)} → ${hor50[hor50.length - 1].model}`,
+    }),
+    primary: linePath(hor50XY),
+    secondary: linePath(hor80XY),
+    dashed: '',
+    dot: hor50XY[hor50XY.length - 1],
+  },
+  {
+    href: href('/data/#context'),
+    title: t({ zh: '模型上下文窗口（对数轴）', en: 'Model context windows (log)' }),
+    value: `${fmtCtx(ctxPeak.tokens)} / 1M`,
+    sub: t({
+      zh: `${fmtCtx(ctxPts[0].tokens)} 起步，峰值 ${fmtCtx(ctxPeak.tokens)}，2026 旗舰收敛于 1M`,
+      en: `${fmtCtx(ctxPts[0].tokens)} start, ${fmtCtx(ctxPeak.tokens)} peak, 2026 flagships at 1M`,
+    }),
+    primary: linePath(ctxOaXY),
+    secondary: linePath(ctxAnXY),
+    dashed: '',
+    dot: ctxOaXY[ctxOaXY.length - 1],
+  },
 ];
-const featured = [
-  predictions.find((p) => p.speaker === 'Sam Altman' && p.date === '2022-12-11')!,
-  predictions.find((p) => p.speaker === '李彦宏')!,
-  predictions.find((p) => p.speaker === 'Elon Musk')!,
-];
+const curvesHead = t({ zh: `${countWord('zh', curves.length)}条曲线`, en: `${cap(countWord('en', curves.length))} curves` });
+
+const siteBase = Astro.site ?? new URL('https://aimunin.com');
+const homeJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: t({ zh: SITE.name, en: SITE.nameEn }),
+  alternateName: t({ zh: SITE.nameEn, en: SITE.name }),
+  description: t({ zh: SITE.description, en: SITE.descriptionEn }),
+  inLanguage: HTML_LANG[lang],
+  url: new URL(href('/'), siteBase).href,
+  potentialAction: {
+    '@type': 'SearchAction',
+    target: `${new URL(href('/chronicle/'), siteBase).href}?q={search_term_string}`,
+    'query-input': 'required name=search_term_string',
+  },
+};
 ---
 
-<Base current="home">
+<Base current="home" jsonLd={homeJsonLd}>
   <section class="mast" aria-labelledby="mast-h" data-eras={JSON.stringify(rings.map((r) => ({ key: r.key, name: r.name, title: r.title })))}>
     <div class="mast-inner wrap">
       <div class="mast-text">
@@ -165,7 +345,7 @@ const featured = [
       </div>
       <div class="mast-visual">
         <div class="mast-ring">
-          <Spiral variant="hero" lines="all" intro tipNote />
+          <Spiral variant="hero" lines="none" intro tipNote beadsId="sp-beads-shared" />
           {/* 窄屏上年轮太小，尖端的标注放不下：最近收录写在年轮正下方 */}
           <a class="mast-latest" href={href(`/chronicle/#e${events[events.length - 1].id}`)}>
             <span class="num">{dotDate(events[events.length - 1].date)}</span>
@@ -204,6 +384,16 @@ const featured = [
               <input id="day-input" type="date" name="d" min="1900-01-01" max={isoOfDay(BUILD_DAY)} data-day-input />
               <button class="mast-day-clear" type="button" data-day-reset hidden aria-label={t({ zh: '清除，回到往年今日', en: 'Clear and go back to today' })}>
                 <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" fill="none"></path></svg>
+              </button>
+              <button
+                class="mast-day-copy"
+                type="button"
+                data-day-copy
+                data-copy={href('/')}
+                data-done={t({ zh: '已复制', en: 'Copied' })}
+                hidden
+              >
+                {t({ zh: '复制链接', en: 'Copy link' })}
               </button>
             </span>
           </div>
@@ -305,8 +495,8 @@ const featured = [
           <h2 id="grow-h">{t({ zh: `${yearsZh}，${events.length} 件事`, en: `${cap(yearsEn)}, ${events.length} events` })}</h2>
           <p class="grow-note">
             {t({
-              zh: `每一件都按日期排进年轮，附原始来源；其中 ${core.length} 件是里程碑，另有 ${predictions.length} 条当年的预测逐条判定。日期或数字尚待确认的，标为“待核实”。`,
-              en: `Each one placed on the rings by date, with its original sources; ${core.length} are milestones, and ${predictions.length} predictions from the time are judged one by one. Where a date or figure is still being checked, it is marked “Unverified.”`,
+              zh: `每一件都按日期排进年轮，附原始来源；其中 ${core.length} 件是里程碑，按 ${threads.length} 条线索串起脉络。日期或数字尚待确认的，标为“待核实”。`,
+              en: `Each one placed on the rings by date, with its original sources; ${core.length} are milestones, woven across ${threads.length} threads. Where a date or figure is still being checked, it is marked “Unverified.”`,
             })}
           </p>
         </div>
@@ -320,6 +510,8 @@ const featured = [
         <Spiral
           variant="page"
           lines="all"
+          beadsId="sp-beads-shared"
+          emitBeads={false}
           kicker={t({ zh: `跨越${yearsZh}`, en: `across ${yearsEn}` })}
           value={String(threads.length)}
           unit={t({ zh: '条线索', en: 'threads' })}
@@ -374,48 +566,29 @@ const featured = [
     </div>
   </section>
 
-  <section class="wrap section" aria-labelledby="pred-h">
+  <section class="wrap section" aria-labelledby="curves-h">
     <div class="section-head reveal">
-      <h2 id="pred-h">{t({ zh: '预测记分板', en: 'Prediction scorecard' })}</h2>
-      <p class="note">{t({ zh: '说中的多是方向；错的一条错在路线，Musk 的 2025 错在速度', en: 'Mostly right on direction; the miss got the path wrong, and Musk’s 2025 the speed' })}</p>
+      <h2 id="curves-h">{curvesHead}</h2>
+      <a class="note link" href={href('/data/')}>{t({ zh: '全部图表与数据 →', en: 'All charts & data →' })}</a>
     </div>
-    <div class="pred-teaser">
-      <div
-        class="verdict-bar reveal"
-        role="img"
-        aria-label={verdictCount.map((v) => t({ zh: `${v.label} ${v.n} 条`, en: `${v.label}: ${v.n}` })).join(t({ zh: '，', en: ', ' }))}
-      >
-        {verdictCount.map((v) => <span class={`vb vb--${v.v}`} style={`flex:${v.n}`}><b>{v.n}</b> {v.label}</span>)}
-      </div>
-      {/* 手机上条太窄放不下字，判定的名字列在条下面（读屏已经从上面的 aria-label 读到，这里不重复） */}
-      <ul class="vb-legend" aria-hidden="true">
-        {verdictCount.map((v) => <li><i class={`vb--${v.v}`}></i><b class="num">{v.n}</b> {v.label}</li>)}
-      </ul>
-      <div class="pred-cards">
-        {
-          featured.map((p) => (
-            <a class="pcard reveal" href={href(`/predictions/#${p.id}`)}>
-              <div class="pcard-head">
-                <span>
-                  <span class="pcard-who">{p.who}</span>
-                  <span class="num">{dotDate(p.date)}</span>
-                </span>
-                <Seal verdict={p.verdict} size="sm" />
-              </div>
-              {/* p.zh 是译文（中文版里是英文原话的中译，英文版里是中文原话的英译）：注明是译文，原话在预测页上 */}
-              {p.zh ? (
-                <p class="pcard-quote">
-                  <span class="pcard-tr">{t({ zh: '译文', en: 'Translation' })}</span>
-                  {p.zh}
-                </p>
-              ) : (
-                <blockquote class="pcard-quote">{p.quote}</blockquote>
-              )}
-            </a>
-          ))
-        }
-      </div>
-      <a class="btn reveal" href={href('/predictions/')}>{t({ zh: `看全部 ${predictions.length} 条`, en: `See all ${predictions.length}` })}</a>
+    <div class="curves-grid">
+      {
+        curves.map((c) => (
+          <a class="curve-card reveal" href={c.href}>
+            <span class="curve-title">{c.title}</span>
+            <span class="curve-val num">{c.value}</span>
+            <svg class="curve-svg" viewBox={`0 0 ${CW} ${CH}`} aria-hidden="true">
+              <line class="curve-base" x1={CP} x2={CW - CP} y1={CH - CP} y2={CH - CP} />
+              {c.secondary && <path class="curve-line curve-line--muted" d={c.secondary} />}
+              <path class="curve-line" d={c.primary} />
+              {c.dashed && <path class="curve-line curve-line--dash" d={c.dashed} />}
+              {c.dot && <circle class="curve-dot" cx={c.dot[0]} cy={c.dot[1]} r="4" />}
+            </svg>
+            <span class="curve-sub num">{c.sub}</span>
+            <span class="curve-more">{t({ zh: '完整图表与来源 →', en: 'Full chart & sources →' })}</span>
+          </a>
+        ))
+      }
     </div>
   </section>
 
@@ -455,6 +628,7 @@ const featured = [
     --ink-5: rgba(241, 240, 237, 0.35);
     --accent: var(--gold);
     --accent-ink: var(--gold);
+    --on-accent: #2a1d17;
     background: var(--paper);
     color: var(--ink);
   }
@@ -468,6 +642,7 @@ const featured = [
     --ink-5: var(--card-3);
     --accent: var(--card-accent);
     --accent-ink: var(--card-accent-ink);
+    --on-accent: var(--card-on-accent);
     color: var(--ink);
   }
   /* 刊头：左栏是书名和导语，往下接年鉴的逐年统计；右栏的年轮吸顶，读到哪条旁注就长到那一天 */
@@ -584,11 +759,11 @@ const featured = [
     align-self: start;
     position: sticky;
     top: var(--nav-h);
-    padding-top: clamp(16px, 3vh, 32px);
+    padding-top: clamp(32px, 4vh, 44px);
   }
   /* 年轮比原来的 720px 小一圈：下面要放往年今日、换日期和一句读图说明，整块要在一屏里 */
   .mast-ring {
-    width: min(100%, calc(100svh - var(--nav-h) - 250px));
+    width: min(100%, calc(100svh - var(--nav-h) - 262px));
     margin-inline: auto;
   }
   .mast-latest {
@@ -743,6 +918,25 @@ const featured = [
   .mast-day-clear svg {
     width: 14px;
     height: 14px;
+  }
+  .mast-day-copy {
+    height: 44px;
+    margin-left: 4px;
+    padding: 0 14px;
+    border-radius: 0;
+    background: var(--paper-2);
+    color: var(--ink-2);
+    font: 400 var(--fs-small) / 1 var(--text);
+    white-space: nowrap;
+    transition: background 0.2s, color 0.2s;
+  }
+  .mast-day-copy:hover {
+    background: var(--paper-3);
+    color: var(--ink);
+  }
+  .mast-day-copy:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
   }
 
   /* 逐年翻开：一卷卷封面，封面里的里程碑是读线。
@@ -1139,96 +1333,90 @@ const featured = [
     font: 500 var(--fs-lead) / 1.75 var(--serif);
   }
 
-  /* ---- 预测 ---- */
-  .pred-teaser {
-    display: grid;
-    gap: 40px;
-    justify-items: start;
-  }
-  .verdict-bar {
-    display: flex;
-    width: 100%;
-    gap: 3px;
-  }
-  .vb {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    min-width: 0;
-    height: 48px;
-    padding: 0 14px;
-    font-size: var(--fs-small);
-    white-space: nowrap;
-    overflow: hidden;
-  }
-  .vb b {
-    font: 500 var(--fs-lead) / 1 var(--serif);
-  }
-  /* 和印章一样用纸色字：浅色模式是墨绿底，深色模式强调色换成金色，白字就看不清了 */
-  .vb--说中 {
-    background: var(--accent);
-    color: var(--paper);
-  }
-  .vb--部分说中 {
-    background: var(--accent-wash);
-    color: var(--accent-ink);
-  }
-  .vb--说错 {
-    background: var(--ink);
-    color: var(--paper);
-  }
-  .vb--未到期 {
-    background: var(--paper-2);
-    color: var(--ink);
-  }
-  /* 不计分的一段和计分的四段之间留一道缝 */
-  .vb--不计分 {
-    margin-left: 4px;
-    background: var(--paper-3);
-    color: var(--ink-2);
-  }
-  .vb-legend {
-    display: none;
-  }
-  .pred-cards {
+  /* ---- 三条曲线：平、方角、二号纸底，直达带图线索页 ---- */
+  .curves-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 32px clamp(32px, 4vw, 64px);
-    width: 100%;
+    gap: 16px;
   }
-  .pcard {
-    display: block;
-  }
-  .pcard-head {
+  .curve-card {
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
+    flex-direction: column;
+    padding: 28px;
+    background: var(--paper-2);
+    transition: background 0.2s;
   }
-  .pcard-head .num {
-    margin-left: 10px;
+  .curve-card:hover {
+    background: var(--paper-3);
+  }
+  .curve-title {
     font-size: var(--fs-small);
     color: var(--ink-3);
   }
-  .pcard-who {
-    font: 500 var(--fs-ui) / 1.5 var(--text);
+  .curve-val {
+    margin-top: 8px;
+    font: 500 var(--fs-h3) / 1.1 var(--serif);
+    letter-spacing: -0.02em;
   }
-  .pcard-quote {
-    font: 500 var(--fs-lead) / 1.7 var(--serif);
+  .curve-svg {
+    width: 100%;
+    height: 76px;
+    margin-top: 20px;
+    overflow: visible;
+  }
+  .curve-base {
+    stroke: var(--rule);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+  .curve-line {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+  .curve-line--muted {
+    stroke: var(--ink-4);
+  }
+  .curve-line--dash {
+    stroke-dasharray: 2 5;
+  }
+  .curve-dot {
+    fill: var(--accent);
+    stroke: var(--paper-2);
+    stroke-width: 2;
+    transition: stroke 0.2s;
+  }
+  .curve-card:hover .curve-dot {
+    stroke: var(--paper-3);
+  }
+  .curve-sub {
     margin-top: 14px;
+    font-size: var(--fs-small);
+    line-height: 1.6;
+    color: var(--ink-2);
+  }
+  .curve-more {
+    margin-top: auto;
+    padding-top: 16px;
+    font-size: var(--fs-small);
+    color: var(--ink-3);
     transition: color 0.2s;
   }
-  .pcard-tr {
-    margin-right: 8px;
-    padding: 2px 8px;
-    border-radius: 3px;
-    background: var(--paper-3);
-    font: 400 var(--fs-small) / 1.4 var(--text);
-    color: var(--ink-2);
-    vertical-align: 0.2em;
-  }
-  .pcard:hover .pcard-quote {
+  .curve-card:hover .curve-more {
     color: var(--accent-ink);
+  }
+  @media (max-width: 1023px) {
+    .curves-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 640px) {
+    .curves-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 
   /* ---- 收尾：下一卷 ---- */
@@ -1366,9 +1554,6 @@ const featured = [
       padding: 0 0 8px;
       text-align: left;
     }
-    .pred-cards {
-      grid-template-columns: 1fr;
-    }
   }
   @media (max-width: 560px) {
     /* 手机：年轮缩小，标题回到第一屏 */
@@ -1420,35 +1605,6 @@ const featured = [
     }
     .grow-notes > li.gv {
       --gv-col: calc(var(--fs-ui) * 6.5);
-    }
-    /* 条只留数字，判定的名字放到下面的图例里 */
-    .vb {
-      padding: 0 8px;
-      font-size: 0;
-    }
-    .vb b {
-      font-size: var(--fs-body);
-    }
-    .vb-legend {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px 20px;
-      margin-top: -28px;
-      font-size: var(--fs-small);
-      color: var(--ink-2);
-    }
-    .vb-legend li {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .vb-legend i {
-      width: 10px;
-      height: 10px;
-    }
-    .vb-legend b {
-      font-weight: 500;
-      color: var(--ink);
     }
   }
 

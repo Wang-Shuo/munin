@@ -1,0 +1,122 @@
+[
+ {
+  "file": "public/images/ring-1.jpg",
+  "media": "image",
+  "ref": "commons:133033633",
+  "title": "The Prime Minister meets with AI developers",
+  "creator": "Simon Walker / No 10 Downing Street",
+  "creatorUrl": null,
+  "date": "2023-05-24",
+  "license": "CC BY 2.0",
+  "licenseCode": "by",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+  "creditRequired": true,
+  "page": "https://commons.wikimedia.org/wiki/File:The_Prime_Minister_meets_with_AI_developers.jpg",
+  "via": "Wikimedia Commons",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/The_Prime_Minister_meets_with_AI_developers.jpg/3840px-The_Prime_Minister_meets_with_AI_developers.jpg",
+  "width": 1600,
+  "height": 1066,
+  "bytes": 328252,
+  "credit": "\"The Prime Minister meets with AI developers\" by Simon Walker / No 10 Downing Street, CC BY 2.0, via Wikimedia Commons",
+  "notes": [
+   "Resized locally to 1600x1066 (plus 800w and WebP variants for responsive web delivery)."
+  ],
+  "saved": "2026-10-30T13:07:57.416Z"
+ },
+ {
+  "file": "public/images/ring-2.jpg",
+  "media": "image",
+  "ref": "commons:149024941",
+  "title": "Josep Borrell with NVIDIA CEO and founder Jensen Huang (2024)",
+  "creator": "Peter Dasilva / European Union",
+  "creatorUrl": null,
+  "date": "2024-05-13",
+  "license": "CC BY 4.0",
+  "licenseCode": "by",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+  "creditRequired": true,
+  "page": "https://commons.wikimedia.org/wiki/File:Josep_Borrell_with_NVIDIA_CEO_and_founder_Jensen_Huang_(2024).jpg",
+  "via": "Wikimedia Commons",
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Josep_Borrell_with_NVIDIA_CEO_and_founder_Jensen_Huang_%282024%29.jpg/3840px-Josep_Borrell_with_NVIDIA_CEO_and_founder_Jensen_Huang_%282024%29.jpg",
+  "width": 1600,
+  "height": 1066,
+  "bytes": 335798,
+  "credit": "\"Josep Borrell with NVIDIA CEO and founder Jensen Huang (2024)\" by Peter Dasilva / European Union, CC BY 4.0, via Wikimedia Commons",
+  "notes": [
+   "Resized locally to 1600x1066 (plus 800w and WebP variants for responsive web delivery)."
+  ],
+  "saved": "2026-10-30T13:08:13.276Z"
+ },
+ {
+  "file": "public/images/ring-3.jpg",
+  "media": "image",
+  "ref": "commons:202372963",
+  "title": "Still frame (approx. 10:50) from \"President Trump Gives Remarks Regarding U.S. Infrastructure Investment (HD)\"",
+  "creator": "The White House",
+  "creatorUrl": "https://www.youtube.com/@WhiteHouse",
+  "date": "2025-01-21",
+  "license": "Public domain",
+  "licenseCode": "pd",
+  "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "creditRequired": false,
+  "page": "https://commons.wikimedia.org/wiki/File:President_Trump_Gives_Remarks_Regarding_U.S._Infrastructure_Investment_(HD).webm",
+  "via": "Wikimedia Commons",
+  "image": null,
+  "width": 1920,
+  "height": 1080,
+  "bytes": 338819,
+  "credit": "Still from \"President Trump Gives Remarks Regarding U.S. Infrastructure Investment\" by The White House, public domain, via Wikimedia Commons",
+  "notes": [
+   "Frame extracted locally with ffmpeg at t=650s from the 1920x1080 original (plus 800w and WebP variants); work of the US federal government."
+  ],
+  "saved": "2026-10-30T13:09:16.340333Z"
+ },
+ {
+  "file": "public/images/ring-4.jpg",
+  "media": "image",
+  "ref": "commons:201627381",
+  "title": "P20261008DT-1072 (55585483551)",
+  "creator": "Daniel Torok / The White House",
+  "creatorUrl": "https://www.flickr.com/photos/whitehouse/",
+  "date": "2026-10-08",
+  "license": "Public domain",
+  "licenseCode": "pd",
+  "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "creditRequired": false,
+  "page": "https://commons.wikimedia.org/wiki/File:P20261008DT-1072_(55585483551).jpg",
+  "via": "Wikimedia Commons",
+  "image": "https://upload.wikimedia.org/wikipedia/commons/2/2c/P20261008DT-1072_%2855585483551%29.jpg",
+  "width": 1600,
+  "height": 1200,
+  "bytes": 279054,
+  "credit": "Official White House photo by Daniel Torok, public domain, via Wikimedia Commons",
+  "notes": [
+   "Cropped to 4:3 and resized locally to 1600x1200 (plus 800w and WebP variants for responsive web delivery); work of the US federal government."
+  ],
+  "saved": "2026-12-02T02:30:20.000Z"
+ },
+ {
+  "file": "public/images/clip.mp4",
+  "media": "video",
+  "ref": "commons:202372963",
+  "title": "14-second excerpt (10:40-10:54, no audio) from \"President Trump Gives Remarks Regarding U.S. Infrastructure Investment (HD)\"",
+  "creator": "The White House",
+  "creatorUrl": "https://www.youtube.com/@WhiteHouse",
+  "date": "2025-01-21",
+  "license": "Public domain",
+  "licenseCode": "pd",
+  "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "creditRequired": false,
+  "page": "https://commons.wikimedia.org/wiki/File:President_Trump_Gives_Remarks_Regarding_U.S._Infrastructure_Investment_(HD).webm",
+  "via": "Wikimedia Commons",
+  "image": null,
+  "width": 1280,
+  "height": 720,
+  "bytes": 1590199,
+  "credit": "Excerpt from \"President Trump Gives Remarks Regarding U.S. Infrastructure Investment\" by The White House, public domain, via Wikimedia Commons",
+  "notes": [
+   "Trimmed and re-encoded locally (H.264, 1280x720, muted) with ffmpeg; work of the US federal government."
+  ],
+  "saved": "2026-10-30T13:15:09.984663+00:00"
+ }
+]

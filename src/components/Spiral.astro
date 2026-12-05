@@ -25,12 +25,17 @@ interface Props {
   tipNote?: boolean;
   /** 关于页的读图示意：串起这条线索，并在图上标出 1–5 号（起点、今天、里程碑、往年今日、线索），正文里用同样的编号 */
   guide?: string;
+  /** 同一页面有多个交互年轮时共享珠子 JSON（只在一个年轮上输出，其余设 emitBeads={false}） */
+  beadsId?: string;
+  emitBeads?: boolean;
+  /** 迷你年轮复用公共底轨与底珠的 SVG <g> id（见 SpiralMiniBase.astro） */
+  baseRef?: string;
 }
 
 const {
   variant = 'hero',
   thread,
-  lines = thread ? 'thread' : 'none',
+  lines = variant === 'mini' ? 'none' : thread ? 'thread' : 'none',
   interactive = variant !== 'mini',
   intro = false,
   kicker = t({ zh: 'ChatGPT 之后', en: 'since ChatGPT' }),
@@ -39,6 +44,9 @@ const {
   label,
   tipNote = false,
   guide,
+  beadsId,
+  emitBeads = true,
+  baseRef,
 } = Astro.props;
 
 const mini = variant === 'mini';
@@ -119,8 +127,14 @@ const linePaths = lineThreads.map((t) => {
   };
   const d0 = Math.min(...own.map((b) => b.day));
   const d1 = Math.max(...own.map((b) => b.day));
-  // 每 2 天取一个点，另外把每颗珠子那一天也放进去，线一定经过珠子
-  const days = [...new Set([...Array.from({ length: Math.floor((d1 - d0) / 2) + 1 }, (_, k) => d0 + k * 2), ...own.map((b) => b.day), d1])].sort((a, b) => a - b);
+  // 平滑段每 8 天取一个点，珠子前后弯曲段每 2 天加密，并确保每颗珠子那天必取，兼顾平滑与体积
+  const daySet = new Set<number>([d0, d1]);
+  for (let d = d0; d <= d1; d += 8) daySet.add(d);
+  for (const b of own) {
+    daySet.add(b.day);
+    for (let d = Math.max(d0, b.day - BEND); d <= Math.min(d1, b.day + BEND); d += 2) daySet.add(d);
+  }
+  const days = [...daySet].sort((a, b) => a - b);
   const pts = days.map((d) => {
     const p = polar(geo, d, offsetAt(d));
     return `${f(p.x)},${f(p.y)}`;
@@ -129,9 +143,10 @@ const linePaths = lineThreads.map((t) => {
 });
 
 const anniv = polar(geo, annivDay, -geo.gap * 0.42);
-// 尖端标注的落点：沿着“今天”的方向放到月份标签外面，不盖住任何一个月份
+// 尖端标注写的是最近收录的那件事：沿着那件事的角度放到月份标签外面，跨周年刚开新卷时也不会指错方向
+const lastP = polar(geo, LAST_EVENT.day);
 const TIP_R = RMAX + 64;
-const tipAt = { x: TIP_R * Math.sin(todayP.a), y: -TIP_R * Math.cos(todayP.a) };
+const tipAt = { x: TIP_R * Math.sin(lastP.a), y: -TIP_R * Math.cos(lastP.a) };
 
 // 今日指针：同一个日期总在同一个角度上，这条线穿过的珠子就是“往年今日”
 const buildDate = new Date(isoOfDay(BUILD_DAY) + 'T12:00:00');
@@ -195,23 +210,24 @@ const guideMarks = (() => {
   });
 })();
 
-const beadJson = interactive
-  ? JSON.stringify(
-      events.map((e, i) => ({
-        id: e.id,
-        d: e.day,
-        t: e.title,
-        dt: dotDate(e.date),
-        c: categoryLabel(e.category, lang),
-        k: e.core ? 1 : 0,
-        th: e.threads,
-        era: e.era.key,
-        x: f(beads[i].x),
-        y: f(beads[i].y),
-        r: beads[i].r,
-      })),
-    ).replace(/</g, '\\u003c')
-  : '';
+const beadJson =
+  interactive && emitBeads
+    ? JSON.stringify(
+        events.map((e, i) => ({
+          id: e.id,
+          d: e.day,
+          t: e.title,
+          dt: dotDate(e.date),
+          c: categoryLabel(e.category, lang),
+          k: e.core ? 1 : 0,
+          th: e.threads,
+          era: e.era.key,
+          x: f(beads[i].x),
+          y: f(beads[i].y),
+          r: beads[i].r,
+        })),
+      ).replace(/</g, '\\u003c')
+    : '';
 
 const ariaLabel =
   label ??
@@ -237,81 +253,91 @@ const ariaLabel =
   aria-label={ariaLabel}
   aria-roledescription={interactive ? t({ zh: '年轮图', en: 'ring chart' }) : undefined}
   data-events-url={interactive ? href('/data/events.json') : undefined}
+  data-sp-beads-ref={interactive && !emitBeads ? beadsId : undefined}
 >
   <svg viewBox="-520 -520 1040 1040" aria-hidden="true">
     {
-      !mini && (
-        <g class="sp-grid">
-          {spokes.map((s) => (
-            <line class="sp-spoke" x1={s.x1} y1={s.y1} x2={s.x2} y2={s.y2} />
-          ))}
-          {spokes.map((s) => (
-            <text class="sp-month" x={s.lx} y={s.ly}>
-              {s.label}
-            </text>
-          ))}
-        </g>
-      )
-    }
-    {/* 往下读、年轮跟着滚动生长时，整条轨道先画成很淡的底影：年轮是往一个看得见的形状里长 */}
-    {interactive && !mini && <path class="sp-ghost" d={trackPath(geo, 0, BUILD_DAY)}></path>}
-    <path class="sp-track" d={trackPath(geo, 0, BUILD_DAY)}></path>
-    <path class="sp-future" d={trackPath(geo, BUILD_DAY, annivDay)}></path>
-    {
-      !mini && (
-        <g class="sp-eras">
-          {eraMarks.map((m) => (
-            <path class="sp-era" data-era={m.key} d={m.path} />
-          ))}
-        </g>
-      )
-    }
-    {
-      !mini && (
-        <g class="sp-labels">
-          {eraMarks.map((m) => (
-            <g data-era-mark={m.key} data-start={m.start}>
-              <line class="sp-tick" {...m.tick} />
-              <text class="sp-tick-label" x={m.label.x} y={m.label.y} text-anchor="start">
-                {m.label.text}
+      mini && baseRef ? (
+        <>
+          <use href={`#${baseRef}`} />
+          <g class="sp-beads">
+            {events.map((e, i) =>
+              thread && e.threads.includes(thread) ? <circle class="sp-bead on" cx={f(beads[i].x)} cy={f(beads[i].y)} r={rOf(i)} /> : null,
+            )}
+          </g>
+        </>
+      ) : (
+        <>
+          {!mini && (
+            <g class="sp-grid">
+              {spokes.map((s) => (
+                <line class="sp-spoke" x1={s.x1} y1={s.y1} x2={s.x2} y2={s.y2} />
+              ))}
+              {spokes.map((s) => (
+                <text class="sp-month" x={s.lx} y={s.ly}>
+                  {s.label}
+                </text>
+              ))}
+            </g>
+          )}
+          {/* 往下读、年轮跟着滚动生长时，整条轨道先画成很淡的底影：年轮是往一个看得见的形状里长 */}
+          {interactive && !mini && <path class="sp-ghost" d={trackPath(geo, 0, BUILD_DAY)}></path>}
+          <path class="sp-track" d={trackPath(geo, 0, BUILD_DAY)}></path>
+          <path class="sp-future" d={trackPath(geo, BUILD_DAY, annivDay)}></path>
+          {!mini && (
+            <g class="sp-eras">
+              {eraMarks.map((m) => (
+                <path class="sp-era" data-era={m.key} d={m.path} />
+              ))}
+            </g>
+          )}
+          {!mini && (
+            <g class="sp-labels">
+              {eraMarks.map((m) => (
+                <g data-era-mark={m.key} data-start={m.start}>
+                  <line class="sp-tick" {...m.tick} />
+                  <text class="sp-tick-label" x={m.label.x} y={m.label.y} text-anchor="start">
+                    {m.label.text}
+                  </text>
+                </g>
+              ))}
+              {years.map((y) => (
+                <text class="sp-year" x={y.x} y={y.y}>
+                  {y.label}
+                </text>
+              ))}
+              {/* 周年标注放在 12 点方向的左边，右边是“第 N 年”的刻度标签，两者不再叠在一起 */}
+              <text class="sp-anniv" x={f(anniv.x - 9)} y={f(anniv.y)}>
+                {t({ zh: `${cnNumber(geo.turns)}周年`, en: `${ordinal(geo.turns)} anniversary` })} · {annivYear}.11.30
               </text>
             </g>
-          ))}
-          {years.map((y) => (
-            <text class="sp-year" x={y.x} y={y.y}>
-              {y.label}
-            </text>
-          ))}
-          {/* 周年标注放在 12 点方向的左边，右边是“第 N 年”的刻度标签，两者不再叠在一起 */}
-          <text class="sp-anniv" x={f(anniv.x - 9)} y={f(anniv.y)}>
-            {t({ zh: `${cnNumber(geo.turns)}周年`, en: `${ordinal(geo.turns)} anniversary` })} · {annivYear}.11.30
-          </text>
-        </g>
-      )
-    }
-    {!mini && <line class="sp-today-spoke" x1={spoke.x1} y1={spoke.y1} x2={spoke.x2} y2={spoke.y2} />}
-    <g class="sp-lines">
-      {linePaths.map((l) => <polyline class:list={['sp-line', { on: !!thread || !!guide }]} data-thread={l.slug} points={l.points} />)}
-    </g>
-    <circle class="sp-hub" r={R0 - 24}></circle>
-    <g class="sp-beads">
-      {
-        events.map((e, i) => (
-          <circle
-            class:list={['sp-bead', { core: e.core, on: thread ? e.threads.includes(thread) : false, 'sp-anniv': !mini && isAnniv(e.date) }]}
-            cx={f(beads[i].x)}
-            cy={f(beads[i].y)}
-            r={rOf(i)}
-          />
-        ))
-      }
-    </g>
-    {
-      interactive && (
-        <g class="sp-hover">
-          <line class="sp-hover-hand" />
-          <circle class="sp-hover-ring" r="0" />
-        </g>
+          )}
+          {!mini && <line class="sp-today-spoke" x1={spoke.x1} y1={spoke.y1} x2={spoke.x2} y2={spoke.y2} />}
+          {linePaths.length > 0 && (
+            <g class="sp-lines">
+              {linePaths.map((l) => (
+                <polyline class:list={['sp-line', { on: !!thread || !!guide }]} data-thread={l.slug} points={l.points} />
+              ))}
+            </g>
+          )}
+          <circle class="sp-hub" r={R0 - 24}></circle>
+          <g class="sp-beads">
+            {events.map((e, i) => (
+              <circle
+                class:list={['sp-bead', { core: e.core, on: thread ? e.threads.includes(thread) : false, 'sp-anniv': !mini && isAnniv(e.date) }]}
+                cx={f(beads[i].x)}
+                cy={f(beads[i].y)}
+                r={rOf(i)}
+              />
+            ))}
+          </g>
+          {interactive && (
+            <g class="sp-hover">
+              <line class="sp-hover-hand" />
+              <circle class="sp-hover-ring" r="0" />
+            </g>
+          )}
+        </>
       )
     }
     <g class="sp-tip" transform={`translate(${f(todayP.x)} ${f(todayP.y)})`}>
@@ -319,7 +345,7 @@ const ariaLabel =
       <circle class="sp-tip-dot" r={mini ? 9 : 5.5}></circle>
       {
         !mini && !tipNote && !guide && (
-          <text class="sp-tip-label" x={Math.sin(todayP.a) >= 0 ? 14 : -14} text-anchor={Math.sin(todayP.a) >= 0 ? 'start' : 'end'}>
+          <text class="sp-tip-label" x={Math.sin(todayP.a) >= 0 ? 16 : -16} text-anchor={Math.sin(todayP.a) >= 0 ? 'start' : 'end'}>
             {t({ zh: '今天', en: 'Today' })}
           </text>
         )
@@ -345,8 +371,9 @@ const ariaLabel =
   {
     tipNote && (
       <a
-        class:list={['sp-tipnote', Math.sin(todayP.a) >= 0 ? 'is-right' : 'is-left']}
+        class:list={['sp-tipnote', Math.sin(lastP.a) >= 0 ? 'is-right' : 'is-left']}
         href={href(`/chronicle/#e${LAST_EVENT.id}`)}
+        data-tipnote-id={LAST_EVENT.id}
         aria-label={t({ zh: `最近收录：${dotDate(LAST_EVENT.date)}，${LAST_EVENT.title}`, en: `Latest entry: ${dotDate(LAST_EVENT.date)}, ${LAST_EVENT.title}` })}
         style={`left:${f(((tipAt.x + 520) / 1040) * 100)}%;top:${f(((tipAt.y + 520) / 1040) * 100)}%`}
       >
@@ -401,6 +428,11 @@ const ariaLabel =
         <p class="sp-card-title" />
         <p class="sp-card-sum" />
         <p class="sp-card-note" hidden />
+        <figure class="sp-card-echo" hidden>
+          <blockquote class="sp-card-echo-q" />
+          <figcaption class="sp-card-echo-by num" />
+        </figure>
+        <div class="sp-card-chain" hidden />
         <p class="sp-card-verify" hidden />
         <div class="sp-card-meta" />
         <a class="sp-card-more num" href={href('/chronicle/')}>{t({ zh: '在大事记中查看 →', en: 'See it in the timeline →' })}</a>
@@ -408,7 +440,7 @@ const ariaLabel =
     )
   }
   {interactive && <p class="visually-hidden" aria-live="polite" data-sp-live></p>}
-  {interactive && <script is:inline type="application/json" data-sp-beads set:html={beadJson} />}
+  {interactive && emitBeads && <script is:inline type="application/json" id={beadsId} data-sp-beads set:html={beadJson} />}
 </figure>
 {
   intro && (

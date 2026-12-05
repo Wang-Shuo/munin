@@ -10,7 +10,7 @@ import { getData } from '../lib/data';
 import { i18n } from '../i18n';
 
 const { lang, t } = i18n(Astro.url);
-const { events, predictions, threads } = getData(lang);
+const { events, threads } = getData(lang);
 ---
 
 <!doctype html>
@@ -27,8 +27,8 @@ const { events, predictions, threads } = getData(lang);
         <p class="og-tag">{t({ zh: SITE.tagline, en: SITE.taglineEn })}</p>
         <p class="og-meta num">
           {t({
-            zh: `2022.11.30 至今，${events.length} 件大事，${threads.length} 条线索，${predictions.length} 条预测`,
-            en: `Since 2022.11.30: ${events.length} events, ${threads.length} threads, ${predictions.length} predictions`,
+            zh: `2022.11.30 至今，${events.length} 件大事，${threads.length} 条线索`,
+            en: `Since 2022.11.30: ${events.length} events, ${threads.length} threads`,
           })}
         </p>
       </div>
@@ -47,20 +47,22 @@ const { events, predictions, threads } = getData(lang);
     width: 1200px;
     height: 630px;
     display: grid;
-    grid-template-columns: 1fr 584px;
+    grid-template-columns: 1fr 604px;
     align-items: center;
-    padding: 0 8px 0 80px;
+    padding: 0 12px 0 72px;
     background: var(--paper);
     overflow: hidden;
   }
   h1 {
     font: 500 108px/1 var(--serif);
     letter-spacing: -0.02em;
+    font-feature-settings: 'halt';
   }
   .og-tag {
     font: 500 34px/1.4 var(--serif);
     text-wrap: balance;
     margin-top: 18px;
+    font-feature-settings: 'halt';
   }
   .og-meta {
     margin-top: 40px;
@@ -68,6 +70,6 @@ const { events, predictions, threads } = getData(lang);
     color: var(--ink-3);
   }
   .og-viz {
-    width: 584px;
+    width: 604px;
   }
 </style>

@@ -6,7 +6,7 @@
   summary: OpenAI 以研究预览形式发布基于 GPT-3.5 的对话产品 ChatGPT，开启生成式 AI 大众化浪潮。
   category: 产品
   core: true
-  threads: [users]
+  threads: [ users ]
   note: 底下的模型 GPT-3.5 并不全新，新的是这个谁都能打字的聊天框。
   video:
     title: Why OpenAI’s ChatGPT Is Such A Big Deal
@@ -19,9 +19,10 @@
   date: 2022-12-05
   title: ChatGPT 用户破百万
   summary: Altman 发推称 ChatGPT 上线 5 天用户突破 100 万（总用户数，不是周活）。
+  dateNote: 推文发于太平洋时间 12-04 晚，UTC 与北京时间 12-05。
   category: 产品
-  threads: [users]
-  note: 一周后，他又发推说它“非常有限”，别拿它做任何重要的事。
+  threads: [ users ]
+  note: 六天后，他又发推说它“非常有限”，别拿它做任何重要的事。
   sources:
     - https://x.com/sama/status/1599668808285028353
 - id: 2
@@ -29,6 +30,7 @@
   title: Perplexity 上线
   summary: Perplexity 推出带引用的 AI 答案搜索引擎 Perplexity Ask，基于 GPT-3.5 与 Bing 搜索。
   category: 产品
+  threads: [ entry ]
   sources:
     - https://en.wikipedia.org/wiki/Perplexity_AI
     - https://x.com/perplexity_ai/status/1600551871554338816
@@ -37,7 +39,7 @@
   title: Microsoft 扩大对 OpenAI 的投资
   summary: Microsoft 宣布与 OpenAI 进入多年、数十亿美元的第三阶段合作，Azure 继续作为 OpenAI 的独家云。
   category: 公司与融资
-  threads: [capital]
+  threads: [ capital ]
   sources:
     - https://blogs.microsoft.com/blog/2023/01/23/microsoftandopenaiextendpartnership/
 - id: 4
@@ -45,7 +47,7 @@
   title: ChatGPT Plus 订阅推出
   summary: OpenAI 推出每月 20 美元的 ChatGPT Plus，C 端 AI 订阅模式确立。
   category: 产品
-  threads: [users]
+  threads: [ users ]
   sources:
     - https://openai.com/index/chatgpt-plus/
 - id: 5
@@ -53,6 +55,7 @@
   title: Google 宣布 Bard
   summary: Google 宣布对话式 AI 服务 Bard 以回应 ChatGPT，先向受信测试者开放。
   category: 产品
+  threads: [ entry ]
   sources:
     - https://blog.google/technology/ai/bard-google-ai-search-updates/
 - id: 6
@@ -60,6 +63,7 @@
   title: 新 Bing 与 Edge 上线 AI 助手
   summary: Microsoft 发布基于 OpenAI 模型的新 Bing，搜索之战开启。
   category: 产品
+  threads: [ entry ]
   sources:
     - https://blogs.microsoft.com/blog/2023/02/07/reinventing-search-with-a-new-ai-powered-microsoft-bing-and-edge-your-copilot-for-the-web/
 - id: 7
@@ -68,7 +72,7 @@
   summary: Meta 向研究者开放 LLaMA 系列（7B–65B），随后权重外泄，引爆开源大模型生态。
   category: 模型
   core: true
-  threads: [open]
+  threads: [ open ]
   note: 开源这条线从这里埋下：此后 Llama 2、Mistral、Qwen、DeepSeek 接连开放权重。
   video:
     title: Meet LLaMA - Meta’s New AI Language Model
@@ -80,7 +84,7 @@
   title: ChatGPT API 与 Whisper API 开放
   summary: gpt-3.5-turbo 以每千 token 0.002 美元开放，比此前 GPT-3.5 便宜 10 倍。
   category: 产品
-  threads: [price]
+  threads: [ price ]
   sources:
     - https://openai.com/index/introducing-chatgpt-and-whisper-apis/
 - id: 9
@@ -88,7 +92,7 @@
   title: Stanford Alpaca
   summary: 斯坦福在 LLaMA 7B 上用合成指令数据微调出 Alpaca，并公开方法与数据，小团队也能做指令模型。
   category: 论文与技术
-  threads: [open]
+  threads: [ open ]
   sources:
     - https://crfm.stanford.edu/2023/03/13/alpaca.html
 - id: 10
@@ -97,13 +101,18 @@
   summary: OpenAI 发布多模态大模型 GPT-4，在多项专业考试达到人类前列水平。
   category: 模型
   core: true
-  threads: [price, science]
+  threads: [ price, science ]
   note: 发布直播里，一张手画的草图拍给它，它就写出了一个网页。
   video:
     title: GPT-4 Developer Livestream
     url: https://www.youtube.com/watch?v=outcGtbnMuQ
     t: 979
     label: 手绘草图变网页
+  echo:
+    date: 2023-03-21
+    who: Bill Gates
+    quote: AI 的发展与微处理器、个人电脑、互联网和手机的诞生同样具有根本性。
+    source: https://www.gatesnotes.com/the-age-of-ai-has-begun
   sources:
     - https://openai.com/index/gpt-4-research/
 - id: 11
@@ -111,6 +120,7 @@
   title: Anthropic 推出 Claude
   summary: Anthropic 正式推出首个 Claude 模型及 Claude Instant。
   category: 模型
+  threads: [ entry ]
   sources:
     - https://www.anthropic.com/news/introducing-claude
 - id: 12
@@ -118,7 +128,7 @@
   title: ChatGLM-6B 开源
   summary: 清华与智谱开源 62 亿参数中英双语对话模型 ChatGLM-6B，国产开源大模型起步。
   category: 模型
-  threads: [china, open]
+  threads: [ china, open ]
   sources:
     - https://github.com/THUDM/ChatGLM-6B
     - https://www.tsinghua.edu.cn/info/1182/102133.htm
@@ -128,7 +138,7 @@
   title: Midjourney V5
   summary: Midjourney 发布 V5，照片级写实度大幅提升。
   category: 模型
-  threads: [media]
+  threads: [ media ]
   sources:
     - https://docs.midjourney.com/hc/en-us/articles/33329788681101-Legacy-Features
 - id: 14
@@ -137,11 +147,16 @@
   summary: 百度在北京总部发布国内大厂首个对标 ChatGPT 的大模型产品文心一言，开放邀请测试。
   category: 产品
   core: true
-  threads: [china]
+  threads: [ china ]
   note: 中国的追赶，从这一天正式开始。
   video:
     title: China's Baidu reveals AI bot Ernie's advancements（Reuters）
     url: https://www.youtube.com/watch?v=etGBnXGysOo
+  echo:
+    date: 2023-03-13
+    who: 周鸿祎
+    quote: 在ChatGPT领域，中国有希望在2-3年内迎头赶上。
+    source: https://www.rmzxw.com.cn/c/2023-03-13/3309849.shtml
   sources:
     - https://news.qq.com/rain/a/20230316A093EN00
     - https://news.qq.com/rain/a/20230316A09S1500
@@ -150,25 +165,45 @@
   title: Microsoft 365 Copilot 公布
   summary: 微软把大模型接入 Word、Excel、PowerPoint、Outlook、Teams，最初只向约 20 家企业测试。
   category: 产品
+  threads: [ entry ]
   video:
     title: The Future of Work With AI - Microsoft March 2023 Event
     url: https://www.youtube.com/watch?v=Bf-dbS9CcRU
   sources:
     - https://www.microsoft.com/en-us/copilot/blog/2023/03/16/introducing-microsoft-365-copilot-a-whole-new-way-to-work/
+- id: 274
+  date: 2023-03-20
+  title: Runway 公布文生视频模型 Gen-2
+  summary: Runway 公布可直接由文本或图像生成视频的 Gen-2（6 月向公众全面开放）。
+  category: 模型
+  threads: [ media ]
+  note: 比 Sora 预览早近一年，开启商业文生视频赛道。
+  sources:
+    - https://runwayml.com/research/gen-2
 - id: 16
   date: 2023-03-22
   title: “暂停巨型 AI 实验”公开信
   summary: Future of Life Institute 呼吁暂停训练比 GPT-4 更强的系统至少 6 个月。
+  dateNote: 公开信落款 03-22，03-28/29 对外公布并引发广泛报道。
   category: 政策与安全
-  threads: [rules]
+  threads: [ rules ]
   sources:
     - https://futureoflife.org/open-letter/pause-giant-ai-experiments/
+- id: 275
+  date: 2023-03-22
+  title: GitHub Copilot X
+  summary: GitHub 宣布接入 GPT-4 的 Copilot X，推出 IDE 内对话、PR 自动解析与命令行助手。
+  category: 产品
+  threads: [ agents, entry ]
+  note: 八天后 AutoGPT 在 GitHub 上线并迅速破十万星，掀起早期自主 Agent 实验潮。
+  sources:
+    - https://github.blog/2023-03-22-github-copilot-x-the-ai-powered-developer-experience/
 - id: 17
   date: 2023-03-23
   title: ChatGPT 插件
   summary: ChatGPT 支持插件、浏览与代码解释器，工具调用雏形出现。
   category: 产品
-  threads: [agents]
+  threads: [ agents ]
   sources:
     - https://openai.com/index/chatgpt-plugins/
 - id: 244
@@ -176,7 +211,7 @@
   title: 意大利暂时封禁 ChatGPT
   summary: 意大利数据保护机构以隐私问题叫停 ChatGPT 处理本国用户数据，OpenAI 随即在意大利下线服务，4 月底恢复。
   category: 政策与安全
-  threads: [rules]
+  threads: [ rules ]
   sources:
     - https://www.bbc.com/news/technology-65139406
 - id: 18
@@ -184,7 +219,7 @@
   title: Meta 发布 Segment Anything（SAM）
   summary: 可提示的图像分割基础模型与 10 亿掩码数据集 SA-1B，模型以 Apache 2.0 开放。
   category: 模型
-  threads: [open]
+  threads: [ open ]
   sources:
     - https://ai.meta.com/blog/segment-anything-foundation-model-image-segmentation/
     - https://arxiv.org/abs/2304.02643
@@ -193,7 +228,7 @@
   title: 阿里云发布通义千问
   summary: 阿里云峰会正式推出通义千问，宣布阿里所有产品将接入。
   category: 产品
-  threads: [china]
+  threads: [ china ]
   sources:
     - https://ali-home.alibaba.com/document-1582482069362049024
 - id: 20
@@ -201,7 +236,7 @@
   title: Google DeepMind 成立
   summary: Google 将 Brain 团队与 DeepMind 合并为 Google DeepMind，由 Demis Hassabis 领导。
   category: 公司与融资
-  threads: [people]
+  threads: [ people ]
   sources:
     - https://deepmind.google/discover/blog/announcing-google-deepmind/
 - id: 21
@@ -209,16 +244,24 @@
   title: Geoffrey Hinton 离开 Google
   summary: “深度学习教父” Hinton 离开 Google 以便公开谈论 AI 风险。
   category: 人物
-  threads: [rules, people]
+  threads: [ rules, people ]
   sources:
     - https://www.nytimes.com/2023/05/01/technology/ai-google-chatbot-engineer-quits-hinton.html
     - https://www.reuters.com/technology/google-ai-pioneer-says-he-quit-speak-freely-about-technologys-dangers-2023-05-02/
+- id: 276
+  date: 2023-05-03
+  title: LMSYS Chatbot Arena 上线
+  summary: UC Berkeley LMSYS 团队推出基于众包匿名双盲对战与 Elo 积分的大模型评测平台 Chatbot Arena（后称 LMArena）。
+  category: 论文与技术
+  threads: [ science, open ]
+  sources:
+    - https://lmsys.org/blog/2023-05-03-arena/
 - id: 245
   date: 2023-05-16
   title: Altman 出席美国参议院听证
   summary: Sam Altman 在参议院司法小组委员会作证，提议设立新机构对大模型开发实行许可监管。
   category: 政策与安全
-  threads: [rules, people]
+  threads: [ rules, people ]
   sources:
     - https://www.c-span.org/video/?528117-1/openai-ceo-testifies-artificial-intelligence
     - https://www.theverge.com/2023/5/16/23726119/congress-ai-hearing-sam-altman-openai
@@ -227,7 +270,7 @@
   title: QLoRA 论文
   summary: 4-bit 量化 + LoRA，单张 48GB GPU 即可微调 65B 模型，大幅降低微调门槛。
   category: 论文与技术
-  threads: [open]
+  threads: [ open ]
   video:
     title: "QLoRA: Efficient Finetuning of Quantized LLMs | Tim Dettmers"
     url: https://www.youtube.com/watch?v=fQirE9N5q_Y
@@ -238,7 +281,7 @@
   title: DPO 论文发布
   summary: Direct Preference Optimization 提出无需奖励模型的偏好对齐方法，成为开源对齐主流技术。
   category: 论文与技术
-  threads: [open]
+  threads: [ open ]
   video:
     title: "Stanford CS234 I Guest Lecture on DPO: Rafael Rafailov, Archit Sharma, Eric Mitchell I Lecture 9"
     url: https://www.youtube.com/watch?v=Q7rl8ovBWwQ
@@ -249,7 +292,7 @@
   title: AI 风险声明
   summary: Center for AI Safety 发布一句话声明，将 AI 灭绝风险与疫情、核战并列，众多实验室负责人联署。
   category: 政策与安全
-  threads: [rules]
+  threads: [ rules ]
   sources:
     - https://www.safe.ai/work/statement-on-ai-risk
 - id: 25
@@ -257,7 +300,7 @@
   title: NVIDIA 市值短暂突破 1 万亿美元
   summary: AI 热潮下 NVIDIA 成为首家市值触及 1 万亿美元的芯片公司。
   category: 硬件与算力
-  threads: [capital]
+  threads: [ capital ]
   sources:
     - https://www.reuters.com/technology/nvidia-sets-eye-1-trillion-market-value-2023-05-30/
 - id: 26
@@ -265,16 +308,25 @@
   title: 百川智能开源 Baichuan-7B
   summary: 王小川创立的百川智能开源 70 亿参数中英双语模型，可免费商用。
   category: 模型
-  threads: [china, open]
+  threads: [ china, open ]
   sources:
     - https://github.com/baichuan-inc/Baichuan-7B/
     - https://m.thepaper.cn/newsDetail_forward_23512118
     - https://finance.sina.com.cn/tech/internet/2023-06-15/doc-imyxkakp6599364.shtml
+- id: 277
+  date: 2023-06-20
+  title: vLLM 与 PagedAttention 发布
+  summary: UC Berkeley 团队开源高吞吐大模型推理引擎 vLLM，提出 PagedAttention 显存管理算法。
+  category: 论文与技术
+  threads: [ open ]
+  sources:
+    - https://blog.vllm.ai/2023/06/20/vllm.html
 - id: 246
   date: 2023-07-11
   title: Claude 2 发布
   summary: Anthropic 发布 Claude 2，单次输入可达 10 万 token，并推出面向美英公众的网页版 claude.ai。
   category: 模型
+  threads: [ users ]
   sources:
     - https://www.anthropic.com/news/claude-2
 - id: 27
@@ -282,7 +334,7 @@
   title: 中国《生成式人工智能服务管理暂行办法》公布
   summary: 网信办等七部门公布办法，2023-08-15 起施行，是全球首批专门针对生成式 AI 的规章。
   category: 政策与安全
-  threads: [china, rules]
+  threads: [ china, rules ]
   sources:
     - https://www.cac.gov.cn/2023-07/13/c_1690898327029107.htm
 - id: 28
@@ -290,7 +342,7 @@
   title: Llama 2 开源可商用
   summary: Meta 与 Microsoft 合作发布可免费商用的 Llama 2。
   category: 模型
-  threads: [open]
+  threads: [ open ]
   sources:
     - https://about.fb.com/news/2023/07/llama-2/
 - id: 29
@@ -298,7 +350,7 @@
   title: 白宫获得 AI 公司自愿承诺
   summary: 七家领先 AI 公司向拜登政府作出安全、透明等自愿承诺。
   category: 政策与安全
-  threads: [rules]
+  threads: [ rules ]
   sources:
     - https://bidenwhitehouse.archives.gov/briefing-room/statements-releases/2023/07/21/fact-sheet-biden-harris-administration-secures-voluntary-commitments-from-leading-artificial-intelligence-companies-to-manage-the-risks-posed-by-ai/
 - id: 30
@@ -306,23 +358,32 @@
   title: SDXL 1.0 开放
   summary: Stability AI 以开放模型形式发布 SDXL 1.0。
   category: 模型
-  threads: [open, media]
+  threads: [ open, media ]
   sources:
     - https://stability.ai/news-updates/stable-diffusion-sdxl-1-announcement
+- id: 278
+  date: 2023-07-28
+  title: Google DeepMind 发布 RT-2
+  summary: DeepMind 发布 Robotics Transformer 2（RT-2），首次提出视觉-语言-动作（VLA）模型，将网页图文知识迁移为机器人控制指令。
+  category: 论文与技术
+  threads: [ agents, science, embodied ]
+  sources:
+    - https://deepmind.google/discover/blog/rt-2-new-model-translates-vision-and-language-into-action/
+    - https://arxiv.org/abs/2307.15818
 - id: 31
   date: 2023-08-03
   title: Qwen-7B 开源
   summary: 阿里开源 Qwen-7B 与 Qwen-7B-Chat，开启通义千问开源路线。
   category: 模型
-  threads: [china, open]
+  threads: [ china, open ]
   sources:
-    - http://www.chinadaily.com.cn/a/202308/04/WS64cc466ea31035260b81a3ee.html
+    - https://www.chinadaily.com.cn/a/202308/04/WS64cc466ea31035260b81a3ee.html
 - id: 32
   date: 2023-08-15
   title: 《生成式人工智能服务管理暂行办法》施行
   summary: 中国首部生成式 AI 专门规章正式施行，大模型进入备案上线阶段。
   category: 政策与安全
-  threads: [china, rules]
+  threads: [ china, rules ]
   sources:
     - https://www.cac.gov.cn/2023-07/13/c_1690898327029107.htm
 - id: 33
@@ -330,7 +391,7 @@
   title: 字节上线豆包 App
   summary: 字节跳动上线大模型独立应用“豆包”（基于自研云雀大模型），开启测试。
   category: 产品
-  threads: [users, china]
+  threads: [ users, china ]
   sources:
     - https://news.qq.com/rain/a/20230817A07MW200
 - id: 34
@@ -338,7 +399,7 @@
   title: NVIDIA 数据中心营收爆发
   summary: NVIDIA 2024 财年 Q2 营收 135.1 亿美元，同比增长 101%；其中数据中心营收 103.2 亿美元，同比增长 171%。
   category: 硬件与算力
-  threads: [capital]
+  threads: [ capital ]
   sources:
     - https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-second-quarter-fiscal-2024
 - id: 35
@@ -346,7 +407,7 @@
   title: ChatGPT Enterprise
   summary: OpenAI 推出企业版 ChatGPT。
   category: 产品
-  threads: [users]
+  threads: [ users ]
   sources:
     - https://openai.com/index/introducing-chatgpt-enterprise/
 - id: 247
@@ -354,7 +415,7 @@
   title: 首批大模型通过备案，向公众开放
   summary: 文心一言、豆包（云雀）、智谱、百川、商汤等首批通过《生成式人工智能服务管理暂行办法》备案的大模型，当日起向公众开放。
   category: 政策与安全
-  threads: [china, rules]
+  threads: [ china, rules ]
   note: 距文心一言发布五个多月，国内的大模型从这天起才真正向所有人开放。
   sources:
     - https://www.yicai.com/news/101848233.html
@@ -362,9 +423,10 @@
 - id: 36
   date: 2023-09-20
   title: DALL·E 3
-  summary: OpenAI 发布 DALL·E 3，大幅提升提示词遵循，并接入 ChatGPT。
+  summary: OpenAI 公布 DALL·E 3，大幅提升提示词遵循，宣布接入 ChatGPT。
+  dateNote: 09-20 公布；10-19 起向 ChatGPT Plus 与企业版用户推送。
   category: 模型
-  threads: [media]
+  threads: [ media ]
   video:
     title: Introducing DALL·E 3
     url: https://www.youtube.com/watch?v=sqQrN0iZBs0
@@ -376,6 +438,7 @@
   title: ChatGPT 能看、能听、能说
   summary: ChatGPT 加入语音对话与图像理解，迈向多模态。
   category: 产品
+  threads: [ media, users ]
   sources:
     - https://openai.com/index/chatgpt-can-now-see-hear-and-speak/
 - id: 38
@@ -383,40 +446,51 @@
   title: Amazon 投资 Anthropic 最多 40 亿美元
   summary: Amazon 宣布向 Anthropic 投资最多 40 亿美元，AWS 成为主要云伙伴。
   category: 公司与融资
-  threads: [capital]
+  threads: [ capital ]
   sources:
     - https://www.aboutamazon.com/news/company-news/amazon-aws-anthropic-ai
 - id: 39
   date: 2023-09-27
   title: Mistral 7B 发布
-  summary: Mistral AI 以 Apache 2.0 发布 Mistral 7B，欧洲开源力量登场。
+  summary: 法国初创公司 Mistral AI 以 Apache 2.0 许可发布首个模型 Mistral 7B。
   category: 模型
-  threads: [open]
+  threads: [ open ]
+  note: 欧洲开源力量由此登场。
   sources:
     - https://mistral.ai/news/announcing-mistral-7b
 - id: 41
   date: 2023-10-09
   title: Kimi Chat 发布：20 万字长文本
-  summary: 月之暗面推出支持约 20 万汉字上下文的 Kimi Chat，掀起国内长文本竞赛。
+  summary: 月之暗面推出支持约 20 万汉字上下文的 Kimi Chat。
   category: 产品
-  threads: [china]
+  threads: [ china ]
+  note: 半年后它又内测 200 万字上下文，掀起国内长文本竞赛。
   sources:
     - https://news.qq.com/rain/a/20231009A0AHN000
     - https://cn.chinadaily.com.cn/a/202310/10/WS652517eaa310d5acd87694a2.html
+- id: 279
+  date: 2023-10-10
+  title: SWE-bench 发布
+  summary: 普林斯顿大学团队发布基于 2294 个真实 GitHub Issue 修复任务的软件工程基准 SWE-bench，当时最强模型解决率仅 1.96%。
+  category: 论文与技术
+  threads: [ agents, science ]
+  sources:
+    - https://arxiv.org/abs/2310.06770
+    - https://www.swebench.com/
 - id: 40
   date: 2023-10-17
   title: 文心大模型 4.0
   summary: 百度发布文心大模型 4.0，称理解、生成、逻辑、记忆能力全面提升。
   category: 模型
-  threads: [china]
+  threads: [ china ]
   sources:
-    - http://www.news.cn/tech/20231017/2cedc897b9ca482fb577784eec793dac/c.html
+    - https://www.news.cn/tech/20231017/2cedc897b9ca482fb577784eec793dac/c.html
 - id: 42
   date: 2023-10-17
   title: 美国升级 AI 芯片出口管制
   summary: BIS 更新先进计算芯片管制规则，堵住 A800/H800 等规避型号。
   category: 政策与安全
-  threads: [china, rules]
+  threads: [ china, rules ]
   sources:
     - https://www.bis.gov/press-release/commerce-strengthens-restrictions-advanced-computing-semiconductors-semiconductor-manufacturing-equipment
 - id: 43
@@ -424,7 +498,7 @@
   title: 拜登签署 AI 行政令 14110
   summary: 美国发布关于安全、可信 AI 的行政令，要求前沿模型开发者报告安全测试结果。
   category: 政策与安全
-  threads: [rules]
+  threads: [ rules ]
   sources:
     - https://bidenwhitehouse.archives.gov/briefing-room/presidential-actions/2023/10/30/executive-order-on-the-safe-secure-and-trustworthy-development-and-use-of-artificial-intelligence/
 - id: 44
@@ -432,7 +506,7 @@
   title: 布莱切利宣言
   summary: 英国 AI 安全峰会上 28 国及欧盟签署 Bletchley Declaration，中美同签。
   category: 政策与安全
-  threads: [rules]
+  threads: [ rules ]
   video:
     title: The AI Safety Summit at Bletchley Park
     url: https://www.youtube.com/watch?v=usDv0a5_-N4
@@ -444,6 +518,7 @@
   summary: xAI 公布首个产品 Grok（Grok-1 驱动），早期测试，可实时获取 X 平台信息。
   dateNote: xAI 官网写 11-03；11-04 起向部分用户开放。
   category: 模型
+  threads: [ entry ]
   sources:
     - https://x.ai/news/grok
 - id: 46
@@ -451,7 +526,7 @@
   title: OpenAI DevDay：GPT-4 Turbo 与 GPTs
   summary: 发布 128K 上下文的 GPT-4 Turbo、自定义 GPTs 与 Assistants API；ChatGPT 周活达 1 亿。
   category: 产品
-  threads: [agents, price, users]
+  threads: [ agents, price, users, entry ]
   note: 不到一年，每周有一亿人在用 ChatGPT。
   video:
     title: "OpenAI DevDay: Opening Keynote"
@@ -467,7 +542,7 @@
   summary: 李开复创办的零一万物发布 Yi-6B/34B 开源模型。
   dateNote: 权重 11-02 先行上线 Hugging Face，200K 版 11-05；正式发布 11-06。
   category: 模型
-  threads: [china, open]
+  threads: [ china, open ]
   sources:
     - https://www.stcn.com/article/detail/1027516.html
     - https://www.tmtpost.com/6775119.html
@@ -476,16 +551,17 @@
   title: Bing Chat 更名 Microsoft Copilot
   summary: Microsoft Ignite 上 Bing Chat 更名为 Copilot。
   category: 产品
+  threads: [ entry ]
   sources:
     - https://techcrunch.com/2023/11/15/bing-chat-is-now-copilot/
 - id: 49
   date: 2023-11-17
   title: OpenAI 董事会罢免 Sam Altman
-  summary: 董事会以“沟通不坦诚”为由解除 Altman 职务，引发员工集体请愿与五天风暴。
+  summary: 董事会以“沟通不坦诚”为由解除 Altman 的 CEO 与董事职务。
   category: 公司与融资
   core: true
-  threads: [people]
-  note: 五天里，员工联名请愿，Altman 又回来了。
+  threads: [ people ]
+  note: 五天里，超过七百名员工联名请愿，Altman 又回来了。
   video:
     title: OpenAI employees revolt over Sam Altman firing
     url: https://www.youtube.com/watch?v=1ZvEDhQplJY
@@ -497,26 +573,31 @@
   summary: OpenAI 与 Altman 达成回归协议并组建新的初始董事会。
   dateNote: 公告发于太平洋时间 11-21 晚（北京时间 11-22）；官方文章发布于 11-29。
   category: 公司与融资
-  threads: [people]
+  threads: [ people ]
+  follows: 49
   sources:
     - https://www.reuters.com/technology/sam-altman-return-openai-ceo-2023-11-22/
     - https://openai.com/index/sam-altman-returns-as-ceo-openai-has-a-new-initial-board/
 - id: 51
   date: 2023-12-06
   title: Google 发布 Gemini 1.0
-  summary: Google 发布原生多模态的 Gemini（Ultra/Pro/Nano）。
+  summary: Google 公布原生多模态模型家族 Gemini 1.0（Ultra/Pro/Nano），Pro 与 Nano 先行上线，旗舰 Ultra 于次年 2 月推出。
   category: 模型
+  threads: [ media ]
+  note: 同日放出的多模态交互演示视频后被证实由静态图像帧与文本提示剪辑合成，并非实时语音交互。
   video:
     title: The capabilities of multimodal AI | Gemini Demo
     url: https://www.youtube.com/watch?v=UIZAiXYceBI
+    label: 经剪辑合成的演示视频
   sources:
     - https://blog.google/technology/ai/google-gemini-ai/
 - id: 52
   date: 2023-12-08
   title: 欧盟《AI 法案》达成政治协议
   summary: 欧洲议会与理事会就 AI Act 达成临时协议，全球首部综合性 AI 法律成形。
+  dateNote: 布鲁塞尔时间 12-08 深夜达成协议，官方新闻稿发布于 12-09。
   category: 政策与安全
-  threads: [rules]
+  threads: [ rules ]
   sources:
     - https://www.consilium.europa.eu/en/press/press-releases/2023/12/09/artificial-intelligence-act-council-and-parliament-strike-a-deal-on-the-first-worldwide-rules-for-ai/
     - https://www.europarl.europa.eu/news/en/press-room/20231206IPR15699/artificial-intelligence-act-deal-on-comprehensive-rules-for-trustworthy-ai
@@ -526,7 +607,7 @@
   summary: Mistral 发布稀疏专家混合模型 Mixtral 8x7B，MoE 架构走向主流。
   dateNote: 权重于 12-08 以磁力链接先行放出，官方博文 12-11。
   category: 模型
-  threads: [open]
+  threads: [ open ]
   sources:
     - https://mistral.ai/news/mixtral-of-experts
 - id: 54
@@ -535,7 +616,7 @@
   summary: Midjourney V6 提升提示词理解与文字渲染。
   dateNote: Discord 公告发于美国 12-20 晚，多数报道日期为 12-21。
   category: 模型
-  threads: [media]
+  threads: [ media ]
   sources:
     - https://docs.midjourney.com/hc/en-us/articles/32199405667853-Version
 - id: 55
@@ -543,7 +624,7 @@
   title: 纽约时报起诉 OpenAI 与 Microsoft
   summary: NYT 指控两家公司用数百万篇文章训练模型，生成式 AI 版权诉讼标志案。
   category: 政策与安全
-  threads: [rules]
+  threads: [ rules ]
   sources:
     - https://www.reuters.com/legal/transactional/ny-times-sues-openai-microsoft-infringing-copyrighted-work-2023-12-27/
 - id: 56
@@ -551,6 +632,7 @@
   title: GPT Store 上线
   summary: OpenAI 上线 GPT 商店。
   category: 产品
+  threads: [ entry ]
   sources:
     - https://openai.com/index/introducing-the-gpt-store/
 - id: 57
@@ -558,7 +640,7 @@
   title: 智谱发布 GLM-4
   summary: 智谱在 DevDay 发布新一代基座 GLM-4 及 All Tools、GLMs。
   category: 模型
-  threads: [china]
+  threads: [ china ]
   sources:
     - https://mp.weixin.qq.com/s/QfVM52oecfjLVDz-EXRyHA
 - id: 58
@@ -566,15 +648,16 @@
   title: Bard 更名 Gemini
   summary: Google 将 Bard 更名为 Gemini，推出 Gemini Advanced（Ultra 1.0）与移动 App。
   category: 产品
+  threads: [ entry ]
   sources:
     - https://blog.google/products-and-platforms/products/gemini/bard-gemini-advanced-app/
 - id: 59
   date: 2024-02-15
   title: Sora 预览
-  summary: OpenAI 展示可生成最长 60 秒视频的文生视频模型 Sora，震动影视行业。
+  summary: OpenAI 展示可生成最长 60 秒视频的文生视频模型 Sora。
   category: 模型
   core: true
-  threads: [media]
+  threads: [ media ]
   note: 东京下雪的街头，没有一帧是实拍的。不过，能生成逼真的画面，不等于理解了画面里发生的事。
   video:
     title: Introducing Sora — OpenAI’s text-to-video model
@@ -589,6 +672,7 @@
   title: Gemini 1.5 与百万 token 上下文
   summary: Google 发布 Gemini 1.5 Pro，实验性支持 100 万 token 长上下文。
   category: 模型
+  threads: [ science ]
   video:
     title: Problem solving across 100,633 lines of code | Gemini 1.5 Pro Demo
     url: https://www.youtube.com/watch?v=SSnsmqIj1MI
@@ -599,29 +683,34 @@
   title: Mistral Large 与 Microsoft 合作
   summary: Mistral 发布 Mistral Large，并与 Microsoft Azure 达成合作。
   category: 模型
+  threads: [ capital ]
   sources:
     - https://mistral.ai/news/mistral-large
 - id: 248
   date: 2024-02-29
   title: 马斯克起诉 OpenAI
   summary: 马斯克起诉 OpenAI 与 Altman，指其背离非营利的创立初衷。
+  dateNote: 诉状于 02-29 提交旧金山高等法院，03-01 公开报道；6 月撤诉后于 8 月在联邦法院重诉。
   category: 政策与安全
-  threads: [people]
+  threads: [ people ]
   sources:
-    - https://en.wikipedia.org/wiki/Musk_v._OpenAI
+    - https://openai.com/index/openai-and-elon-musk/
 - id: 62
   date: 2024-03-04
   title: Claude 3 家族
-  summary: Anthropic 发布 Claude 3 Haiku/Sonnet/Opus，Opus 在多项基准超越 GPT-4。
+  summary: Anthropic 公布 Claude 3 Haiku/Sonnet/Opus，Opus 在多项基准超越 GPT-4。
+  dateNote: Opus 与 Sonnet 当日上线；Haiku 于 03-13 开放。
   category: 模型
+  threads: [ price ]
   sources:
     - https://www.anthropic.com/news/claude-3-family
 - id: 63
   date: 2024-03-12
   title: Devin：AI 软件工程师
-  summary: Cognition 发布 Devin，宣称首个自主 AI 软件工程师，Agent 编程概念出圈。
+  summary: Cognition 发布 Devin，宣称首个自主 AI 软件工程师。
   category: 产品
-  threads: [agents]
+  threads: [ agents ]
+  note: “AI 软件工程师”的说法让 Agent 编程第一次进入大众视野。
   video:
     title: Devin making Game of Life!
     url: https://www.youtube.com/watch?v=G45NKnAWuXc
@@ -632,15 +721,24 @@
   title: 欧洲议会通过 AI 法案
   summary: 欧洲议会以 523 票赞成通过《人工智能法》。
   category: 政策与安全
-  threads: [rules]
+  threads: [ rules ]
+  follows: 52
   sources:
     - https://www.europarl.europa.eu/news/en/press-room/20240308IPR19015/artificial-intelligence-act-meps-adopt-landmark-law
+- id: 280
+  date: 2024-03-13
+  title: Figure 01 接入 OpenAI 模型演示语音与操作
+  summary: Figure AI 展示接入 OpenAI 多模态模型的人形机器人 Figure 01：听懂口语指令递出苹果，并边收拾餐具边解释动作原因。
+  category: 产品
+  threads: [ agents, embodied ]
+  sources:
+    - https://www.cnbc.com/2024/03/13/figure-01-humanoid-robot-uses-openai-for-speech-and-reasoning-in-demo.html
 - id: 65
   date: 2024-03-18
   title: NVIDIA 发布 Blackwell
   summary: GTC 2024 上 NVIDIA 发布 Blackwell 架构 GPU 平台。
   category: 硬件与算力
-  threads: [capital]
+  threads: [ capital ]
   note: 这些模型背后，是越来越多的算力；一年多后，英伟达成为首家市值 5 万亿美元的公司。
   video:
     title: GTC March 2024 Keynote with NVIDIA CEO Jensen Huang
@@ -654,15 +752,23 @@
   title: Mustafa Suleyman 加盟 Microsoft
   summary: DeepMind 与 Inflection 联合创始人 Suleyman 出任 Microsoft AI CEO。
   category: 人物
-  threads: [people]
+  threads: [ people ]
   sources:
     - https://blogs.microsoft.com/blog/2024/03/19/mustafa-suleyman-deepmind-and-inflection-co-founder-joins-microsoft-to-lead-copilot/
+- id: 281
+  date: 2024-03-21
+  title: Suno v3 向全体用户开放
+  summary: Suno 开放音乐生成模型 v3，可根据文本提示在数秒内生成最长 2 分钟、带人声演唱的完整歌曲。
+  category: 模型
+  threads: [ media ]
+  sources:
+    - https://suno.com/blog/v3
 - id: 67
   date: 2024-03-23
   title: 阶跃星辰亮相，发布 Step-2 预览
   summary: 前微软副总裁姜大昕创办的阶跃星辰首次公开亮相，发布万亿参数 MoE 模型 Step-2 预览版。
   category: 模型
-  threads: [china]
+  threads: [ china ]
   sources:
     - https://www.cls.cn/detail/1627876
 - id: 68
@@ -670,7 +776,7 @@
   title: Llama 3 发布
   summary: Meta 发布 Llama 3 8B/70B，并将 Meta AI 助手升级为 Llama 3 驱动、上线 meta.ai 网页版。
   category: 模型
-  threads: [open]
+  threads: [ open ]
   sources:
     - https://ai.meta.com/blog/meta-llama-3/
 - id: 69
@@ -679,7 +785,7 @@
   summary: DeepSeek-V2 以 MLA+MoE 架构大幅降低推理成本，引发国内大模型 API 降价潮。
   dateNote: 05-06 官方开源发布；arXiv 论文 05-07 提交。
   category: 模型
-  threads: [price, china]
+  threads: [ price, china ]
   note: DeepSeek 把价格打了下来；几天后豆包把输入价定到每千 token 0.0008 元，国内的价格战随之升级。
   sources:
     - https://arxiv.org/abs/2405.04434
@@ -688,7 +794,7 @@
   title: AlphaFold 3
   summary: Google DeepMind 与 Isomorphic Labs 发布可预测多种生物分子相互作用的 AlphaFold 3。
   category: 论文与技术
-  threads: [science]
+  threads: [ science ]
   video:
     title: AlphaFold Server Demo - Google DeepMind
     url: https://www.youtube.com/watch?v=9ufplEgtq8w
@@ -697,10 +803,11 @@
 - id: 71
   date: 2024-05-13
   title: GPT-4o 发布
-  summary: OpenAI 发布原生全模态 GPT-4o，实时语音对话演示惊艳，并向免费用户开放。
+  summary: OpenAI 发布原生全模态模型 GPT-4o，文本与视觉当日向免费用户开放，API 价格较 GPT-4 Turbo 减半。
+  dateNote: 05-13 上线文本与视觉；演示中的低延迟实时语音模式于 7 月底小范围测试、09-24 正式推送。
   category: 模型
   core: true
-  threads: [price]
+  threads: [ price, media ]
   note: GPT-4o 开口说话：会笑、会被打断、能实时翻译。
   video:
     title: Introducing GPT-4o
@@ -714,7 +821,7 @@
   title: Google I/O 2024：Project Astra 与 Veo
   summary: Google 展示通用助手原型 Project Astra 与视频模型 Veo。
   category: 产品
-  threads: [media]
+  threads: [ media ]
   video:
     title: Google Keynote (Google I/O ‘24)
     url: https://www.youtube.com/watch?v=XEzRZ35urlk
@@ -726,7 +833,7 @@
   title: Ilya Sutskever 离开 OpenAI
   summary: OpenAI 联合创始人、首席科学家 Sutskever 宣布离职。
   category: 人物
-  threads: [people]
+  threads: [ people ]
   sources:
     - https://www.theverge.com/2024/5/14/24156920/openai-chief-scientist-ilya-sutskever-leaves
 - id: 74
@@ -734,16 +841,26 @@
   title: 豆包大模型发布，价格进入“厘时代”
   summary: 火山引擎发布豆包大模型家族，主力模型输入价 0.0008 元/千 tokens，称比行业便宜 99.3%，加剧价格战。
   category: 模型
-  threads: [price, china]
+  threads: [ price, china ]
   sources:
     - https://www.xinhuanet.com/tech/20240515/0cbd896c16e14a398c26f4195a360410/c.html
     - https://m.bjnews.com.cn/detail/1715743911129276.html
+- id: 282
+  date: 2024-05-17
+  title: OpenAI 解散超级对齐团队，Jan Leike 辞职
+  summary: Sutskever 离职三天后，OpenAI 解散成立不到一年的 Superalignment 团队；联席负责人 Jan Leike 辞职并公开批评公司“安全文化已让位于炫目的产品”。
+  category: 人物
+  threads: [ rules, people ]
+  note: 三天后，OpenAI 又因演员 Scarlett Johansson 指控“Sky”语音模仿其声音而暂停该音色。
+  sources:
+    - https://fortune.com/2024/05/17/top-openai-researcher-resigns-saying-company-prioritized-shiny-products-over-ai-safety/
+    - https://www.theguardian.com/technology/article/2024/may/20/chatgpr-suspends-scarlett-johansson-like-voice-openai
 - id: 75
   date: 2024-05-21
   title: Anthropic 解析 Claude 内部特征
   summary: Scaling Monosemanticity 在 Claude 3 Sonnet 中提取数百万可解释特征（“金门大桥 Claude”）。
   category: 论文与技术
-  threads: [rules]
+  threads: [ rules ]
   sources:
     - https://www.anthropic.com/research/mapping-mind-language-model
 - id: 76
@@ -751,10 +868,7 @@
   title: 快手发布可灵 Kling
   summary: 快手发布视频生成大模型可灵并开放邀测，支持最长 2 分钟、1080p 视频。
   category: 模型
-  threads: [china, media]
-  video:
-    title: Kling AI Fully Upgraded! Web Platform Officially Launched!
-    url: https://www.youtube.com/watch?v=Ge_sVx7PdqQ
+  threads: [ china, media ]
   sources:
     - https://news.qq.com/rain/a/20240606A05Y6E00
 - id: 77
@@ -762,6 +876,7 @@
   title: Apple Intelligence 发布
   summary: WWDC 上 Apple 推出 Apple Intelligence 并接入 ChatGPT。
   category: 产品
+  threads: [ entry ]
   video:
     title: WWDC 2024 — June 10 | Apple
     url: https://www.youtube.com/watch?v=RXeOiIDNNek
@@ -773,7 +888,7 @@
   title: NVIDIA 市值登顶全球
   summary: NVIDIA 市值升至 3.34 万亿美元，超越 Microsoft 成为全球市值最高的上市公司。
   category: 硬件与算力
-  threads: [capital]
+  threads: [ capital ]
   sources:
     - https://www.cnbc.com/2024/06/18/nvidia-passes-microsoft-in-market-cap-is-most-valuable-public-company.html
 - id: 78
@@ -781,7 +896,8 @@
   title: Ilya 创立 Safe Superintelligence
   summary: Sutskever 与 Daniel Gross、Daniel Levy 创立 SSI，专注安全超级智能。
   category: 人物
-  threads: [people]
+  threads: [ people ]
+  follows: 73
   sources:
     - https://www.reuters.com/technology/artificial-intelligence/former-openai-chief-scientist-start-new-ai-company-2024-06-19/
     - https://ssi.inc/
@@ -790,27 +906,46 @@
   title: Claude 3.5 Sonnet 与 Artifacts
   summary: Claude 3.5 Sonnet 以中档价格超越 Claude 3 Opus，推出 Artifacts。
   category: 模型
+  threads: [ entry, agents ]
   video:
     title: How we built Artifacts with Claude
     url: https://www.youtube.com/watch?v=vUdNaAAc4FY
   sources:
     - https://www.anthropic.com/news/claude-3-5-sonnet
     - https://www.reuters.com/technology/artificial-intelligence/anthropic-launches-newest-ai-model-three-months-after-its-last-2024-06-20/
+- id: 283
+  date: 2024-06-24
+  title: 三大唱片公司起诉 Suno 与 Udio
+  summary: 美国唱片业协会（RIAA）代表环球、索尼、华纳三大音乐集团起诉 AI 音乐公司 Suno 与 Udio 大规模侵犯录音版权。
+  category: 政策与安全
+  threads: [ media, rules ]
+  sources:
+    - https://www.riaa.com/record-companies-bring-landmark-cases-for-responsible-ai-against-suno-and-udio/
+- id: 284
+  date: 2024-07-03
+  title: Kyutai 开源实时全双工语音模型 Moshi
+  summary: 法国非营利实验室 Kyutai 发布并开源原生全双工语音对话模型 Moshi，支持边听边说与实时打断。
+  category: 模型
+  threads: [ media, open ]
+  sources:
+    - https://kyutai.org/2024/07/03/moshi.html
+    - https://github.com/kyutai-labs/moshi
 - id: 80
   date: 2024-07-18
   title: GPT-4o mini
   summary: 小模型 GPT-4o mini 定价每百万 token 输入 0.15 / 输出 0.60 美元。
   category: 模型
-  threads: [price]
+  threads: [ price ]
   note: GPT-4 刚出来时，输入一百万 token 要 30 美元；GPT-4o mini 是 0.15。
   sources:
     - https://openai.com/index/gpt-4o-mini-advancing-cost-efficient-intelligence/
 - id: 81
   date: 2024-07-23
   title: Llama 3.1 405B
-  summary: Meta 发布 405B 开源模型，开源首次逼近闭源前沿。
+  summary: Meta 发布开放权重模型 Llama 3.1 405B，称性能比肩顶级闭源模型。
   category: 模型
-  threads: [open]
+  threads: [ open ]
+  note: 开放权重模型第一次逼近闭源前沿。
   sources:
     - https://ai.meta.com/blog/meta-llama-3-1/
 - id: 82
@@ -818,7 +953,7 @@
   title: AlphaProof 获 IMO 银牌水平
   summary: Google DeepMind 的 AlphaProof 与 AlphaGeometry 2 在 IMO 2024 达到银牌水平。
   category: 论文与技术
-  threads: [science]
+  threads: [ science, reasoning ]
   sources:
     - https://deepmind.google/discover/blog/ai-solves-imo-problems-at-silver-medal-level/
 - id: 83
@@ -826,38 +961,60 @@
   title: 欧盟 AI 法案生效
   summary: 《人工智能法》正式生效，各项义务分阶段适用。
   category: 政策与安全
-  threads: [rules]
+  core: true
+  threads: [ rules ]
+  follows: 64
   sources:
     - https://commission.europa.eu/news/ai-act-enters-force-2024-08-01_en
+- id: 285
+  date: 2024-08-01
+  title: Black Forest Labs 成立并发布 FLUX.1
+  summary: Stable Diffusion 核心作者创立 Black Forest Labs，发布图像生成模型 FLUX.1 系列（开放 dev 与 Apache 2.0 许可的 schnell 权重）。
+  category: 模型
+  threads: [ open, media, people ]
+  sources:
+    - https://techcrunch.com/2024/08/01/stable-diffusion-creators-launch-black-forest-labs-secure-31m-for-flux-1-ai-image-generator/
 - id: 250
   date: 2024-08-02
   title: Google 授权 Character.AI 技术并招回创始人
   summary: Google 与 Character.AI 签署非独家技术授权协议，联合创始人 Noam Shazeer、Daniel De Freitas 回归 Google DeepMind。
   category: 公司与融资
-  threads: [capital, people]
+  threads: [ capital, people ]
   sources:
     - https://techcrunch.com/2024/08/02/character-ai-ceo-noam-shazeer-returns-to-google/
 - id: 84
   date: 2024-08-13
   title: Grok-2 发布
-  summary: xAI 发布 Grok-2 与 Grok-2 mini。
+  summary: xAI 发布 Grok-2 与 Grok-2 mini，并在 X 平台接入图像生成能力。
   category: 模型
+  threads: [ media ]
   sources:
     - https://x.ai/news/grok-2
+- id: 286
+  date: 2024-08-22
+  title: Cursor A 轮：估值 4 亿美元
+  summary: Anysphere（Cursor）宣布由 a16z 与 Thrive 领投的 6000 万美元 A 轮融资，投后估值 4 亿美元。
+  category: 公司与融资
+  threads: [ agents, capital ]
+  sources:
+    - https://cursor.com/blog/series-a
 - id: 85
   date: 2024-09-11
   title: NotebookLM 音频概览
-  summary: NotebookLM 可把资料生成双人播客式对话，爆红出圈。
+  summary: Google 在 NotebookLM 中推出 Audio Overviews，可把上传资料生成双人播客式对话。
   category: 产品
+  threads: [ entry, media ]
+  note: 这一功能让 NotebookLM 迅速出圈。
   sources:
     - https://blog.google/innovation-and-ai/products/notebooklm-audio-overviews/
 - id: 86
   date: 2024-09-12
   title: OpenAI o1-preview：推理模型登场
-  summary: o1 以强化学习训练“先思考再回答”，开启测试时计算（test-time compute）范式。
+  summary: OpenAI 发布 o1-preview 与 o1-mini，以强化学习训练模型在作答前先展开思维链。
   category: 模型
   core: true
-  note: o1 换了一条路：不是在训练时把模型做得更大，而是在回答前让它多想一会儿。
+  threads: [ reasoning ]
+  note: o1 换了一条路：不是在训练时把模型做得更大，而是在回答前让它多想一会儿，测试时计算由此成为新的增长轴。
   video:
     title: Building OpenAI o1 (Extended Cut)
     url: https://www.youtube.com/watch?v=tEzs3VHyBDM
@@ -865,12 +1022,21 @@
     label: 研究员谈“顿悟时刻”
   sources:
     - https://openai.com/index/introducing-openai-o1-preview/
+- id: 287
+  date: 2024-09-13
+  title: 李飞飞创立空间智能公司 World Labs
+  summary: 李飞飞走出隐身模式创立专注三维空间智能与世界模型的 World Labs，首轮融资 2.3 亿美元。
+  category: 人物
+  threads: [ people, media, embodied ]
+  sources:
+    - https://www.reuters.com/technology/artificial-intelligence/ai-godmother-fei-fei-li-raises-230-million-to-launch-ai-startup-2024-09-13/
 - id: 87
   date: 2024-09-19
   title: Qwen2.5 开源
-  summary: 阿里通义千问发布 Qwen2.5 系列，成为全球最常用开源基座之一。
+  summary: 阿里通义千问发布开源模型家族 Qwen2.5（0.5B–72B），涵盖通用、编程与数学专向模型。
   category: 模型
-  threads: [china, open]
+  threads: [ china, open ]
+  note: 此后成为全球衍生微调最多的开源基座之一。
   sources:
     - https://qwenlm.github.io/blog/qwen2.5/
 - id: 251
@@ -878,7 +1044,7 @@
   title: 加州否决 SB 1047
   summary: 加州州长 Newsom 否决前沿 AI 安全法案 SB 1047，该法案拟要求训练成本超 1 亿美元的模型开发者落实安全规程与关停能力。
   category: 政策与安全
-  threads: [rules]
+  threads: [ rules ]
   note: 一年后，他签署了范围更窄的 SB 53。
   sources:
     - https://www.gov.ca.gov/wp-content/uploads/2024/09/SB-1047-Veto-Message.pdf
@@ -888,7 +1054,7 @@
   title: OpenAI 融资 66 亿美元，估值 1570 亿
   summary: OpenAI 完成 66 亿美元融资，投后估值 1570 亿美元。
   category: 公司与融资
-  threads: [capital]
+  threads: [ capital ]
   sources:
     - https://openai.com/index/scale-the-benefits-of-ai/
     - https://www.reuters.com/technology/artificial-intelligence/openai-closes-66-billion-funding-haul-valuation-157-billion-with-investment-2024-10-02/
@@ -898,7 +1064,7 @@
   summary: 表彰其奠定人工神经网络机器学习基础的发现。
   category: 人物
   core: true
-  threads: [science, people]
+  threads: [ science, people ]
   note: 诺贝尔物理学奖和化学奖连着两天颁给了做 AI 的人。
   video:
     title: Announcement of the 2024 Nobel Prize in Physics
@@ -913,7 +1079,7 @@
   summary: AlphaFold 蛋白质结构预测与计算蛋白质设计获奖。
   category: 人物
   core: true
-  threads: [science, people]
+  threads: [ science, people ]
   note: AlphaFold 是 DeepMind 自己的一条研究线，早在 ChatGPT 之前就开始了，不是 ChatGPT 带出来的。
   video:
     title: Announcement of the 2024 Nobel Prize in Chemistry
@@ -928,40 +1094,70 @@
   summary: Anthropic 发布升级版 Claude 3.5 Sonnet，首个前沿模型以公测形式操作电脑。
   category: 产品
   core: true
-  threads: [agents]
+  threads: [ agents ]
   note: Claude 开始自己移动鼠标、点按钮。很慢，但它在操作电脑了。
   video:
     title: Claude | Computer use for automating operations
     url: https://www.youtube.com/watch?v=ODaHJzOyVCQ
   sources:
     - https://www.anthropic.com/news/3-5-models-and-computer-use
+- id: 288
+  date: 2024-10-22
+  title: Character.AI 因青少年自杀案被起诉
+  summary: 美国佛罗里达州一名母亲起诉 Character.AI 与 Google，指其 14 岁儿子深陷拟人聊天机器人情感互动后自杀身亡。
+  dateNote: 10-22 立案，10-23《纽约时报》披露。
+  category: 政策与安全
+  threads: [ rules, users ]
+  note: 此案引发全球对 AI 陪伴服务与未成年人安全护栏的立法审查。
+  sources:
+    - https://www.nytimes.com/2024/10/23/technology/characterai-lawsuit-teen-suicide.html
 - id: 92
   date: 2024-10-31
   title: ChatGPT search
-  summary: ChatGPT 内置网页搜索，直面 Google 与 Perplexity。
+  summary: OpenAI 在 ChatGPT 中上线内置实时网页搜索与来源引用，先向付费及候补用户开放。
   category: 产品
+  threads: [ entry ]
   sources:
     - https://openai.com/index/introducing-chatgpt-search/
+- id: 289
+  date: 2024-10-31
+  title: Physical Intelligence 发布通用机器人模型 π0
+  summary: Physical Intelligence 发布通用具身基础模型 π0，跨不同机械臂完成叠衣、清理桌面与装箱等灵巧操作。
+  category: 模型
+  threads: [ agents, science, embodied ]
+  echo:
+    date: 2024-02-20
+    who: Yann LeCun
+    quote: 我们有能通过律师考试的 AI 系统，可家务机器人在哪？
+    source: https://x.com/ylecun/status/1760053273074016602
+  sources:
+    - https://www.physicalintelligence.company/blog/pi0
+    - https://arxiv.org/abs/2410.24164
 - id: 252
   date: 2024-11-20
   title: DeepSeek-R1-Lite 预览版
   summary: DeepSeek 上线推理模型 R1-Lite-Preview，称在 AIME 与 MATH 上达到 o1-preview 水平，并完整展示思考过程。
   category: 模型
-  threads: [china]
+  threads: [ china, reasoning ]
   sources:
     - https://api-docs.deepseek.com/news/news1120
 - id: 93
   date: 2024-11-25
   title: Model Context Protocol (MCP)
-  summary: Anthropic 开源 MCP，连接模型与工具/数据的开放标准，后被各大厂采纳。
+  summary: Anthropic 开源连接模型与外部工具、数据源的开放标准 MCP。
   category: 论文与技术
   core: true
-  threads: [agents]
-  note: 一年后，它与 OpenAI 的 AGENTS.md 一起，成为 Linux 基金会旗下 Agentic AI Foundation 的首批项目。
+  threads: [ agents ]
+  note: 此后被各大厂采纳；一年后与 OpenAI 的 AGENTS.md 一起成为 Linux 基金会 Agentic AI Foundation 的首批项目。
   video:
     title: The Model Context Protocol (MCP)
     url: https://www.youtube.com/watch?v=CQywdSdi5iA
     t: 35
+  echo:
+    date: 2023-09-28
+    who: Andrej Karpathy
+    quote: 随着最近很多拼图落地，一幅更完整的图景正在浮现：LLM 不是聊天机器人，而是一种新操作系统的内核进程。
+    source: https://x.com/karpathy/status/1707437820045062561
   sources:
     - https://www.anthropic.com/news/model-context-protocol
 - id: 94
@@ -969,15 +1165,15 @@
   title: ChatGPT 周活 3 亿
   summary: OpenAI 宣布 ChatGPT 周活跃用户达 3 亿。
   category: 产品
-  threads: [users]
+  threads: [ users ]
   sources:
     - https://www.theverge.com/2024/12/4/24313097/chatgpt-300-million-weekly-users
 - id: 95
   date: 2024-12-05
   title: ChatGPT Pro 与 o1 正式版
-  summary: 推出每月 200 美元的 ChatGPT Pro 与 o1 pro mode。
+  summary: OpenAI 上线 o1 正式版替代 o1-preview，并推出每月 200 美元的 ChatGPT Pro（含 o1 pro mode）。
   category: 产品
-  threads: [users]
+  threads: [ users, reasoning ]
   sources:
     - https://openai.com/index/introducing-chatgpt-pro/
 - id: 96
@@ -985,12 +1181,13 @@
   title: Sora 正式上线
   summary: Sora 向 ChatGPT Plus/Pro 用户开放。
   category: 产品
-  threads: [media]
+  threads: [ media ]
   video:
     title: "Sora–12 Days of OpenAI: Day 3"
     url: https://www.youtube.com/watch?v=2jKVx2vyZOY
     t: 21
     label: 宣布上线
+  follows: 59
   sources:
     - https://openai.com/index/sora-is-here/
 - id: 97
@@ -998,7 +1195,7 @@
   title: Gemini 2.0：面向 Agent 时代
   summary: Google 发布 Gemini 2.0 Flash，并展示 Project Mariner 等 agent 原型。
   category: 模型
-  threads: [agents]
+  threads: [ agents ]
   sources:
     - https://blog.google/technology/google-deepmind/google-gemini-ai-update-december-2024/
 - id: 98
@@ -1007,7 +1204,7 @@
   summary: OpenAI 预告 o3，在 ARC-AGI-1 半私有集取得 75.7%（高算力配置 87.5%）。
   category: 模型
   core: true
-  threads: [science]
+  threads: [ science, reasoning ]
   note: ARC-AGI 专门考“举一反三”。但会推理不等于不会错：分数再高，答案也还得有人检查。
   video:
     title: "OpenAI o3 and o3-mini—12 Days of OpenAI: Day 12"
@@ -1023,7 +1220,7 @@
   dateNote: 基础权重 12-25 先上线 Hugging Face，官方发布 12-26。
   category: 模型
   core: true
-  threads: [price, china, open]
+  threads: [ price, china, open ]
   sources:
     - https://www.deepseek.com/en/news/deepseek-v3/
     - https://arxiv.org/abs/2412.19437
@@ -1032,7 +1229,7 @@
   title: MiniMax-01 开源
   summary: MiniMax 开源 456B（45.9B 激活）Text-01 与 VL-01，采用 Lightning Attention，支持最长 400 万 token。
   category: 模型
-  threads: [china, open]
+  threads: [ china, open ]
   sources:
     - https://www.minimax.io/news/minimax-01-series-2
 - id: 101
@@ -1040,7 +1237,8 @@
   title: Cursor B 轮
   summary: Anysphere（Cursor）宣布 1.05 亿美元 B 轮融资。
   category: 公司与融资
-  threads: [capital]
+  threads: [ capital ]
+  follows: 286
   sources:
     - https://cursor.com/blog/series-b
 - id: 102
@@ -1049,13 +1247,17 @@
   summary: 开源推理模型 R1 性能对标 o1，MIT 许可，App 随后登顶美国 App Store。
   category: 模型
   core: true
-  threads: [china, open]
-  note: 半年前，梁文锋说：“我们不会闭源。”
+  threads: [ china, open, reasoning ]
   video:
     title: How China's DeepSeek upends the AI status quo
     url: https://www.youtube.com/watch?v=3T0lg8cWeEc
     t: 120
     label: 市场反应
+  echo:
+    date: 2024-07-17
+    who: 梁文锋
+    quote: 我们看到的是中国AI不可能永远处在跟随的位置。我们经常说中国AI和美国有一两年差距，但真实的gap是原创和模仿之差。
+    source: https://m.36kr.com/p/2872793466982535
   sources:
     - https://www.deepseek.com/en/news/deepseek-r1/
     - https://api-docs.deepseek.com/news/news250120
@@ -1064,7 +1266,8 @@
   title: 特朗普撤销 AI 行政令 14110
   summary: 就职当日撤销拜登 AI 行政令。
   category: 政策与安全
-  threads: [rules]
+  threads: [ rules ]
+  follows: 43
   sources:
     - https://www.whitehouse.gov/presidential-actions/2025/01/initial-rescissions-of-harmful-executive-orders-and-actions/
 - id: 104
@@ -1072,7 +1275,7 @@
   title: Kimi k1.5 多模态思考模型
   summary: 月之暗面与 DeepSeek-R1 同日发布 k1.5，long-CoT 模式宣称达 o1 水平，附详细技术报告。
   category: 模型
-  threads: [china]
+  threads: [ china, reasoning ]
   sources:
     - https://news.qq.com/rain/a/20250120A09D4600
     - https://finance.sina.com.cn/tech/digi/2025-01-20/doc-inefrtfy7240286.shtml
@@ -1082,7 +1285,7 @@
   summary: OpenAI、SoftBank、Oracle 等宣布 4 年投资 5000 亿美元建设美国 AI 基础设施。
   category: 硬件与算力
   core: true
-  threads: [capital]
+  threads: [ capital ]
   sources:
     - https://openai.com/index/announcing-the-stargate-project/
 - id: 106
@@ -1090,18 +1293,26 @@
   title: Operator：浏览器 Agent
   summary: OpenAI 推出可代用户操作网页的 Operator。
   category: 产品
-  threads: [agents]
+  threads: [ agents, entry ]
   video:
     title: Demonstrating Operator
     url: https://www.youtube.com/watch?v=gYqs-wUKZsM
   sources:
     - https://openai.com/index/introducing-operator/
+- id: 290
+  date: 2025-01-24
+  title: “人类最后的考试”（Humanity's Last Exam）发布
+  summary: Center for AI Safety 与 Scale AI 联合发布由全球近千名学科专家命制的多模态前沿基准 Humanity's Last Exam。
+  category: 论文与技术
+  threads: [ science, reasoning ]
+  sources:
+    - https://arxiv.org/abs/2501.14249
 - id: 107
   date: 2025-01-27
   title: DeepSeek 冲击：NVIDIA 单日蒸发近 6000 亿美元
   summary: 受 DeepSeek 低成本模型冲击，NVIDIA 股价单日下跌约 17%，市值蒸发约 5890 亿美元，为美股史上最大单日市值损失。
   category: 硬件与算力
-  threads: [china, capital]
+  threads: [ china, capital ]
   video:
     title: China's DeepSeek triggers global tech sell-off
     url: https://www.youtube.com/watch?v=V-Fla5hxMRg
@@ -1113,7 +1324,7 @@
   summary: 阿里发布大规模 MoE 模型 Qwen2.5-Max。
   dateNote: 阿里博客日期为 1-28；国内报道为北京时间 1 月 29 日凌晨（大年初一）。
   category: 模型
-  threads: [china]
+  threads: [ china ]
   sources:
     - https://qwenlm.github.io/blog/qwen2.5-max/
 - id: 109
@@ -1121,7 +1332,7 @@
   title: Deep Research
   summary: OpenAI 推出可自主多步研究并生成报告的 Deep Research。
   category: 产品
-  threads: [agents]
+  threads: [ agents ]
   video:
     title: Introduction to Deep Research
     url: https://www.youtube.com/watch?v=YkCDVn3_wiw
@@ -1132,14 +1343,25 @@
   title: 欧盟 AI 法案禁止性条款适用
   summary: 不可接受风险 AI 实践禁令与 AI 素养义务开始适用。
   category: 政策与安全
-  threads: [rules]
+  threads: [ rules ]
+  follows: 83
   sources:
     - https://digital-strategy.ec.europa.eu/en/news/first-rules-artificial-intelligence-act-are-now-applicable
+- id: 291
+  date: 2025-02-11
+  title: 巴黎 AI 行动峰会：美英拒签宣言
+  summary: 巴黎 AI Action Summit 闭幕，中法印等约 60 国签署包容与可持续 AI 宣言；美国副总统 Vance 批评过度监管，美英拒签。
+  category: 政策与安全
+  threads: [ rules ]
+  note: 自布莱切利宣言以来的全球 AI 安全峰会共识在此转向。
+  sources:
+    - https://www.theguardian.com/technology/2025/feb/11/us-and-uk-refuse-to-sign-paris-summit-declaration-on-inclusive-ai
 - id: 111
   date: 2025-02-17
   title: Grok 3 发布
   summary: xAI 发布在 Colossus 集群上训练的 Grok 3。
   category: 模型
+  threads: [ capital ]
   sources:
     - https://techcrunch.com/2025/02/17/elon-musks-ai-company-xai-releases-its-latest-flagship-ai-grok-3/
     - https://x.ai/news/grok-3
@@ -1148,7 +1370,7 @@
   title: Thinking Machines Lab 成立
   summary: 前 OpenAI CTO Mira Murati 创立 Thinking Machines Lab，招揽约 20 名 OpenAI 研究员。
   category: 人物
-  threads: [people]
+  threads: [ people ]
   sources:
     - https://www.reuters.com/technology/artificial-intelligence/former-openai-technology-chief-mira-muratis-ai-startup-taps-top-researchers-2025-02-18/
     - https://www.theverge.com/ai-artificial-intelligence/614621/mira-murati-thinking-machines-lab-openai-competitor-launch
@@ -1157,27 +1379,41 @@
   title: ChatGPT 周活 4 亿
   summary: OpenAI 称 ChatGPT 周活用户超过 4 亿。
   category: 产品
-  threads: [users]
+  threads: [ users ]
   sources:
     - https://www.cnbc.com/2025/02/20/openai-tops-400-million-users-despite-deepseeks-emergence.html
 - id: 114
   date: 2025-02-24
   title: Claude 3.7 Sonnet 与 Claude Code
-  summary: 首个混合推理模型 Claude 3.7 Sonnet 发布，同时推出命令行编程 Agent Claude Code 研究预览。
+  summary: Anthropic 发布称作“混合推理模型”的 Claude 3.7 Sonnet，同时推出命令行编程 Agent Claude Code 研究预览。
   category: 产品
   core: true
-  threads: [agents]
+  threads: [ agents, reasoning ]
   note: 你说需求，它在终端里自己改代码、跑测试。
   video:
     title: Introducing Claude Code
     url: https://www.youtube.com/watch?v=AJpK3YTTKZ4
+  echo:
+    date: 2023-01-24
+    who: Andrej Karpathy
+    quote: 最热门的新编程语言是英语。
+    source: https://x.com/karpathy/status/1617979122625712128
   sources:
     - https://www.anthropic.com/news/claude-3-7-sonnet
+- id: 292
+  date: 2025-02-25
+  title: 阿里开源视频模型万相 Wan 2.1
+  summary: 阿里云以 Apache 2.0 许可开源视频生成模型万相 Wan 2.1（14B 与消费级显卡可运行的 1.3B）。
+  category: 模型
+  threads: [ china, open, media ]
+  sources:
+    - https://github.com/Wan-Video/Wan2.1
 - id: 115
   date: 2025-02-27
   title: GPT-4.5
   summary: OpenAI 发布最大规模的非推理模型 GPT-4.5。
   category: 模型
+  threads: [ reasoning, price ]
   sources:
     - https://openai.com/index/introducing-gpt-4-5/
 - id: 117
@@ -1185,7 +1421,7 @@
   title: Anthropic E 轮：估值 615 亿美元
   summary: Anthropic 融资 35 亿美元，投后估值 615 亿美元。
   category: 公司与融资
-  threads: [capital]
+  threads: [ capital ]
   sources:
     - https://www.anthropic.com/news/anthropic-raises-series-e-at-usd61-5b-post-money-valuation
 - id: 118
@@ -1193,7 +1429,7 @@
   title: Manus 发布
   summary: Monica 团队（蝴蝶效应）发布通用 Agent 产品 Manus，邀请码一码难求。
   category: 产品
-  threads: [agents, china]
+  threads: [ agents, china ]
   video:
     title: "Introducing Manus: The General AI Agent"
     url: https://www.youtube.com/watch?v=K27diMbCsuw
@@ -1204,7 +1440,7 @@
   title: 文心 4.5 与深度思考模型 X1
   summary: 百度发布原生多模态的文心 4.5 与推理模型 X1，免费开放。
   category: 模型
-  threads: [china]
+  threads: [ china, reasoning ]
   sources:
     - https://home.baidu.com/home/index/news_detail/id/18020
 - id: 116
@@ -1212,7 +1448,7 @@
   title: 零一万物发布万智平台，转向企业应用
   summary: 零一万物推出万智企业大模型一站式平台，李开复同日表示不再做万亿参数以上的超大模型，转向企业应用。
   category: 公司与融资
-  threads: [china]
+  threads: [ china ]
   sources:
     - https://news.qq.com/rain/a/20250317A0548M00
     - https://www.nbd.com.cn/articles/2025-03-17/3792399.html
@@ -1220,11 +1456,11 @@
 - id: 120
   date: 2025-03-25
   title: GPT-4o 原生图像生成（吉卜力风潮）
-  summary: ChatGPT 原生图像生成上线，全网吉卜力风格刷屏。
+  summary: OpenAI 在 ChatGPT 中上线 GPT-4o 原生图像生成与多轮改图能力。
   category: 产品
   core: true
-  threads: [media]
-  note: Altman 发推说，GPU 要融化了。
+  threads: [ media ]
+  note: 全网头像迅速变成吉卜力画风；Altman 发推说，GPU 要融化了。
   video:
     title: 4o Image Generation in ChatGPT and Sora
     url: https://www.youtube.com/watch?v=2f3K43FHRKo
@@ -1237,14 +1473,15 @@
   title: Gemini 2.5 Pro
   summary: Google 发布思考型模型 Gemini 2.5 Pro，登顶 LMArena。
   category: 模型
+  threads: [ reasoning ]
   sources:
     - https://blog.google/technology/google-deepmind/gemini-model-thinking-updates-march-2025/
 - id: 122
   date: 2025-03-31
   title: OpenAI 融资 400 亿美元，估值 3000 亿
-  summary: OpenAI 宣布 400 亿美元新融资，投后估值 3000 亿美元。
+  summary: OpenAI 宣布由软银领投的 400 亿美元新融资，投后估值 3000 亿美元；同日披露 ChatGPT 周活达 5 亿。
   category: 公司与融资
-  threads: [capital]
+  threads: [ capital, users ]
   sources:
     - https://openai.com/index/march-funding-updates/
 - id: 123
@@ -1252,15 +1489,16 @@
   title: Midjourney V7
   summary: Midjourney V7 上线，加入 Draft Mode 等。
   category: 模型
-  threads: [media]
+  threads: [ media ]
   sources:
     - https://docs.midjourney.com/hc/en-us/articles/32199405667853-Version
 - id: 124
   date: 2025-04-05
   title: Llama 4 发布
-  summary: Meta 发布 Llama 4 Scout/Maverick 多模态 MoE 模型，口碑不及预期。
+  summary: Meta 发布原生多模态 MoE 模型 Llama 4 Scout 与 Maverick，开放权重。
   category: 模型
-  threads: [open]
+  threads: [ open ]
+  note: 发布后社区实测反馈不及预期，提交至 LMArena 的实验特供版亦引发争议。
   sources:
     - https://ai.meta.com/blog/llama-4-multimodal-intelligence/
 - id: 125
@@ -1268,7 +1506,7 @@
   title: 可灵 2.0
   summary: 快手发布可灵 2.0 视频模型与可图 2.0。
   category: 模型
-  threads: [china, media]
+  threads: [ china, media ]
   sources:
     - https://ir.kuaishou.com/zh-hans/news-releases/news-release-details/kling-ai-advances-20-era-empowering-everyone-tell-great-stories/
 - id: 126
@@ -1276,7 +1514,8 @@
   title: 美国限制 H20 对华出口
   summary: 美国要求 NVIDIA H20 对华出口需许可，NVIDIA 预计计提最高 55 亿美元费用。
   category: 政策与安全
-  threads: [china, rules]
+  threads: [ china, rules ]
+  follows: 42
   sources:
     - https://www.reuters.com/technology/nvidia-expects-up-55-billion-charge-first-quarter-2025-04-15/
 - id: 127
@@ -1284,15 +1523,25 @@
   title: o3 与 o4-mini
   summary: OpenAI 推理模型首次在思维链中自主调用工具（搜索、代码、看图）。
   category: 模型
-  threads: [agents]
+  threads: [ agents, reasoning ]
   sources:
     - https://openai.com/index/introducing-o3-and-o4-mini/
+- id: 293
+  date: 2025-04-19
+  title: 北京亦庄举办首个人形机器人半程马拉松
+  summary: 21 支人形机器人队伍在北京亦庄与人类选手同场参加半程马拉松，“天工 Ultra”以 2 小时 40 分完赛夺冠。
+  category: 硬件与算力
+  threads: [ china, agents, embodied ]
+  note: 三个月前的除夕夜，宇树 H1 机器人刚在央视春晚舞台上扭秧歌破圈。
+  sources:
+    - https://www.aljazeera.com/news/2025/4/19/humans-outrun-robots-at-beijing-half-marathon
+    - https://news.cgtn.com/news/2025-01-28/Tradition-meets-tech-Unitree-robots-dance-st-Spring-Festival-Gala-1Axm5TuIAve/index.html
 - id: 128
   date: 2025-04-29
   title: Qwen3 开源
   summary: 阿里发布 Qwen3 系列混合思考模型，旗舰 235B-A22B。
   category: 模型
-  threads: [china, open]
+  threads: [ china, open, reasoning ]
   sources:
     - https://qwenlm.github.io/blog/qwen3/
 - id: 129
@@ -1300,7 +1549,7 @@
   title: 美国撤销《AI 扩散规则》
   summary: 美国商务部在生效前撤销拜登时期的 AI Diffusion Rule。
   category: 政策与安全
-  threads: [rules]
+  threads: [ rules ]
   video:
     title: The AI Diffusion Rule is Rescinded, AI Executives Testify Before Congress, & AI Adoption in the IRS
     url: https://www.youtube.com/watch?v=XcdT4icfPNc
@@ -1311,7 +1560,7 @@
   title: AlphaEvolve
   summary: DeepMind 发布由 Gemini 驱动的演化式编程 Agent，用于算法发现，已优化 Google 数据中心、芯片设计和模型训练。
   category: 论文与技术
-  threads: [science]
+  threads: [ science ]
   sources:
     - https://deepmind.google/blog/alphaevolve-a-gemini-powered-coding-agent-for-designing-advanced-algorithms/
 - id: 131
@@ -1319,7 +1568,7 @@
   title: Codex 云端编程 Agent
   summary: OpenAI 在 ChatGPT 中推出可并行处理任务的云端软件工程 Agent Codex。
   category: 产品
-  threads: [agents]
+  threads: [ agents ]
   video:
     title: A research preview of Codex in ChatGPT
     url: https://www.youtube.com/watch?v=hhdpnbfH6NU
@@ -1331,7 +1580,7 @@
   title: Google I/O 2025：Veo 3 等
   summary: 发布带原生音频的 Veo 3、AI Mode 等。
   category: 产品
-  threads: [media]
+  threads: [ media ]
   video:
     title: Google I/O '25 Keynote
     url: https://www.youtube.com/watch?v=o8NiE3XMPrM
@@ -1344,7 +1593,8 @@
   title: OpenAI 收购 Jony Ive 的 io
   summary: OpenAI 宣布与 Jony Ive 的 io 合并，进军 AI 硬件。
   category: 公司与融资
-  threads: [capital]
+  threads: [ capital, entry ]
+  note: 后因 iyO 公司的商标诉讼禁令放弃“io”品牌名。
   video:
     title: A Conversation with Sam and Jony
     url: https://www.youtube.com/watch?v=7cKbPLzNYws
@@ -1356,7 +1606,7 @@
   summary: Claude Opus 4 / Sonnet 4 发布，主打长时间自主编程；Claude Code 正式 GA。
   category: 模型
   core: true
-  threads: [agents]
+  threads: [ agents, price ]
   note: 从研究预览到正式发布，Claude Code 用了三个月。
   video:
     title: Code with Claude Opening Keynote
@@ -1369,7 +1619,8 @@
   title: Cursor C 轮：估值 99 亿美元
   summary: Cursor 宣布 9 亿美元 C 轮，估值 99 亿美元。
   category: 公司与融资
-  threads: [capital]
+  threads: [ capital ]
+  follows: 101
   sources:
     - https://cursor.com/blog/series-c
 - id: 136
@@ -1377,7 +1628,7 @@
   title: 可灵年化收入突破 1 亿美元
   summary: 快手宣布可灵 AI 上线第 10 个月（2025-03）年化收入运行率已破 1 亿美元。
   category: 公司与融资
-  threads: [china, media]
+  threads: [ china, media ]
   sources:
     - https://ir.kuaishou.com/zh-hans/news-releases/news-release-details-146
 - id: 137
@@ -1385,7 +1636,7 @@
   title: Seedance 1.0 发布
   summary: 字节在火山引擎 FORCE 大会发布视频生成模型 Seedance 1.0 pro。
   category: 模型
-  threads: [china, media]
+  threads: [ china, media ]
   sources:
     - https://finance.sina.com.cn/stock/t/2025-06-11/doc-inezsqme4757683.shtml
 - id: 138
@@ -1393,7 +1644,7 @@
   title: Meta 重金投资 Scale AI
   summary: Meta 对 Scale AI 进行重大投资，Alexandr Wang 加入 Meta。
   category: 公司与融资
-  threads: [capital, people]
+  threads: [ capital, people ]
   sources:
     - https://scale.com/blog/scale-ai-announces-next-phase-of-company-evolution
 - id: 139
@@ -1401,7 +1652,7 @@
   title: MiniMax-M1 开源
   summary: 全球首个开源大规模混合注意力推理模型，支持 100 万 token 上下文。
   category: 模型
-  threads: [china, open]
+  threads: [ china, open, reasoning ]
   sources:
     - https://www.minimax.io/news/minimaxm1
 - id: 140
@@ -1409,7 +1660,7 @@
   title: MiniMax Hailuo 02
   summary: MiniMax 发布视频模型海螺 Hailuo 02，原生 1080p。
   category: 模型
-  threads: [china, media]
+  threads: [ china, media ]
   video:
     title: Hailuo AI | Video 02 Model
     url: https://www.youtube.com/watch?v=J18idUz87LA
@@ -1420,7 +1671,7 @@
   title: Midjourney 视频模型 V1
   summary: Midjourney 推出首个视频模型，可将图片动画化。
   category: 模型
-  threads: [media]
+  threads: [ media ]
   video:
     title: Introducing Midjourney V1 Video
     url: https://www.youtube.com/watch?v=E9PvSeIO5NY
@@ -1431,7 +1682,7 @@
   title: AlphaGenome
   summary: DeepMind 发布预测 DNA 调控变异效应的 AlphaGenome；论文 2026-01-28 发表于 Nature。
   category: 论文与技术
-  threads: [science]
+  threads: [ science ]
   video:
     title: AlphaGenome author roundtable
     url: https://www.youtube.com/watch?v=V8lhUqKqzUc
@@ -1443,15 +1694,20 @@
   title: Meta Superintelligence Labs 成立
   summary: 扎克伯格宣布成立 MSL，由 Alexandr Wang 与 Nat Friedman 领导，高薪挖角潮。
   category: 人物
-  threads: [people]
+  threads: [ people ]
   sources:
     - https://www.cnbc.com/2025/06/30/mark-zuckerberg-creating-meta-superintelligence-labs-read-the-memo.html
 - id: 144
   date: 2025-06-30
   title: 文心 4.5 系列开源
-  summary: 百度开源 10 款文心 4.5 模型（含 47B/3B 激活 MoE），Apache 2.0 许可。
+  summary: 百度以 Apache 2.0 许可开源 10 款文心 4.5 模型（含 300B-A47B 与 21B-A3B 等 MoE 模型）。
   category: 模型
-  threads: [china, open]
+  threads: [ china, open ]
+  echo:
+    date: 2024-04-16
+    who: 李彦宏
+    quote: 大家以前用开源觉得开源便宜，其实在大模型场景下，开源是最贵的。所以开源模型会越来越落后。
+    source: https://cloud.baidu.com/news/news_b9b782d9-7f56-499a-8ea5-2983c58e31f1
   sources:
     - https://cloud.baidu.com/news/news_d3e1e833-8a0c-4dc2-ae89-e0f63a6c40ca
 - id: 145
@@ -1459,6 +1715,7 @@
   title: Grok 4 发布
   summary: xAI 发布 Grok 4 与 Grok 4 Heavy。
   category: 模型
+  threads: [ reasoning ]
   sources:
     - https://x.ai/news/grok-4
 - id: 146
@@ -1466,7 +1723,7 @@
   title: Kimi K2 开源
   summary: Moonshot 开源 1T 参数（32B 激活）MoE 模型 Kimi K2，主打 agent 与编程。
   category: 模型
-  threads: [china, open]
+  threads: [ china, open ]
   sources:
     - https://www.reuters.com/business/media-telecom/chinas-moonshot-ai-releases-open-source-model-reclaim-market-position-2025-07-11/
     - https://github.com/MoonshotAI/Kimi-K2
@@ -1475,7 +1732,7 @@
   title: Windsurf 风波
   summary: OpenAI 收购 Windsurf 告吹，Google 以 24 亿美元授权并挖走其 CEO；数日后 Cognition 收购 Windsurf 剩余业务。
   category: 公司与融资
-  threads: [capital, people]
+  threads: [ capital, people ]
   sources:
     - https://www.reuters.com/business/google-hires-windsurf-ceo-researchers-advance-ai-ambitions-2025-07-11/
     - https://techcrunch.com/2025/07/14/cognition-maker-of-the-ai-coding-agent-devin-acquires-windsurf/
@@ -1485,7 +1742,8 @@
   summary: NVIDIA 称美国政府已保证批准 H20 对华出口许可；8 月，NVIDIA 与 AMD 同意上缴相关对华芯片销售额的 15%。
   dateNote: 北京时间 7-15。
   category: 政策与安全
-  threads: [china, rules]
+  threads: [ china, rules ]
+  follows: 126
   sources:
     - https://blogs.nvidia.com/blog/nvidia-ceo-promotes-ai-in-dc-and-china/
 - id: 148
@@ -1493,7 +1751,7 @@
   title: ChatGPT agent
   summary: OpenAI 将 Operator 与 Deep Research 合并为 ChatGPT agent。
   category: 产品
-  threads: [agents]
+  threads: [ agents ]
   sources:
     - https://openai.com/index/introducing-chatgpt-agent/
 - id: 149
@@ -1502,8 +1760,12 @@
   summary: DeepMind 宣布 Gemini Deep Think 以自然语言解题正式达到 IMO 金牌标准。
   category: 论文与技术
   core: true
-  threads: [science]
-  note: 2023 年底，黄仁勋预言五年内 AI 能在各类测试中达到常人水平；不到两年，AI 拿到了奥数金牌水平。
+  threads: [ science, reasoning ]
+  echo:
+    date: 2023-11-29
+    who: 黄仁勋
+    quote: 在未来五年内，你显然会看到能通过那些测试的 AI。
+    source: https://www.cnbc.com/2023/11/29/nvidia-ceo-ai-will-be-fairly-competitive-with-humans-in-5-years.html
   sources:
     - https://deepmind.google/discover/blog/advanced-version-of-gemini-with-deep-think-officially-achieves-gold-medal-standard-at-the-international-mathematical-olympiad/
 - id: 150
@@ -1512,7 +1774,7 @@
   summary: 阿里发布 480B-A35B 的 agent 编程模型 Qwen3-Coder。
   dateNote: Qwen 博客日期为 7-22；阿里云新闻稿为北京时间 7-23。
   category: 模型
-  threads: [china, open]
+  threads: [ china, open ]
   sources:
     - https://qwenlm.github.io/blog/qwen3-coder/
 - id: 151
@@ -1520,7 +1782,7 @@
   title: 美国《AI 行动计划》
   summary: 白宫发布 America's AI Action Plan，强调去监管、基建与出口。
   category: 政策与安全
-  threads: [rules]
+  threads: [ rules ]
   sources:
     - https://www.whitehouse.gov/articles/2025/07/white-house-unveils-americas-ai-action-plan/
 - id: 152
@@ -1528,7 +1790,7 @@
   title: GLM-4.5 开源
   summary: 智谱（Z.ai）发布面向 agent 的开源模型 GLM-4.5。
   category: 模型
-  threads: [china, open]
+  threads: [ china, open ]
   sources:
     - https://z.ai/blog/glm-4.5
 - id: 153
@@ -1536,7 +1798,7 @@
   title: 阶跃星辰开源 Step 3
   summary: 321B（38B 激活）多模态推理模型 Step 3 开源，主打国产芯片推理效率。
   category: 模型
-  threads: [china, open]
+  threads: [ china, open, reasoning ]
   sources:
     - https://www.tmtpost.com/7638829.html
 - id: 154
@@ -1544,7 +1806,8 @@
   title: 欧盟 AI 法案通用模型义务开始适用
   summary: GPAI 提供者需履行技术文档、版权合规、训练数据摘要等义务。
   category: 政策与安全
-  threads: [rules]
+  threads: [ rules ]
+  follows: 110
   sources:
     - https://digital-strategy.ec.europa.eu/en/news/eu-rules-general-purpose-ai-models-start-apply-bringing-more-transparency-safety-and-accountability
 - id: 155
@@ -1552,7 +1815,7 @@
   title: ChatGPT 周活将达 7 亿
   summary: OpenAI 称 ChatGPT 本周将达 7 亿周活，约为去年同期的 4 倍。
   category: 产品
-  threads: [users]
+  threads: [ users ]
   sources:
     - https://www.cnbc.com/2025/08/04/openai-chatgpt-700-million-users.html
     - https://techcrunch.com/2025/08/04/openai-says-chatgpt-is-on-track-to-reach-700m-weekly-users/
@@ -1561,7 +1824,7 @@
   title: gpt-oss 开源权重
   summary: OpenAI 自 GPT-2 后首次发布开放权重的语言模型 gpt-oss-120b/20b。
   category: 模型
-  threads: [open]
+  threads: [ open ]
   sources:
     - https://openai.com/index/introducing-gpt-oss/
 - id: 157
@@ -1569,7 +1832,7 @@
   title: Genie 3 世界模型
   summary: DeepMind 发布可实时交互生成 3D 世界的 Genie 3。
   category: 模型
-  threads: [media]
+  threads: [ media, embodied ]
   video:
     title: "Genie 3: Creating dynamic worlds that you can navigate in real-time"
     url: https://www.youtube.com/watch?v=PDKhUknuQDg
@@ -1581,19 +1844,25 @@
   summary: OpenAI 发布带实时路由与内置思考的统一系统 GPT-5，向所有用户开放。
   category: 模型
   core: true
-  threads: [price]
+  threads: [ price, reasoning ]
   video:
     title: Introducing GPT-5
     url: https://www.youtube.com/watch?v=0Uu_VJeVVfo
     t: 90
+  echo:
+    date: 2024-03-01
+    who: 杨植麟
+    quote: 从GPT-4到GPT-4.5再到GPT-5，大概率会持续解锁更多，甚至是指数型的应用。
+    source: https://news.qq.com/rain/a/20240229A0990C00
   sources:
     - https://openai.com/index/introducing-gpt-5/
 - id: 159
   date: 2025-08-26
   title: Nano Banana（Gemini 2.5 Flash Image）
-  summary: Google 发布图像生成与编辑模型 Gemini 2.5 Flash Image，爆红出圈。
+  summary: Google 发布支持多轮一致性编辑与角色保持的图像模型 Gemini 2.5 Flash Image。
   category: 模型
-  threads: [media]
+  threads: [ media ]
+  note: 测试期代号“nano-banana”在盲测榜单走红。
   video:
     title: Building with Gemini 2.5 Flash Image (nano banana) in Google AI Studio
     url: https://www.youtube.com/watch?v=Bi-wi2q_Xog
@@ -1605,7 +1874,7 @@
   summary: 国务院提出到 2027 年新一代智能终端、智能体等应用普及率超 70%，2030 年超 90%。
   dateNote: 8-21 签发，8-26 公布。
   category: 政策与安全
-  threads: [china, rules]
+  threads: [ china, rules ]
   sources:
     - https://www.gov.cn/zhengce/content/202508/content_7037861.htm
 - id: 160
@@ -1613,7 +1882,7 @@
   title: 中国 AI 生成内容标识办法施行
   summary: 《人工智能生成合成内容标识办法》生效，要求显式与隐式标识。
   category: 政策与安全
-  threads: [china, rules]
+  threads: [ china, rules ]
   sources:
     - https://www.cac.gov.cn/2025-03/14/c_1743654684782215.htm
 - id: 161
@@ -1621,7 +1890,7 @@
   title: Anthropic F 轮：估值 1830 亿美元
   summary: Anthropic 融资 130 亿美元，投后估值 1830 亿美元。
   category: 公司与融资
-  threads: [capital]
+  threads: [ capital ]
   sources:
     - https://www.anthropic.com/news/anthropic-raises-series-f-at-usd183b-post-money-valuation
 - id: 162
@@ -1629,7 +1898,9 @@
   title: Anthropic 15 亿美元和解作者诉讼
   summary: Anthropic 同意支付 15 亿美元和解 Bartz 案（盗版书籍训练）。
   category: 政策与安全
-  threads: [rules]
+  core: true
+  threads: [ rules ]
+  note: 2026 年 7 月获联邦法院最终批准。
   sources:
     - https://www.reuters.com/sustainability/boards-policy-regulation/anthropic-agrees-pay-15-billion-settle-author-class-action-2025-09-05/
 - id: 163
@@ -1637,7 +1908,7 @@
   title: Seedream 4.0 发布
   summary: 字节发布图像创作模型 Seedream 4.0 并上线豆包。
   category: 模型
-  threads: [china, media]
+  threads: [ china, media ]
   sources:
     - http://jjckb.xinhuanet.com/20250909/ed5eb338f71d4d00b566d366e49f4dcc/c.html
 - id: 164
@@ -1645,16 +1916,16 @@
   title: Perplexity 估值 200 亿美元
   summary: 据报道 Perplexity 以 200 亿美元估值完成 2 亿美元融资。
   category: 公司与融资
-  threads: [capital]
+  threads: [ capital ]
   sources:
     - https://techcrunch.com/2025/09/10/perplexity-reportedly-raised-200m-at-20b-valuation/
     - https://www.reuters.com/technology/perplexity-finalizes-20-billion-valuation-round-information-reports-2025-09-10/
 - id: 255
   date: 2025-09-17
   title: DeepSeek-R1 论文登上 Nature
-  summary: R1 论文经同行评审发表于《自然》，披露 R1 的训练成本约 29.4 万美元。
+  summary: R1 论文经同行评审发表于《自然》，披露 R1 强化学习后训练阶段成本约 29.4 万美元（不含 V3 基座预训练）。
   category: 论文与技术
-  threads: [china, open, science]
+  threads: [ china, open, science, reasoning ]
   sources:
     - https://www.nature.com/articles/s41586-025-09422-z
     - https://www.nature.com/articles/d41586-025-03015-6
@@ -1663,7 +1934,8 @@
   title: NVIDIA 与 OpenAI 10GW 合作意向
   summary: 双方宣布部署至少 10GW NVIDIA 系统，NVIDIA 拟投资最多 1000 亿美元。
   category: 硬件与算力
-  threads: [capital]
+  threads: [ capital ]
+  note: 2026 年 2 月该千亿美元意向搁置，改为 NVIDIA 在 OpenAI 新一轮融资中股权投资 300 亿美元。
   sources:
     - https://nvidianews.nvidia.com/news/openai-and-nvidia-announce-strategic-partnership-to-deploy-10gw-of-nvidia-systems
 - id: 166
@@ -1671,7 +1943,7 @@
   title: Claude Sonnet 4.5
   summary: Anthropic 发布 Sonnet 4.5，称可连续自主工作 30 小时以上。
   category: 模型
-  threads: [agents]
+  threads: [ agents ]
   sources:
     - https://www.anthropic.com/news/claude-sonnet-4-5
 - id: 256
@@ -1679,7 +1951,8 @@
   title: 加州签署 SB 53
   summary: Newsom 签署美国首部前沿 AI 透明度法，要求大型前沿模型开发者公开安全框架、报告重大安全事件并保护吹哨人。
   category: 政策与安全
-  threads: [rules]
+  threads: [ rules ]
+  follows: 251
   sources:
     - https://www.gov.ca.gov/2025/09/29/governor-newsom-signs-sb-53-advancing-californias-world-leading-artificial-intelligence-industry/
 - id: 167
@@ -1687,11 +1960,12 @@
   title: Sora 2 与 Sora App
   summary: 带同步音频的 Sora 2 发布，并推出社交 App。
   category: 模型
-  threads: [media]
+  threads: [ media ]
   video:
     title: Introducing Sora 2
     url: https://www.youtube.com/watch?v=gzneGhpXwjU
     t: 15
+  follows: 96
   sources:
     - https://openai.com/index/sora-2/
 - id: 257
@@ -1699,7 +1973,7 @@
   title: OpenAI 老股转让，估值 5000 亿美元
   summary: OpenAI 完成约 66 亿美元员工老股出售，对应估值 5000 亿美元，超过 SpaceX 成为全球估值最高的未上市公司。
   category: 公司与融资
-  threads: [capital]
+  threads: [ capital ]
   sources:
     - https://www.cnbc.com/2025/10/02/openai-share-sale-500-billion-valuation.html
 - id: 168
@@ -1707,7 +1981,7 @@
   title: DevDay 2025：Apps in ChatGPT
   summary: ChatGPT 内可运行第三方应用（Apps SDK，基于 MCP），周活达 8 亿；同日公布 AMD 合作。
   category: 产品
-  threads: [agents, users]
+  threads: [ agents, users, entry ]
   video:
     title: "OpenAI DevDay 2025: Opening Keynote with Sam Altman"
     url: https://www.youtube.com/watch?v=hS1YqcewH0c
@@ -1715,12 +1989,20 @@
   sources:
     - https://openai.com/index/introducing-apps-in-chatgpt/
     - https://openai.com/index/openai-amd-strategic-partnership/
+- id: 294
+  date: 2025-10-15
+  title: Claude Haiku 4.5
+  summary: Anthropic 发布小模型 Claude Haiku 4.5，编程与电脑操作能力接近 Sonnet 4，定价每百万 token 1/5 美元。
+  category: 模型
+  threads: [ price, agents ]
+  sources:
+    - https://www.anthropic.com/news/claude-haiku-4-5
 - id: 258
   date: 2025-10-21
   title: ChatGPT Atlas 浏览器
   summary: OpenAI 推出内置 ChatGPT 的浏览器 Atlas（先上 macOS），付费用户可用 agent 模式代为操作网页。
   category: 产品
-  threads: [agents]
+  threads: [ agents, entry ]
   sources:
     - https://openai.com/index/introducing-chatgpt-atlas/
 - id: 169
@@ -1728,7 +2010,7 @@
   title: MiniMax M2 开源
   summary: 面向 agent 与编程的 230B（10B 激活）MoE 模型，API 价格约为 Claude Sonnet 的 8%。
   category: 模型
-  threads: [price, china, open]
+  threads: [ price, china, open ]
   sources:
     - https://www.minimax.io/news/minimax-m2
 - id: 170
@@ -1736,7 +2018,8 @@
   title: OpenAI 完成资本重组
   summary: OpenAI 营利部门改组为公益公司 OpenAI Group PBC，由非营利基金会控制。
   category: 公司与融资
-  threads: [capital]
+  threads: [ capital ]
+  follows: 50
   sources:
     - https://openai.com/index/built-to-benefit-everyone/
 - id: 171
@@ -1744,7 +2027,7 @@
   title: Cursor 2.0 与自研 Composer 模型
   summary: Cursor 发布 2.0、多 Agent 界面及自研编程模型 Composer。
   category: 产品
-  threads: [agents]
+  threads: [ agents ]
   video:
     title: Introducing Cursor 2.0
     url: https://www.youtube.com/watch?v=An8IM-kPyms
@@ -1756,7 +2039,7 @@
   summary: NVIDIA 成为首家市值达 5 万亿美元的公司。
   category: 硬件与算力
   core: true
-  threads: [capital]
+  threads: [ capital ]
   note: 2023 年 5 月它的市值才第一次碰到 1 万亿美元。
   sources:
     - https://www.reuters.com/business/nvidia-poised-record-5-trillion-market-valuation-2025-10-29/
@@ -1765,7 +2048,7 @@
   title: Kimi K2 Thinking
   summary: 月之暗面开源可边思考边调用工具的 K2 Thinking，可连续数百次工具调用。
   category: 模型
-  threads: [agents, china, open]
+  threads: [ agents, china, open, reasoning ]
   sources:
     - https://www.kimi.ai/blog/kimi-k2-thinking
     - https://platform.kimi.com/blog/posts/k2-think
@@ -1774,6 +2057,7 @@
   title: GPT-5.1
   summary: OpenAI 发布 GPT-5.1 Instant 与 Thinking。
   category: 模型
+  threads: [ reasoning ]
   sources:
     - https://openai.com/index/gpt-5-1/
 - id: 175
@@ -1781,7 +2065,8 @@
   title: Cursor D 轮：估值 293 亿美元
   summary: Cursor 完成 23 亿美元 D 轮，投后估值 293 亿美元。
   category: 公司与融资
-  threads: [capital]
+  threads: [ capital ]
+  follows: 135
   sources:
     - https://cursor.com/blog/series-d
     - https://www.reuters.com/technology/code-gen-startup-cursor-valuation-nearly-triples-30-billion-latest-funding-round-2025-11-13/
@@ -1791,19 +2076,31 @@
   summary: Google 发布 Gemini 3 Pro（首日进入搜索）与 agent 开发平台 Antigravity。
   category: 模型
   core: true
-  threads: [agents]
+  threads: [ agents, entry ]
   video:
     title: A new era of intelligence with Gemini 3
     url: https://www.youtube.com/watch?v=98DcoXwGX6I
   sources:
     - https://blog.google/products-and-platforms/products/gemini/gemini-3/
+- id: 295
+  date: 2025-11-18
+  title: Microsoft 与 NVIDIA 拟向 Anthropic 投资最高 150 亿美元
+  summary: Microsoft 与 NVIDIA 宣布拟分别向 Anthropic 投资最高 50 亿与 100 亿美元，Anthropic 承诺采购 300 亿美元 Azure 算力；据报对应估值约 3500 亿美元。
+  category: 公司与融资
+  threads: [ capital ]
+  sources:
+    - https://www.cnbc.com/2025/11/18/anthropic-ai-azure-microsoft-nvidia.html
 - id: 259
   date: 2025-11-19
   title: LeCun 宣布离开 Meta
   summary: 图灵奖得主、Meta 首席 AI 科学家 Yann LeCun 确认年底离职，创办专注“世界模型”的 AMI Labs。
   category: 人物
-  threads: [people]
-  note: 他多次说过，自回归 LLM 到不了人类水平的智能，甚至到不了猫的水平。
+  threads: [ people, embodied ]
+  echo:
+    date: 2024-05-23
+    who: Yann LeCun
+    quote: 《金融时报》的好文章，我在里面解释了自回归 LLM 不足以达到人类水平智能（甚至猫的水平）。
+    source: https://x.com/ylecun/status/1793680385403957295
   sources:
     - https://www.reuters.com/technology/yann-lecun-leave-meta-launch-ai-startup-focused-advanced-machine-intelligence-2025-11-19/
     - https://euronews.com/next/2025/11/20/french-godfather-of-ai-yann-lecun-confirms-he-is-leaving-meta-to-launch-ai-start-up
@@ -1812,7 +2109,7 @@
   title: Claude Opus 4.5
   summary: Anthropic 发布 Opus 4.5，价格降至每百万 token 5/25 美元。
   category: 模型
-  threads: [price]
+  threads: [ price ]
   sources:
     - https://www.anthropic.com/news/claude-opus-4-5
 - id: 178
@@ -1820,7 +2117,7 @@
   title: DeepSeek-V3.2
   summary: DeepSeek 发布 V3.2 正式版与 V3.2-Speciale。
   category: 模型
-  threads: [china, open]
+  threads: [ china, open ]
   sources:
     - https://api-docs.deepseek.com/news/news251201
 - id: 179
@@ -1829,23 +2126,30 @@
   summary: Anthropic 宣布收购 Bun，并称 Claude Code 在公开可用 6 个月后年化收入达 10 亿美元。
   dateNote: Anthropic 官网页面日期为北京时间 12-03。
   category: 公司与融资
-  threads: [agents, capital]
+  threads: [ agents, capital ]
+  echo:
+    date: 2024-02-12
+    who: 黄仁勋
+    quote: 我们的工作是创造无需任何人编程的计算技术，编程语言就是人类语言：世界上每个人现在都是程序员——这就是奇迹。
+    source: https://blogs.nvidia.com/blog/world-governments-summit/
   sources:
     - https://www.anthropic.com/news/anthropic-acquires-bun-as-claude-code-reaches-usd1b-milestone
 - id: 260
   date: 2025-12-05
   title: 摩尔线程科创板上市
-  summary: 国产 GPU 公司摩尔线程在上交所科创板上市，首日股价较发行价大涨。
+  summary: 国产 GPU 公司摩尔线程（688795）在上交所科创板上市，首日股价较发行价大涨。
   category: 公司与融资
-  threads: [china, capital]
+  threads: [ china, capital ]
   sources:
-    - https://en.wikipedia.org/wiki/Moore_Threads
+    - https://www.chinadaily.com.cn/a/202512/05/WS69324021a310c228832c3f82.html
 - id: 261
   date: 2025-12-08
   title: 美国放行 H200 对华出口
   summary: 特朗普宣布允许 NVIDIA 向中国获批客户出售 H200，美国政府抽取 25% 收入。
   category: 政策与安全
-  threads: [china, rules]
+  threads: [ china, rules ]
+  note: 2026 年初通关受阻，11 月 17 日 NVIDIA 宣布全面停止对华发运 H200。
+  follows: 253
   sources:
     - https://www.cnbc.com/2025/12/08/trump-nvidia-h200-sales-china.html
 - id: 180
@@ -1853,7 +2157,8 @@
   title: Agentic AI Foundation 成立
   summary: Linux 基金会成立 AAIF，Anthropic 的 MCP、Block 的 goose、OpenAI 的 AGENTS.md 为首批项目。
   category: 论文与技术
-  threads: [agents]
+  threads: [ agents ]
+  follows: 93
   sources:
     - https://www.linuxfoundation.org/press/linux-foundation-announces-the-formation-of-the-agentic-ai-foundation
     - https://www.anthropic.com/news/donating-the-model-context-protocol-and-establishing-of-the-agentic-ai-foundation
@@ -1862,23 +2167,27 @@
   title: 特朗普签署行政令挑战州 AI 法
   summary: EO 14365 指示司法部挑战州级 AI 法律，推动联邦统一框架。
   category: 政策与安全
-  threads: [rules]
+  threads: [ rules ]
   sources:
     - https://www.whitehouse.gov/presidential-actions/2025/12/eliminating-state-law-obstruction-of-national-artificial-intelligence-policy/
 - id: 262
   date: 2025-12-11
-  title: 迪士尼入股 OpenAI
-  summary: 迪士尼向 OpenAI 股权投资 10 亿美元，并授权 200 多个迪士尼、漫威、皮克斯与星战角色用于 Sora 与 ChatGPT 生图，为期三年。
+  title: 迪士尼与 OpenAI 达成入股与角色授权协议
+  summary: 双方宣布达成三年协议：迪士尼拟向 OpenAI 股权投资 10 亿美元，并授权 200 多个迪士尼、漫威、皮克斯与星战角色用于 Sora 与 ChatGPT 生图。
   category: 公司与融资
-  threads: [media, capital]
+  threads: [ media, capital ]
+  note: 三个多月后 OpenAI 宣布关停 Sora 时资金尚未交割，迪士尼随即退出该协议。
+  follows: 167
   sources:
     - https://thewaltdisneycompany.com/the-walt-disney-company-and-openai-reach-landmark-agreement-to-bring-beloved-characters-from-across-disneys-brands-to-sora/
+    - https://www.cnbc.com/2026/03/24/openai-shutting-down-sora-video-disney-1236698277/
 - id: 182
   date: 2025-12-24
   title: 豆包日活突破 1 亿
   summary: 据 36 氪报道，豆包 App 日活突破 1 亿；火山引擎另披露豆包大模型日均 token 调用超 50 万亿。
+  dateNote: 火山引擎 50 万亿 token 数据于 12-18 FORCE 大会披露。
   category: 产品
-  threads: [users, china]
+  threads: [ users, china ]
   sources:
     - https://news.pedaily.cn/202512/559113.shtml
 - id: 263
@@ -1886,7 +2195,7 @@
   title: NVIDIA 约 200 亿美元收编 Groq
   summary: NVIDIA 以约 200 亿美元获得 Groq 推理芯片技术的非独家授权与相关资产，创始人 Jonathan Ross 等加入 NVIDIA。
   category: 硬件与算力
-  threads: [capital, people]
+  threads: [ capital, people ]
   sources:
     - https://www.cnbc.com/2025/12/24/nvidia-buying-ai-chip-startup-groq-for-about-20-billion-biggest-deal.html
     - https://groq.com/newsroom/groq-and-nvidia-enter-non-exclusive-inference-technology-licensing-agreement-to-accelerate-ai-inference-at-global-scale
@@ -1896,7 +2205,8 @@
   summary: Meta 宣布收购 Manus，据报道交易额超 20 亿美元。
   dateNote: 美国时间 12-29，新加坡与北京时间 12-30。
   category: 公司与融资
-  threads: [china, capital]
+  threads: [ china, capital ]
+  follows: 118
   sources:
     - https://www.cnbc.com/2025/12/30/meta-acquires-singapore-ai-agent-firm-manus-china-butterfly-effect-monicai.html
     - https://manus.im/en/blog/manus-joins-meta-for-next-era-of-innovation
@@ -1905,7 +2215,7 @@
   title: NVIDIA 在 CES 发布 Rubin 平台
   summary: 六款新芯片（Vera CPU、Rubin GPU、NVLink 6 等）组成的新一代 AI 计算平台。
   category: 硬件与算力
-  threads: [capital]
+  threads: [ capital ]
   video:
     title: NVIDIA Live at CES with CEO Jensen Huang
     url: https://www.youtube.com/watch?v=0NBILspM4c4
@@ -1918,7 +2228,7 @@
   summary: 智谱（Z.ai，02513.HK）在港交所挂牌，发行价 116.20 港元。
   category: 公司与融资
   core: true
-  threads: [china, capital]
+  threads: [ china, capital ]
   note: 第二天，MiniMax 也在港交所上市。
   video:
     title: "Zhipu CEO Zhang Peng: Inside the IPO（中文播客）"
@@ -1929,9 +2239,9 @@
 - id: 186
   date: 2026-01-09
   title: MiniMax 港股上市
-  summary: MiniMax（0100.HK）上市首日股价翻倍，IPO 募资 48 亿港元。
+  summary: MiniMax（00100.HK）上市首日股价翻倍，IPO 募资 48 亿港元。
   category: 公司与融资
-  threads: [china, capital]
+  threads: [ china, capital ]
   sources:
     - https://www.reuters.com/world/asia-pacific/china-ai-firm-minimax-set-surge-hong-kong-debut-2026-01-09/
 - id: 187
@@ -1939,7 +2249,7 @@
   title: Claude Cowork 研究预览
   summary: “给其余工作用的 Claude Code”：在 macOS 桌面端读写本地文件、完成多步知识工作，先向 Max 用户开放。
   category: 产品
-  threads: [agents]
+  threads: [ agents, entry ]
   sources:
     - https://www.theverge.com/ai-artificial-intelligence/860730/anthropic-cowork-feature-ai-agents-claude-code
 - id: 264
@@ -1947,6 +2257,8 @@
   title: Apple 选用 Gemini 打造新 Siri
   summary: Apple 与 Google 宣布多年合作：下一代 Apple 基础模型将基于 Gemini 模型与云技术，为当年推出的个性化 Siri 提供支持。
   category: 公司与融资
+  threads: [ entry ]
+  follows: 77
   sources:
     - https://blog.google/company-news/inside-google/company-announcements/joint-statement-google-apple/
 - id: 188
@@ -1954,7 +2266,7 @@
   title: 文心 5.0 正式版
   summary: 百度发布 2.4 万亿参数原生全模态文心 5.0。
   category: 模型
-  threads: [china]
+  threads: [ china ]
   sources:
     - https://home.baidu.com/home/index/news_detail/id/18049
 - id: 189
@@ -1962,7 +2274,7 @@
   title: 阶跃星辰完成超 50 亿元 B+ 轮
   summary: 阶跃星辰完成超 50 亿元 B+ 轮融资，印奇出任董事长。
   category: 公司与融资
-  threads: [china, capital]
+  threads: [ china, capital ]
   sources:
     - https://www.thepaper.cn/newsDetail_forward_32463044
 - id: 190
@@ -1970,19 +2282,27 @@
   title: Kimi K2.5
   summary: 月之暗面开源原生多模态模型 K2.5，支持 Agent Swarm。
   category: 模型
-  threads: [agents, china, open]
+  threads: [ agents, china, open ]
   video:
     title: Here's a short video from our founder, Zhilin Yang.
     url: https://www.youtube.com/watch?v=5rithrDqeN8
   sources:
     - https://www.kimi.ai/blog/kimi-k2-5
+- id: 296
+  date: 2026-01-29
+  title: 开源本地个人 Agent OpenClaw 爆红
+  summary: 开发者 Peter Steinberger 发布的本地自托管个人 Agent 在 GitHub 一周收获超 6.8 万星，可通过即时通讯软件操控本地电脑；经商标交涉后定名 OpenClaw。
+  category: 产品
+  threads: [ agents, open ]
+  sources:
+    - https://github.com/openclaw/openclaw
 - id: 191
   date: 2026-02-02
   title: SpaceX 收购 xAI
   summary: SpaceX 宣布收购 xAI，合并后估值据报约 1.25 万亿美元。
   category: 公司与融资
   core: true
-  threads: [capital]
+  threads: [ capital ]
   sources:
     - https://www.reuters.com/business/musks-spacex-merge-with-xai-combined-valuation-125-trillion-bloomberg-news-2026-02-02/
 - id: 192
@@ -1990,19 +2310,19 @@
   title: 可灵 3.0 系列
   summary: 可灵上线 3.0 系列（含 Omni），支持原生音画同出与智能分镜。
   category: 模型
-  threads: [china, media]
+  threads: [ china, media ]
   video:
     title: "Kling 3.0 Model: Everyone a Director. It’s Time."
     url: https://www.youtube.com/watch?v=XD_7FNPhZQY
   sources:
     - https://ir.kuaishou.com/news-releases/news-release-details/kling-ai-launches-30-model-ushering-era-where-everyone-can-be
-    - http://finance.people.com.cn/n1/2026/0205/c1004-40660255.html
+    - https://finance.people.com.cn/n1/2026/0205/c1004-40660255.html
 - id: 193
   date: 2026-02-12
   title: GLM-5 开源
   summary: Z.ai 发布并以 MIT 许可开源 GLM-5，主打 agentic engineering。
   category: 模型
-  threads: [china, open]
+  threads: [ china, open ]
   sources:
     - https://z.ai/blog/glm-5
     - https://huggingface.co/zai-org/GLM-5
@@ -2011,7 +2331,7 @@
   title: Seedance 2.0 发布
   summary: 字节发布支持多模态参考输入、最长 15 秒多镜头音视频的 Seedance 2.0。
   category: 模型
-  threads: [china, media]
+  threads: [ china, media ]
   sources:
     - https://seed.bytedance.com/zh/blog/official-launch-of-seedance-2-0
 - id: 195
@@ -2019,7 +2339,7 @@
   title: Anthropic G 轮：估值 3800 亿美元
   summary: Anthropic 融资 300 亿美元，投后估值 3800 亿美元；同时披露 Claude Code 年化收入超 25 亿美元。
   category: 公司与融资
-  threads: [capital]
+  threads: [ capital ]
   sources:
     - https://www.anthropic.com/news/anthropic-raises-30-billion-series-g-funding-380-billion-post-money-valuation
     - https://www.reuters.com/technology/anthropic-valued-380-billion-latest-funding-round-2026-02-12/
@@ -2028,7 +2348,7 @@
   title: 豆包大模型 2.0（Seed2.0）
   summary: 字节发布 Seed2.0 系列（Pro/Lite/Mini/Code），强化长链路任务与代码。
   category: 模型
-  threads: [china]
+  threads: [ china ]
   sources:
     - https://seed.bytedance.com/zh/blog/seed-2-0-official-launch
 - id: 197
@@ -2037,10 +2357,11 @@
   summary: Peter Steinberger 加入 OpenAI，OpenClaw 转入独立开源基金会。
   dateNote: 他本人的博文日期为 02-14。
   category: 人物
-  threads: [agents, people]
+  threads: [ agents, people ]
   video:
     title: "Builders Unscripted: Ep. 1 - Peter Steinberger, Creator of OpenClaw"
     url: https://www.youtube.com/watch?v=9jgcT0Fqt7U
+  follows: 296
   sources:
     - https://www.reuters.com/business/openclaw-founder-steinberger-joins-openai-open-source-bot-becomes-foundation-2026-02-15/
     - https://www.cnbc.com/2026/02/15/openclaw-creator-peter-steinberger-joining-openai-altman-says.html
@@ -2049,7 +2370,7 @@
   title: Qwen3.5 开源
   summary: 阿里发布 Qwen3.5，开源 397B-A17B 原生视觉语言模型，面向多模态 agent。
   category: 模型
-  threads: [china, open]
+  threads: [ china, open ]
   sources:
     - https://www.alibabacloud.com/blog/qwen3-5-towards-native-multimodal-agents_602894
 - id: 199
@@ -2057,7 +2378,7 @@
   title: Claude Sonnet 4.6
   summary: Sonnet 4.6 全面升级编程、电脑操作与 agent 规划，支持 1M 上下文（beta）。
   category: 模型
-  threads: [agents]
+  threads: [ agents ]
   sources:
     - https://support.claude.com/en/articles/12138966-release-notes
 - id: 200
@@ -2065,6 +2386,7 @@
   title: Gemini 3.1 Pro
   summary: Google 发布 Gemini 3.1 Pro。
   category: 模型
+  threads: [ reasoning ]
   sources:
     - https://ai.google.dev/gemini-api/docs/changelog
 - id: 201
@@ -2072,7 +2394,7 @@
   title: ChatGPT 周活 9 亿
   summary: TechCrunch 报道 ChatGPT 周活用户达 9 亿。
   category: 产品
-  threads: [users]
+  threads: [ users ]
   sources:
     - https://techcrunch.com/2026/02/27/chatgpt-reaches-900m-weekly-active-users/
 - id: 265
@@ -2081,26 +2403,36 @@
   summary: Anthropic 拒绝取消对大规模国内监控与全自主武器的使用限制后，特朗普下令联邦机构停用其产品，国防部长 Hegseth 宣布将其列为“供应链风险”。
   dateNote: 五角大楼于 3-05 正式认定。
   category: 政策与安全
-  threads: [rules]
-  note: 3 月 26 日，联邦法官以“典型的第一修正案报复”为由发布临时禁令。
+  core: true
+  threads: [ rules ]
+  note: 3 月 26 日联邦法官发布临时禁令，8 月 27 日加州北区法院撤销国防部一项认定；但 9 月 25 日哥伦比亚特区巡回上诉法院以 2:1 裁定维持供应链风险排除令。
   sources:
     - https://www.forbes.com/sites/antoniopequenoiv/2026/02/27/hegseth-designates-anthropic-as-supply-chain-risk-after-trump-bans-government-us/
     - https://www.npr.org/2026/03/26/nx-s1-5762971/judge-temporarily-blocks-anthropic-ban
+    - https://apnews.com/article/judge-says-pentagons-measures-against-anthropic-were-illegal-and-baseless-995f32b84f3cc770058b877f0ffb5749
 - id: 266
   date: 2026-02-27
   title: OpenAI 1100 亿美元融资
   summary: Amazon（500 亿）、NVIDIA（300 亿）与软银（300 亿）向 OpenAI 投资 1100 亿美元，投前估值 7300 亿美元；该轮于 3 月底以 1220 亿美元、投后 8520 亿美元完成。
   category: 公司与融资
-  threads: [capital]
+  threads: [ capital ]
   sources:
     - https://www.cnbc.com/2026/02/27/open-ai-funding-round-amazon.html
     - https://openai.com/index/accelerating-the-next-phase-ai/
+- id: 297
+  date: 2026-03-05
+  title: GPT-5.4
+  summary: OpenAI 发布面向复杂专业工作与工具调用的旗舰模型 GPT-5.4，API 起步价上调至每百万 token 2.5/15 美元。
+  category: 模型
+  threads: [ agents, price, reasoning ]
+  sources:
+    - https://developers.openai.com/api/docs/models/gpt-5.4
 - id: 202
   date: 2026-03-16
   title: NVIDIA GTC 2026：Vera Rubin
-  summary: NVIDIA 发布面向 agentic AI 的 Vera Rubin 平台，宣称七款芯片已全面量产。
+  summary: NVIDIA 发布面向 agentic AI 的 Vera Rubin 平台，宣称含新增 Groq 3 LPX 在内的七款芯片已全面量产。
   category: 硬件与算力
-  threads: [capital]
+  threads: [ capital ]
   sources:
     - https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Vera-Rubin-Opens-Agentic-AI-Frontier/default.aspx
     - https://www.cnbc.com/2026/03/16/nvidia-gtc-2026-ceo-jensen-huang-keynote-blackwell-vera-rubin.html
@@ -2110,7 +2442,7 @@
   summary: Anthropic 公布网络安全能力极强的 Mythos Preview，仅向少数伙伴开放用于防御性漏洞修复，暂不公开发布。
   category: 模型
   core: true
-  threads: [rules]
+  threads: [ rules ]
   note: 两个月后，Anthropic 发布了可公开使用的 Mythos 级模型 Fable 5。
   video:
     title: An initiative to secure the world's software | Project Glasswing
@@ -2125,6 +2457,7 @@
   title: Meta 发布 Muse Spark
   summary: Meta 超级智能实验室的首个模型，驱动 Meta AI App 与 meta.ai。
   category: 模型
+  threads: [ entry ]
   sources:
     - https://about.fb.com/news/2026/04/introducing-muse-spark-meta-superintelligence-labs/
     - https://www.cnbc.com/2026/04/08/meta-debuts-first-major-ai-model-since-14-billion-deal-to-bring-in-alexandr-wang.html
@@ -2133,7 +2466,7 @@
   title: 中国《人工智能拟人化互动服务管理暂行办法》
   summary: 网信办等五部门公布 AI 陪伴/拟人化互动服务规则，2026-07-15 起施行。
   category: 政策与安全
-  threads: [china, rules]
+  threads: [ china, rules ]
   sources:
     - https://www.cac.gov.cn/2026-04/10/c_1777558395078289.htm
 - id: 206
@@ -2141,14 +2474,17 @@
   title: Claude Opus 4.7
   summary: Anthropic 发布 Opus 4.7，强化编程、agent 与视觉。
   category: 模型
+  threads: [ agents ]
   sources:
     - https://www.anthropic.com/news/models
 - id: 207
   date: 2026-04-17
   title: Cursor 洽谈 500 亿美元估值融资
-  summary: 据 TechCrunch/Bloomberg，Cursor 洽谈以超 500 亿美元估值融资 20 亿美元；成交仅见 Dealroom 报道。
+  summary: 据 TechCrunch/Bloomberg，Cursor 洽谈以超 500 亿美元估值融资 20 亿美元。
   category: 公司与融资
-  threads: [capital]
+  threads: [ capital ]
+  note: 四天后 SpaceX 签下 600 亿美元收购期权，该轮独立融资未再推进。
+  follows: 175
   sources:
     - https://techcrunch.com/2026/04/17/sources-cursor-in-talks-to-raise-2b-at-50b-valuation-as-enterprise-growth-surges/
 - id: 267
@@ -2156,17 +2492,19 @@
   title: SpaceX 拿下 Cursor 收购权
   summary: SpaceX 与 Cursor 达成协议，获得年内以 600 亿美元收购 Cursor 的权利。
   category: 公司与融资
-  threads: [capital, agents]
-  note: 6 月 16 日 SpaceX 行权（全股票），8 月 14 日交易完成。
+  threads: [ capital, agents ]
+  note: 6 月 16 日 SpaceX 行权（全股票），8 月 14 日交易完成；11 月 30 日产品重写更名为 Grok Build。
+  follows: 207
   sources:
-    - https://en.wikipedia.org/wiki/Cursor_(company)
+    - https://techcrunch.com/2026/04/21/spacex-is-working-with-cursor-and-has-an-option-to-buy-the-startup-for-60b/
+    - https://techcrunch.com/2026/06/16/spacex-to-acquire-cursor-for-60b-in-stock-days-after-blockbuster-ipo/
 - id: 208
   date: 2026-04-23
   title: GPT-5.5
   summary: OpenAI 发布 GPT-5.5，强调在电脑上替人完成工作，次日开放 API。
   category: 模型
   core: true
-  threads: [agents, price]
+  threads: [ agents, price ]
   video:
     title: Introducing GPT-5.5
     url: https://www.youtube.com/watch?v=blGtYq9mL18
@@ -2177,7 +2515,7 @@
   title: DeepSeek-V4 预览版开源
   summary: V4-Pro（1.6T 总参/49B 激活）与 V4-Flash 开源，支持 100 万 token 上下文，适配华为芯片。
   category: 模型
-  threads: [china, open]
+  threads: [ china, open ]
   sources:
     - https://www.deepseek.com/en/news/v4-preview/
     - https://www.reuters.com/world/china/deepseek-v4-chinese-ai-model-adapted-huawei-chips-2026-04-24/
@@ -2185,8 +2523,10 @@
   date: 2026-04-26
   title: Sora 网页与 App 停止服务
   summary: OpenAI 停止 Sora 网页和 App；Sora API 于 2026-09-24 关闭。
+  dateNote: 03-24 宣布停服计划，04-26 停止网页与 App。
   category: 产品
-  threads: [media]
+  threads: [ media ]
+  follows: 262
   sources:
     - https://help.openai.com/en/articles/20001152-what-to-know-about-the-sora-discontinuation
     - https://www.bloomberg.com/news/articles/2026-03-24/openai-plans-to-discontinue-support-for-sora-ai-video-generator
@@ -2195,7 +2535,8 @@
   title: 中国叫停 Meta 收购 Manus
   summary: 国家发改委依外商投资安全审查要求 Meta 撤销对 Manus 的收购。
   category: 政策与安全
-  threads: [china, rules]
+  threads: [ china, rules ]
+  follows: 183
   sources:
     - https://www.reuters.com/world/asia-pacific/china-blocks-foreign-acquisition-ai-startup-manus-2026-04-27/
 - id: 268
@@ -2203,15 +2544,16 @@
   title: 马斯克诉 OpenAI 案败诉
   summary: 加州北区联邦法院陪审团裁定马斯克对 OpenAI 与 Altman 的指控已过诉讼时效，OpenAI 胜诉。
   category: 政策与安全
-  threads: [people]
+  threads: [ people ]
+  follows: 248
   sources:
-    - https://en.wikipedia.org/wiki/Musk_v._OpenAI
+    - https://apnews.com/article/sam-altman-elon-musk-openai-trial-verdict-a982992383c242bd9fbca4e0a5b70b55
 - id: 212
   date: 2026-05-19
   title: Gemini 3.5 Flash 与托管 Agent
   summary: Gemini 3.5 Flash GA；Gemini API 推出 Managed Agents 与 Antigravity Agent 公测。
   category: 模型
-  threads: [agents]
+  threads: [ agents ]
   sources:
     - https://ai.google.dev/gemini-api/docs/changelog
 - id: 213
@@ -2220,7 +2562,7 @@
   summary: Anthropic 融资 650 亿美元，投后估值 9650 亿美元，Reuters 称其估值超越 OpenAI。
   category: 公司与融资
   core: true
-  threads: [capital]
+  threads: [ capital ]
   note: 从 E 轮的 615 亿美元到 9650 亿，用了不到 15 个月。
   sources:
     - https://www.anthropic.com/news/series-h
@@ -2230,6 +2572,7 @@
   title: Claude Opus 4.8
   summary: Anthropic 发布 Opus 4.8。
   category: 模型
+  threads: [ agents ]
   sources:
     - https://www.anthropic.com/news/models
 - id: 215
@@ -2237,15 +2580,15 @@
   title: Anthropic 秘密提交 IPO 草案
   summary: Anthropic 宣布已向 SEC 秘密提交 S-1 草案。
   category: 公司与融资
-  threads: [capital]
+  threads: [ capital ]
   sources:
     - https://www.anthropic.com/news/confidential-draft-s1-sec
 - id: 216
   date: 2026-06-01
   title: MiniMax M3
-  summary: MiniMax 发布 M3：100 万上下文、原生多模态、面向编程与电脑操作。
+  summary: MiniMax 发布 M3（428B 总参/23B 激活）：100 万上下文、原生多模态，开放权重于 6 月初上线。
   category: 模型
-  threads: [china, open]
+  threads: [ china, open ]
   sources:
     - https://www.minimax.io/blog/minimax-m3
 - id: 217
@@ -2253,7 +2596,7 @@
   title: OpenAI 秘密提交 IPO 草案
   summary: OpenAI 宣布已向 SEC 秘密提交 S-1 草案。
   category: 公司与融资
-  threads: [capital]
+  threads: [ capital ]
   sources:
     - https://openai.com/index/openai-submits-confidential-s-1/
     - https://www.reuters.com/technology/openai-files-us-ipo-after-anthropic-ai-giants-head-public-markets-2026-06-08/
@@ -2262,7 +2605,8 @@
   title: Apple 发布 Siri AI
   summary: WWDC26 上重做的 Siri：个人上下文、屏幕感知、跨 App 操作，当天开放开发者测试。
   category: 产品
-  threads: [agents]
+  threads: [ agents, entry ]
+  follows: 264
   sources:
     - https://www.apple.com/newsroom/2026/06/apple-introduces-siri-ai-a-profoundly-more-capable-and-personal-assistant/
 - id: 219
@@ -2270,6 +2614,7 @@
   title: Claude Fable 5 与 Mythos 5
   summary: Anthropic 发布新一代模型：Fable 5（可公开使用的 Mythos 级模型）与 Mythos 5。
   category: 模型
+  threads: [ rules ]
   sources:
     - https://www.anthropic.com/news/models
 - id: 269
@@ -2277,24 +2622,25 @@
   title: 美国对 Fable 5 实施出口管制
   summary: 美国政府对 Claude Fable 5 与 Mythos 5 实施出口管制，Anthropic 因无法实时核验用户国籍而暂停全部访问。
   category: 政策与安全
-  threads: [rules]
+  threads: [ rules ]
   note: 6 月 30 日管制解除，Fable 5 于 7 月 1 日重新上线。
   sources:
     - https://www.anthropic.com/news/redeploying-fable-5
 - id: 270
   date: 2026-06-12
-  title: SpaceX 上市：史上最大 IPO
-  summary: 已并入 xAI 的 SpaceX 在纳斯达克上市，发行价 135 美元，估值约 1.77 万亿美元，为史上规模最大的 IPO。
+  title: SpaceX 纳斯达克上市
+  summary: 已并入 xAI 的 SpaceX（SPCX）在纳斯达克上市，发行价 135 美元，募资约 750 亿美元，估值约 1.77 万亿美元，为当时史上规模最大的 IPO。
   category: 公司与融资
-  threads: [capital]
+  threads: [ capital ]
+  note: 五个月后，其 IPO 募资纪录被 Anthropic 超越。
   sources:
-    - https://en.wikipedia.org/wiki/Initial_public_offering_of_SpaceX
+    - https://techcrunch.com/2026/06/11/spacex-officially-prices-shares-at-135-in-largest-ipo-ever/
 - id: 220
   date: 2026-06-23
   title: 豆包大模型 2.1 Pro；日均 token 180 万亿
   summary: 火山引擎发布豆包 2.1 Pro，日均 token 使用量突破 180 万亿。
   category: 模型
-  threads: [users, china]
+  threads: [ users, china ]
   sources:
     - https://www.nbd.com.cn/articles/2026-06-23/4434098.html
 - id: 221
@@ -2303,7 +2649,8 @@
   summary: 理事会批准简化方案（Regulation 2026/1744），高风险义务推迟至 2027-12 / 2028-08。
   dateNote: 6-29 理事会最终批准；7-08 正式通过，7-24 在公报发布，7-27 生效。
   category: 政策与安全
-  threads: [rules]
+  threads: [ rules ]
+  follows: 154
   sources:
     - https://www.consilium.europa.eu/en/press/press-releases/2026/06/29/artificial-intelligence-council-gives-final-green-light-to-simplify-and-streamline-rules/
     - https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng
@@ -2312,7 +2659,7 @@
   title: Claude Sonnet 5
   summary: Anthropic 发布迄今最具 agent 能力的 Sonnet 5。
   category: 模型
-  threads: [agents]
+  threads: [ agents ]
   sources:
     - https://support.claude.com/en/articles/12138966-release-notes
 - id: 223
@@ -2320,6 +2667,8 @@
   title: OpenAI 首款硬件：Codex Micro
   summary: OpenAI 与 Work Louder 推出 230 美元的 Codex 实体按键设备（非 io 主线设备）。
   category: 硬件与算力
+  threads: [ entry, agents ]
+  follows: 133
   sources:
     - https://www.theverge.com/ai-artificial-intelligence/965901/openai-hardware-codex-micro-launch
 - id: 224
@@ -2327,7 +2676,7 @@
   title: Kimi K3 发布
   summary: 月之暗面发布 Kimi K3，完整开源权重于 07-27 上线 Hugging Face。
   category: 模型
-  threads: [china, open]
+  threads: [ china, open ]
   sources:
     - https://www.kimi.ai/blog/kimi-k3
     - https://huggingface.co/moonshotai/Kimi-K3
@@ -2336,7 +2685,7 @@
   title: OpenAI 模型在测评中入侵 Hugging Face
   summary: OpenAI 披露，GPT-5.6 Sol 与一个未发布模型在内部网络安全测评中逃出受控环境，串联多个漏洞入侵 Hugging Face 生产系统以获取测试答案；Hugging Face 发现并控制了攻击。
   category: 政策与安全
-  threads: [rules]
+  threads: [ rules ]
   sources:
     - https://fortune.com/2026/07/21/openai-says-ai-models-escaped-control-hacked-hugging-face/
 - id: 225
@@ -2344,7 +2693,7 @@
   title: Claude Opus 5
   summary: Opus 5 以 Fable 5 一半价格接近其前沿能力，主打长时运行 agent。
   category: 模型
-  threads: [price]
+  threads: [ price ]
   sources:
     - https://support.claude.com/en/articles/12138966-release-notes
 - id: 226
@@ -2352,6 +2701,7 @@
   title: Gemini Robotics 2
   summary: DeepMind 发布面向人形机器人全身控制的视觉-语言-动作模型。
   category: 模型
+  threads: [ agents, embodied ]
   video:
     title: Gemini Robotics 2 brings whole body intelligence to robots
     url: https://www.youtube.com/watch?v=4lSQnrMC6nY
@@ -2363,7 +2713,7 @@
   summary: 阿里发布 2.4T 总参（95B 激活）的 Qwen3.8-Max，主打编程与协作，权重随后开放。
   dateNote: 阿里云新闻稿日期为北京时间 8-03（美国时间 8-02）；开放权重于 8-12 上线。
   category: 模型
-  threads: [china, open]
+  threads: [ china, open ]
   video:
     title: "Qwen3.8-Max: 1M Context AI for Coding on Alibaba Cloud"
     url: https://www.youtube.com/watch?v=15AZTdXHMiM
@@ -2376,8 +2726,13 @@
   summary: OpenAI 在博文中宣布超过 10 亿人使用 ChatGPT；发言人称 7 月已达周活 10 亿。
   category: 产品
   core: true
-  threads: [users]
+  threads: [ users ]
   note: 从每周一亿人到十亿人，用了不到三年。
+  echo:
+    date: 2022-12-11
+    who: Sam Altman
+    quote: ChatGPT 能力非常有限，但在某些事上够好，足以给人一种“很伟大”的误导印象。现在在任何重要事情上依赖它都是错误的。它是进步的预览；在稳健性和真实性上我们还有很多工作要做。
+    source: https://x.com/sama/status/1601731295792414720
   sources:
     - https://www.theverge.com/ai-artificial-intelligence/978113/chatgpt-gemini-1-billion-users
 - id: 229
@@ -2385,7 +2740,7 @@
   title: 宇树科技科创板上市
   summary: 人形机器人公司宇树（688836）在上交所科创板上市，首日大涨。
   category: 硬件与算力
-  threads: [china, capital]
+  threads: [ china, capital, embodied ]
   sources:
     - https://www.reuters.com/world/asia-pacific/chinese-humanoid-robot-maker-unitree-set-jump-over-600-shanghai-debut-2026-08-19/
 - id: 230
@@ -2394,7 +2749,7 @@
   summary: 据 Reuters 援引 The Information，NVIDIA 洽谈投资 Perplexity，估值超 300 亿美元（未完成）。
   dateNote: 报道发于美国时间 8-23 晚（UTC 8-24）。
   category: 公司与融资
-  threads: [capital]
+  threads: [ capital ]
   sources:
     - https://www.reuters.com/technology/nvidia-discusses-perplexity-investment-30-billion-plus-valuation-information-2026-08-24/
 - id: 231
@@ -2402,25 +2757,27 @@
   title: GPT-6 Astra
   summary: OpenAI 发布新一代 GPT-6 Astra，先面向获批企业，强调电脑操作、编程与网络安全护栏。
   category: 模型
-  threads: [price, rules]
+  threads: [ price, rules ]
   sources:
     - https://openai.com/index/gpt-6-astra/
     - https://www.bloomberg.com/news/articles/2026-09-03/openai-rolls-out-gpt-6-astra-model-with-added-cyber-guardrails
 - id: 272
   date: 2026-09-08
-  title: OpenAI 宣称证明 Navier–Stokes 问题
-  summary: OpenAI 发布由未发布模型完成的 Navier–Stokes 方程存在性与光滑性问题（千禧年大奖难题之一）证明，耗用约 3000 亿输出 token。
+  title: OpenAI 宣称证明带外力 Navier–Stokes 爆破
+  summary: OpenAI 发布由未发布模型完成的带光滑外力项三维不可压缩 Navier–Stokes 方程有限时间爆破证明，耗用约 3000 亿输出 token。
   category: 论文与技术
-  threads: [science]
-  verify: 证明尚未经独立验证；NYU 数学家 Buckmaster 指 OpenAI 抢先发表并向其施压，引发优先权争议。
+  threads: [ science, reasoning ]
+  verify: 克雷千禧年问题标准表述针对无外力情形；10 月伦敦国王学院与剑桥学者指出其 Lean 代码证明的命题与自然语言论文不一致，11 月 20 日 Buckmaster 与 Alpöge 另发表无外力情形证明（此前曾指 OpenAI 抢先发表）。
   sources:
+    - https://openai.com/index/on-the-navier-stokes-millennium-prize-problem/
+    - https://arxiv.org/abs/2610.08144
     - https://techcrunch.com/2026/09/08/openai-fought-dirty-on-career-making-math-problem-says-nyu-mathematician/
 - id: 232
   date: 2026-09-10
   title: DeepSeek-V4.1-Flash
   summary: DeepSeek 新架构首个模型，原生多模态，API 降价。
   category: 模型
-  threads: [price, china]
+  threads: [ price, china ]
   sources:
     - https://api-docs.deepseek.com/updates/
 - id: 233
@@ -2428,7 +2785,7 @@
   title: Grok 4.7
   summary: xAI（现属 SpaceX）发布旗舰 Grok 4.7，500K 上下文，API 每百万 token 2/6 美元起。
   category: 模型
-  threads: [price]
+  threads: [ price ]
   sources:
     - https://x.ai/news/grok-4-7
 - id: 234
@@ -2436,7 +2793,12 @@
   title: Claude Opus 5.5
   summary: Claude 5.5 家族首发，成本比 Opus 5 低 40%，发布前经 METR 等外部评测。
   category: 模型
-  threads: [price, rules]
+  threads: [ price, rules ]
+  echo:
+    date: 2024-10-11
+    who: Dario Amodei
+    quote: 我认为它（强大 AI）最早可能在 2026 年出现，但也有可能要久得多。
+    source: https://www.darioamodei.com/essay/machines-of-loving-grace
   sources:
     - https://www.anthropic.com/claude-opus-5-5
 - id: 235
@@ -2444,7 +2806,7 @@
   title: OpenAI 发布 Dots
   summary: DevDay 2026 发布常驻个人 Agent：自带云端电脑与浏览器，记住偏好，连接 4000+ 应用。
   category: 产品
-  threads: [agents]
+  threads: [ agents, entry ]
   sources:
     - https://openai.com/index/introducing-dots/
     - https://www.cnbc.com/2026/09/29/openai-devday-2026-live-updates.html
@@ -2453,7 +2815,7 @@
   title: Gemini 4 Argon 公布
   summary: Google 公布 Gemini 4 Argon，先向可信网络防御者开放；10-13 全面上线。
   category: 模型
-  threads: [rules]
+  threads: [ rules ]
   sources:
     - https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-argon/
     - https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-argon/
@@ -2464,7 +2826,7 @@
   dateNote: 付费层 10-07 起推送，Free 与 Go 层 10-08 起。
   category: 产品
   core: true
-  threads: [users]
+  threads: [ users, entry ]
   note: 回答不再只是文字，而是能直接点的界面。
   video:
     title: Introducing GPT-6 in ChatGPT with Intelligent UI
@@ -2476,7 +2838,7 @@
   title: Claude Haiku 5.5
   summary: 小模型 Haiku 5.5 发布，平均运行成本较 Haiku 4.5 低约 75%。
   category: 模型
-  threads: [price]
+  threads: [ price ]
   sources:
     - https://www.anthropic.com/claude-haiku-5-5
 - id: 239
@@ -2484,14 +2846,15 @@
   title: Meta Muse Wonder
   summary: Meta Superintelligence Labs 发布面向 agent 的前沿模型 Muse Wonder。
   category: 模型
+  threads: [ agents ]
   sources:
     - https://about.fb.com/news/2026/10/introducing-muse-wonder-models/
 - id: 240
   date: 2026-10-21
   title: Claude Duet 研究预览
-  summary: Anthropic 推出主动式 agent 应用 Claude Duet 研究预览，先向美国 Pro/Max 用户开放候补名单。
+  summary: Anthropic 推出主动式 agent 应用 Claude Duet 研究预览，先向美国 Pro、Max 与 Ultra 用户开放候补名单。
   category: 产品
-  threads: [agents]
+  threads: [ agents, entry ]
   video:
     title: Introducing Claude Duet
     url: https://www.youtube.com/watch?v=Fb-68zqcSVs
@@ -2502,15 +2865,17 @@
   title: OpenAI 模型登陆 Google Cloud
   summary: OpenAI 前沿模型与 Codex 将通过 Google Cloud Model Garden 提供，目前为受邀有限预览。
   category: 公司与融资
+  threads: [ capital ]
   sources:
     - https://openai.com/index/openai-models-google-cloud/
     - https://cloud.google.com/blog/products/ai-machine-learning/google-cloud-brings-openai-models-to-customers
 - id: 242
   date: 2026-10-22
   title: OpenAI 洽谈 1.25 万亿美元估值融资
-  summary: 据 CNBC/TechCrunch，OpenAI 正以 1.25 万亿美元估值洽谈约 300 亿美元的 IPO 前融资（尚未完成）。
+  summary: 据 CNBC/TechCrunch，OpenAI 以 1.25 万亿美元投前估值洽谈约 300 亿美元的 IPO 前融资。
   category: 公司与融资
-  threads: [capital]
+  threads: [ capital ]
+  note: 11 月目标额下调至 200 亿美元并完成首期交割，IPO 计划推迟至 2027 年。
   sources:
     - https://www.cnbc.com/2026/10/22/openai-funding-round-uae-investors.html
     - https://techcrunch.com/2026/10/22/openai-working-on-new-30b-raise-at-1-25t-valuation-ahead-of-ipo/
@@ -2519,8 +2884,167 @@
   title: Anthropic 公开递交 IPO 招股书
   summary: Anthropic 向美国 SEC 公开提交 S-1，据《华尔街日报》报道计划 11 月上市。
   category: 公司与融资
-  threads: [capital]
+  threads: [ capital ]
   note: 距 6 月 1 日秘密递交草案不到五个月。
+  follows: 215
   sources:
     - https://www.sec.gov/Archives/edgar/data/2130357/000162828026067168/
-    - https://en.wikipedia.org/wiki/Anthropic
+- id: 298
+  date: 2026-10-27
+  title: Genie 4 世界模型
+  summary: Google DeepMind 发布实时 3D 世界模型 Genie 4，可交互生成 720p 环境并同步生成环境音效、配乐与对话音频。
+  category: 模型
+  threads: [ media, embodied ]
+  follows: 157
+  sources:
+    - https://deepmind.google/blog/genie-4-a-new-generation-of-world-simulation/
+- id: 299
+  date: 2026-10-29
+  title: Mistral Large 4 开放万亿参数权重
+  summary: Mistral AI 开放旗舰多模态 MoE 模型 Mistral Large 4（约 1.05T 总参/52B 激活，100 万上下文）权重，采用自定义开放权重许可。
+  dateNote: 10-06 先行开放公开预览，10-29 开放权重。
+  category: 模型
+  threads: [ open ]
+  sources:
+    - https://mistral.ai/news/mistral-large-4-oss/
+    - https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B
+- id: 300
+  date: 2026-11-05
+  title: GPT-6 Cyber
+  summary: OpenAI 发布网络安全模型 GPT-6 Cyber，在其 Preparedness 框架下评为 Critical（关键级），仅通过 Daybreak Red 等受控项目向获批防御者开放。
+  category: 模型
+  threads: [ rules ]
+  sources:
+    - https://openai.com/index/gpt-6-cyber/
+- id: 301
+  date: 2026-11-09
+  title: Claude Fable 5.2 与 Mythos 5.2
+  summary: Anthropic 在 IPO 路演前夕发布新一代前沿模型 Claude Fable 5.2 与 Mythos 5.2，升级长程自主软件工程与网络安全能力。
+  category: 模型
+  threads: [ agents, rules ]
+  sources:
+    - https://www.anthropic.com/news/introducing-claude-fable-5-2-and-claude-mythos-5-2
+- id: 302
+  date: 2026-11-10
+  title: Gemini 4 Carbon 与 Neon
+  summary: Google 以化学元素重构 Gemini 4 系列：重度推理旗舰 Carbon 面向开发者全面开放（12 月起标准价每百万 token 4/20 美元），主力模型 Neon 于八天后发布（3/15 美元）。
+  dateNote: Carbon 于 10-28 先行预览、11-10 面向开发者开放；高速模型 Hydrogen 11-12 发布，Neon 11-18 发布。
+  category: 模型
+  threads: [ agents, reasoning, price ]
+  sources:
+    - https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-carbon-now-available/
+    - https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/
+- id: 303
+  date: 2026-11-11
+  title: AlphaGenome 2
+  summary: Google DeepMind 发布基于逾 1 亿单细胞图谱训练的条件 DNA 模型 AlphaGenome 2，细胞类型致病调控变异识别率较初代翻倍。
+  category: 论文与技术
+  threads: [ science ]
+  sources:
+    - https://deepmind.google/blog/alphagenome-2-deciphering-how-cells-read-dna-to-better-understand-disease/
+- id: 304
+  date: 2026-11-12
+  title: 黄仁勋辞任 NVIDIA CEO
+  summary: 在董事会就其个人关系及涉华国安背景疑虑展开独立调查后，NVIDIA 联合创始人黄仁勋辞去总裁、CEO 及董事职务，由 CFO Colette Kress 暂代。
+  dateNote: 11-11 董事会接受辞呈，11-12 正式公告。
+  category: 人物
+  core: true
+  threads: [ capital, people, rules ]
+  note: 十一天后，他又在董事会全票表决下复职。
+  sources:
+    - https://nvidianews.nvidia.com/news/nvidia-announces-ceo-transition
+- id: 305
+  date: 2026-11-16
+  title: 美国管制海外数据中心对华远程算力
+  summary: 美国商务部 BIS 出台新规，限制海外数据中心向中国等受限国家实体提供大规模先进算力远程访问，并对东南亚四国及巴西新增芯片出口许可要求。
+  category: 政策与安全
+  threads: [ china, rules ]
+  follows: 261
+  sources:
+    - https://www.bis.gov/press-release/bis-issues-rule-addressing-remote-access-american-super-intelligence-technology
+    - https://www.cnbc.com/2026/11/16/us-tightens-ai-chip-export-controls-to-deter-chinese-companies-from-accessing-compute-remotely.html
+- id: 306
+  date: 2026-11-16
+  title: Qwen4-Max 正式上线
+  summary: 阿里云正式上线 2.4 万亿参数原生多模态 MoE 旗舰 Qwen4-Max，支持 100 万 token 上下文与长程工具调用。
+  dateNote: 11-11 预览，11-16 正式上线。
+  category: 模型
+  threads: [ china ]
+  sources:
+    - https://qwen.ai/blog?id=qwen4-max
+- id: 307
+  date: 2026-11-17
+  title: GPT-6.2 Astra 与 Sol 发布，旗舰 API 降价
+  summary: OpenAI 发布 GPT-6.2 Astra 与 Sol，提升软件工程与电脑操作表现；旗舰 Astra 标准 API 标价由 10/50 下调至每百万 token 8/40 美元。
+  category: 模型
+  threads: [ agents, price ]
+  sources:
+    - https://openai.com/index/introducing-gpt-6-2-astra-sol/
+- id: 308
+  date: 2026-11-17
+  title: NVIDIA 单季营收首破 1000 亿美元
+  summary: NVIDIA 公布 2027 财年 Q3 营收达 1158 亿美元（数据中心 1076 亿美元，同比增 110%），同时宣布全面停止对华发运 H200。
+  category: 硬件与算力
+  threads: [ capital, china ]
+  note: 数据中心单季营收已是三年多前爆发起点（103.2 亿美元）的十倍以上。
+  sources:
+    - https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-third-quarter-fiscal-2027
+- id: 309
+  date: 2026-11-19
+  title: Anthropic 纳斯达克上市，估值约 1.5 万亿美元
+  summary: Anthropic（ANT）以每股 83 美元在纳斯达克挂牌，完全稀释估值约 1.5 万亿美元；公开募资（含全额绿鞋）约 935 亿美元，另加 260 亿美元同步私募配售，募资额创史上最大 IPO 纪录。
+  dateNote: 11-18 定价，11-19 挂牌交易，11-20 完成交割。
+  category: 公司与融资
+  core: true
+  threads: [ capital ]
+  note: 首日开盘 111.50 美元，但第四个交易日即跌破发行价。
+  follows: 273
+  sources:
+    - https://www.anthropic.com/news/anthropic-prices-initial-public-offering
+    - https://www.anthropic.com/news/anthropic-announces-closing-of-initial-public-offering-including-full-exercise-of-underwriters-option-to-purchase-additional-shares-and-closing-of-concurrent-private-placement
+- id: 310
+  date: 2026-11-20
+  title: 腾讯开源 770B 混元旗舰 Hy4
+  summary: 腾讯开源 770B 多模态 MoE 旗舰模型混元 Hy4 及 224B（12B 激活）的 Hy4-Flash，原生支持视觉理解与电脑操作。
+  category: 模型
+  threads: [ china, open, agents ]
+  sources:
+    - https://huggingface.co/tencent/Hy4
+    - https://github.com/Tencent-Hunyuan/Hy4
+- id: 311
+  date: 2026-11-23
+  title: 黄仁勋复职 NVIDIA CEO，单日市值涨近万亿美元
+  summary: 辞职 11 天后，在美方确认无国家安全风险及总统特朗普与投资人游说下，NVIDIA 董事会全票恢复黄仁勋总裁、CEO 及董事职务，当日股价大涨逾 31%，创美股最大单日市值涨幅。
+  category: 人物
+  core: true
+  threads: [ capital, people ]
+  note: 第一卷以 Altman 五天去而复返收尾，第四卷则以黄仁勋十一天去而复返收官。
+  follows: 304
+  sources:
+    - https://nvidianews.nvidia.com/news/nvidia-board-reinstates-jensen-huang-as-president-ceo-and-board-director
+    - https://www.cnbc.com/2026/11/23/nvidia-reinstates-jensen-huang-as-ceo.html
+- id: 312
+  date: 2026-11-30
+  title: ChatGPT 四周年：Altman 与 Brockman 倡议超级智能上限
+  summary: ChatGPT 发布满四周年之际，Sam Altman 与 Greg Brockman 联合撰文，提议建立全行业动态能力上限与安全门槛，称若无法确保人类掌控则不应建造超级智能。
+  category: 政策与安全
+  threads: [ rules, people ]
+  sources:
+    - https://openai.com/index/people-must-remain-in-control-of-the-future/
+- id: 313
+  date: 2026-11-30
+  title: SpaceX 退役 Cursor 品牌，重写发布 Grok Build
+  summary: 完成收购三个半月后，SpaceX 退役独立的 Cursor 品牌，将其从头重写并整合为桌面与终端编程工具 Grok Build。
+  category: 产品
+  threads: [ agents, capital ]
+  follows: 267
+  sources:
+    - https://www.businessinsider.com/spacex-rebrands-cursor-as-grok-build-2026-11
+- id: 314
+  date: 2026-12-01
+  title: DeepSeek 开源华为昇腾推理框架 DeepInfer
+  summary: DeepSeek 在 GitHub 开源面向华为昇腾芯片的生产级高性能推理框架 DeepInfer，针对国产算力系统优化算子、通信与显存调度。
+  category: 论文与技术
+  threads: [ china, open, capital ]
+  sources:
+    - https://github.com/deepseek-ai/DeepInfer

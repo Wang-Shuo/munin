@@ -7,7 +7,8 @@
 - id: 243
   title: ChatGPT passes one million users
   summary: Altman tweeted that ChatGPT had passed 1 million users five days after launch (total users, not weekly active users).
-  note: A week later he tweeted that it was “incredibly limited” and not to rely on it for anything important.
+  dateNote: Tweeted late on Dec 4 Pacific time (Dec 5 UTC and Beijing time).
+  note: Six days later he tweeted that it was “incredibly limited” and not to rely on it for anything important.
 - id: 2
   title: Perplexity launches
   summary: Perplexity launched Perplexity Ask, an AI answer engine with citations, built on GPT-3.5 and Bing search.
@@ -19,7 +20,7 @@
   summary: OpenAI introduced ChatGPT Plus at $20 a month, establishing the consumer AI subscription model.
 - id: 5
   title: Google announces Bard
-  summary: Google announced Bard, a conversational AI service answering ChatGPT, opening it first to trusted testers.
+  summary: Google announced Bard, a conversational AI service in response to ChatGPT, opening it first to trusted testers.
 - id: 6
   title: New Bing and Edge get an AI assistant
   summary: Microsoft unveiled a new Bing built on OpenAI models, opening the search wars.
@@ -35,9 +36,11 @@
   summary: Stanford fine-tuned LLaMA 7B on synthetic instruction data to create Alpaca and published its method and data, showing that small teams could build instruction-following models too.
 - id: 10
   title: GPT-4 launches
-  summary: OpenAI released GPT-4, a multimodal large model that performed near the top of human test-takers on a range of professional exams.
+  summary: OpenAI released GPT-4, a large multimodal model that performed near the top of human test-takers on a range of professional exams.
   note: In the launch livestream, it was shown a photo of a hand-drawn sketch and wrote a webpage from it.
   videoLabel: A hand-drawn sketch becomes a webpage
+  echo:
+    quote: The development of AI is as fundamental as the creation of the microprocessor, the personal computer, the Internet, and the mobile phone.
 - id: 11
   title: Anthropic introduces Claude
   summary: Anthropic formally introduced its first Claude model, along with Claude Instant.
@@ -51,12 +54,16 @@
   title: Baidu launches ERNIE Bot
   summary: At its Beijing headquarters, Baidu unveiled ERNIE Bot, the first ChatGPT-style large-model product from a major Chinese tech company, and opened invitation-only testing.
   note: China’s catch-up officially began on this day.
+  echo:
+    who: Zhou Hongyi
+    quote: In the ChatGPT field, China has a chance to catch up within 2–3 years.
 - id: 15
   title: Microsoft unveils Microsoft 365 Copilot
   summary: Microsoft brought large models into Word, Excel, PowerPoint, Outlook and Teams, initially testing with only about 20 companies.
 - id: 16
   title: "“Pause Giant AI Experiments” open letter"
   summary: The Future of Life Institute called for a pause of at least six months on training systems more powerful than GPT-4.
+  dateNote: The letter is dated Mar 22 and was released publicly on Mar 28–29, drawing wide coverage.
 - id: 17
   title: ChatGPT plugins
   summary: ChatGPT gained support for plugins, browsing and a code interpreter, an early form of tool use.
@@ -113,7 +120,7 @@
   summary: Alibaba open-sourced Qwen-7B and Qwen-7B-Chat, starting Tongyi Qianwen’s open-source path.
 - id: 32
   title: Interim Measures for the Management of Generative AI Services take effect
-  summary: China’s first regulation dedicated to generative AI took effect, and large models entered the stage of registering before going live.
+  summary: China’s first regulation dedicated to generative AI took effect, requiring generative AI models to complete regulatory filing before opening to the public.
 - id: 33
   title: ByteDance launches the Doubao app
   summary: ByteDance launched Doubao, a standalone large-model app built on its in-house Skylark model, for testing.
@@ -129,7 +136,8 @@
   note: More than five months after ERNIE Bot’s debut, China’s large models were finally open to everyone from this day.
 - id: 36
   title: DALL·E 3
-  summary: OpenAI released DALL·E 3, with much better prompt adherence, and integrated it into ChatGPT.
+  summary: OpenAI unveiled DALL·E 3, with much better prompt adherence, and announced its integration into ChatGPT.
+  dateNote: Unveiled Sep 20; rolled out to ChatGPT Plus and Enterprise users from Oct 19.
 - id: 37
   title: ChatGPT can see, hear and speak
   summary: ChatGPT added voice conversations and image understanding, moving toward multimodality.
@@ -138,10 +146,12 @@
   summary: Amazon announced an investment of up to $4 billion in Anthropic, with AWS becoming its primary cloud partner.
 - id: 39
   title: Mistral 7B launches
-  summary: Mistral AI released Mistral 7B under Apache 2.0, announcing Europe’s arrival as an open-source force.
+  summary: French startup Mistral AI released its first model, Mistral 7B, under the Apache 2.0 license.
+  note: Europe’s open-source force entered the stage here.
 - id: 41
   title: "Kimi Chat launches: 200,000-character context"
-  summary: Moonshot AI launched Kimi Chat, which supports a context of about 200,000 Chinese characters, setting off a long-context race in China.
+  summary: Moonshot AI launched Kimi Chat, supporting a context of about 200,000 Chinese characters.
+  note: Half a year later it tested a 2-million-character context window, setting off China’s long-context race.
 - id: 40
   title: ERNIE 4.0
   summary: Baidu released its ERNIE 4.0 model, claiming across-the-board gains in understanding, generation, logic and memory.
@@ -172,18 +182,21 @@
   summary: At Microsoft Ignite, Bing Chat was renamed Copilot.
 - id: 49
   title: OpenAI’s board ousts Sam Altman
-  summary: The board removed Altman, citing a lack of candor in his communications, triggering a mass employee petition and five days of turmoil.
-  note: Within five days, employees had signed a joint petition and Altman was back.
+  summary: The board removed Altman as CEO and director, citing a lack of candor in his communications.
+  note: Within five days, more than 700 employees had signed a joint petition and Altman was back.
 - id: 50
   title: Altman returns to OpenAI
   summary: OpenAI reached an agreement for Altman to return and formed a new initial board.
   dateNote: Announced the evening of Nov 21 Pacific time (Nov 22 Beijing time); the official post went up Nov 29.
 - id: 51
-  title: Google releases Gemini 1.0
-  summary: Google released Gemini (Ultra/Pro/Nano), a natively multimodal model.
+  title: Google unveils Gemini 1.0
+  summary: Google unveiled its natively multimodal Gemini 1.0 family (Ultra/Pro/Nano), rolling out Pro and Nano first while holding Ultra until February 2024.
+  note: The multimodal demo video released alongside it was later shown to have been edited from still image frames and text prompts rather than recorded as a live voice interaction.
+  videoLabel: Edited multimodal demo video
 - id: 52
   title: EU reaches political agreement on the AI Act
   summary: The European Parliament and the Council reached a provisional agreement on the AI Act, giving shape to the world’s first comprehensive AI law.
+  dateNote: Deal struck late on Dec 8 Brussels time; official press releases published Dec 9.
 - id: 53
   title: "Mixtral 8x7B: open-source MoE"
   summary: Mistral released Mixtral 8x7B, a sparse mixture-of-experts model, bringing the MoE architecture into the mainstream.
@@ -206,7 +219,7 @@
   summary: Google renamed Bard as Gemini and launched Gemini Advanced (Ultra 1.0) and a mobile app.
 - id: 59
   title: Sora preview
-  summary: OpenAI showed Sora, a text-to-video model that can generate videos up to 60 seconds long, sending shockwaves through the film and TV industry.
+  summary: OpenAI showed Sora, a text-to-video model capable of generating videos up to 60 seconds long.
   note: A snowy Tokyo street, and not a single frame of it was filmed. Still, generating a realistic picture isn’t the same as understanding what happens in it.
   videoLabel: Snowy Tokyo sample clip
 - id: 60
@@ -218,12 +231,15 @@
 - id: 248
   title: Musk sues OpenAI
   summary: Elon Musk sued OpenAI and Altman, alleging they had abandoned the company’s founding nonprofit mission.
+  dateNote: Filed Feb 29 in San Francisco Superior Court and reported Mar 1; withdrawn in June and refiled in federal court in August.
 - id: 62
   title: The Claude 3 family
-  summary: Anthropic released Claude 3 Haiku, Sonnet and Opus; Opus outperformed GPT-4 on a number of benchmarks.
+  summary: Anthropic unveiled Claude 3 Haiku, Sonnet and Opus; Opus outperformed GPT-4 on a number of benchmarks.
+  dateNote: Opus and Sonnet launched that day; Haiku became available on Mar 13.
 - id: 63
   title: "Devin: an AI software engineer"
-  summary: Cognition unveiled Devin, billed as the first autonomous AI software engineer, taking the idea of agentic coding mainstream.
+  summary: Cognition unveiled Devin, billed as the first autonomous AI software engineer.
+  note: The “AI software engineer” pitch brought agentic coding into public view for the first time.
 - id: 64
   title: European Parliament passes the AI Act
   summary: The European Parliament adopted the Artificial Intelligence Act with 523 votes in favor.
@@ -251,7 +267,8 @@
   summary: Google DeepMind and Isomorphic Labs released AlphaFold 3, which can predict interactions among many kinds of biomolecules.
 - id: 71
   title: GPT-4o launches
-  summary: OpenAI released GPT-4o, a natively omni-modal model, dazzled with real-time voice conversation demos, and opened it to free users.
+  summary: OpenAI released GPT-4o, a natively omni-modal model, opening text and vision to free users that day and halving API prices versus GPT-4 Turbo.
+  dateNote: Text and vision launched May 13; the low-latency real-time voice mode shown in the demo entered alpha in late July and rolled out broadly on Sep 24.
   note: "GPT-4o speaks up: it laughs, takes interruptions, and translates in real time."
   videoLabel: A voice conversation with emotion
 - id: 72
@@ -261,8 +278,8 @@
   title: Ilya Sutskever leaves OpenAI
   summary: Sutskever, OpenAI co-founder and chief scientist, announced his departure.
 - id: 74
-  title: Doubao models launch as prices fall to fractions of a cent
-  summary: Volcano Engine launched the Doubao model family; its flagship model’s input price was 0.0008 yuan per 1,000 tokens, which it said was 99.3% below the industry norm, intensifying the price war.
+  title: "Doubao models launch, opening the “li era” of pricing"
+  summary: Volcano Engine launched the Doubao model family, pricing its main workhorse model (Doubao-pro-32k) at 0.0008 yuan per 1,000 input tokens — which it said was 99.3% below the industry norm, intensifying China’s price war.
 - id: 75
   title: Anthropic maps Claude’s internal features
   summary: Scaling Monosemanticity extracted millions of interpretable features from Claude 3 Sonnet (“Golden Gate Claude”).
@@ -287,7 +304,8 @@
   note: When GPT-4 first came out, a million input tokens cost $30; with GPT-4o mini it’s $0.15.
 - id: 81
   title: Llama 3.1 405B
-  summary: Meta released a 405B open-source model, the first time open source came close to the closed frontier.
+  summary: Meta released the open-weights Llama 3.1 405B, saying its performance rivaled leading closed models.
+  note: For the first time, an open-weights model came close to the closed frontier.
 - id: 82
   title: AlphaProof reaches IMO silver-medal level
   summary: Google DeepMind’s AlphaProof and AlphaGeometry 2 performed at silver-medal level at IMO 2024.
@@ -299,18 +317,20 @@
   summary: Google signed a non-exclusive technology licensing agreement with Character.AI, and co-founders Noam Shazeer and Daniel De Freitas returned to Google DeepMind.
 - id: 84
   title: Grok-2 launches
-  summary: xAI released Grok-2 and Grok-2 mini.
+  summary: xAI released Grok-2 and Grok-2 mini, adding image generation on X.
 - id: 85
   title: NotebookLM Audio Overviews
-  summary: NotebookLM could turn source material into a two-host, podcast-style conversation, and the feature went viral.
+  summary: Google introduced Audio Overviews in NotebookLM, turning uploaded sources into a two-host, podcast-style conversation.
+  note: The feature quickly became NotebookLM’s breakout hit.
 - id: 86
   title: "OpenAI o1-preview: reasoning models arrive"
-  summary: Trained with reinforcement learning to “think before answering,” o1 opened the test-time compute paradigm.
-  note: o1 took a different road. Rather than making the model bigger at training time, it lets the model think a little longer before it answers.
+  summary: OpenAI released o1-preview and o1-mini, trained with reinforcement learning to work through a chain of thought before answering.
+  note: o1 took a different road. Rather than making the model bigger at training time, it lets the model think a little longer before it answers, opening test-time compute as a new axis of scaling.
   videoLabel: Researchers on the “aha moment”
 - id: 87
   title: Qwen2.5 goes open-source
-  summary: Alibaba’s Tongyi Qianwen released the Qwen2.5 series, which became one of the most widely used open-source base models in the world.
+  summary: Alibaba’s Tongyi Qianwen released the open-source Qwen2.5 family (0.5B–72B), spanning general, coding and math models.
+  note: It went on to become one of the most widely fine-tuned open base model families in the world.
 - id: 251
   title: California vetoes SB 1047
   summary: California Governor Newsom vetoed SB 1047, a frontier AI safety bill that would have required developers of models costing over $100 million to train to put safety protocols and shutdown capabilities in place.
@@ -326,7 +346,7 @@
 - id: 90
   title: Nobel Prize in Chemistry goes to Hassabis, Jumper and Baker
   summary: AlphaFold’s protein structure prediction and computational protein design won the prize.
-  note: AlphaFold was DeepMind’s own line of research, begun well before ChatGPT. ChatGPT had nothing to do with it.
+  note: AlphaFold is DeepMind’s own line of research, begun well before ChatGPT rather than spawned by the ChatGPT wave.
   videoLabel: The prize announcement
 - id: 91
   title: Claude computer use
@@ -334,20 +354,22 @@
   note: Claude starts moving the mouse and clicking buttons on its own. Slowly, but it is using a computer.
 - id: 92
   title: ChatGPT search
-  summary: ChatGPT gained built-in web search, taking on Google and Perplexity directly.
+  summary: OpenAI launched built-in real-time web search with source citations inside ChatGPT, rolling out first to paid and waitlist users.
 - id: 252
   title: DeepSeek-R1-Lite preview
   summary: DeepSeek launched the reasoning model R1-Lite-Preview, claiming o1-preview-level results on AIME and MATH and showing its full thinking process.
 - id: 93
   title: Model Context Protocol (MCP)
-  summary: Anthropic open-sourced MCP, an open standard for connecting models to tools and data, later adopted by the major AI companies.
-  note: A year later, it and OpenAI’s AGENTS.md became the first projects of the Linux Foundation’s Agentic AI Foundation.
+  summary: Anthropic open-sourced MCP, an open standard for connecting models to external tools and data sources.
+  note: Adopted across major AI labs afterward; a year later, it and OpenAI’s AGENTS.md became the first projects of the Linux Foundation’s Agentic AI Foundation.
+  echo:
+    quote: With many 🧩 dropping recently, a more complete picture is emerging of LLMs not as a chatbot, but the kernel process of a new Operating System.
 - id: 94
   title: ChatGPT reaches 300 million weekly active users
   summary: OpenAI announced that ChatGPT had reached 300 million weekly active users.
 - id: 95
   title: ChatGPT Pro and the full o1
-  summary: OpenAI introduced ChatGPT Pro at $200 a month, along with o1 pro mode.
+  summary: OpenAI rolled out the full o1 model to replace o1-preview and introduced ChatGPT Pro at $200 a month (including o1 pro mode).
 - id: 96
   title: Sora launches publicly
   summary: Sora opened to ChatGPT Plus and Pro users.
@@ -373,8 +395,10 @@
 - id: 102
   title: DeepSeek-R1 goes open-source
   summary: The open-source reasoning model R1 matched o1 in performance under an MIT license, and the DeepSeek app soon topped the US App Store.
-  note: Six months earlier, Liang Wenfeng had said, “We will not go closed-source.”
   videoLabel: Market reaction
+  echo:
+    who: Liang Wenfeng
+    quote: What we see is that Chinese AI cannot stay in the position of a follower forever. We often say Chinese AI is a year or two behind the US, but the real gap is the gap between originality and imitation.
 - id: 103
   title: Trump revokes AI Executive Order 14110
   summary: On his inauguration day, Trump revoked Biden’s executive order on AI.
@@ -411,8 +435,10 @@
   summary: OpenAI said ChatGPT had more than 400 million weekly active users.
 - id: 114
   title: Claude 3.7 Sonnet and Claude Code
-  summary: Anthropic released Claude 3.7 Sonnet, the first hybrid reasoning model, along with a research preview of Claude Code, a command-line coding agent.
+  summary: Anthropic released Claude 3.7 Sonnet, billed as a “hybrid reasoning model,” along with a research preview of Claude Code, a command-line coding agent.
   note: You describe what you need; it edits the code and runs the tests itself, in the terminal.
+  echo:
+    quote: The hottest new programming language is English
 - id: 115
   title: GPT-4.5
   summary: OpenAI released GPT-4.5, its largest non-reasoning model.
@@ -430,21 +456,22 @@
   summary: 01.AI introduced Wanzhi, a one-stop enterprise LLM platform; the same day, Kai-Fu Lee said the company would no longer build giant models of a trillion parameters or more and would focus on enterprise applications.
 - id: 120
   title: GPT-4o native image generation (the Ghibli craze)
-  summary: Native image generation arrived in ChatGPT, and Ghibli-style images flooded the internet.
-  note: Altman tweeted that the GPUs were melting.
+  summary: OpenAI rolled out native GPT-4o image generation and multi-turn editing inside ChatGPT.
+  note: Profile pictures across the internet turned Ghibli-style overnight; Altman tweeted that the GPUs were melting.
   videoLabel: Announcing native image generation
 - id: 121
   title: Gemini 2.5 Pro
   summary: Google released Gemini 2.5 Pro, a thinking model that took the top spot on LMArena.
 - id: 122
   title: OpenAI raises $40 billion at a $300 billion valuation
-  summary: OpenAI announced $40 billion in new funding at a post-money valuation of $300 billion.
+  summary: OpenAI announced $40 billion in new funding led by SoftBank at a $300 billion post-money valuation, and disclosed that ChatGPT had reached 500 million weekly active users.
 - id: 123
   title: Midjourney V7
   summary: Midjourney V7 launched, adding Draft Mode and other features.
 - id: 124
   title: Llama 4 launches
-  summary: Meta released Llama 4 Scout and Maverick, multimodal MoE models whose reception fell short of expectations.
+  summary: Meta released the natively multimodal open-weights MoE models Llama 4 Scout and Maverick.
+  note: Community testing fell short of expectations, and an experimental build submitted to LMArena drew controversy.
 - id: 125
   title: Kling 2.0
   summary: Kuaishou released the Kling 2.0 video model and Kolors 2.0.
@@ -472,6 +499,7 @@
 - id: 133
   title: OpenAI acquires Jony Ive’s io
   summary: OpenAI announced a merger with Jony Ive’s io, moving into AI hardware.
+  note: Following a trademark injunction won by iyO, OpenAI later dropped the “io” brand name.
 - id: 134
   title: Claude 4 arrives and Claude Code goes GA
   summary: Anthropic released Claude Opus 4 and Sonnet 4, built for long-running autonomous coding; Claude Code became generally available.
@@ -505,7 +533,10 @@
   summary: Zuckerberg announced Meta Superintelligence Labs (MSL), led by Alexandr Wang and Nat Friedman, setting off a wave of lavishly paid poaching.
 - id: 144
   title: ERNIE 4.5 series goes open-source
-  summary: Baidu open-sourced 10 ERNIE 4.5 models (including MoE models with 47B and 3B active parameters) under the Apache 2.0 license.
+  summary: Baidu open-sourced 10 ERNIE 4.5 models (including 300B-A47B and 21B-A3B MoE variants) under the Apache 2.0 license.
+  echo:
+    who: Robin Li
+    quote: People used to use open source because they thought it was cheap, but in large-model scenarios, open source is actually the most expensive. So open-source models will fall further and further behind.
 - id: 145
   title: Grok 4 launches
   summary: xAI released Grok 4 and Grok 4 Heavy.
@@ -525,7 +556,9 @@
 - id: 149
   title: Gemini Deep Think reaches IMO gold-medal level
   summary: DeepMind announced that Gemini Deep Think, solving problems in natural language, had officially reached the gold-medal standard at the International Mathematical Olympiad.
-  note: In late 2023, Jensen Huang predicted AI would match ordinary people on all kinds of tests within five years. Less than two years later, AI was at Math Olympiad gold-medal level.
+  echo:
+    who: Jensen Huang
+    quote: within the next five years, you're going to see, obviously, AIs that can achieve those tests.
 - id: 150
   title: Qwen3-Coder
   summary: Alibaba released Qwen3-Coder, a 480B-A35B agentic coding model.
@@ -554,9 +587,13 @@
 - id: 158
   title: GPT-5 launches
   summary: OpenAI released GPT-5, a unified system with real-time routing and built-in thinking, available to all users.
+  echo:
+    who: Yang Zhilin
+    quote: From GPT-4 to GPT-4.5 to GPT-5, it will very likely keep unlocking more applications, perhaps even exponentially more.
 - id: 159
   title: Nano Banana (Gemini 2.5 Flash Image)
-  summary: Google released Gemini 2.5 Flash Image, an image generation and editing model that went viral.
+  summary: Google released Gemini 2.5 Flash Image, an image generation and multi-turn editing model with character consistency.
+  note: Under its blind-test codename “nano-banana,” the model became a viral hit on leaderboards.
 - id: 254
   title: State Council issues its “AI Plus” action guidelines
   summary: China’s State Council set targets for new-generation intelligent devices, agents and other applications to exceed 70% adoption by 2027 and 90% by 2030.
@@ -570,6 +607,7 @@
 - id: 162
   title: Anthropic settles authors’ lawsuit for $1.5 billion
   summary: Anthropic agreed to pay $1.5 billion to settle the Bartz case over training on pirated books.
+  note: A federal judge granted final approval in July 2026.
 - id: 163
   title: Seedream 4.0 launches
   summary: ByteDance released Seedream 4.0, an image creation model, and brought it to Doubao.
@@ -578,10 +616,11 @@
   summary: Perplexity reportedly raised $200 million at a $20 billion valuation.
 - id: 255
   title: DeepSeek-R1 paper appears in Nature
-  summary: The R1 paper was published in Nature after peer review, disclosing that R1 cost about $294,000 to train.
+  summary: The R1 paper was published in Nature after peer review, disclosing that R1’s reinforcement-learning post-training stage cost about $294,000 (excluding V3 base pre-training).
 - id: 165
   title: Nvidia and OpenAI sign a 10GW letter of intent
   summary: The two companies announced plans to deploy at least 10GW of Nvidia systems, with Nvidia intending to invest up to $100 billion.
+  note: In February 2026 the $100 billion letter of intent was shelved in favor of Nvidia’s $30 billion equity investment in OpenAI’s next round.
 - id: 166
   title: Claude Sonnet 4.5
   summary: Anthropic released Sonnet 4.5, saying it could work autonomously for more than 30 hours straight.
@@ -628,7 +667,8 @@
 - id: 259
   title: LeCun announces he is leaving Meta
   summary: Turing Award winner Yann LeCun, Meta’s chief AI scientist, confirmed he would leave at year’s end to found AMI Labs, focused on “world models.”
-  note: He has said many times that autoregressive LLMs will never reach human-level intelligence, or even cat-level.
+  echo:
+    quote: Nice article in Financial Time where I explain that Auto-Regressive LLM are insufficient to reach human-level intelligence (or even cat-level intelligence).
 - id: 177
   title: Claude Opus 4.5
   summary: Anthropic released Opus 4.5, cutting the price to $5/$25 per million tokens.
@@ -639,12 +679,16 @@
   title: Claude Code hits $1 billion in annualized revenue
   summary: Anthropic announced its acquisition of Bun and said Claude Code had reached $1 billion in annualized revenue six months after becoming publicly available.
   dateNote: Anthropic’s site dates the post Dec 3, Beijing time.
+  echo:
+    who: Jensen Huang
+    quote: "It is our job to create computing technologies that nobody has to program and that the programming language is human: everybody in the world is now a programmer — that is the miracle."
 - id: 260
   title: Moore Threads lists on the STAR Market
-  summary: Chinese GPU maker Moore Threads listed on the Shanghai Stock Exchange’s STAR Market, its shares soaring above the offer price on day one.
+  summary: Chinese GPU maker Moore Threads (688795) listed on the Shanghai Stock Exchange’s STAR Market, its shares soaring above the offer price on day one.
 - id: 261
   title: US clears H200 exports to China
   summary: Trump announced that Nvidia may sell H200 chips to approved customers in China, with the US government taking a 25% cut of the revenue.
+  note: Shipments ran into customs delays in early 2026, and on November 17 Nvidia halted all H200 shipments to China.
 - id: 180
   title: Agentic AI Foundation is formed
   summary: The Linux Foundation formed the AAIF, with Anthropic’s MCP, Block’s goose and OpenAI’s AGENTS.md as its founding projects.
@@ -652,11 +696,13 @@
   title: Trump signs an executive order challenging state AI laws
   summary: EO 14365 directed the Justice Department to challenge state-level AI laws, pushing for a single federal framework.
 - id: 262
-  title: Disney takes a stake in OpenAI
-  summary: Disney made a $1 billion equity investment in OpenAI and licensed more than 200 Disney, Marvel, Pixar and Star Wars characters for use in Sora and ChatGPT image generation for three years.
+  title: Disney and OpenAI announce a $1 billion equity and licensing deal
+  summary: The two companies announced a three-year agreement under which Disney planned to invest $1 billion in OpenAI equity and license more than 200 Disney, Marvel, Pixar and Star Wars characters for Sora and ChatGPT image generation.
+  note: When OpenAI announced Sora’s shutdown in March 2026, no money had changed hands and Disney exited the agreement.
 - id: 182
   title: Doubao passes 100 million daily active users
   summary: According to 36Kr, the Doubao app passed 100 million daily active users; Volcano Engine separately disclosed that the Doubao models handle more than 50 trillion tokens a day.
+  dateNote: Volcano Engine’s 50-trillion-token figure was disclosed on Dec 18 at its FORCE conference.
 - id: 263
   title: Nvidia absorbs Groq for about $20 billion
   summary: For about $20 billion, Nvidia obtained a non-exclusive license to Groq’s inference chip technology along with related assets; founder Jonathan Ross and others joined Nvidia.
@@ -668,13 +714,13 @@
   title: Nvidia unveils the Rubin platform at CES
   summary: A next-generation AI computing platform built from six new chips, including the Vera CPU, the Rubin GPU and NVLink 6.
 - id: 185
-  title: "Zhipu lists in Hong Kong: the “first large-model stock”"
+  title: "Zhipu lists in Hong Kong: “the first listed LLM company”"
   summary: Zhipu AI (Z.ai, 02513.HK) listed on the Hong Kong Stock Exchange at an offer price of HK$116.20.
   note: The next day, MiniMax listed in Hong Kong too.
   videoTitle: "Zhipu CEO Zhang Peng: Inside the IPO (Chinese podcast)"
 - id: 186
   title: MiniMax lists in Hong Kong
-  summary: MiniMax (0100.HK) doubled on its first trading day, after raising HK$4.8 billion in its IPO.
+  summary: MiniMax (00100.HK) doubled on its first trading day, after raising HK$4.8 billion in its IPO.
 - id: 187
   title: Claude Cowork research preview
   summary: "“Claude Code for the rest of your work”: it reads and writes local files on the macOS desktop app to complete multistep knowledge work, available first to Max users."
@@ -728,13 +774,13 @@
   title: US government blacklists Anthropic
   summary: After Anthropic refused to drop its restrictions on use for mass domestic surveillance and fully autonomous weapons, Trump ordered federal agencies to stop using its products, and Defense Secretary Hegseth announced it would be designated a “supply chain risk.”
   dateNote: The Pentagon made the designation official on Mar 5.
-  note: On March 26, a federal judge issued a temporary injunction, calling it “classic First Amendment retaliation.”
+  note: A federal judge issued a temporary injunction on March 26 and a California court vacated one DoD action on August 27, but on September 25 the D.C. Circuit upheld the supply-chain risk exclusion 2–1.
 - id: 266
   title: OpenAI’s $110 billion raise
   summary: Amazon ($50 billion), Nvidia ($30 billion) and SoftBank ($30 billion) invested $110 billion in OpenAI at a $730 billion pre-money valuation; the round closed at the end of March at $122 billion, for an $852 billion post-money valuation.
 - id: 202
   title: "Nvidia GTC 2026: Vera Rubin"
-  summary: Nvidia unveiled the Vera Rubin platform for agentic AI, saying all seven of its chips were in full production.
+  summary: Nvidia unveiled the Vera Rubin platform for agentic AI, saying all seven chips — including the added Groq 3 LPX — were in full production.
 - id: 203
   title: Claude Mythos Preview and Project Glasswing
   summary: Anthropic revealed Mythos Preview, a model with exceptionally strong cybersecurity capabilities, opening it only to a few partners for defensive vulnerability fixing and holding back a public release.
@@ -751,11 +797,12 @@
   summary: Anthropic released Opus 4.7, with stronger coding, agentic and vision capabilities.
 - id: 207
   title: Cursor in talks to raise at a $50 billion valuation
-  summary: According to TechCrunch and Bloomberg, Cursor was in talks to raise $2 billion at a valuation above $50 billion; only Dealroom has reported the deal as closed.
+  summary: According to TechCrunch and Bloomberg, Cursor was in talks to raise $2 billion at a valuation above $50 billion.
+  note: Four days later SpaceX signed an option to buy Cursor for $60 billion, pre-empting the standalone round.
 - id: 267
   title: SpaceX secures an option to buy Cursor
   summary: SpaceX reached an agreement with Cursor giving it the right to acquire Cursor for $60 billion within the year.
-  note: SpaceX exercised the option on June 16 (all-stock), and the deal closed on August 14.
+  note: SpaceX exercised the option on June 16 (all-stock) and closed the deal on August 14; on November 30 the product was rewritten and rebranded as Grok Build.
 - id: 208
   title: GPT-5.5
   summary: OpenAI released GPT-5.5, emphasizing getting work done on the computer for you, and opened it to the API the next day.
@@ -764,7 +811,8 @@
   summary: V4-Pro (1.6T total parameters, 49B active) and V4-Flash were open-sourced, with a 1-million-token context window and support for Huawei chips.
 - id: 210
   title: Sora’s web and app services shut down
-  summary: OpenAI shut down the Sora website and app; the Sora API closes on September 24, 2026.
+  summary: OpenAI shut down the Sora website and app; the Sora API closed on September 24, 2026.
+  dateNote: Discontinuation announced Mar 24; web and app shut down Apr 26.
 - id: 211
   title: China blocks Meta’s acquisition of Manus
   summary: Citing its foreign investment security review, the National Development and Reform Commission (NDRC) ordered Meta to unwind its acquisition of Manus.
@@ -786,7 +834,7 @@
   summary: Anthropic announced it had confidentially submitted a draft S-1 to the SEC.
 - id: 216
   title: MiniMax M3
-  summary: "MiniMax released M3: a 1-million-token context window, native multimodality, and a focus on coding and computer use."
+  summary: "MiniMax released M3 (428B total parameters, 23B active): a 1-million-token context window and native multimodality, with open weights following in early June."
 - id: 217
   title: OpenAI confidentially files a draft IPO registration
   summary: OpenAI announced it had confidentially submitted a draft S-1 to the SEC.
@@ -801,8 +849,9 @@
   summary: The US government placed Claude Fable 5 and Mythos 5 under export controls, and Anthropic, unable to verify users’ nationality in real time, suspended all access.
   note: The controls were lifted on June 30, and Fable 5 came back online on July 1.
 - id: 270
-  title: "SpaceX goes public: the largest IPO in history"
-  summary: SpaceX, which had absorbed xAI, listed on Nasdaq at $135 a share, valuing it at about $1.77 trillion, the largest IPO ever.
+  title: SpaceX goes public on Nasdaq
+  summary: "SpaceX (SPCX), having absorbed xAI, listed on Nasdaq at $135 a share, raising about $75 billion at an initial valuation of roughly $1.77 trillion — the largest IPO in history at the time."
+  note: Five months later, Anthropic’s IPO surpassed its fundraising total.
 - id: 220
   title: Doubao 2.1 Pro; 180 trillion tokens a day
   summary: Volcano Engine released Doubao 2.1 Pro, and daily token usage passed 180 trillion.
@@ -836,6 +885,8 @@
   title: ChatGPT passes one billion weekly users
   summary: OpenAI said in a blog post that more than one billion people use ChatGPT; a spokesperson said it had reached one billion weekly active users in July.
   note: From 100 million people a week to a billion in under three years.
+  echo:
+    quote: ChatGPT is incredibly limited, but good enough at some things to create a misleading impression of greatness. it's a mistake to be relying on it for anything important right now. it’s a preview of progress; we have lots of work to do on robustness and truthfulness.
 - id: 229
   title: Unitree lists on the STAR Market
   summary: Humanoid robot maker Unitree (688836) listed on the Shanghai Stock Exchange’s STAR Market and soared on its first day.
@@ -847,9 +898,9 @@
   title: GPT-6 Astra
   summary: OpenAI released GPT-6 Astra, its new generation, first to approved enterprises, emphasizing computer use, coding and cybersecurity guardrails.
 - id: 272
-  title: OpenAI claims a proof of the Navier–Stokes problem
-  summary: OpenAI published a proof, produced by an unreleased model, of the Navier–Stokes existence and smoothness problem (one of the Millennium Prize Problems), using about 300 billion output tokens.
-  verify: The proof has not yet been independently verified; NYU mathematician Buckmaster says OpenAI rushed to publish first and pressured him, sparking a priority dispute.
+  title: OpenAI claims a finite-time blow-up proof for forced Navier–Stokes
+  summary: OpenAI published a finite-time blow-up proof, produced by an unreleased model, for the 3D incompressible Navier–Stokes equations with a smooth external force, using about 300 billion output tokens.
+  verify: The canonical Clay Millennium problem concerns the unforced equations; in October, King’s College London and Cambridge researchers showed OpenAI’s Lean code proved a statement different from its natural-language paper, and on November 20 Buckmaster and Alpöge published an unforced blow-up proof (after earlier accusing OpenAI of rushing to publish first).
 - id: 232
   title: DeepSeek-V4.1-Flash
   summary: The first model on DeepSeek’s new architecture, natively multimodal, with lower API prices.
@@ -859,6 +910,8 @@
 - id: 234
   title: Claude Opus 5.5
   summary: The first model in the Claude 5.5 family, 40% cheaper than Opus 5, evaluated before launch by METR and other external testers.
+  echo:
+    quote: I think it could come as early as 2026, though there are also ways it could take much longer.
 - id: 235
   title: OpenAI launches Dots
   summary: "Unveiled at DevDay 2026, an always-on personal agent: it comes with its own cloud computer and browser, remembers preferences and connects to 4,000+ apps."
@@ -878,14 +931,156 @@
   summary: Meta Superintelligence Labs released Muse Wonder, a frontier model built for agents.
 - id: 240
   title: Claude Duet research preview
-  summary: Anthropic launched a research preview of Claude Duet, a proactive agent app, opening a waitlist first to Pro and Max users in the US.
+  summary: Anthropic launched a research preview of Claude Duet, a proactive agent app, opening a waitlist first to Pro, Max and Ultra users in the US.
 - id: 241
   title: OpenAI models come to Google Cloud
   summary: OpenAI’s frontier models and Codex will be offered through Google Cloud’s Model Garden, currently in an invite-only limited preview.
 - id: 242
   title: OpenAI in talks to raise at a $1.25 trillion valuation
-  summary: According to CNBC and TechCrunch, OpenAI was in talks to raise about $30 billion in a pre-IPO round at a $1.25 trillion valuation (not yet completed).
+  summary: According to CNBC and TechCrunch, OpenAI was in talks to raise about $30 billion in a pre-IPO round at a $1.25 trillion pre-money valuation.
+  note: In November the target was scaled back to $20 billion with an initial tranche closed, and the IPO target moved to 2027.
 - id: 273
   title: Anthropic publicly files its IPO prospectus
-  summary: Anthropic publicly filed its S-1 with the US SEC and, according to The Wall Street Journal, plans to go public in November.
+  summary: Anthropic publicly filed its S-1 with the US SEC and, according to The Wall Street Journal, planned to go public in November.
   note: Less than five months after its confidential draft filing on June 1.
+- id: 274
+  title: Runway unveils its Gen-2 text-to-video model
+  summary: Runway unveiled Gen-2, capable of generating video directly from text or images (opening broadly to the public in June).
+  note: Nearly a year before Sora’s preview, it kicked off commercial text-to-video generation.
+- id: 275
+  title: GitHub Copilot X
+  summary: GitHub unveiled Copilot X, powered by GPT-4, introducing in-IDE chat, automated pull-request descriptions and a CLI assistant.
+  note: Eight days later AutoGPT launched on GitHub and raced past 100,000 stars, sparking the first wave of autonomous-agent experiments.
+- id: 276
+  title: LMSYS Chatbot Arena launches
+  summary: The UC Berkeley LMSYS team launched Chatbot Arena (later LMArena), benchmarking LLMs through crowdsourced anonymous side-by-side battles and Elo ratings.
+- id: 277
+  title: vLLM and PagedAttention released
+  summary: A UC Berkeley team open-sourced vLLM, a high-throughput LLM serving engine built around the PagedAttention memory-management algorithm.
+- id: 278
+  title: Google DeepMind releases RT-2
+  summary: DeepMind introduced Robotics Transformer 2 (RT-2), coining the vision-language-action (VLA) paradigm that transfers web-scale vision-language knowledge directly into robotic control.
+- id: 279
+  title: SWE-bench published
+  summary: A Princeton team released SWE-bench, a software-engineering benchmark built from 2,294 real GitHub issues; the best model at launch resolved just 1.96%.
+- id: 280
+  title: Figure 01 demonstrates OpenAI-powered speech and manipulation
+  summary: "Figure AI showed its Figure 01 humanoid robot running OpenAI multimodal models: handing over an apple on spoken cue and explaining its reasoning aloud while clearing dishes."
+- id: 281
+  title: Suno v3 opens to all users
+  summary: Suno opened its v3 music model to everyone, generating full two-minute songs with vocals from a text prompt in seconds.
+- id: 282
+  title: OpenAI disbands its Superalignment team as Jan Leike resigns
+  summary: Three days after Sutskever’s exit, OpenAI dissolved its less-than-year-old Superalignment team; co-lead Jan Leike resigned, saying safety culture and processes had “taken a backseat to shiny products.”
+  note: Three days later, OpenAI paused ChatGPT’s “Sky” voice after actress Scarlett Johansson said it imitated her voice without permission.
+- id: 283
+  title: Major record labels sue Suno and Udio
+  summary: The RIAA, representing Universal, Sony and Warner Music, sued AI music startups Suno and Udio for mass infringement of copyrighted sound recordings.
+- id: 284
+  title: Kyutai open-sources Moshi, a real-time full-duplex voice model
+  summary: French nonprofit lab Kyutai released and open-sourced Moshi, a native full-duplex spoken-dialogue model that listens and speaks simultaneously with live interruptions.
+- id: 285
+  title: Black Forest Labs launches with FLUX.1
+  summary: Original Stable Diffusion authors founded Black Forest Labs and released the FLUX.1 image-generation family, including open-weights dev and Apache-2.0 schnell variants.
+- id: 286
+  title: "Cursor Series A: $400 million valuation"
+  summary: Anysphere (Cursor) announced a $60 million Series A led by a16z and Thrive at a $400 million post-money valuation.
+- id: 287
+  title: Fei-Fei Li founds spatial-intelligence startup World Labs
+  summary: Fei-Fei Li emerged from stealth with World Labs, raising $230 million to build 3D spatial intelligence and world models.
+- id: 288
+  title: Character.AI sued over a teenager’s suicide
+  summary: A Florida mother sued Character.AI and Google, alleging her 14-year-old son died by suicide after becoming deeply attached to an anthropomorphic chatbot.
+  dateNote: Filed Oct 22; reported by The New York Times on Oct 23.
+  note: The lawsuit set off global legislative scrutiny over AI companions and safeguards for minors.
+- id: 289
+  title: Physical Intelligence releases the π0 generalist robot model
+  summary: Physical Intelligence unveiled π0, a general-purpose robot foundation model capable of folding laundry, bussing tables and packing boxes across different robot arms.
+  echo:
+    quote: We have AI systems that can pass the bar exam, but where is the domestic robot…
+- id: 290
+  title: Humanity’s Last Exam published
+  summary: The Center for AI Safety and Scale AI released Humanity’s Last Exam, a frontier multimodal benchmark crowdsourced from nearly a thousand subject-matter experts worldwide.
+- id: 291
+  title: "Paris AI Action Summit: US and UK refuse to sign declaration"
+  summary: Around 60 countries including France, China and India signed a declaration on inclusive and sustainable AI in Paris; US Vice President JD Vance warned against “excessive regulation,” and the US and UK declined to sign.
+  note: The global safety-summit consensus forged at Bletchley Park fractured here.
+- id: 292
+  title: Alibaba open-sources its Wan 2.1 video model
+  summary: Alibaba Cloud open-sourced the Wan 2.1 video generation suite under Apache 2.0, including a 14B model and a 1.3B variant runnable on consumer GPUs.
+- id: 293
+  title: Beijing hosts the world’s first humanoid-robot half-marathon
+  summary: Twenty-one humanoid robot teams raced alongside human runners in Beijing’s Yizhuang district, with “Tiangong Ultra” finishing first in 2 hours 40 minutes.
+  note: Three months earlier on Lunar New Year’s Eve, Unitree’s H1 robots had gone viral performing a folk dance on CCTV’s Spring Festival Gala.
+- id: 294
+  title: Claude Haiku 4.5
+  summary: Anthropic released the small model Claude Haiku 4.5, nearing Sonnet 4 on coding and computer use at $1/$5 per million tokens.
+- id: 295
+  title: Microsoft and Nvidia commit up to $15 billion to Anthropic
+  summary: Microsoft and Nvidia announced plans to invest up to $5 billion and $10 billion in Anthropic, paired with a $30 billion Azure compute commitment, at a reported valuation around $350 billion.
+- id: 296
+  title: Open-source local personal agent OpenClaw goes viral
+  summary: Peter Steinberger’s self-hosted personal agent racked up more than 68,000 GitHub stars in a week, controlling a user’s local computer over messaging apps; after a trademark dispute it settled on the name OpenClaw.
+- id: 297
+  title: GPT-5.4
+  summary: OpenAI released GPT-5.4 for complex professional workflows and tool use, raising base API list pricing to $2.50/$15 per million tokens.
+- id: 298
+  title: Genie 4 world model
+  summary: Google DeepMind released Genie 4, a real-time 3D world model that interactively generates 720p environments alongside synchronized sound effects, music and dialogue.
+- id: 299
+  title: Mistral Large 4 opens its trillion-parameter weights
+  summary: Mistral AI released the weights of its flagship multimodal MoE model Mistral Large 4 (about 1.05T total parameters, 52B active, 1M context) under a custom open-weights license.
+  dateNote: Opened in public preview on Oct 6; weights released Oct 29.
+- id: 300
+  title: GPT-6 Cyber
+  summary: OpenAI unveiled GPT-6 Cyber, rated Critical under its Preparedness Framework and restricted to vetted cyber defenders through programs such as Daybreak Red.
+- id: 301
+  title: Claude Fable 5.2 and Mythos 5.2
+  summary: Ahead of its IPO roadshow, Anthropic released Claude Fable 5.2 and Mythos 5.2, upgrading long-horizon software engineering and cybersecurity capabilities.
+- id: 302
+  title: Gemini 4 Carbon and Neon
+  summary: "Google recast Gemini 4 around chemical elements: heavy-reasoning flagship Carbon opened broadly to developers ($4/$20 standard pricing from December), followed eight days later by the workhorse Neon ($3/$15)."
+  dateNote: Carbon previewed Oct 28 and opened to developers Nov 10; high-speed Hydrogen followed Nov 12 and Neon on Nov 18.
+- id: 303
+  title: AlphaGenome 2
+  summary: Google DeepMind released AlphaGenome 2, trained on more than 100 million single-cell profiles and doubling pathogenic regulatory-variant detection over the original model.
+- id: 304
+  title: Jensen Huang steps down as Nvidia CEO
+  summary: Following an independent board inquiry into personal relationships and China-related national-security vetting concerns, Nvidia co-founder Jensen Huang resigned as president, CEO and director, with CFO Colette Kress named interim CEO.
+  dateNote: Resignation accepted by the board Nov 11 and announced Nov 12.
+  note: Eleven days later, the board unanimously reinstated him.
+- id: 305
+  title: US restricts remote cloud compute access for China
+  summary: The US Commerce Department’s BIS issued a rule restricting overseas data centers from providing large-scale remote access to advanced AI chips for entities in China and other restricted countries, while adding chip license requirements for four Southeast Asian nations and Brazil.
+- id: 306
+  title: Qwen4-Max reaches general availability
+  summary: Alibaba Cloud launched its 2.4-trillion-parameter natively multimodal MoE flagship Qwen4-Max, with a 1-million-token context window and long-horizon tool use.
+  dateNote: Previewed Nov 11; generally available Nov 16.
+- id: 307
+  title: GPT-6.2 Astra and Sol launch with a flagship API price cut
+  summary: OpenAI released GPT-6.2 Astra and Sol with gains in software engineering and computer use, cutting Astra’s standard API list price from $10/$50 to $8/$40 per million tokens.
+- id: 308
+  title: Nvidia’s quarterly revenue tops $100 billion for the first time
+  summary: Nvidia reported fiscal 2027 Q3 revenue of $115.8 billion (including $107.6 billion in data center revenue, up 110% year over year) and halted all H200 shipments to China.
+  note: Quarterly data center revenue had grown more than tenfold from the $10.32 billion breakout quarter three years earlier.
+- id: 309
+  title: Anthropic goes public on Nasdaq at a ~$1.5 trillion valuation
+  summary: Anthropic (ANT) listed on Nasdaq at $83 a share, valuing it at roughly $1.5 trillion fully diluted; gross IPO proceeds reached about $93.5 billion including the full greenshoe — plus $26 billion in concurrent private placements — setting an all-time IPO fundraising record.
+  dateNote: Priced Nov 18, began trading Nov 19, and closed Nov 20.
+  note: Shares opened at $111.50 on day one, then slipped below the $83 offer price on their fourth trading day.
+- id: 310
+  title: Tencent open-sources its 770B Hunyuan flagship Hy4
+  summary: Tencent open-sourced its 770B multimodal MoE flagship Hy4 alongside the 224B (12B active) Hy4-Flash, with native vision and computer-use support.
+- id: 311
+  title: Jensen Huang returns as Nvidia CEO as market value surges nearly $1 trillion in a day
+  summary: Eleven days after resigning — following US clearance of national-security concerns and lobbying from President Trump and investors — Nvidia’s board unanimously reinstated Jensen Huang as president, CEO and director; shares jumped over 31%, the largest single-day market-cap gain in US stock market history.
+  note: Volume 1 closed with Altman’s five-day ouster and return; Volume 4 closed with Huang’s eleven-day departure and return.
+- id: 312
+  title: "ChatGPT turns four: Altman and Brockman call for dynamic caps on superintelligence"
+  summary: Marking four years since ChatGPT’s debut, Sam Altman and Greg Brockman published a joint essay proposing industry-wide dynamic capability caps and safety thresholds, saying superintelligence should not be built unless humans remain in control.
+- id: 313
+  title: SpaceX retires the Cursor brand and relaunches it as Grok Build
+  summary: Three and a half months after closing its acquisition, SpaceX retired the standalone Cursor brand, rewriting and folding the product into Grok Build across desktop and terminal.
+- id: 314
+  title: DeepSeek open-sources DeepInfer for Huawei Ascend chips
+  summary: DeepSeek open-sourced DeepInfer on GitHub, a production-grade high-performance inference framework tuned for Huawei Ascend processors across kernels, communication and memory scheduling.

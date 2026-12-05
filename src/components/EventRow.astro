@@ -24,12 +24,15 @@ const tags = e.threads.filter((t) => t !== exceptThread).map((t) => threadBySlug
 // 去掉空格、连字符、点等再比，“gpt4”能找到 GPT-4，“deepseek r1”能找到 DeepSeek-R1，“2023.03”能找到那个月（chronicle.ts 用同一个规则）
 const verifyWord = t({ zh: '待核实', en: 'unverified' });
 const dateNoteWord = t({ zh: '日期说明', en: 'date note' });
+const echoWord = t({ zh: '当年回响', en: 'echo' });
 const normField = (s: string) => s.toLowerCase().replace(/[\s\-._·・/—–]+/g, '');
 // 每个字段各自去掉空格等再用“|”连起来：字段之间不会粘在一起（日期末尾的 14 和域名 openai 粘成“14openai”，搜“4o”就会误中）
 const searchText = [
   e.title,
+  e.altSearch,
   e.summary,
   e.note,
+  e.echo && `${echoWord} ${e.echo.who} ${e.echo.quote}`,
   category,
   ...tags.map((t) => t.title),
   e.date,
@@ -52,6 +55,8 @@ const hostLabel = (h: string, i: number) => (hosts.filter((x) => x === h).length
   data-day={e.day}
   data-cat={e.category}
   data-core={e.core ? '1' : undefined}
+  data-video={!compact && e.video ? '1' : undefined}
+  data-threads={compact || !e.threads.length ? undefined : e.threads.join(',')}
   data-text={compact ? undefined : searchText}
 >
   <div class="ev-when">
@@ -93,6 +98,39 @@ const hostLabel = (h: string, i: number) => (hosts.filter((x) => x === h).length
     </Heading>
     <p class="ev-sum">{e.summary}</p>
     {e.note && <p class="ev-note">{e.note}</p>}
+    {
+      e.echo && (
+        <figure class="ev-echo">
+          <blockquote class="ev-echo-q" cite={e.echo.source}>
+            {e.echo.quote}
+          </blockquote>
+          <figcaption class="ev-echo-by num">
+            <span class="ev-echo-tag">{t({ zh: '当年回响', en: 'Echo' })}</span>
+            <a href={e.echo.source} target="_blank" rel="noopener" title={e.echo.source}>
+              {e.echo.who} · {dotDate(e.echo.date)} ↗
+            </a>
+          </figcaption>
+        </figure>
+      )
+    }
+    {
+      (e.prev || e.next.length > 0) && (
+        <p class="ev-chain">
+          {e.prev && (
+            <a class="ev-chain-link" href={compact ? href(`/chronicle/#e${e.prev.id}`) : `#e${e.prev.id}`}>
+              <span class="num">← {t({ zh: '前序', en: 'Earlier' })} · {dotDate(e.prev.date).slice(0, 7)}</span>
+              <span>{e.prev.title}</span>
+            </a>
+          )}
+          {e.next.map((nx) => (
+            <a class="ev-chain-link" href={compact ? href(`/chronicle/#e${nx.id}`) : `#e${nx.id}`}>
+              <span class="num">{t({ zh: '后续', en: 'Later' })} · {dotDate(nx.date).slice(0, 7)} →</span>
+              <span>{nx.title}</span>
+            </a>
+          ))}
+        </p>
+      )
+    }
     <div class="ev-meta">
       {compact && <span class="ev-cat">{category}</span>}
       {
@@ -127,6 +165,15 @@ const hostLabel = (h: string, i: number) => (hosts.filter((x) => x === h).length
           ))
         }
       </span>
+      <button
+        class="ev-copy"
+        type="button"
+        data-copy={href(`/chronicle/#e${e.id}`)}
+        data-done={t({ zh: '已复制', en: 'Copied' })}
+        aria-label={t({ zh: `复制“${e.title}”的链接`, en: `Copy link to “${e.title}”` })}
+      >
+        {t({ zh: '复制链接', en: 'Copy link' })}
+      </button>
     </div>
     {
       e.dateNote && (
@@ -256,6 +303,66 @@ const hostLabel = (h: string, i: number) => (hosts.filter((x) => x === h).length
     width: 2px;
     background: var(--accent);
   }
+  .ev-echo {
+    margin: 12px 0 0;
+    padding: 12px 16px;
+    background: var(--paper-2);
+  }
+  .ev-echo-q {
+    margin: 0;
+    font: 400 var(--fs-ui) / 1.75 var(--serif);
+    color: var(--ink-2);
+  }
+  .ev-echo-by {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+    margin-top: 6px;
+    font-size: var(--fs-small);
+    color: var(--ink-3);
+  }
+  .ev-echo-tag {
+    padding: 1px 7px;
+    background: var(--paper-3);
+    border-radius: 3px;
+    color: var(--ink-2);
+  }
+  .ev-echo-by a:hover {
+    color: var(--accent-ink);
+  }
+  .ev-chain {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    margin-top: 10px;
+    font-size: var(--fs-small);
+    line-height: 1.6;
+    color: var(--ink-3);
+  }
+  .ev-chain-link {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 6px;
+    color: var(--ink-2);
+    transition: color 0.18s;
+  }
+  .ev-chain-link .num {
+    color: var(--ink-3);
+  }
+  .ev-chain-link span:last-child {
+    text-decoration: underline;
+    text-decoration-color: var(--ink-5);
+    text-underline-offset: 0.25em;
+  }
+  .ev-chain-link:hover,
+  .ev-chain-link:hover .num {
+    color: var(--accent-ink);
+  }
+  .ev-chain-link:hover span:last-child {
+    text-decoration-color: currentColor;
+  }
   .ev-meta {
     display: flex;
     flex-wrap: wrap;
@@ -338,6 +445,18 @@ const hostLabel = (h: string, i: number) => (hosts.filter((x) => x === h).length
   .ev-src:hover {
     color: var(--ink);
   }
+  .ev-copy {
+    font-size: var(--fs-small);
+    color: var(--ink-3);
+    text-decoration: underline;
+    text-decoration-color: var(--ink-5);
+    text-underline-offset: 0.25em;
+    transition: color 0.18s;
+  }
+  .ev-copy:hover {
+    color: var(--ink);
+    text-decoration-color: currentColor;
+  }
   .ev-verify {
     margin-top: 10px;
     font-size: var(--fs-small);
@@ -354,12 +473,16 @@ const hostLabel = (h: string, i: number) => (hosts.filter((x) => x === h).length
   /* 触屏：来源、线索、视频链接上下各多 11px，够 44px；行与行之间不再留缝，点击区域不重叠 */
   @media (hover: none), (max-width: 720px) {
     .ev-meta,
-    .ev-sources {
+    .ev-sources,
+    .ev-chain {
       row-gap: 0;
     }
     .ev-thread,
     .ev-video,
-    .ev-src {
+    .ev-src,
+    .ev-copy,
+    .ev-chain-link,
+    .ev-echo-by a {
       padding-block: 11px;
     }
     .ev-meta {

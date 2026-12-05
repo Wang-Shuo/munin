@@ -33,16 +33,23 @@ interface EventDetail {
   verify?: string;
   threads: string[];
   video?: { title: string; url: string; t?: number; label?: string };
+  echo?: { date: string; who: string; quote: string; source: string };
+  prev?: { id: number; date: string; title: string };
+  next?: { id: number; date: string; title: string }[];
   sources: string[];
 }
 let detailsMap: Map<number, EventDetail> | null = null;
 let detailsPromise: Promise<void> | null = null;
 /** 上一次加载详情失败：卡片上说一声，而不是一直显示“…” */
 let detailsFailed = false;
-function loadDetails() {
-  detailsPromise ??= fetch(localePath(lang, '/data/events.json'))
-    .then((r) => r.json() as Promise<EventDetail[]>)
+function loadDetails(url = localePath(lang, '/data/events.json')) {
+  detailsPromise ??= fetch(url)
+    .then((r) => {
+      if (!r.ok) throw new Error(String(r.status));
+      return r.json() as Promise<EventDetail[]>;
+    })
     .then((list) => {
+      detailsFailed = false;
       detailsMap = new Map(list.map((e) => [e.id, e]));
     })
     .catch(() => {
@@ -98,6 +105,8 @@ export class Spiral {
   private live: HTMLElement | null;
   private geo: Geo;
   private today: number;
+  /** 访客当天的真实纪元天数（即使跨过周年尚未重新构建，中心计数器仍与导航栏一致） */
+  private realToday: number;
   private anniv: number;
   private kickerText: string;
   private active: number[] = [];
@@ -112,7 +121,8 @@ export class Spiral {
   constructor(root: HTMLElement) {
     this.root = root;
     this.svg = root.querySelector('svg')!;
-    this.data = JSON.parse(root.querySelector('[data-sp-beads]')!.textContent || '[]');
+    const beadsEl = root.querySelector('[data-sp-beads]') ?? (root.dataset.spBeadsRef ? document.getElementById(root.dataset.spBeadsRef) : null);
+    this.data = JSON.parse(beadsEl?.textContent || '[]');
     this.beadEls = [...root.querySelectorAll<SVGCircleElement>('.sp-bead')];
     this.track = root.querySelector('.sp-track')!;
     this.future = root.querySelector('.sp-future')!;
@@ -131,7 +141,8 @@ export class Spiral {
     this.threadTitles = JSON.parse(root.dataset.threadTitles || '{}');
     this.geo = makeGeo(Number(root.dataset.turns) * 365.25 - 1);
     this.anniv = Number(root.dataset.anniv);
-    this.today = Math.min(todayDay(), this.anniv);
+    this.realToday = todayDay();
+    this.today = Math.min(this.realToday, this.anniv);
     this.active = this.data.map((_, i) => i);
 
     this.syncToday();
@@ -176,6 +187,15 @@ export class Spiral {
     this.future.setAttribute('d', trackPath(this.geo, this.today, this.anniv));
     const p = polar(this.geo, this.today);
     this.tip.setAttribute('transform', `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`);
+    const tipLabel = this.tip.querySelector<SVGTextElement>('.sp-tip-label');
+    if (tipLabel) {
+      const right = Math.sin(p.a) >= 0;
+      tipLabel.setAttribute('x', right ? '16' : '-16');
+      tipLabel.setAttribute('text-anchor', right ? 'start' : 'end');
+    }
+    if (this.realToday > this.today && this.countEl.hasAttribute('data-today-count')) {
+      this.countEl.textContent = String(this.realToday);
+    }
   }
 
   private applyInitialMode() {
@@ -321,6 +341,11 @@ export class Spiral {
       return best;
     };
 
+    // 首次悬停或聚焦年轮时静默预取详情 JSON，点击珠子时立刻呈现，不闪“…”
+    const prefetch = () => void loadDetails(this.root.dataset.eventsUrl);
+    this.root.addEventListener('pointerenter', prefetch, { once: true });
+    this.root.addEventListener('focusin', prefetch, { once: true });
+
     this.svg.addEventListener('pointermove', (e) => {
       if (this.playState || e.pointerType === 'touch') return;
       const i = nearest(e);
@@ -330,6 +355,20 @@ export class Spiral {
     this.svg.addEventListener('pointerleave', () => {
       if (!this.playState) this.hover(this.selected);
     });
+    const tipNote = this.root.querySelector<HTMLElement>('.sp-tipnote[data-tipnote-id]');
+    if (tipNote) {
+      const id = Number(tipNote.dataset.tipnoteId);
+      const onEnter = () => {
+        if (!this.playState) this.hoverById(id);
+      };
+      const onLeave = () => {
+        if (!this.playState) this.hover(this.selected);
+      };
+      tipNote.addEventListener('pointerenter', onEnter);
+      tipNote.addEventListener('focus', onEnter);
+      tipNote.addEventListener('pointerleave', onLeave);
+      tipNote.addEventListener('blur', onLeave);
+    }
     this.svg.addEventListener('click', (e) => {
       if (this.playState) return;
       const i = nearest(e);
@@ -468,7 +507,7 @@ export class Spiral {
     this.renderCard(i);
     const b = this.data[i];
     if (this.live) this.live.textContent = t({ zh: `已打开：${b.dt}，${b.t}`, en: `Opened: ${b.dt}, ${b.t}` });
-    loadDetails().then(() => {
+    loadDetails(this.root.dataset.eventsUrl).then(() => {
       if (this.selected === i) this.renderCard(i);
     });
   }
@@ -498,6 +537,50 @@ export class Spiral {
     set('.sp-card-sum', d?.summary ?? (detailsFailed ? t({ zh: '详情没能加载，可以点下面的链接到大事记里看这一条。', en: 'The details didn’t load. Use the link below to read this entry in the timeline.' }) : '…'));
     const note = set('.sp-card-note', d?.note ?? '');
     note.hidden = !d?.note;
+    const echoFig = card.querySelector<HTMLElement>('.sp-card-echo')!;
+    echoFig.hidden = !d?.echo;
+    if (d?.echo) {
+      echoFig.querySelector<HTMLElement>('.sp-card-echo-q')!.textContent = d.echo.quote;
+      const by = echoFig.querySelector<HTMLElement>('.sp-card-echo-by')!;
+      const tag = document.createElement('span');
+      tag.className = 'sp-card-echo-tag';
+      tag.textContent = t({ zh: '当年回响', en: 'Echo' });
+      const src = document.createElement('a');
+      src.href = d.echo.source;
+      src.target = '_blank';
+      src.rel = 'noopener';
+      src.textContent = `${d.echo.who} · ${d.echo.date.replaceAll('-', '.')} ↗`;
+      by.replaceChildren(tag, src);
+    }
+    const chain = card.querySelector<HTMLElement>('.sp-card-chain')!;
+    const rels = [
+      ...(d?.prev ? [{ kind: t({ zh: '← 前序', en: '← Earlier' }), item: d.prev }] : []),
+      ...(d?.next ?? []).map((nx) => ({ kind: t({ zh: '后续 →', en: 'Later →' }), item: nx })),
+    ];
+    chain.hidden = !rels.length;
+    chain.replaceChildren(
+      ...rels.map(({ kind, item }) => {
+        const a = document.createElement('a');
+        a.className = 'sp-card-chain-link';
+        a.href = localePath(lang, `/chronicle/#e${item.id}`);
+        const k = document.createElement('span');
+        k.className = 'num';
+        k.textContent = `${kind} · ${item.date.slice(0, 7).replace('-', '.')}`;
+        const tt = document.createElement('span');
+        tt.textContent = item.title;
+        a.append(k, tt);
+        a.addEventListener('click', (ev) => {
+          if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+          const idx = this.data.findIndex((x) => x.id === item.id);
+          const th = this.root.dataset.thread;
+          if (idx >= 0 && (!th || this.data[idx].th.includes(th))) {
+            ev.preventDefault();
+            this.select(idx);
+          }
+        });
+        return a;
+      }),
+    );
     // 日期考据与待核实：和大事记里的写法一样，一个小标签加一句说明；详情还没加载完时先藏着
     const labelled = (sel: string, label: string, text?: string) => {
       const el = card.querySelector<HTMLElement>(sel)!;
@@ -511,11 +594,12 @@ export class Spiral {
     labelled('.sp-card-verify', t({ zh: '待核实', en: 'Unverified' }), d?.verify);
     const meta = card.querySelector<HTMLElement>('.sp-card-meta')!;
     meta.replaceChildren();
-    const link = (href: string, text: string, cls: string, external = false) => {
+    const link = (href: string, text: string, cls: string, external = false, title?: string) => {
       const a = document.createElement('a');
       a.href = href;
       a.textContent = text;
       a.className = cls;
+      if (title) a.title = title;
       if (external) {
         a.target = '_blank';
         a.rel = 'noopener';
@@ -530,9 +614,15 @@ export class Spiral {
     if (d?.video) {
       const v = d.video;
       const href = v.t ? `${v.url}${v.url.includes('?') ? '&' : '?'}t=${v.t}s` : v.url;
-      link(href, `▶ ${v.t ? clock(v.t) + ' ' : ''}${v.label ?? t({ zh: '视频', en: 'Video' })}`, 'sp-card-video', true);
+      link(href, `▶ ${v.t ? clock(v.t) + ' ' : ''}${v.label ?? t({ zh: '视频', en: 'Video' })}`, 'sp-card-video', true, v.title);
     }
-    for (const src of d?.sources ?? []) link(src, host(src), 'sp-card-src num', true);
+    const sources = d?.sources ?? [];
+    const hosts = sources.map(host);
+    sources.forEach((src, idx) => {
+      const h = hosts[idx];
+      const label = hosts.filter((x) => x === h).length > 1 ? `${h} ${hosts.slice(0, idx + 1).filter((x) => x === h).length}` : h;
+      link(src, label, 'sp-card-src num', true, src);
+    });
     card.querySelector<HTMLAnchorElement>('.sp-card-more')!.href = localePath(lang, `/chronicle/#e${b.id}`);
     card.hidden = false;
     this.positionCard();
@@ -635,7 +725,7 @@ export class Spiral {
     this.root.classList.remove('is-drawing');
     this.beadEls.forEach((b) => b.classList.remove('seen'));
     this.track.setAttribute('d', trackPath(this.geo, 0, this.today));
-    this.countEl.textContent = String(this.today);
+    this.countEl.textContent = String(this.countEl.hasAttribute('data-today-count') ? this.realToday : this.today);
     this.kickerEl.textContent = this.kickerText;
   }
 

@@ -1,4 +1,4 @@
-// 图表悬停：最近点吸附 + 提示框。提示只是增强，所有数值都在下方数据表里。
+// 图表悬停与触屏点按：最近点吸附 + 提示框。提示只是增强，所有数值都在下方数据表里。
 interface HoverPoint {
   x: number;
   y: number;
@@ -16,6 +16,7 @@ export function initCharts() {
     const pressed = chart.querySelector<HTMLElement>('[data-group-btn][aria-pressed="true"]');
     if (pressed && !chart.dataset.group) chart.dataset.group = pressed.dataset.groupBtn;
     const body = chart.querySelector<HTMLElement>('.chart-body')!;
+    const clearAll: (() => void)[] = [];
 
     chart.querySelectorAll<SVGSVGElement>('svg[data-points]').forEach((svg) => {
       const all: HoverPoint[] = JSON.parse(svg.dataset.points || '[]');
@@ -24,8 +25,10 @@ export function initCharts() {
       ring.setAttribute('r', '8');
       ring.style.display = 'none';
       svg.appendChild(ring);
+      let active: HoverPoint | null = null;
 
       const show = (p: HoverPoint | null) => {
+        active = p;
         if (!p) {
           tip.hidden = true;
           ring.style.display = 'none';
@@ -46,8 +49,9 @@ export function initCharts() {
         tip.style.left = `${Math.max(half, Math.min(b.width - half, sx))}px`;
         tip.style.top = `${sy}px`;
       };
+      clearAll.push(() => show(null));
 
-      svg.addEventListener('pointermove', (e) => {
+      const findNearest = (e: PointerEvent) => {
         // 只在当前可见的那组数据里找（价格图有输入 / 输出两组）
         const group = chart.dataset.group;
         const pts = group ? all.filter((p) => !p.g || p.g === group) : all;
@@ -56,7 +60,7 @@ export function initCharts() {
         pt.y = e.clientY;
         const loc = pt.matrixTransform(svg.getScreenCTM()!.inverse());
         let best: HoverPoint | null = null;
-        let bestD = 46;
+        let bestD = e.pointerType === 'touch' ? 60 : 46;
         for (const p of pts) {
           const d = Math.hypot(p.x - loc.x, (p.y - loc.y) * 0.6);
           if (d < bestD) {
@@ -64,9 +68,27 @@ export function initCharts() {
             best = p;
           }
         }
-        show(best);
+        return best;
+      };
+
+      svg.addEventListener('pointermove', (e) => {
+        if (e.pointerType === 'touch') return;
+        show(findNearest(e));
       });
-      svg.addEventListener('pointerleave', () => show(null));
+      svg.addEventListener('pointerdown', (e) => {
+        if (e.pointerType !== 'touch') return;
+        const hit = findNearest(e);
+        // 再次点同一数据点或点空白处时收起提示
+        show(hit && hit === active ? null : hit);
+      });
+      svg.addEventListener('pointerleave', (e) => {
+        if (e.pointerType !== 'touch') show(null);
+      });
+    });
+
+    // 触屏点图表外部时收起提示框
+    document.addEventListener('pointerdown', (e) => {
+      if (!tip.hidden && !chart.contains(e.target as Node)) clearAll.forEach((fn) => fn());
     });
 
     // 输入 / 输出切换
@@ -74,7 +96,7 @@ export function initCharts() {
       btn.addEventListener('click', () => {
         chart.dataset.group = btn.dataset.groupBtn;
         chart.querySelectorAll('[data-group-btn]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-        tip.hidden = true;
+        clearAll.forEach((fn) => fn());
       });
     });
   });

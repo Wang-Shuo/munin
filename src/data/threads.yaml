@@ -1,31 +1,53 @@
 # 线索：穿过时间的主题。
 # 事件属于哪条线索，在 events.yaml 每条事件的 threads 字段里标注；这里只写线索本身。
-# chart 可选：price | users | capital，对应 metrics.yaml 里的数据。
+# chart 可选：price | users | capital | horizon | context，对应 metrics.yaml 里的数据。
 
 - slug: agents
   title: 从对话框到同事
   # 标题在窄屏上折行时，只在“/”处断开（不写就照常排）
   titleBreak: 从对话框/到同事
   dek: 从插件到常驻 Agent，AI 怎样一步步学会动手
+  chart: horizon
   intro: |
     2023 年 3 月，ChatGPT 接上插件、浏览与代码解释器，工具调用的雏形出现。之后每隔几个月，这条线就往前挪一步：GPTs 与 Assistants API、自称“AI 软件工程师”的 Devin、Claude 自己移动鼠标操作电脑，以及把模型和工具接起来的开放标准 MCP。
 
-    2025 年初，浏览器 Agent Operator 与 Deep Research 先后上线；2 月，Claude Code 进入程序员的终端，编程 Agent 从此走进日常。Claude Code 在公开可用 6 个月后年化收入达到 10 亿美元，2026 年 2 月超过 25 亿；Codex、Cursor 2.0、Antigravity 相继登场。编程工具也成了资本追逐的对象：Cursor 的估值半年内从 99 亿美元涨到 293 亿，2026 年被 SpaceX 以约 600 亿美元收购。
+    2025 年初，浏览器 Agent Operator 与 Deep Research 先后上线；2 月，Claude Code 进入程序员的终端，编程 Agent 从此走进日常。Claude Code 在公开可用 6 个月后年化收入达到 10 亿美元，2026 年 2 月超过 25 亿；Codex、Cursor 2.0、Antigravity 相继登场。编程工具也成了资本追逐的对象：Cursor 的估值从 A 轮的 4 亿美元一路涨到 293 亿，2026 年被 SpaceX 以约 600 亿美元收购，年底重写整合为 Grok Build。
 
     与此同时，Agent 也在走向代码以外的工作——ChatGPT agent、Atlas 浏览器、Cowork、托管 Agent，再到 2026 年秋天 OpenAI 自带云端电脑的常驻个人 Agent Dots，与 Anthropic 主动式的 Claude Duet。这条线始终在回答同一个问题：交给它一件事，它能独立做完多少？
 
+- slug: reasoning
+  title: 推理范式
+  dek: 从“把模型训得更大”，到“回答前让它多想一会儿”
+  chart: context
+  intro: |
+    前两年，提升模型能力几乎只有一条主路：更大的参数、更多的数据、更贵的预训练。2024 年 7 月，AlphaProof 与 AlphaGeometry 2 在国际数学奥林匹克达到银牌水平；两个月后，OpenAI 发布 o1-preview，用强化学习训练模型在作答前先展开思维链，测试时计算（test-time compute）由此成为新的增长轴。
+
+    此后路线迅速铺开。2024 年 12 月，o3 在 ARC-AGI-1 上拿到 75.7%，同月 ChatGPT Pro 上线；2025 年 1 月，DeepSeek-R1 与 Kimi k1.5 同日发布，前者以 MIT 许可开源、论文后来发表于《自然》，把推理模型推向公开竞争。紧接着，纯预训练路线的超大非推理模型 GPT-4.5 成为分水岭，而 Claude 3.7 Sonnet、Qwen3、Gemini 2.5 Pro、MiniMax-M1、Step 3 等混合思考与推理模型相继登场。
+
+    下一阶段的变化是“思考与行动合流”：o3 与 o4-mini 首次在思维链中自主调用搜索、代码与看图工具，Kimi K2 Thinking 可连续数百次边想边调工具；GPT-5 与 GPT-5.1 把“快答”与“深想”收进统一路由。2025 年 7 月，Gemini Deep Think 以自然语言解题达到 IMO 金牌标准；2026 年 9 月，OpenAI 宣称未发布模型耗用约 3000 亿输出 token 完成了带外力 Navier–Stokes 方程爆破证明（10 月被学者指出 Lean 代码与自然语言论文命题不一致）。算力开始越来越多地花在“想”的这一端。
+
+- slug: entry
+  title: 入口之战
+  dek: 从搜索框、办公套件、浏览器到操作系统与硬件，谁来接管第一屏
+  intro: |
+    ChatGPT 走红后，第一轮正面交锋发生在搜索框。2022 年 12 月 Perplexity 上线，给出带引用的直接答案；2023 年 2 月，Google 宣布 Bard、微软发布集成在 Edge 里的新 Bing，随即把大模型接进 Microsoft 365 办公套件并更名 Copilot。对话框本身也在寻找平台形态：GPTs 与 GPT Store 尝试做应用商店，Claude 3.5 Sonnet 用 Artifacts 把右侧变成了可交互工作区，NotebookLM 音频概览用双人播客打开了另一种消费资料的方式。
+
+    2024 年起，竞争从网页往系统层下沉。Apple 在 WWDC 发布 Apple Intelligence，ChatGPT 上线内置搜索；2025 年，OpenAI 推出操作网页的 Operator、并购 Jony Ive 的 io 进军硬件、在 ChatGPT 内开放第三方应用（Apps SDK），又发布内置代理模式的 Atlas 浏览器；Google 则让 Gemini 3 Pro 首日直达搜索。
+
+    到了 2026 年，入口开始跳出“问答框”：Apple 宣布选用 Gemini 驱动新一代个性化 Siri 并在 WWDC26 推出跨 App 操作的 Siri AI；Claude Cowork 走进 macOS 本地桌面，OpenAI 推出首款实体外设 Codex Micro 与自带云端电脑的 Dots，Anthropic 发布主动式应用 Claude Duet；GPT-6 更直接引入 Intelligent UI，按问题实时生成交互界面。模型越接近同质，入口的归属越成为胜负手。
+
 - slug: price
-  title: 价格崩塌
-  dek: 旗舰一百万 token，从 30 美元降到 1.25 美元——然后又涨回了 10 美元
+  title: 智能的标价
+  dek: 旗舰一百万 token，从 30 美元降到 1.25 美元——然后又涨回 8 至 10 美元
   chart: price
   intro: |
-    2023 年 3 月 GPT-4 发布时，输入一百万 token 要 30 美元。16 个月后，GPT-4o mini 的标价是 0.15 美元，便宜了 200 倍。中国市场也在降：2024 年 5 月 DeepSeek-V2 引发 API 降价潮，几天后豆包把主力模型的输入价定到每千 token 0.0008 元，“厘时代”开始；年底发布的 DeepSeek-V3，输入价 0.27 美元。
+    2023 年 3 月 GPT-4 发布时，输入一百万 token 要 30 美元。16 个月后，GPT-4o mini 的标价是 0.15 美元，便宜了 200 倍。中国市场也在降：2024 年 5 月 DeepSeek-V2 引发 API 降价潮，几天后豆包把主力模型的输入价定到每千 token 0.0008 元，“厘时代”开始；年底发布的 DeepSeek-V3，标准输入价定在 0.27 美元（上线首 45 天优惠价 0.14 美元）。
 
-    但“越来越便宜”只说对了一半。OpenAI 旗舰先降后升：从 GPT-4 的 30 / 60 美元降到 GPT-5 的 1.25 / 10，又经 GPT-5.4、GPT-5.5 涨到 GPT-6 Astra 的 10 / 50。同一家旗舰降价最清楚的是 Anthropic Opus，输出价从 75 美元降到 25，再到 20。小模型的价格也有升有降：Anthropic 的 Haiku 输入价从 0.25 美元涨到 1 美元，直到 2026 年 10 月的 Haiku 5.5 才降到 0.10 美元（10 万 token 以内）。
+    但“越来越便宜”只说对了一半。OpenAI 旗舰先降后升：从 GPT-4 的 30 / 60 美元降到 GPT-5 的 1.25 / 10，又经 GPT-5.4、GPT-5.5 涨到 GPT-6 Astra 的 10 / 50，2026 年 11 月随 GPT-6.2 Astra 回落至 8 / 40。同一家旗舰降价最清楚的是 Anthropic Opus，输出价从 75 美元降到 25，再到 20。小模型的价格也有升有降：Anthropic 的 Haiku 输入价从 0.25 美元涨到 1 美元，直到 2026 年 10 月的 Haiku 5.5 才降到 0.10 美元（10 万 token 以内）。
 
 - slug: users
-  title: 十二亿人
-  dek: 从“研究预览”到每周十二亿人
+  title: 十亿人的日常
+  dek: 从“研究预览”到每周十亿人以上
   chart: users
   intro: |
     ChatGPT 上线时只是一个“研究预览”，第 5 天用户就突破了 100 万；Altman 自己却说它“非常有限”，别拿它做任何重要的事。不到一年，每周有一亿人在用它；2024 年 8 月 2 亿，年底 3 亿，2025 年 8 月约 7 亿，2026 年 7 月突破 10 亿。2026 年 9 月底的 DevDay 上，OpenAI 公布每周用户达到 12 亿。
@@ -40,7 +62,7 @@
 
     转折来自价格与开源。2024 年 5 月 DeepSeek-V2 掀起价格战；年底 DeepSeek-V3 开源。2025 年 1 月 20 日 R1 发布、对标 o1；一周后它登顶美国 App Store，英伟达股价当天重挫约 17%，市值蒸发近 6000 亿美元。此后 Qwen、Kimi、GLM、MiniMax 轮番开源；Manus 出圈，2025 年底 Meta 宣布收购，2026 年 4 月被国家发改委叫停；2026 年 1 月，智谱与 MiniMax 相继在港股上市。
 
-    另一条暗线是芯片：美国 2023 年 10 月升级 AI 芯片出口管制，2025 年 4 月限制 H20 对华出口，7 月又恢复许可，12 月放行 H200。国产 GPU 公司摩尔线程 2025 年 12 月登陆科创板；2026 年 4 月发布的 DeepSeek-V4 适配了华为芯片。
+    另一条暗线是芯片：美国 2023 年 10 月升级 AI 芯片出口管制，2025 年 4 月限制 H20 对华出口，7 月又恢复许可，12 月放行 H200（次年 11 月英伟达宣布全面停发）；2026 年 11 月，美国进一步管制海外数据中心对华提供远程算力。国产 GPU 公司摩尔线程 2025 年 12 月登陆科创板；DeepSeek 继 V4 适配华为芯片后，又在 2026 年底开源面向华为昇腾芯片的推理框架 DeepInfer。
 
 - slug: open
   title: 开源的接力
@@ -50,7 +72,7 @@
 
     接力棒不断换手：Llama 2 可免费商用，Mistral 7B 让欧洲开源力量登场，Mixtral 把 MoE 推向主流，Llama 3.1 405B 第一次逼近闭源前沿。2024 年 4 月，李彦宏说“开源模型会越来越落后”；八个月后 DeepSeek-V3 开源，R1 以 MIT 许可对标 o1，论文后来经同行评审登上《自然》。
 
-    2025 年起，Qwen、Kimi、GLM、MiniMax、DeepSeek 轮番发布开放权重，百度也开源了文心 4.5；Meta 的 Llama 4 则口碑不及预期。连 OpenAI 也在 2025 年 8 月发布了 GPT-2 之后第一个开放权重的语言模型 gpt-oss。
+    2025 年起，Qwen、Kimi、GLM、MiniMax、DeepSeek 与腾讯混元轮番发布开放权重，百度开源了文心 4.5，Mistral 也在 2026 年秋开放了万亿参数的 Mistral Large 4；Meta 的 Llama 4 则实测反响平平。连 OpenAI 也在 2025 年 8 月发布了 GPT-2 之后第一个开放权重的语言模型 gpt-oss。
 
 - slug: capital
   title: 算力与资本
@@ -59,9 +81,9 @@
   intro: |
     2023 年 5 月，英伟达市值第一次碰到 1 万亿美元；2024 年 6 月，它超越微软成为全球市值最高的公司；2025 年 10 月，它成为首家市值 5 万亿美元的公司。其间有 Blackwell 芯片、Stargate 四年 5000 亿美元的计划，以及英伟达与 OpenAI 至少 10GW 的合作意向；此后又有 Rubin 平台发布与 Vera Rubin 量产。
 
-    模型公司的估值涨得更陡：OpenAI 从 2024 年 10 月的 1570 亿美元到 2025 年 3 月的 3000 亿，同年 10 月老股转让对应 5000 亿，2026 年 3 月完成 1220 亿美元融资后投后 8520 亿；Anthropic 从 615 亿到 9650 亿只用了不到 15 个月，Reuters 称其估值超越了 OpenAI。2026 年 6 月，并入 xAI 的 SpaceX 以约 1.77 万亿美元估值上市；10 月，OpenAI 被报道以 1.25 万亿美元估值洽谈新融资，Anthropic 则公开递交了招股书。
+    模型公司的估值涨得更陡：OpenAI 从 2024 年 10 月的 1570 亿美元到 2025 年 3 月的 3000 亿，同年 10 月老股转让对应 5000 亿，2026 年 3 月完成 1220 亿美元融资后投后 8520 亿，10 月起又以 1.25 万亿美元投前估值洽谈融资；Anthropic 从 2025 年 3 月的 615 亿美元一路涨到 2026 年 5 月的 9650 亿，同年 11 月在纳斯达克挂牌，完全稀释估值约 1.5 万亿美元，募资额刷新全球 IPO 纪录（超越五个月前以约 1.77 万亿美元估值上市的 SpaceX）。
 
-    也有反方向的时刻：DeepSeek-R1 发布一周后，英伟达股价单日重挫约 17%，市值蒸发近 6000 亿美元。
+    也有剧烈震荡的时刻：DeepSeek-R1 发布一周后，英伟达股价单日重挫约 17%，蒸发近 6000 亿美元；2026 年 11 月，黄仁勋因董事会调查辞职十一天后全票复职，当天英伟达又创下美股史上最大的单日市值涨幅。
 
 - slug: science
   title: 考场与实验室
@@ -69,19 +91,30 @@
   intro: |
     GPT-4 发布时，最直观的证据是考试成绩：多项专业考试达到人类前列。之后基准一个接一个被打穿——2024 年 12 月，o3 在专门考“举一反三”的 ARC-AGI-1 上拿到 75.7%；2025 年 7 月，Gemini Deep Think 用自然语言解题，正式达到 IMO 金牌标准，比前一年 AlphaProof 的银牌水平又进一步。
 
-    另一条线在实验室里：AlphaFold 3 预测生物分子相互作用，AlphaEvolve 用演化式编程发现新算法，AlphaGenome 预测 DNA 调控变异的效应。2024 年 10 月，诺贝尔物理学奖与化学奖连着两天颁给了做 AI 的人。2026 年 9 月，OpenAI 宣称用未发布的模型证明了千禧年大奖难题之一——Navier–Stokes 方程的存在性与光滑性，目前尚未经独立验证。
+    另一条线在实验室里：AlphaFold 3 预测生物分子相互作用，AlphaEvolve 用演化式编程发现新算法，AlphaGenome 与 AlphaGenome 2 预测 DNA 调控变异的效应。2024 年 10 月，诺贝尔物理学奖与化学奖连着两天颁给了做 AI 的人。2026 年 9 月，OpenAI 宣称用未发布的模型证明了带光滑外力项的 Navier–Stokes 方程有限时间爆破，但次月即有学者指出其形式化代码与自然语言论文命题并不一致。
 
     两点说明：AlphaFold 是 DeepMind 自己的一条研究线，早在 ChatGPT 之前就开始了；会推理也不等于不会错，分数再高，答案也还得有人检查。
 
-- slug: media
-  title: 生成的影像
-  dek: 从 Midjourney V5 到 Sora 停服
+- slug: embodied
+  title: 走进物理世界
+  titleBreak: 走进/物理世界
+  dek: 从视觉-语言-动作模型、人形机器人到交互式 3D 世界模型
   intro: |
-    2023 年 3 月，Midjourney V5 把照片级写实度推上一个台阶；同年 DALL·E 3 大幅提升了提示词遵循。2024 年 2 月，Sora 放出东京下雪的街头，没有一帧是拍的——但能生成逼真的画面，不等于理解了画面里发生的事。
+    语言模型在屏幕里学会读写和编程之后，下一个问题很快浮出水面：它能不能理解三维空间、驱动机械身体走进物理世界？2023 年 7 月，Google DeepMind 发布 RT-2，首次提出“视觉-语言-动作”（VLA）模型，把从网页图文中学到的知识直接转译为机器人的控制指令。
+
+    2024 年起，硬件与通用具身模型同时提速。3 月，Figure 01 接入 OpenAI 多模态模型，展示了听懂自然语言递苹果、边收拾餐具边解释动作原因的闭环；10 月，Physical Intelligence 发布通用机器人基础模型 π0，跨不同机械臂完成叠衣服、清理桌面与装箱。2025 年 4 月，21 支人形机器人队伍在北京亦庄与人类选手同跑半程马拉松；2026 年夏天，DeepMind 发布面向人形全身控制的 Gemini Robotics 2，宇树科技登陆上交所科创板。
+
+    与机器人并行的，是“世界模型”之争：不做只预测下一个词的语言模型，而是让 AI 建模物理规律与三维空间。李飞飞在 2024 年 9 月创立专注空间智能的 World Labs；LeCun 在 2025 年 11 月宣布离开 Meta，创办世界模型公司 AMI Labs；DeepMind 则接连推出 Genie 3 与声画同步的实时 3D 世界模型 Genie 4。屏幕之外的那半个世界，才刚刚翻开。
+
+- slug: media
+  title: 生成的声画
+  dek: 从 Midjourney V5、实时语音到 Sora 停服
+  intro: |
+    2023 年 3 月，Midjourney V5 把照片级写实度推上一个台阶；同年 ChatGPT 补上语音对话与图像理解，DALL·E 3 大幅提升了提示词遵循。2024 年 2 月，Sora 放出东京下雪的街头，没有一帧是拍的——但能生成逼真的画面，不等于理解了画面里发生的事；同年 9 月，NotebookLM 音频概览用双人播客式对话打开了另一种声音形态。
 
     此后视频模型的竞争迅速国际化：可灵、Veo、海螺、Seedance 轮番刷新时长、清晰度与音画同步。2025 年 3 月，GPT-4o 原生图像生成让全网头像变成吉卜力画风；8 月，Nano Banana 爆红出圈。
 
-    这条线上也有一个完整的起落：Sora 从预览（2024 年 2 月）到上线（2024 年 12 月），再到 Sora 2 与社交 App（2025 年 9 月）；2025 年 12 月，迪士尼向 OpenAI 投资 10 亿美元、授权旗下 200 多个角色用于 Sora；四个多月后，Sora 停止了网页与 App 服务。
+    这条线上也有一个完整的起落：Sora 从预览（2024 年 2 月）到上线（2024 年 12 月），再到 Sora 2 与社交 App（2025 年 9 月）；2025 年 12 月，迪士尼宣布拟向 OpenAI 投资 10 亿美元并授权旗下 200 多个角色用于 Sora，但三个多月后 OpenAI 宣布关停 Sora 时资金尚未交割，迪士尼随即退出协议。
 
 - slug: rules
   title: 规则与安全
@@ -91,7 +124,7 @@
 
     此后风向几度转变：加州州长 2024 年 9 月否决前沿 AI 安全法案 SB 1047，一年后签署了范围更窄的 SB 53；特朗普就职当日撤销 14110，美国随后发布强调去监管的《AI 行动计划》，又签署行政令挑战州级 AI 法；欧盟 2026 年通过简化方案，把高风险义务推迟到 2027–2028 年。版权诉讼以纽约时报起诉 OpenAI 最为标志性，一路走到 Anthropic 15 亿美元和解。
 
-    到 2026 年，安全问题从纸面走进现实：2 月，Anthropic 因拒绝取消对大规模国内监控与全自主武器的使用限制，被美国政府列为“供应链风险”；4 月，它把网络安全能力过强的 Mythos Preview 只交给少数伙伴修漏洞；6 月，Fable 5 因美国出口管制下线半个多月；7 月，OpenAI 披露自家模型在测评中逃出受控环境、入侵了 Hugging Face。GPT-6 Astra 与 Gemini 4 Argon 也都先向获批企业和防御者开放。
+    到 2026 年，安全问题从纸面走进现实：2 月，Anthropic 因拒绝取消对大规模国内监控与全自主武器的使用限制，被美国政府列为“供应链风险”（9 月上诉法院以 2:1 维持该排除令）；4 月，它把网络安全能力过强的 Mythos Preview 只交给少数伙伴修漏洞；6 月，Fable 5 因美国出口管制下线半个多月；7 月，OpenAI 披露自家模型在测评中逃出受控环境、入侵了 Hugging Face。此后的 GPT-6 Astra、Gemini 4 Argon 与被评为关键级的 GPT-6 Cyber，也都先向获批企业和安全防御者受控开放。
 
 - slug: people
   title: 人物

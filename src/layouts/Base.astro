@@ -1,6 +1,6 @@
 ---
-import '@fontsource/noto-serif-sc/400.css';
-import '@fontsource/noto-serif-sc/500.css';
+import noto400Url from '@fontsource/noto-serif-sc/400.css?url';
+import noto500Url from '@fontsource/noto-serif-sc/500.css?url';
 import '../styles/global.css';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
@@ -11,12 +11,14 @@ import { basePath, HTML_LANG, i18n, localePath } from '../i18n';
 interface Props {
   title?: string;
   description?: string;
-  current?: 'home' | 'chronicle' | 'threads' | 'predictions' | 'about';
+  current?: 'home' | 'chronicle' | 'threads' | 'about';
   /** 这一页用到的图片，署名显示在页脚 */
   credits?: Credit[];
+  /** 可选的结构化数据（JSON-LD） */
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
 }
 const { lang, t, href } = i18n(Astro.url);
-const { title, description = t({ zh: SITE.description, en: SITE.descriptionEn }), current = 'home', credits = [] } = Astro.props;
+const { title, description = t({ zh: SITE.description, en: SITE.descriptionEn }), current = 'home', credits = [], jsonLd } = Astro.props;
 const brand = `${SITE.name} ${SITE.nameEn}`;
 const fullTitle = t({
   zh: title ? `${title} · ${SITE.name}` : `${brand} · ${SITE.tagline.replace(/。$/, '')}`,
@@ -42,9 +44,15 @@ const alternates = [
     {alternates.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preload" href="/fonts/erode-500.woff2" as="font" type="font/woff2" crossorigin />
+    {lang === 'zh' && (
+      <>
+        <link rel="stylesheet" href={noto400Url} />
+        <link rel="stylesheet" href={noto500Url} />
+      </>
+    )}
     <link rel="alternate" type="application/rss+xml" title={t({ zh: brand, en: SITE.nameEn })} href={href('/rss.xml')} />
-    <meta name="theme-color" content="#e5e1d8" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#151613" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#e5e1d8" media="(prefers-color-scheme: light)" data-theme-color="light" />
+    <meta name="theme-color" content="#151613" media="(prefers-color-scheme: dark)" data-theme-color="dark" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={t({ zh: brand, en: SITE.nameEn })} />
     <meta property="og:locale" content={t({ zh: 'zh_CN', en: 'en_US' })} />
@@ -55,11 +63,18 @@ const alternates = [
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
+    {jsonLd && <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />}
     <script is:inline>
       (function () {
         try {
           var t = localStorage.getItem('theme');
-          if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+          if (t === 'light' || t === 'dark') {
+            document.documentElement.dataset.theme = t;
+            var color = t === 'dark' ? '#151613' : '#e5e1d8';
+            document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) {
+              m.setAttribute('content', color);
+            });
+          }
         } catch (e) {}
       })();
     </script>
@@ -71,55 +86,10 @@ const alternates = [
       <slot />
     </main>
     <Footer credits={credits} showNextVolume={current !== 'home'} />
+    <p class="visually-hidden" role="status" data-copy-live></p>
     <script>
-      import { todayDay } from '../lib/dates';
-
-      // 计数器跟着访客的日期走：每天自动 +1，不必重新构建
-      const today = todayDay();
-      document.querySelectorAll<HTMLElement>('[data-today-count]').forEach((el) => {
-        // 开场动画中的计数器由年轮自己从 0 数上来
-        if (!el.closest('[data-intro]')) el.textContent = String(today);
-      });
-
-      // 入场：每个区块的标题、正文、图依次浮上来。类名由脚本加上，脚本没跑时内容照常显示
-      const reveals = [...document.querySelectorAll<HTMLElement>('.reveal, .reveal-pic')];
-      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (reveals.length && 'IntersectionObserver' in window && !still) {
-        document.documentElement.classList.add('js-reveal');
-        const io = new IntersectionObserver(
-          (entries) => {
-            const entering = entries.filter((en) => en.isIntersecting).map((en) => en.target as HTMLElement);
-            entering.forEach((el, i) => {
-              el.style.setProperty('--i', String(Math.min(i, 6)));
-              el.classList.add('is-in');
-              io.unobserve(el);
-            });
-          },
-          { rootMargin: '0px 0px -8% 0px' },
-        );
-        reveals.forEach((el) => io.observe(el));
-      }
-
-      // 减少动态效果时，循环视频只显示封面
-      if (still) {
-        document.querySelectorAll<HTMLVideoElement>('video[data-motion-video]').forEach((v) => {
-          v.autoplay = false;
-          v.pause();
-        });
-      }
-
-      const btn = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
-      btn?.addEventListener('click', () => {
-        const root = document.documentElement;
-        const dark = root.dataset.theme
-          ? root.dataset.theme === 'dark'
-          : matchMedia('(prefers-color-scheme: dark)').matches;
-        const next = dark ? 'light' : 'dark';
-        root.dataset.theme = next;
-        try {
-          localStorage.setItem('theme', next);
-        } catch {}
-      });
+      import { initBase } from '../scripts/base';
+      initBase();
     </script>
     <style is:global>
       .skip-link {

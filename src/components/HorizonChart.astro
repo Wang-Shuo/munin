@@ -1,0 +1,245 @@
+---
+// AI 自主任务时长（METR Time Horizon 1.1，对数轴）：支持 50% / 80% 成功率切换。
+import ChartFrame from './ChartFrame.astro';
+import { getData } from '../lib/data';
+import { dayOf, dotDate } from '../lib/dates';
+import { linear, linePath, log, r1, SIZES, yearRange } from '../lib/chart';
+import { i18n } from '../i18n';
+
+const { lang, t } = i18n(Astro.url);
+const { metrics } = getData(lang);
+
+type Key = 'p50' | 'p80';
+const SHORT: Record<string, string> = {
+  'Claude 3.5 Sonnet': 'Sonnet 3.5',
+  'Claude 3.5 Sonnet (10-22)': 'Sonnet 3.5 (10月)',
+  'Claude 3.7 Sonnet': 'Sonnet 3.7',
+  'Claude 3 Opus': 'Opus 3',
+  'Claude Opus 4': 'Opus 4',
+  'Claude Opus 4.5': 'Opus 4.5',
+  'Claude Opus 4.6': 'Opus 4.6',
+  'Claude Mythos Preview': 'Mythos Preview',
+};
+const SHORT_EN: Record<string, string> = {
+  ...SHORT,
+  'Claude 3.5 Sonnet (10-22)': 'Sonnet 3.5 (Oct)',
+};
+
+const fmtDur = (min: number) => {
+  if (min < 1) {
+    const sec = Math.round(min * 60);
+    return lang === 'en' ? `${sec}s` : `${sec} 秒`;
+  }
+  if (min < 60) {
+    const val = min >= 10 ? Math.round(min) : Number(min.toFixed(1));
+    return lang === 'en' ? `${val} min` : `${val} 分钟`;
+  }
+  const hrs = Number((min / 60).toFixed(1));
+  return lang === 'en' ? `${hrs} hr` : `${hrs} 小时`;
+};
+
+const TICKS = [
+  { v: 1, zh: '1 分钟', en: '1m' },
+  { v: 4, zh: '4 分钟', en: '4m' },
+  { v: 15, zh: '15 分钟', en: '15m' },
+  { v: 60, zh: '1 小时', en: '1h' },
+  { v: 240, zh: '4 小时', en: '4h' },
+  { v: 960, zh: '16 小时', en: '16h' },
+];
+
+const PLACE_WIDE: Record<string, string> = {
+  'GPT-4': 'b',
+  'GPT-4o': 'r',
+  'Claude 3.5 Sonnet': 'al',
+  'o1-preview': 'br',
+  o1: 'al',
+  'Claude 3.7 Sonnet': 'br',
+  o3: 'al',
+  'GPT-5': 'al',
+  'GPT-5.2': 'br',
+  'Claude Opus 4.6': 'l',
+  'Claude Mythos Preview': 'r',
+};
+const PLACE_NARROW: Record<string, string> = {
+  'GPT-4': 'r',
+  'Claude 3.7 Sonnet': 'a',
+  'GPT-5': 'a',
+  'Claude Opus 4.6': 'l',
+  'Claude Mythos Preview': 'l',
+};
+
+const pts = [...metrics.horizon.points]
+  .map((p) => ({ ...p, day: dayOf(p.date), name: (lang === 'en' ? SHORT_EN : SHORT)[p.model] ?? p.model }))
+  .sort((a, b) => a.day - b.day);
+
+const d0 = dayOf('2023-01-01');
+const d1 = Math.max(...pts.map((p) => p.day)) + 36;
+const yearList = yearRange(2023, d1, dayOf);
+const domainMin = 0.45;
+const domainMax = 1700;
+
+const gpt4 = pts.find((p) => p.model === 'GPT-4')!;
+const top = pts[pts.length - 1];
+const p50Times = Math.round(top.p50 / gpt4.p50);
+const p80Times = Math.round(top.p80 / gpt4.p80);
+
+// 分别计算 50% / 80% 下的前沿包络（每次刷新的高点）
+const frontierOf = (k: Key) => {
+  const out: (typeof pts)[number][] = [];
+  let best = 0;
+  for (const p of pts) {
+    if (p[k] >= best) {
+      best = p[k];
+      out.push(p);
+    }
+  }
+  return out;
+};
+
+const views = SIZES.map((s) => {
+  const wide = s.name === 'wide';
+  const x = linear(d0, d1, s.m.l, s.w - s.m.r);
+  const y = log(domainMin, domainMax, s.h - s.m.b, s.m.t);
+  const place = wide ? PLACE_WIDE : PLACE_NARROW;
+  const groups = (['p50', 'p80'] as Key[]).map((k) => {
+    const front = frontierOf(k);
+    const frontSet = new Set(front.map((p) => p.model));
+    const xyOf = (p: (typeof pts)[number]) => [r1(x(p.day)), r1(y(p[k]))] as [number, number];
+    const a = xyOf(gpt4);
+    const b = xyOf(top);
+    return {
+      k,
+      line: linePath(front.map(xyOf)),
+      annoRings: [a, b].map(([px, py]) => ({ x: px, y: py })),
+      annoText:
+        k === 'p50'
+          ? t({
+              zh: `GPT-4 → Mythos Preview：约 ${p50Times} 倍（2023 起约每 4.2 个月翻倍）`,
+              en: `GPT-4 → Mythos Preview: ~${p50Times}× (doubling ~every 4.2 mos since 2023)`,
+            })
+          : t({
+              zh: `80% 稳定成功率：${fmtDur(gpt4.p80)} → ${fmtDur(top.p80)}（约 ${p80Times} 倍）`,
+              en: `80% reliability: ${fmtDur(gpt4.p80)} → ${fmtDur(top.p80)} (~${p80Times}×)`,
+            }),
+      dots: pts.map((p) => {
+        const [px, py] = xyOf(p);
+        const isFront = frontSet.has(p.model);
+        const pl = place[p.model];
+        const ringPad = p.model === gpt4.model || p.model === top.model ? 4 : 0;
+        const left = pl === 'l' || pl === 'al';
+        const right = pl === 'r' || pl === 'br';
+        const lab = pl
+          ? {
+              x: r1(right ? px + (pl === 'r' ? 10 : 8) + ringPad : left ? px - (pl === 'l' ? 10 : 8) - ringPad : px),
+              y: r1(pl === 'a' || pl === 'al' ? py - (pl === 'a' ? 13 : 10) - ringPad : pl === 'b' || pl === 'br' ? py + 15 + ringPad : py),
+              anchor: right ? 'start' : left ? 'end' : 'middle',
+            }
+          : null;
+        return { p, px, py, isFront, lab };
+      }),
+    };
+  });
+  return {
+    s,
+    wide,
+    groups,
+    ceilY: r1(y(960)),
+    ticks: TICKS.map((tk) => ({ y: r1(y(tk.v)), label: wide ? t(tk) : tk.en })),
+    years: yearList.map((yy) => ({ yy, x: r1(x(dayOf(`${yy}-01-01`))) })),
+    hover: groups.flatMap((g) =>
+      g.dots.map((d) => ({
+        x: d.px,
+        y: d.py,
+        v: fmtDur(d.p[g.k]),
+        l: `${d.p.model} · ${g.k === 'p50' ? t({ zh: '50% 成功率', en: '50% success' }) : t({ zh: '80% 成功率', en: '80% success' })}`,
+        s: dotDate(d.p.date),
+        g: g.k,
+      })),
+    ),
+  };
+});
+---
+
+<ChartFrame
+  title={metrics.horizon.title}
+  unit={t({ zh: '人类专家耗时 · 对数轴', en: 'human-expert time · log scale' })}
+  note={metrics.horizon.note}
+  legend={[
+    { label: t({ zh: '前沿新高连线', en: 'Frontier record' }), kind: 'line' },
+    { label: t({ zh: '其他受测模型', en: 'Other evaluated models' }), kind: 'hollow' },
+  ]}
+  table={{
+    head: t({ zh: ['发布', '模型', '50% 成功率', '80% 成功率', '来源'], en: ['Released', 'Model', '50% horizon', '80% horizon', 'Source'] }),
+    rows: pts.map((p) => [dotDate(p.date), p.model, fmtDur(p.p50), fmtDur(p.p80), { href: p.source, note: p.sourceNote }]),
+  }}
+>
+  <div class="seg" slot="controls" role="group" aria-label={t({ zh: '成功率门槛', en: 'Success threshold' })}>
+    <button type="button" class="seg-btn" data-group-btn="p50" aria-pressed="true">{t({ zh: '50% 成功率', en: '50% horizon' })}</button>
+    <button type="button" class="seg-btn" data-group-btn="p80" aria-pressed="false">{t({ zh: '80% 成功率', en: '80% horizon' })}</button>
+  </div>
+  {
+    views.map((v) => (
+      <svg
+        class={`chart-svg chart-svg--${v.s.name}`}
+        viewBox={`0 0 ${v.s.w} ${v.s.h}`}
+        data-points={JSON.stringify(v.hover)}
+        role="img"
+        aria-label={t({
+          zh: 'METR AI 自主任务时长随时间变化（对数轴）',
+          en: 'METR autonomous task time horizon by model over time (log scale)',
+        })}
+      >
+        {v.ticks.map((tk) => (
+          <g>
+            <line class="c-grid" x1={v.s.m.l} x2={v.s.w - v.s.m.r} y1={tk.y} y2={tk.y} />
+            <text class="c-tick" x={v.s.m.l - 10} y={tk.y} text-anchor="end">
+              {tk.label}
+            </text>
+          </g>
+        ))}
+        {v.years.map((yy) => (
+          <text class="c-tick" x={yy.x} y={v.s.h - v.s.m.b + 22} text-anchor="middle">
+            {v.wide ? yy.yy : `’${String(yy.yy).slice(2)}`}
+          </text>
+        ))}
+        <line class="c-axis" x1={v.s.m.l} x2={v.s.w - v.s.m.r} y1={v.s.h - v.s.m.b} y2={v.s.h - v.s.m.b} />
+        {v.wide && (
+          <text class="c-note c-note--muted" x={v.s.m.l + 10} y={v.ceilY - 8}>
+            {t({ zh: '16 小时 · v1.1 任务集上限附近', en: '16h · near v1.1 suite ceiling' })}
+          </text>
+        )}
+        {v.groups.map((g) => (
+          <g class={`hg hg--${g.k}`}>
+            {g.annoRings.map((r) => (
+              <circle class="c-anno" cx={r.x} cy={r.y} r="8" />
+            ))}
+            {v.wide && (
+              <text class="c-anno-text" x={v.s.m.l + 14} y={v.s.m.t + 54}>
+                {g.annoText}
+              </text>
+            )}
+            <path class="c-line" d={g.line} />
+            {g.dots.map((d) => (
+              <circle class:list={['c-dot', { 'c-dot--hollow': !d.isFront }]} cx={d.px} cy={d.py} r="4.5" />
+            ))}
+            {g.dots.map(
+              (d) =>
+                d.lab && (
+                  <text class:list={['c-label', { 'c-label--strong': d.p.model === top.model }]} x={d.lab.x} y={d.lab.y} text-anchor={d.lab.anchor}>
+                    {d.p.name}
+                  </text>
+                ),
+            )}
+          </g>
+        ))}
+      </svg>
+    ))
+  }
+</ChartFrame>
+
+<style is:global>
+  [data-chart]:not([data-group='p80']) .hg--p80,
+  [data-chart][data-group='p80'] .hg--p50 {
+    display: none;
+  }
+</style>

@@ -50,6 +50,7 @@ function initDayCard(spiral: Spiral) {
     if (top < bottom + 8) scrollBy({ top: top - bottom - 16, behavior: still.matches ? 'auto' : 'smooth' });
   };
   const reset = form.querySelector<HTMLButtonElement>('[data-day-reset]');
+  const copyBtn = form.querySelector<HTMLButtonElement>('[data-day-copy]');
   // 年轮自己的读屏播报区：换了日期也在这里念一遍结果
   const live = spiral.root.querySelector<HTMLElement>('[data-sp-live]');
   const announce = () => {
@@ -112,6 +113,7 @@ function initDayCard(spiral: Spiral) {
     render([], '');
     spiral.pick(null);
     if (reset) reset.hidden = false;
+    if (copyBtn) copyBtn.hidden = true;
     setPicked(true);
     announce();
   };
@@ -132,6 +134,7 @@ function initDayCard(spiral: Spiral) {
     );
     spiral.pick(null);
     if (reset) reset.hidden = true;
+    if (copyBtn) copyBtn.hidden = true;
     setPicked(false);
   };
 
@@ -196,6 +199,10 @@ function initDayCard(spiral: Spiral) {
     }
     sum.hidden = false;
     if (reset) reset.hidden = false;
+    if (copyBtn) {
+      copyBtn.dataset.copy = localePath(lang, `/#day=${iso}`);
+      copyBtn.hidden = false;
+    }
     setPicked(true);
     announce();
     return true;

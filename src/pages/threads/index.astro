@@ -1,26 +1,46 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Spiral from '../../components/Spiral.astro';
+import SpiralMiniBase from '../../components/SpiralMiniBase.astro';
 import { getData, YEARS_SINCE } from '../../lib/data';
 import { dotDate } from '../../lib/dates';
 import { countWord, i18n } from '../../i18n';
 
 const { lang, t, href } = i18n(Astro.url);
-const { threads, metrics } = getData(lang);
+const { threads, threadBySlug, metrics } = getData(lang);
 // 带图表的线索在目录里注明图表的名字
 const chartName = {
   price: t({ zh: '一百万 token 的标价', en: 'List price per million tokens' }),
   users: metrics.wau.title,
-  capital: metrics.valuations.title,
+  capital: t({ zh: '估值与算力营收', en: 'Valuations & compute revenue' }),
+  horizon: metrics.horizon.title,
+  context: metrics.context.title,
 };
+
+// 目录三组自然分区：能力与范式 / 产品与格局 / 算力、资本与规则；后续新增未归组的线索自动附在末尾
+const GROUP_DEFS = [
+  { key: 'cap', zh: '能力与范式', en: 'Capabilities & paradigms', slugs: ['agents', 'reasoning', 'embodied', 'science', 'media'] },
+  { key: 'prod', zh: '产品与格局', en: 'Products & landscape', slugs: ['entry', 'users', 'open', 'china'] },
+  { key: 'eco', zh: '算力、资本与规则', en: 'Compute, capital & rules', slugs: ['price', 'capital', 'rules', 'people'] },
+];
+const groupedSlugs = new Set(GROUP_DEFS.flatMap((g) => g.slugs));
+const extra = threads.filter((th) => !groupedSlugs.has(th.slug));
+const groups = [
+  ...GROUP_DEFS.map((g) => ({
+    key: g.key,
+    title: t(g),
+    items: g.slugs.map((s) => threadBySlug.get(s)).filter((th): th is (typeof threads)[number] => !!th),
+  })).filter((g) => g.items.length > 0),
+  ...(extra.length ? [{ key: 'more', title: t({ zh: '其他线索', en: 'More threads' }), items: extra }] : []),
+];
 ---
 
 <Base
   current="threads"
   title={t({ zh: '线索', en: 'Threads' })}
   description={t({
-    zh: '十条穿过时间的线：Agent、价格、用户、中国、开源、资本、科学、影像、规则与人物。',
-    en: 'Ten threads running through time: agents, price, users, China, open source, capital, science, images, rules and people.',
+    zh: `${countWord('zh', threads.length)}条穿过时间的线：${threads.map((th) => th.title).join('、')}。`,
+    en: `${countWord('en', threads.length)} threads running through time: ${threads.map((th) => th.title).join(', ')}.`,
   })}
 >
   <header class="toc-head wrap axis">
@@ -33,44 +53,55 @@ const chartName = {
         })}
       </p>
     </div>
-    <p class="side toc-side">{t({ zh: `${threads.length} 条线索，每一条都在年轮上串起它收录的事`, en: `${threads.length} threads, each traced on the rings` })}</p>
+    <p class="side toc-side">{t({ zh: `${threads.length} 条线索，分 ${groups.length} 组，每一条都在年轮上串起它收录的事`, en: `${threads.length} threads in ${groups.length} groups, each traced on the rings` })}</p>
   </header>
-  <ol class="toc wrap">
+  <SpiralMiniBase id="sp-mini-base" />
+  <div class="toc-groups wrap">
     {
-      threads.map((th) => {
-        const first = th.events[0];
-        const last = th.events[th.events.length - 1];
-        const n = th.events.length;
-        return (
-          <li class="toc-row axis reveal">
-            {/* 整行可点：链接只包标题，用伪元素铺满这一行；迷你年轮只是装饰，读屏只念标题 */}
-            <span class="side toc-viz" aria-hidden="true">
-              <Spiral variant="mini" thread={th.slug} interactive={false} kicker="" value={String(n)} unit={t({ zh: '件', en: 'events' })} label="" />
-            </span>
-            <div class="toc-text">
-              <h2 class="toc-title">
-                <a href={href(`/threads/${th.slug}/`)}>{th.title}</a>
-              </h2>
-              <p class="toc-dek">{th.dek}</p>
-              <p class="toc-meta num">
-                {t({ zh: `${n} 件事，`, en: `${n} events, ` })}
-                {dotDate(first.date).slice(0, 7)} — {dotDate(last.date).slice(0, 7)}
-                {th.chart && <span class="toc-chart">{t({ zh: `附图表：${chartName[th.chart]}`, en: `With chart: ${chartName[th.chart]}` })}</span>}
-              </p>
-              <p class="toc-last">
-                <span class="num">{t({ zh: '最近一件', en: 'Latest' })}</span>
-                {last.title}
-              </p>
-            </div>
-          </li>
-        );
-      })
+      groups.map((g) => (
+        <section class="toc-group" aria-labelledby={`tg-${g.key}`}>
+          <div class="toc-group-head axis reveal">
+            <p class="side toc-group-n num">{t({ zh: `${g.items.length} 条`, en: `${g.items.length} threads` })}</p>
+            <h2 class="toc-group-h" id={`tg-${g.key}`}>{g.title}</h2>
+          </div>
+          <ol class="toc">
+            {g.items.map((th) => {
+              const first = th.events[0];
+              const last = th.events[th.events.length - 1];
+              const n = th.events.length;
+              return (
+                <li class="toc-row axis reveal">
+                  {/* 整行可点：链接只包标题，用伪元素铺满这一行；迷你年轮只是装饰，读屏只念标题 */}
+                  <span class="side toc-viz" aria-hidden="true">
+                    <Spiral variant="mini" thread={th.slug} baseRef="sp-mini-base" interactive={false} kicker="" value={String(n)} unit={t({ zh: '件', en: 'events' })} label="" />
+                  </span>
+                  <div class="toc-text">
+                    <h3 class="toc-title">
+                      <a href={href(`/threads/${th.slug}/`)}>{th.title}</a>
+                    </h3>
+                    <p class="toc-dek">{th.dek}</p>
+                    <p class="toc-meta num">
+                      {t({ zh: `${n} 件事，`, en: `${n} events, ` })}
+                      {dotDate(first.date).slice(0, 7)} — {dotDate(last.date).slice(0, 7)}
+                      {th.chart && <span class="toc-chart">{t({ zh: `附图表：${chartName[th.chart]}`, en: `With chart: ${chartName[th.chart]}` })}</span>}
+                    </p>
+                    <p class="toc-last">
+                      <span class="num">{t({ zh: '最近一件', en: 'Latest' })}</span>
+                      {last.title}
+                    </p>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+      ))
     }
-  </ol>
+  </div>
 </Base>
 
 <style>
-  /* 年鉴的目录：每条线索一行，迷你年轮是左侧旁注 */
+  /* 年鉴的目录：按三组自然分区，每条线索一行，迷你年轮是左侧旁注 */
   .side {
     padding-right: clamp(24px, 3vw, 48px);
     text-align: right;
@@ -98,6 +129,22 @@ const chartName = {
     max-width: 30em;
     font-size: var(--fs-lead);
     line-height: 1.6;
+  }
+  .toc-groups {
+    display: grid;
+    gap: clamp(64px, 7vw, 112px);
+  }
+  .toc-group-head {
+    align-items: baseline;
+    margin-bottom: 16px;
+  }
+  .toc-group-n {
+    font-size: var(--fs-small);
+    color: var(--ink-3);
+  }
+  .toc-group-h {
+    font: 500 var(--fs-lead) / 1.3 var(--serif);
+    color: var(--ink-3);
   }
   .toc {
     display: grid;
@@ -207,6 +254,13 @@ const chartName = {
     }
     .toc-head .toc-side {
       margin-top: 24px;
+    }
+    .toc-group-head {
+      display: flex;
+      flex-direction: row-reverse;
+      justify-content: flex-end;
+      gap: 12px;
+      margin-bottom: 8px;
     }
     .toc-row {
       grid-template-columns: 96px minmax(0, 1fr);

@@ -408,4 +408,31 @@ const host = (u: string) => {
     line-height: 1.7;
     color: var(--ink-3);
   }
+  /* 图表控件切换（输入 / 输出、50% / 80%）：和筛选按钮一样方角，两块紧挨 */
+  .seg {
+    display: inline-flex;
+    gap: 2px;
+    margin-left: auto;
+  }
+  .seg-btn {
+    height: 36px;
+    padding: 0 14px;
+    background: var(--paper-2);
+    font-size: var(--fs-small);
+    color: var(--ink-2);
+    transition: background 0.18s, color 0.18s;
+  }
+  .seg-btn:hover {
+    background: var(--paper-3);
+    color: var(--ink);
+  }
+  @media (hover: none), (max-width: 720px) {
+    .seg-btn {
+      height: 44px;
+    }
+  }
+  .seg-btn[aria-pressed='true'] {
+    background: var(--ink);
+    color: var(--paper);
+  }
 </style>

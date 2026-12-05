@@ -3,19 +3,19 @@ import Base from '../layouts/Base.astro';
 import { SITE } from '../config';
 import { BUILD_DAY, getData } from '../lib/data';
 import { dotDate, isoOfDay } from '../lib/dates';
-import { photosIn, portraitsIn } from '../lib/photos';
+import { photosIn } from '../lib/photos';
 import Spiral from '../components/Spiral.astro';
-import { i18n, localePath } from '../i18n';
+import { HTML_LANG, i18n, localePath } from '../i18n';
 
 const { lang, t, href } = i18n(Astro.url);
-const { eras, events, LAST_EVENT, predictions, threads, threadBySlug } = getData(lang);
+const { eras, events, LAST_EVENT, threads, threadBySlug } = getData(lang);
 const verifyCount = events.filter((e) => e.verify).length;
 const dateNoteCount = events.filter((e) => e.dateNote).length;
 const videoCount = events.filter((e) => e.video).length;
+const echoCount = events.filter((e) => e.echo).length;
 const sourceCount = new Set(events.flatMap((e) => e.sources)).size;
-const photos = [...photosIn(lang), ...portraitsIn(lang)];
-const asOf = dotDate(LAST_EVENT.date).slice(0, 7);
-const site = Astro.site ?? new URL('https://example.com');
+const photos = photosIn(lang);
+const site = Astro.site ?? new URL('https://aimunin.com');
 // 两种语言的订阅地址都给出来，本页语言的排在前面
 const feeds = [
   { lang: 'zh' as const, name: '中文', url: new URL(localePath('zh', '/rss.xml'), site).href },
@@ -43,8 +43,7 @@ const toc = [
 const files = [
   { file: 'events.json', zh: `${events.length} 件事：日期、类别、所属年轮、线索、来源`, en: `${events.length} events: date, category, ring, threads, sources` },
   { file: 'threads.json', zh: `${threads.length} 条线索与各自收录的事件`, en: `${threads.length} threads and their events` },
-  { file: 'predictions.json', zh: `${predictions.length} 条预测：原话、出处、判定与理由`, en: `${predictions.length} predictions: quote, source, verdict and reasoning` },
-  { file: 'metrics.json', zh: '周活、API 价格、估值三组数据，每个数据点附来源', en: 'Weekly users, API prices and valuations, each point sourced' },
+  { file: 'metrics.json', zh: '周活、API 标价、估值、NVIDIA 数据中心营收、METR 自主时长与上下文窗口六组数据，每个数据点附来源', en: 'Six datasets (weekly users, API prices, valuations, NVIDIA Data Center revenue, METR time horizon and context windows), each point sourced' },
 ];
 
 const fields: [string, string, string][] = [
@@ -61,17 +60,42 @@ const fields: [string, string, string][] = [
   ['dateNote', '日期说明：来源之间日期有出入时，写明各自的说法', 'Date note: where sources disagree on the date, what each says'],
   ['verify', '待核实的原因；没有这一项的条目没有待核实的问题', 'Why the entry is unverified; absent when nothing is outstanding'],
   ['video', '视频：title、url、t（推荐起始秒数）、label（这一段拍的是什么）', 'Video: title, url, t (suggested start, in seconds), label (what the clip shows)'],
+  ['echo', '当年回响：与本条事件对照的一手历史原话（date、who、quote、source），只列原文与出处，不作评判', 'Echo: a primary-source historical quote juxtaposed with the entry (date, who, quote, source), presented without editorial judgment'],
+  ['follows, prev, next', '同一事件链的前后关联：follows 为前序事件 id，构建时自动生成双向的 prev 与 next（id、date、title）', 'Causal links along a multi-part story: follows is the earlier event’s id; prev and next (id, date, title) are derived automatically on build'],
   ['sources', '来源链接', 'Source links'],
 ];
+const datasetJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Dataset',
+  name: t({ zh: `${SITE.name}开放数据`, en: `${SITE.nameEn} open dataset` }),
+  description: t({
+    zh: `自 2022-11-30 起逐日记录的 ${events.length} 件 AI 大事、${threads.length} 条线索与六组指标数据，每条附原始来源。`,
+    en: `${events.length} AI events since 2022-11-30, ${threads.length} threads and six metric datasets, each entry sourced.`,
+  }),
+  url: new URL(href('/about/#data-h'), site).href,
+  inLanguage: HTML_LANG[lang],
+  license: 'https://creativecommons.org/licenses/by/4.0/',
+  isAccessibleForFree: true,
+  temporalCoverage: '2022-11-30/..',
+  dateModified: LAST_EVENT.date.length === 7 ? `${LAST_EVENT.date}-01` : LAST_EVENT.date,
+  distribution: files.map((f) => ({
+    '@type': 'DataDownload',
+    encodingFormat: 'application/json',
+    name: f.file,
+    description: t(f),
+    contentUrl: new URL(href(`/data/${f.file}`), site).href,
+  })),
+};
 ---
 
 <Base
   current="about"
   title={t({ zh: '关于与方法', en: 'About & method' })}
   description={t({
-    zh: 'AI 纪年是什么、怎么读年轮、事件如何收录与核实、如何订阅、引用与获取数据。',
-    en: 'What Eraweave is, how to read the rings, how events are collected and checked, and how to subscribe, cite and download the data.',
+    zh: `${SITE.name}是什么、怎么读年轮、事件如何收录与核实、如何订阅、引用与获取数据。`,
+    en: `What ${SITE.nameEn} is, how to read the rings, how events are collected and checked, and how to subscribe, cite and download the data.`,
   })}
+  jsonLd={datasetJsonLd}
 >
   <header class="ab-head wrap axis">
     <div class="ab-head-main">
@@ -154,7 +178,7 @@ const fields: [string, string, string][] = [
             <p>目前收录 {events.length} 件事，引用 {sourceCount} 个来源页面。每条事件的日期都对照过来源页面或检索结果。</p>
             <p>大事记里有两种小标签。日期、数字或来源尚待确认的 {verifyCount} 条，标上<span class="ab-tag">待核实</span>并写明原因；来源之间日期有出入的 {dateNoteCount} 条，标上<span class="ab-tag">日期说明</span>，写清各自的说法，比如官网公布与实际开放差了一天。</p>
             <p>{videoCount} 条事件附了视频（多为官方频道，也有新闻机构与播客），部分带有推荐起始时间点，点击会直接跳到那一刻。视频托管在 YouTube，部分地区可能无法访问。</p>
-            <p>绿色竖线引出的编者按由本站撰写，只复述来源中已有的事实。预测记分板的 {predictions.length} 条引文都从原始推文或网页逐字复制，结果判定截至 {asOf}，依据本站时间线。</p>
+            <p>绿色竖线引出的编者按由本站撰写，用来交代背景或说明为什么重要；所有事实均来自所附来源，与客观摘要分开呈现。另有 {echoCount} 条事件附有<span class="ab-tag">当年回响</span>，摘录当事人早先或同时期的公开原话并附一手出处，不打对错标签，留给读者自行对照；跨月、跨年的连续事件则标出“前序”与“后续”双向跳转。</p>
             {SITE.issues && <p>发现错误或漏收的大事？<a class="link" href={SITE.issues} target="_blank" rel="noopener">在 GitHub 上提一个 issue</a>，附上来源链接。</p>}
           </div>
         ) : (
@@ -162,8 +186,8 @@ const fields: [string, string, string][] = [
             <p>The timeline holds {events.length} events, citing {sourceCount} source pages. Every event’s date has been checked against its source page or search results.</p>
             <p>Two small tags appear in the timeline. The {verifyCount} entries whose date, figures or sources are still being confirmed are tagged<span class="ab-tag">Unverified</span>with the reason given; the {dateNoteCount} where sources disagree on the date are tagged<span class="ab-tag">Date note</span>with what each says, for instance when an announcement and the actual rollout are a day apart.</p>
             <p>{videoCount} events come with a video (mostly from official channels, along with news organizations and podcasts), some with a suggested start time that jumps straight to the moment. The videos are hosted on YouTube, which may be unavailable in some regions.</p>
-            <p>The editor’s notes set off by a green rule are written by this site and only restate facts already in the sources. The {predictions.length} quotes on the prediction scorecard are copied verbatim from the original tweets or web pages; verdicts are as of {asOf} and based on this site’s timeline.</p>
-            <p>This English edition is translated from the Chinese original, which remains the reference text. Quotes originally in Chinese are given in translation, with the original alongside.</p>
+            <p>The editor’s notes set off by a green rule are written by this site to provide context or explain why an event matters; every fact rests on the cited sources and is kept separate from the plain summary. Another {echoCount} entries carry an<span class="ab-tag">Echo</span>—a verbatim historical quote from a primary source, presented without a hit-or-miss verdict—while multi-chapter stories link directly to their earlier and later entries.</p>
+            <p>This English edition is translated from the Chinese original, which remains the reference text.</p>
             {SITE.issues && <p>Found a mistake, or a major event that’s missing? <a class="link" href={SITE.issues} target="_blank" rel="noopener">Open an issue on GitHub</a> with a link to the source.</p>}
           </div>
         )
@@ -274,9 +298,9 @@ const fields: [string, string, string][] = [
       <p class="ab-cite">
         {
           lang === 'zh' ? (
-            <>AI 纪年（Eraweave），“{first.title}”，{citeUrl}，{today} 访问。</>
+            <>{SITE.name}（{SITE.nameEn}），“{first.title}”，{citeUrl}，{today} 访问。</>
           ) : (
-            <>Eraweave (AI 纪年), “{first.title},” {citeUrl}, accessed {today}.</>
+            <>{SITE.nameEn} ({SITE.name}), “{first.title},” {citeUrl}, accessed {today}.</>
           )
         }
       </p>
@@ -305,8 +329,8 @@ const fields: [string, string, string][] = [
       <div class="prose">
         <p>
           {t({
-            zh: '大事记里每一卷扉页的照片与预测记分板的人像都来自 Wikimedia Commons，均为公有领域或知识共享许可（CC BY / CC BY-SA），记录的是当年真实的场合与人物。第三年的短片截自白宫官方视频。',
-            en: 'The photo opening each volume of the timeline and the portraits on the prediction scorecard all come from Wikimedia Commons, in the public domain or under Creative Commons licenses (CC BY / CC BY-SA), and show real occasions and people from the time. The Year 3 clip is taken from official White House video.',
+            zh: '大事记里每一卷扉页的照片都来自 Wikimedia Commons，均为公有领域或知识共享许可（CC BY / CC BY-SA），记录的是当年真实的场合，经尺寸裁切与网页格式压缩。第三年的短片截自白宫官方视频。',
+            en: 'The photo opening each volume of the timeline comes from Wikimedia Commons, in the public domain or under Creative Commons licenses (CC BY / CC BY-SA), showing a real occasion from the time and resized/reformatted for the web. The Year 3 clip is taken from official White House video.',
           })}
         </p>
       </div>
@@ -329,6 +353,8 @@ const fields: [string, string, string][] = [
       {
         lang === 'zh' ? (
           <ul class="ab-log">
+            <li class="reveal"><span class="num">2026.12.03</span>更名与数据卷升级：英文名改为 Munin（取自北欧神话中象征记忆的渡鸦），中文名仍为 AI 纪年；新增 NVIDIA 数据中心季度营收、METR 自主任务时长与模型上下文窗口三条曲线（共六组），并升格为独立一级栏目“数据”（/data/）。</li>
+            <li class="reveal"><span class="num">2026.12.02</span>进入第五卷，史料增补与脉络升级：补齐 11 月收官与四年前史盲区共 41 件事（总数达 {events.length} 件，时间线更新至 {dotDate(LAST_EVENT.date)}）；新增“走进物理世界”线索（共 {threads.length} 条）；以不加评判的一手原话摘录“当年回响”取代原预测栏目，并为连续演进事件补上“前序 / 后续”双向跳转；大事记支持中英双语检索、正倒序切换与附视频筛选。</li>
             <li class="reveal"><span class="num">2026.10.31</span>英文版上线：全部页面、事件、线索、预测与数据都有了英文版，网址在 /en/ 下；导航栏右侧可切换语言。中文仍是底本。英文标语改为“Explore the milestones. Follow the threads.”</li>
             <li class="reveal"><span class="num">2026.10.31</span>改版：整站按一本布面精装的年鉴重排。年轮的一圈就是一卷，首页的卷会收成书脊，大事记每一卷先翻到封面色的扉页；标题与正文从 42% 的轴线起笔，日期、类别等旁注靠在轴线左侧；字体统一为衬线（Erode 与思源宋体）。</li>
             <li class="reveal"><span class="num">2026.10.30</span>定名：中文名 AI 纪年，英文名 Eraweave；标语“在变化中，看见脉络。”（A living history of AI.）</li>
@@ -338,6 +364,8 @@ const fields: [string, string, string][] = [
           </ul>
         ) : (
           <ul class="ab-log">
+            <li class="reveal"><span class="num">2026.12.03</span>Renaming & Data section: renamed the English edition to Munin (after the raven of memory in Norse mythology; Chinese remains AI 纪年); added three new curves (NVIDIA Data Center quarterly revenue, METR autonomous task time horizon, and model context windows — six curves total) and promoted Data (/en/data/) to a top-level section.</li>
+            <li class="reveal"><span class="num">2026.12.02</span>Volume 5, historical additions & narrative links: added 41 events across the November finale and earlier four-year gaps (bringing the archive to {events.length} events through {dotDate(LAST_EVENT.date)}); added the “Into the physical world” thread ({threads.length} threads total); replaced the standalone predictions section with judgment-free primary-source “Echo” quotes and bidirectional Earlier/Later event links; added cross-lingual search, newest-first sorting and video filtering to the timeline.</li>
             <li class="reveal"><span class="num">2026.10.31</span>English edition: every page, event, thread, prediction and data file now has an English version under /en/; switch languages from the right side of the navigation bar. The Chinese edition remains the reference text. The English tagline is now “Explore the milestones. Follow the threads.”</li>
             <li class="reveal"><span class="num">2026.10.31</span>Redesign: the whole site reset as a clothbound annual. Each ring is a volume; on the home page the volumes fold into spines, and each volume of the timeline opens on a title page in its cover color. Headings and text start from an axis at 42%, with side notes such as dates and categories to its left; type is all serif (Erode and Source Han Serif).</li>
             <li class="reveal"><span class="num">2026.10.30</span>Naming: AI 纪年 in Chinese, Eraweave in English; tagline “A living history of AI.”</li>

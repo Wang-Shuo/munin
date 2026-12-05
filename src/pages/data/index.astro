@@ -1,0 +1,456 @@
+---
+import Base from '../../layouts/Base.astro';
+import UsersChart from '../../components/UsersChart.astro';
+import PriceChart from '../../components/PriceChart.astro';
+import CapitalChart from '../../components/CapitalChart.astro';
+import ComputeChart from '../../components/ComputeChart.astro';
+import HorizonChart from '../../components/HorizonChart.astro';
+import ContextChart from '../../components/ContextChart.astro';
+import { SITE } from '../../config';
+import { getData } from '../../lib/data';
+import { dayOf, dotDate } from '../../lib/dates';
+import { yiFromBillions } from '../../lib/chart';
+import { HTML_LANG, i18n } from '../../i18n';
+
+const { lang, t, href } = i18n(Astro.url);
+const { events, threads, threadBySlug, metrics, LAST_EVENT } = getData(lang);
+
+const moneyLabel = (b: number) => t({ zh: `${yiFromBillions(b, 'zh')}美元`, en: `$${yiFromBillions(b, 'en')}` });
+const wauText = (v: number) => t({ zh: `${v / 100} 亿`, en: v >= 1000 ? `${v / 1000}B` : `${v}M` });
+const usdPrice = (v: number) => `$${v < 1 ? v.toFixed(2) : v}`;
+const fmtDur = (min: number) => {
+  if (min < 60) return lang === 'en' ? `${Math.round(min)} min` : `${Math.round(min)} 分钟`;
+  const hrs = Number((min / 60).toFixed(1));
+  return lang === 'en' ? `${hrs} hr` : `${hrs} 小时`;
+};
+const fmtCtx = (k: number) => (k >= 1000 ? `${Number((k / 1000).toFixed(1))}M` : `${k}K`);
+
+// 各曲线左侧旁注摘要（全部由 metrics.yaml 实时派生）
+const wauPts = [...metrics.wau.points].sort((a, b) => dayOf(a.month) - dayOf(b.month));
+const wauFirst = wauPts[0];
+const wauLast = wauPts[wauPts.length - 1];
+
+const pricePts = [...metrics.prices.points].sort((a, b) => dayOf(a.date) - dayOf(b.date));
+const flagPts = pricePts.filter((p) => p.series === 'flagship');
+const flagMin = flagPts.reduce((m, p) => (p.input < m.input ? p : m), flagPts[0]);
+const lowestPrice = pricePts.reduce((m, p) => (p.input < m.input ? p : m), pricePts[0]);
+
+const valPts = [...metrics.valuations.points].filter((p) => p.currency !== 'HKD').sort((a, b) => dayOf(a.date) - dayOf(b.date));
+const topDoneVal = valPts.filter((p) => !p.pending && !p.reported && !p.secondary).reduce((m, p) => (p.value > m.value ? p : m), valPts[0]);
+const latestPend = valPts.filter((p) => p.pending).pop();
+
+const compPts = [...metrics.compute.points].sort((a, b) => dayOf(a.date) - dayOf(b.date));
+const compFirst = compPts[0];
+const compLast = compPts[compPts.length - 1];
+const compRatio = Math.round(compLast.datacenter / compFirst.datacenter);
+
+const horPts = [...metrics.horizon.points].sort((a, b) => dayOf(a.date) - dayOf(b.date));
+const horFirst = horPts[0];
+const horLast = horPts[horPts.length - 1];
+
+const ctxPts = [...metrics.context.points].sort((a, b) => dayOf(a.date) - dayOf(b.date));
+const ctxFirst = ctxPts[0];
+const ctxPeak = ctxPts.reduce((m, p) => (p.tokens > m.tokens ? p : m), ctxPts[0]);
+
+const totalPoints =
+  wauPts.length + pricePts.length + metrics.valuations.points.length + compPts.length + horPts.length + ctxPts.length;
+
+const threadOf = (slug: string) => {
+  const th = threadBySlug.get(slug);
+  return th ? { title: th.title, href: href(`/threads/${th.slug}/`) } : null;
+};
+
+const sections = [
+  {
+    id: 'users',
+    toc: t({ zh: '周活跃用户', en: 'Weekly users' }),
+    heading: t({ zh: '普及', en: 'Adoption' }),
+    stat: wauText(wauLast.value),
+    sub: t({
+      zh: `${wauFirst.month.replace('-', '.')} ${wauText(wauFirst.value)} → ${wauLast.month.replace('-', '.')} ${wauText(wauLast.value)}`,
+      en: `${wauText(wauFirst.value)} (${wauFirst.month.replace('-', '.')}) → ${wauText(wauLast.value)} (${wauLast.month.replace('-', '.')})`,
+    }),
+    thread: threadOf('users'),
+  },
+  {
+    id: 'price',
+    toc: t({ zh: 'API 标价', en: 'API pricing' }),
+    heading: t({ zh: '标价', en: 'Pricing' }),
+    stat: usdPrice(lowestPrice.input),
+    sub: t({
+      zh: `最低输入（${lowestPrice.model}）；旗舰 ${usdPrice(flagPts[0].input)} → ${usdPrice(flagMin.input)} → ${usdPrice(flagPts[flagPts.length - 1].input)}`,
+      en: `Lowest input (${lowestPrice.model}); flagship ${usdPrice(flagPts[0].input)} → ${usdPrice(flagMin.input)} → ${usdPrice(flagPts[flagPts.length - 1].input)}`,
+    }),
+    thread: threadOf('price'),
+  },
+  {
+    id: 'capital',
+    toc: t({ zh: '公司估值', en: 'Valuations' }),
+    heading: t({ zh: '估值', en: 'Valuations' }),
+    stat: moneyLabel(topDoneVal.value),
+    sub: latestPend
+      ? t({
+          zh: `${topDoneVal.company} 已完成；${latestPend.company} 洽谈 ${moneyLabel(latestPend.value)}`,
+          en: `${topDoneVal.company} closed; ${latestPend.company} in talks at ${moneyLabel(latestPend.value)}`,
+        })
+      : `${topDoneVal.company} (${dotDate(topDoneVal.date)})`,
+    thread: threadOf('capital'),
+  },
+  {
+    id: 'compute',
+    toc: t({ zh: '算力营收', en: 'Compute revenue' }),
+    heading: t({ zh: '算力', en: 'Compute' }),
+    stat: moneyLabel(compLast.datacenter),
+    sub: t({
+      zh: `${compFirst.quarter} ${moneyLabel(compFirst.datacenter)} → ${compLast.quarter}（约 ${compRatio} 倍）`,
+      en: `${moneyLabel(compFirst.datacenter)} (${compFirst.quarter}) → ${compLast.quarter} (~${compRatio}×)`,
+    }),
+    thread: threadOf('capital'),
+  },
+  {
+    id: 'horizon',
+    toc: t({ zh: '自主任务时长', en: 'Time horizon' }),
+    heading: t({ zh: '自主时长', en: 'Time horizon' }),
+    stat: fmtDur(horLast.p50),
+    sub: t({
+      zh: `50% 成功率：${horFirst.model} ${fmtDur(horFirst.p50)} → ${horLast.model} ${fmtDur(horLast.p50)}`,
+      en: `50% horizon: ${horFirst.model} ${fmtDur(horFirst.p50)} → ${horLast.model} ${fmtDur(horLast.p50)}`,
+    }),
+    thread: threadOf('agents'),
+  },
+  {
+    id: 'context',
+    toc: t({ zh: '上下文窗口', en: 'Context window' }),
+    heading: t({ zh: '上下文', en: 'Context window' }),
+    stat: `${fmtCtx(ctxPeak.tokens)} / 1M`,
+    sub: t({
+      zh: `${fmtCtx(ctxFirst.tokens)} 起步，峰值 ${fmtCtx(ctxPeak.tokens)}（${ctxPeak.model}），2026 旗舰收敛于 1M`,
+      en: `From ${fmtCtx(ctxFirst.tokens)} to ${fmtCtx(ctxPeak.tokens)} peak (${ctxPeak.model}); 2026 flagships converge at 1M`,
+    }),
+    thread: threadOf('reasoning'),
+  },
+];
+
+const files = [
+  {
+    file: 'metrics.json',
+    zh: `六组曲线的全部数据点（共 ${totalPoints} 条，每条附原始来源）`,
+    en: `All ${totalPoints} sourced points across the six curves`,
+  },
+  {
+    file: 'events.json',
+    zh: `全部 ${events.length} 件大事：日期、第几天、年轮卷号、类别、线索、摘要、编者按、因果链与来源`,
+    en: `All ${events.length} events: date, day, volume, category, threads, summary, note, links and sources`,
+  },
+  {
+    file: 'threads.json',
+    zh: `${threads.length} 条线索与各自收录的事件`,
+    en: `${threads.length} threads and their events`,
+  },
+];
+
+const siteBase = Astro.site ?? new URL('https://aimunin.com');
+const dataJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Dataset',
+  name: t({ zh: `${SITE.name} · 六组曲线与开放数据`, en: `${SITE.nameEn} · Six curves & open data` }),
+  description: t({
+    zh: `自 2022-11-30 起追踪 AI 演进的六组量化曲线（周活、API 标价、估值、NVIDIA 数据中心营收、METR 自主任务时长、上下文窗口），共 ${totalPoints} 个来源数据点。`,
+    en: `Six quantitative curves tracking AI since 2022-11-30 (weekly users, API prices, valuations, NVIDIA Data Center revenue, METR time horizon, context windows), ${totalPoints} sourced points.`,
+  }),
+  url: new URL(href('/data/'), siteBase).href,
+  inLanguage: HTML_LANG[lang],
+  license: 'https://creativecommons.org/licenses/by/4.0/',
+  isAccessibleForFree: true,
+  temporalCoverage: '2022-11-30/..',
+  dateModified: LAST_EVENT.date.length === 7 ? `${LAST_EVENT.date}-01` : LAST_EVENT.date,
+  distribution: files.map((f) => ({
+    '@type': 'DataDownload',
+    encodingFormat: 'application/json',
+    name: f.file,
+    description: t(f),
+    contentUrl: new URL(href(`/data/${f.file}`), siteBase).href,
+  })),
+};
+---
+
+<Base
+  current="data"
+  title={t({ zh: '数据', en: 'Data' })}
+  description={t({
+    zh: `六条穿过时间的 AI 量化曲线：周活跃用户、API 标价、公司估值、NVIDIA 数据中心营收、METR 自主任务时长与模型上下文窗口，共 ${totalPoints} 个附来源数据点。`,
+    en: `Six quantitative curves through time: weekly users, API prices, company valuations, NVIDIA Data Center revenue, METR task time horizon and model context windows (${totalPoints} sourced points).`,
+  })}
+  jsonLd={dataJsonLd}
+>
+  <header class="dt-head wrap axis">
+    <div class="dt-head-main">
+      <h1>{t({ zh: '数据', en: 'Data' })}</h1>
+      <p class="dt-lede">
+        {t({
+          zh: '六条穿过时间的曲线，从普及、标价、估值、算力、自主时长与上下文窗口六个尺度量 AI 的变化。每个数据点附一手来源，图下可展开完整表格。',
+          en: 'Six curves through time, measuring AI across adoption, pricing, valuations, compute revenue, autonomous task horizons and context windows. Every point links to a primary source, with expandable tables below each chart.',
+        })}
+      </p>
+    </div>
+    <div class="side dt-head-side">
+      <p class="dt-side-meta num">
+        {t({ zh: `6 组曲线，${totalPoints} 个来源数据点`, en: `6 curves, ${totalPoints} sourced points` })}
+      </p>
+      <nav class="dt-toc" aria-label={t({ zh: '本页目录', en: 'On this page' })}>
+        {sections.map((s) => <a href={`#${s.id}`}>{s.toc}</a>)}
+        <a href="#open-data">{t({ zh: '开放数据与下载', en: 'Open data & JSON' })}</a>
+      </nav>
+    </div>
+  </header>
+
+  {
+    sections.map((s) => (
+      <section class="dt-sec wrap axis" id={s.id} aria-labelledby={`${s.id}-h`}>
+        <h2 id={`${s.id}-h`} class="reveal">
+          {s.heading}
+        </h2>
+        <div class="side dt-side">
+          <p class="dt-stat num">{s.stat}</p>
+          <p class="dt-sub num">{s.sub}</p>
+          {s.thread && (
+            <p class="dt-thread">
+              {t({ zh: '相关线索：', en: 'Thread: ' })}
+              <a class="link" href={s.thread.href}>
+                {s.thread.title} →
+              </a>
+            </p>
+          )}
+        </div>
+        <div class="dt-main reveal">
+          {s.id === 'users' && <UsersChart />}
+          {s.id === 'price' && <PriceChart />}
+          {s.id === 'capital' && <CapitalChart />}
+          {s.id === 'compute' && <ComputeChart />}
+          {s.id === 'horizon' && <HorizonChart />}
+          {s.id === 'context' && <ContextChart />}
+        </div>
+      </section>
+    ))
+  }
+
+  <section class="dt-sec wrap axis" id="open-data" aria-labelledby="open-data-h">
+    <h2 id="open-data-h" class="reveal">{t({ zh: '开放数据', en: 'Open data' })}</h2>
+    <p class="side dt-side-note">
+      {t({ zh: 'CC BY 4.0 · 每次构建同步重新生成', en: 'CC BY 4.0 · regenerated on every build' })}
+    </p>
+    <div class="dt-main dt-open">
+      <div class="prose">
+        <p>
+          {
+            lang === 'zh' ? (
+              <>
+                以上六组曲线与全部大事记原始数据均以 <a class="link" href="https://creativecommons.org/licenses/by/4.0/deed.zh-hans" target="_blank" rel="noopener">CC BY 4.0</a> 开放下载，注明来源即可复用或商用。引用格式与 <code>events.json</code> 字段说明见<a class="link" href={href('/about/#data-h')}>关于页</a>。
+              </>
+            ) : (
+              <>
+                All six curves and the underlying event archive are published as JSON under <a class="link" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. See the <a class="link" href={href('/about/#data-h')}>About page</a> for citation format and <code>events.json</code> field descriptions.
+              </>
+            )
+          }
+        </p>
+      </div>
+      <table class="dt-files">
+        <thead>
+          <tr>
+            <th scope="col">{t({ zh: '文件', en: 'File' })}</th>
+            <th scope="col">{t({ zh: '内容', en: 'Contents' })}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            files.map((r) => (
+              <tr>
+                <th scope="row">
+                  <a class="link" href={href(`/data/${r.file}`)}>
+                    {r.file}
+                  </a>
+                </th>
+                <td>{t(r)}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .side {
+    padding-right: clamp(24px, 3vw, 48px);
+    text-align: right;
+  }
+  .dt-head {
+    align-items: end;
+    padding-block: clamp(56px, 10vh, 112px) clamp(40px, 5vw, 64px);
+  }
+  .dt-head-main {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .dt-head-side {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .dt-head h1 {
+    font: 500 var(--fs-display) / 0.95 var(--serif);
+    letter-spacing: -0.03em;
+    font-feature-settings: 'halt';
+  }
+  .dt-lede {
+    margin-top: 28px;
+    max-width: 32em;
+    font-size: var(--fs-lead);
+    line-height: 1.6;
+  }
+  .dt-side-meta {
+    font-size: var(--fs-ui);
+    line-height: 1.6;
+    color: var(--ink-2);
+  }
+  .dt-toc {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    margin-top: 24px;
+    font-size: var(--fs-small);
+  }
+  .dt-toc a {
+    padding-block: 3px;
+    color: var(--ink-2);
+    transition: color 0.2s;
+  }
+  .dt-toc a:hover {
+    color: var(--accent-ink);
+  }
+  .dt-sec {
+    grid-template-rows: auto 1fr;
+    align-items: start;
+    padding-top: clamp(96px, 9vw, 144px);
+    scroll-margin-top: calc(var(--nav-h) + 24px);
+  }
+  .dt-sec > h2 {
+    grid-column: 2;
+    grid-row: 1;
+    margin-bottom: 24px;
+    font: 500 var(--fs-h2) / 1.1 var(--serif);
+    letter-spacing: -0.02em;
+    font-feature-settings: 'halt';
+  }
+  .dt-sec > .side {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    padding-top: 8px;
+  }
+  .dt-sec > .dt-main {
+    grid-column: 2;
+    grid-row: 2;
+    min-width: 0;
+  }
+  .dt-stat {
+    font: 500 var(--fs-h3) / 1.1 var(--serif);
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .dt-sub {
+    margin-top: 10px;
+    margin-left: auto;
+    max-width: 24ch;
+    font-size: var(--fs-small);
+    line-height: 1.6;
+    color: var(--ink-3);
+  }
+  .dt-thread {
+    margin-top: 16px;
+    font-size: var(--fs-small);
+    line-height: 1.6;
+    color: var(--ink-3);
+  }
+  .dt-thread a {
+    color: var(--ink-2);
+  }
+  .dt-side-note {
+    font-size: var(--fs-ui);
+    line-height: 1.7;
+    color: var(--ink-3);
+  }
+  .dt-open {
+    max-width: 46em;
+  }
+  .prose {
+    font-size: var(--fs-body);
+    line-height: 1.8;
+  }
+  .prose code {
+    font-family: inherit;
+    font-size: 0.94em;
+    padding: 1px 6px;
+    background: var(--paper-2);
+  }
+  .dt-files {
+    width: 100%;
+    margin-top: 24px;
+    border-collapse: collapse;
+    font-size: var(--fs-ui);
+  }
+  .dt-files th,
+  .dt-files td {
+    text-align: left;
+    padding: 12px 16px 12px 0;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: top;
+  }
+  .dt-files thead th {
+    font: 500 var(--fs-small) / 1.4 var(--text);
+    color: var(--ink-3);
+  }
+  .dt-files tbody th {
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .dt-files td {
+    color: var(--ink-2);
+  }
+
+  @media (max-width: 1023px) {
+    .side {
+      text-align: left;
+      padding-right: 0;
+    }
+    .dt-head-main,
+    .dt-head-side,
+    .dt-sec > h2,
+    .dt-sec > .side,
+    .dt-sec > .dt-main {
+      grid-column: 1;
+      grid-row: auto;
+    }
+    .dt-head-side {
+      margin-top: 24px;
+    }
+    .dt-toc {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: 4px 18px;
+      margin-top: 14px;
+    }
+    .dt-sec > h2 {
+      margin-bottom: 10px;
+    }
+    .dt-sec > .side {
+      padding-top: 0;
+      margin-bottom: 24px;
+    }
+    .dt-sub {
+      margin-left: 0;
+      max-width: none;
+    }
+  }
+</style>

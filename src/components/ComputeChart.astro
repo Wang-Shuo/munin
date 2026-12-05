@@ -1,0 +1,153 @@
+---
+// NVIDIA 数据中心季度营收（对照季度总营收）：SEC 官方财报口径，线性纵轴。
+import ChartFrame from './ChartFrame.astro';
+import { getData } from '../lib/data';
+import { dayOf, dotDate } from '../lib/dates';
+import { linear, linePath, niceLinearScale, r1, SIZES, yearRange, yiFromBillions as yiOf } from '../lib/chart';
+import { i18n } from '../i18n';
+
+const { lang, t } = i18n(Astro.url);
+const { metrics } = getData(lang);
+const money = (b: number) => t({ zh: `${yiOf(b, 'zh')}美元`, en: `$${yiOf(b, 'en')}` });
+const axisMoney = (b: number) => (b ? (lang === 'en' ? `$${yiOf(b, 'en')}` : yiOf(b, 'zh')) : '0');
+
+const pts = [...metrics.compute.points].map((p) => ({ ...p, day: dayOf(p.date) })).sort((a, b) => a.day - b.day);
+const first = pts[0];
+const last = pts[pts.length - 1];
+const breakout = pts.find((p) => p.quarter === 'FY24 Q2');
+const ratio = Math.round(last.datacenter / first.datacenter);
+const firstShare = Math.round((first.datacenter / first.total) * 100);
+const lastShare = Math.round((last.datacenter / last.total) * 100);
+const d0 = dayOf('2023-01-01');
+const d1 = last.day + 25;
+const yScale = niceLinearScale(Math.max(...pts.map((p) => p.total)));
+const yearList = yearRange(2023, d1, dayOf);
+
+const views = SIZES.map((s) => {
+  const wide = s.name === 'wide';
+  const x = linear(d0, d1, s.m.l, s.w - s.m.r);
+  const y = linear(0, yScale.domainMax, s.h - s.m.b, s.m.t);
+  const base = r1(y(0));
+  const dcXY = pts.map((p) => [r1(x(p.day)), r1(y(p.datacenter))] as [number, number]);
+  const totXY = pts.map((p) => [r1(x(p.day)), r1(y(p.total))] as [number, number]);
+  const dcLine = linePath(dcXY);
+  const dcArea = `${dcLine}L${dcXY[dcXY.length - 1][0]} ${base}L${dcXY[0][0]} ${base}Z`;
+  const totLine = linePath(totXY);
+  const brIdx = breakout ? pts.indexOf(breakout) : -1;
+  return {
+    s,
+    wide,
+    base,
+    dcXY,
+    totXY,
+    dcLine,
+    dcArea,
+    totLine,
+    brPt: brIdx >= 0 ? dcXY[brIdx] : null,
+    ticks: yScale.ticks.map((v) => ({ y: r1(y(v)), label: axisMoney(v) })),
+    years: yearList.map((yy) => ({ yy, x: r1(x(dayOf(`${yy}-01-01`))) })),
+    hover: [
+      ...pts.map((p, i) => ({
+        x: dcXY[i][0],
+        y: dcXY[i][1],
+        v: money(p.datacenter),
+        l: `${p.quarter} · ${t({ zh: `数据中心（占 ${Math.round((p.datacenter / p.total) * 100)}%）`, en: `Data Center (${Math.round((p.datacenter / p.total) * 100)}%)` })}`,
+        s: dotDate(p.date),
+      })),
+      ...pts.map((p, i) => ({
+        x: totXY[i][0],
+        y: totXY[i][1],
+        v: money(p.total),
+        l: `${p.quarter} · ${t({ zh: '公司总营收', en: 'Total revenue' })}`,
+        s: dotDate(p.date),
+      })),
+    ],
+  };
+});
+---
+
+<ChartFrame
+  title={metrics.compute.title}
+  unit={t({ zh: '美元 · 季度', en: 'USD · quarterly' })}
+  note={metrics.compute.note}
+  legend={[
+    { label: t({ zh: '数据中心营收', en: 'Data Center revenue' }), kind: 'accent' },
+    { label: t({ zh: '公司总营收', en: 'Total revenue' }), kind: 'line-muted' },
+  ]}
+  table={{
+    head: t({ zh: ['财季', '截止日', '数据中心', '总营收', '占比', '来源'], en: ['Quarter', 'Period end', 'Data Center', 'Total', 'Share', 'Source'] }),
+    rows: pts.map((p) => [
+      p.quarter,
+      dotDate(p.date),
+      money(p.datacenter),
+      money(p.total),
+      `${Math.round((p.datacenter / p.total) * 100)}%`,
+      { href: p.source, note: p.sourceNote },
+    ]),
+  }}
+>
+  {
+    views.map((v) => (
+      <svg
+        class={`chart-svg chart-svg--${v.s.name}`}
+        viewBox={`0 0 ${v.s.w} ${v.s.h}`}
+        data-points={JSON.stringify(v.hover)}
+        role="img"
+        aria-label={t({
+          zh: `NVIDIA 数据中心季度营收：${first.quarter} ${money(first.datacenter)}，${last.quarter} ${money(last.datacenter)}`,
+          en: `NVIDIA Data Center quarterly revenue: ${money(first.datacenter)} in ${first.quarter} to ${money(last.datacenter)} in ${last.quarter}`,
+        })}
+      >
+        {v.ticks.map((tk) => (
+          <g>
+            <line class="c-grid" x1={v.s.m.l} x2={v.s.w - v.s.m.r} y1={tk.y} y2={tk.y} />
+            <text class="c-tick" x={v.s.m.l - 10} y={tk.y} text-anchor="end">
+              {tk.label}
+            </text>
+          </g>
+        ))}
+        {v.years.map((yy) => (
+          <text class="c-tick" x={yy.x} y={v.s.h - v.s.m.b + 22} text-anchor="middle">
+            {v.wide ? yy.yy : `’${String(yy.yy).slice(2)}`}
+          </text>
+        ))}
+        <line class="c-axis" x1={v.s.m.l} x2={v.s.w - v.s.m.r} y1={v.base} y2={v.base} />
+        <path class="c-area c-area--accent" d={v.dcArea} />
+        <path class="c-line c-line--muted" d={v.totLine} />
+        <path class="c-line c-line--accent" d={v.dcLine} />
+        {v.totXY.map(([px, py]) => (
+          <rect class="c-dot c-dot--muted" x={px - 3.5} y={py - 3.5} width="7" height="7" rx="1" />
+        ))}
+        {v.dcXY.map(([px, py]) => (
+          <circle class="c-dot c-dot--accent" cx={px} cy={py} r="4" />
+        ))}
+        {v.brPt && <circle class="c-anno" cx={v.brPt[0]} cy={v.brPt[1]} r="8" />}
+        {v.wide && (
+          <text class="c-anno-text" x={v.s.m.l + 18} y={v.s.m.t + 26}>
+            {t({
+              zh: `约 ${ratio} 倍；占总营收 ${firstShare}% → ${lastShare}%`,
+              en: `~${ratio}× in under 4 years; ${firstShare}% → ${lastShare}% of revenue`,
+            })}
+          </text>
+        )}
+        <text class="c-label" x={v.dcXY[0][0]} y={v.totXY[0][1] - 18} text-anchor="start">
+          {v.wide ? `${first.quarter} · ${money(first.datacenter)}` : money(first.datacenter)}
+        </text>
+        {v.wide ? (
+          <>
+            <text class="c-label" x={v.totXY[v.totXY.length - 1][0] + 10} y={v.totXY[v.totXY.length - 1][1] - 6} text-anchor="start">
+              {t({ zh: `总营收 ${money(last.total)}`, en: `Total ${money(last.total)}` })}
+            </text>
+            <text class="c-label c-label--strong" x={v.dcXY[v.dcXY.length - 1][0] + 10} y={v.dcXY[v.dcXY.length - 1][1] + 10} text-anchor="start">
+              {t({ zh: `数据中心 ${money(last.datacenter)}`, en: `Data Center ${money(last.datacenter)}` })}
+            </text>
+          </>
+        ) : (
+          <text class="c-label c-label--strong" x={v.dcXY[v.dcXY.length - 1][0] - 8} y={v.dcXY[v.dcXY.length - 1][1] - 14} text-anchor="end">
+            {money(last.datacenter)}
+          </text>
+        )}
+      </svg>
+    ))
+  }
+</ChartFrame>

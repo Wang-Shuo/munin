@@ -39,6 +39,7 @@
   --rule-2: rgba(42, 29, 23, 0.07);
   --accent: #2f6b47;
   --accent-ink: #245539;
+  --on-accent: #ffffff;
   --accent-wash: rgba(47, 107, 71, 0.1);
   --nav-bg: #e5e1d8;
 
@@ -62,6 +63,7 @@
   --card-ink-3: #66574d;
   --card-accent: #2f6b47;
   --card-accent-ink: #245539;
+  --card-on-accent: #ffffff;
 
   --serif: 'Erode', 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STSong', serif;
   /* 正文也用宋体：整本年鉴只有一种衬线 */
@@ -98,6 +100,7 @@
     --rule-2: rgba(235, 230, 218, 0.07);
     --accent: #d4ae55;
     --accent-ink: #e0bf6f;
+    --on-accent: #151613;
     --accent-wash: rgba(212, 174, 85, 0.13);
     --nav-bg: #151613;
     --deep: #1f3251;
@@ -108,6 +111,7 @@
     --card-ink-3: #a59d90;
     --card-accent: #d4ae55;
     --card-accent-ink: #e0bf6f;
+    --card-on-accent: #151613;
   }
 }
 :root[data-theme='dark'] {
@@ -124,6 +128,7 @@
   --rule-2: rgba(235, 230, 218, 0.07);
   --accent: #d4ae55;
   --accent-ink: #e0bf6f;
+  --on-accent: #151613;
   --accent-wash: rgba(212, 174, 85, 0.13);
   --nav-bg: #151613;
   --deep: #1f3251;
@@ -134,6 +139,7 @@
   --card-ink-3: #a59d90;
   --card-accent: #d4ae55;
   --card-accent-ink: #e0bf6f;
+  --card-on-accent: #151613;
 }
 
 /* ---------- 基础 ---------- */
@@ -197,7 +203,7 @@ svg {
 }
 ::selection {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 :focus-visible {
   outline: 2px solid var(--accent);
@@ -463,6 +469,8 @@ blockquote {
 
 /* ---------- 页脚：墨绿的版权页。订阅是最大的一行，下面直接给地址和复制 ---------- */
 .footer {
+  --accent: var(--gold);
+  --on-accent: #2a1d17;
   margin-top: clamp(120px, 14vw, 200px);
   background: var(--green);
   color: var(--on-field);
@@ -654,7 +662,7 @@ blockquote {
 }
 .btn--ink:hover {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 /* 唯一的实色按钮：烫金 */
 .btn--solid {
@@ -1240,12 +1248,12 @@ blockquote {
 .reveal-pic {
   overflow: hidden;
 }
-.js-reveal .reveal-pic > img,
-.js-reveal .reveal-pic > video {
+.js-reveal .reveal-pic img,
+.js-reveal .reveal-pic video {
   transform: scale(1.08);
 }
-.js-reveal .reveal-pic.is-in > img,
-.js-reveal .reveal-pic.is-in > video {
+.js-reveal .reveal-pic.is-in img,
+.js-reveal .reveal-pic.is-in video {
   transform: none;
   transition: transform 1.6s var(--ease);
 }
@@ -1508,6 +1516,59 @@ blockquote {
   padding-left: 12px;
   border-left: 2px solid var(--accent);
   font: 500 14px/1.75 var(--serif);
+}
+.sp-card-echo {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  background: var(--paper-2);
+}
+.sp-card-echo-q {
+  margin: 0;
+  font: 400 var(--fs-small) / 1.65 var(--serif);
+  color: var(--ink-2);
+}
+.sp-card-echo-by {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-top: 6px;
+  font-size: var(--fs-small);
+  color: var(--ink-3);
+}
+.sp-card-echo-tag {
+  padding: 1px 6px;
+  background: var(--paper-3);
+  border-radius: 3px;
+  color: var(--ink-2);
+}
+.sp-card-echo-by a:hover {
+  color: var(--accent-ink);
+}
+.sp-card-chain {
+  display: grid;
+  gap: 4px;
+  margin-top: 10px;
+  font-size: var(--fs-small);
+}
+.sp-card-chain-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 6px;
+  color: var(--ink-2);
+}
+.sp-card-chain-link .num {
+  color: var(--ink-3);
+}
+.sp-card-chain-link span:last-child {
+  text-decoration: underline;
+  text-decoration-color: var(--ink-5);
+  text-underline-offset: 0.25em;
+}
+.sp-card-chain-link:hover,
+.sp-card-chain-link:hover .num {
+  color: var(--accent-ink);
 }
 .sp-card-meta {
   display: flex;

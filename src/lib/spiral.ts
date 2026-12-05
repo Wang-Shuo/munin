@@ -25,8 +25,8 @@ export function polar(g: Geo, day: number, offset = 0) {
 
 const f = (n: number) => (Math.round(n * 10) / 10).toString();
 
-/** 从 from 天到 to 天的螺旋折线（每 step 天一个点，足够平滑） */
-export function trackPath(g: Geo, from: number, to: number, step = 2): string {
+/** 从 from 天到 to 天的螺旋折线（每 step 天一个点，4 天步长在视图坐标下弦高误差 < 0.3，视觉完全平滑） */
+export function trackPath(g: Geo, from: number, to: number, step = 4): string {
   if (to <= from) return '';
   let d = '';
   for (let t = from; ; t += step) {
@@ -36,18 +36,6 @@ export function trackPath(g: Geo, from: number, to: number, step = 2): string {
     if (day >= to) break;
   }
   return d;
-}
-
-/** 每 step 天的累计弧长，用于把“第几天”换算成描边进度 */
-export function trackLengths(g: Geo, to: number, step = 2): number[] {
-  const out = [0];
-  let prev = polar(g, 0);
-  for (let day = step; day <= to + step; day += step) {
-    const p = polar(g, day);
-    out.push(out[out.length - 1] + Math.hypot(p.x - prev.x, p.y - prev.y));
-    prev = p;
-  }
-  return out;
 }
 
 export interface BeadInput {

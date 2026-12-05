@@ -1,4 +1,4 @@
-// 把网站数据同步回《AI四年-大事记.md》：时间线表、四个阶段统计、数据线索三张表、当年的预测表与相关计数。
+// 把网站数据同步回《AI四年-大事记.md》：时间线表、四个阶段统计、数据线索三张表与相关计数。
 // 其余章节（主片骨架、视频素材、署名与授权等）原样保留。
 // 用法：npm run sync:md（会直接改写 Markdown，先确认 src/data/*.yaml 已通过 npm run validate）
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -7,7 +7,6 @@ import YAML from 'yaml';
 const MD = 'AI四年-大事记.md';
 const load = (f) => YAML.parse(readFileSync(`src/data/${f}`, 'utf8'));
 const events = load('events.yaml');
-const predictions = load('predictions.yaml');
 const metrics = load('metrics.yaml');
 let md = readFileSync(MD, 'utf8');
 
@@ -182,25 +181,10 @@ replaceOnce(/3\. \[时间线\]\(#时间线\)（\d+ 条）/, () => `3. [时间线
   replaceTable('### API 价格（美元 / 百万 token，输入 / 输出）', ['日期', '模型', '输入', '输出', '来源'], pr.map((p) => [p.date, p.model, money(p.input), money(p.output), esc(p.source)]));
 }
 
-// ---------- 当年的预测 ----------
-{
-  const rows = predictions.map((p) => [
-    `${p.date}<br>**${esc(p.who)}**<br>[${esc(p.sourceLabel)}](${p.source})`,
-    esc(p.quote),
-    p.zh ? esc(p.zh) : p.context ? `（中文原文；${esc(p.context)}）` : '（中文原文）',
-    `**${p.verdict}**<br>${esc(p.reason)}`,
-  ]);
-  replaceTable('### 当年的预测', ['日期 / 人物', '原话', '中文', '结果'], rows);
-  const c = (v) => predictions.filter((p) => p.verdict === v).length;
-  // 底稿里原来写的是“尚无定论 N 条”，判定拆成“未到期 / 无法检验”以后两种写法都认，写回新的
-  replaceOnce(/说中 \d+ 条，部分说中 \d+ 条，说错 \d+ 条，(?:尚无定论 \d+ 条|未到期 \d+ 条，无法检验 \d+ 条)/, () => `说中 ${c('说中')} 条，部分说中 ${c('部分说中')} 条，说错 ${c('说错')} 条，未到期 ${c('未到期')} 条，无法检验 ${c('无法检验')} 条`);
-  replaceOnce(/2022–2024 年的 \d+ 条公开预测/, () => `2022–2024 年的 ${predictions.length} 条公开预测`);
-}
-
 // ---------- 同步说明 ----------
 if (!md.includes('- 网站数据同步：')) {
-  replaceOnce(/^- 导出日期：.*$/m, (l) => `${l}\n- 网站数据同步：时间线、四个阶段、数据线索与当年的预测几张表由网站数据（src/data/*.yaml）生成，运行 \`npm run sync:md\` 更新；其余章节手工维护。`);
+  replaceOnce(/^- 导出日期：.*$/m, (l) => `${l}\n- 网站数据同步：时间线、四个阶段与数据线索几张表由网站数据（src/data/*.yaml）生成，运行 \`npm run sync:md\` 更新；其余章节手工维护。`);
 }
 
 writeFileSync(MD, md);
-console.log(`已同步 ${MD}：${N} 件事、${predictions.length} 条预测`);
+console.log(`已同步 ${MD}：${N} 件事`);

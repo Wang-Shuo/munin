@@ -3,20 +3,28 @@
 import ChartFrame from './ChartFrame.astro';
 import { BUILD_DAY, getData } from '../lib/data';
 import { dayOf } from '../lib/dates';
-import { linear, linePath, r1, SIZES } from '../lib/chart';
-import { i18n } from '../i18n';
+import { linear, linePath, niceLinearScale, r1, SIZES, yearRange } from '../lib/chart';
+import { i18n, monthShort } from '../i18n';
 
 const { lang, t } = i18n(Astro.url);
 const { metrics } = getData(lang);
-const pts = metrics.wau.points.map((p) => ({ ...p, day: dayOf(p.month) }));
+const pts = [...metrics.wau.points].map((p) => ({ ...p, day: dayOf(p.month) })).sort((a, b) => a.day - b.day);
 // 数据以百万计：100 → 1 亿 / 100M
 const fmt = (v: number) => (lang === 'en' ? (v >= 1000 ? `${+(v / 1000).toFixed(1)}B` : `${v}M`) : `${+(v / 100).toFixed(1)} 亿`);
-const years = [2023, 2024, 2025, 2026, 2027].map((y) => ({ y, d: dayOf(`${y}-01-01`) })).filter((y) => y.d < BUILD_DAY);
+const fmtYm = (ym: string) => {
+  const [yy, mm] = ym.split('-').map(Number);
+  return lang === 'en' ? `${monthShort('en', mm)} ${yy}` : `${yy} 年 ${mm} 月`;
+};
+const maxDay = Math.max(BUILD_DAY, pts[pts.length - 1]?.day ?? 0);
+const years = yearRange(2023, maxDay - 1, dayOf).map((y) => ({ y, d: dayOf(`${y}-01-01`) }));
+const yScale = niceLinearScale(Math.max(...pts.map((p) => p.value)));
+const firstPt = pts[0];
+const lastPt = pts[pts.length - 1];
 
 const views = SIZES.map((s) => {
   const right = s.w - (s.name === 'wide' ? 78 : s.m.r + 30);
-  const x = linear(0, BUILD_DAY + 20, s.m.l, right);
-  const y = linear(0, 1300, s.h - s.m.b, s.m.t);
+  const x = linear(0, maxDay + 20, s.m.l, right);
+  const y = linear(0, yScale.domainMax, s.h - s.m.b, s.m.t);
   const xy = pts.map((p) => [x(p.day), y(p.value)] as [number, number]);
   const line = linePath(xy);
   const base = y(0);
@@ -34,10 +42,11 @@ const views = SIZES.map((s) => {
     base,
     first,
     last,
-    ticks: [0, 400, 800, 1200].map((v) => ({ v, y: r1(y(v)), label: v ? fmt(v) : '0' })),
+    ticks: yScale.ticks.map((v) => ({ v, y: r1(y(v)), label: v ? fmt(v) : '0' })),
     years: years.map((yy) => ({ ...yy, x: r1(x(yy.d)) })),
     launchX: r1(x(0)),
     gapMid: r1((x(0) + first[0]) / 2),
+    gapY: r1(y(yScale.domainMax * 0.25)),
     hover: pts.map((p, i) => ({ x: r1(xy[i][0]), y: r1(xy[i][1]), v: fmt(p.value), l: p.month.replace('-', '.'), s: '' })),
   };
 });
@@ -54,7 +63,7 @@ const views = SIZES.map((s) => {
 >
   {
     views.map((v) => (
-      <svg class={`chart-svg chart-svg--${v.s.name}`} viewBox={`0 0 ${v.s.w} ${v.s.h}`} data-points={JSON.stringify(v.hover)} role="img" aria-label={t({ zh: 'ChatGPT 周活跃用户曲线：2023 年 11 月 1 亿，2026 年 10 月 12 亿', en: 'ChatGPT weekly active users: 100 million in November 2023, 1.2 billion in October 2026' })}>
+      <svg class={`chart-svg chart-svg--${v.s.name}`} viewBox={`0 0 ${v.s.w} ${v.s.h}`} data-points={JSON.stringify(v.hover)} role="img" aria-label={t({ zh: `ChatGPT 周活跃用户曲线：${fmtYm(firstPt.month)} ${fmt(firstPt.value)}，${fmtYm(lastPt.month)} ${fmt(lastPt.value)}`, en: `ChatGPT weekly active users: ${fmt(firstPt.value)} in ${fmtYm(firstPt.month)}, ${fmt(lastPt.value)} in ${fmtYm(lastPt.month)}` })}>
         {v.ticks.map((t) => (
           <g>
             <line class="c-grid" x1={v.s.m.l} x2={v.right} y1={t.y} y2={t.y} />
@@ -76,7 +85,7 @@ const views = SIZES.map((s) => {
         <text class="c-note c-note--muted" x={v.launchX + 6} y={v.s.m.t + 30}>
           {t({ zh: '5 天破 100 万用户（总数）', en: '1M users in 5 days (total)' })}
         </text>
-        <text class="c-note c-note--muted" x={v.gapMid} y={r1(v.y(330))} text-anchor="middle">
+        <text class="c-note c-note--muted" x={v.gapMid} y={v.gapY} text-anchor="middle">
           <tspan x={v.gapMid}>{t({ zh: '此前未收录', en: 'No weekly' })}</tspan>
           <tspan x={v.gapMid} dy="15">{t({ zh: '周活数据', en: 'figures yet' })}</tspan>
         </text>

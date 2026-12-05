@@ -12,10 +12,10 @@ interface Props {
 }
 const { credits, showNextVolume = true } = Astro.props;
 const { lang, t, href } = i18n(Astro.url);
-const { eras, events, LAST_EVENT, threads, predictions } = getData(lang);
+const { eras, events, LAST_EVENT, threads } = getData(lang);
 const nextVolume = dotDate(isoOfDay(eras[eras.length - 1].endDay + 1));
 // 订阅地址直接写在页脚上，能复制；什么是 RSS、另一种语言的订阅在关于页
-const feed = new URL(href('/rss.xml'), Astro.site ?? 'https://example.com').href;
+const feed = new URL(href('/rss.xml'), Astro.site ?? 'https://aimunin.com').href;
 ---
 
 <footer class="footer">
@@ -25,8 +25,8 @@ const feed = new URL(href('/rss.xml'), Astro.site ?? 'https://example.com').href
         <a class="footer-mark" href={href('/')}>{t({ zh: SITE.name, en: SITE.nameEn })}</a>
         <span class="num">
           {t({
-            zh: `${events.length} 件大事，${threads.length} 条线索，${predictions.length} 条预测；最近收录 ${dotDate(LAST_EVENT.date)}。`,
-            en: `${events.length} events, ${threads.length} threads, ${predictions.length} predictions; last added ${dotDate(LAST_EVENT.date)}.`,
+            zh: `${events.length} 件大事，${threads.length} 条线索；最近收录 ${dotDate(LAST_EVENT.date)}。`,
+            en: `${events.length} events, ${threads.length} threads; last added ${dotDate(LAST_EVENT.date)}.`,
           })}
         </span>
       </p>
@@ -57,7 +57,7 @@ const feed = new URL(href('/rss.xml'), Astro.site ?? 'https://example.com').href
       <nav class="footer-links" aria-label={t({ zh: '页脚', en: 'Footer' })}>
         <a href={href('/chronicle/')}>{t({ zh: '大事记', en: 'Timeline' })}</a>
         <a href={href('/threads/')}>{t({ zh: '线索', en: 'Threads' })}</a>
-        <a href={href('/predictions/')}>{t({ zh: '预测记分板', en: 'Prediction scorecard' })}</a>
+        <a href={href('/data/')}>{t({ zh: '数据', en: 'Data' })}</a>
         <a href={href('/about/')}>{t({ zh: '关于与方法', en: 'About & method' })}</a>
         <a href={href('/about/#data-h')}>{t({ zh: '开放数据', en: 'Open data' })}</a>
       </nav>
@@ -84,28 +84,3 @@ const feed = new URL(href('/rss.xml'), Astro.site ?? 'https://example.com').href
     }
   </div>
 </footer>
-
-<script>
-  // 复制订阅地址（页脚和关于页共用）：按钮带 data-copy，旁边的 role=status 念出“已复制”；
-  // 剪贴板不可用时（非 https、旧浏览器）退回到选中地址，让读者自己复制
-  document.querySelectorAll<HTMLButtonElement>('button[data-copy]').forEach((btn) => {
-    const label = btn.textContent!.trim();
-    const status = btn.parentElement!.querySelector<HTMLElement>('[role="status"]');
-    let timer = 0;
-    btn.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(btn.dataset.copy!);
-        btn.textContent = btn.dataset.done!;
-        if (status) status.textContent = btn.dataset.done!;
-        clearTimeout(timer);
-        timer = window.setTimeout(() => {
-          btn.textContent = label;
-          if (status) status.textContent = '';
-        }, 2000);
-      } catch {
-        const target = btn.dataset.copyTarget ? document.getElementById(btn.dataset.copyTarget) : null;
-        if (target) getSelection()?.selectAllChildren(target);
-      }
-    });
-  });
-</script>

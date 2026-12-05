@@ -4,11 +4,12 @@ import EventRow from '../components/EventRow.astro';
 import { CATEGORIES } from '../config';
 import { BUILD_DAY, getData } from '../lib/data';
 import { dayOf, dotDate } from '../lib/dates';
+import { yearRange } from '../lib/chart';
 import { photoOfEra, photosIn } from '../lib/photos';
-import { i18n, monthShort } from '../i18n';
+import { HTML_LANG, i18n, monthShort } from '../i18n';
 
-const { lang, t } = i18n(Astro.url);
-const { eraEvents, eras, events } = getData(lang);
+const { lang, t, href } = i18n(Astro.url);
+const { eraEvents, eras, events, LAST_EVENT, threads } = getData(lang);
 
 const pct = (d: number) => `${((d / BUILD_DAY) * 100).toFixed(3)}%`;
 
@@ -35,13 +36,30 @@ const sections = eras.map((s) => {
   };
 });
 
-const years = [2023, 2024, 2025, 2026, 2027, 2028, 2029, 2030]
-  .map((y) => ({ y, d: dayOf(`${y}-01-01`) }))
-  .filter((y) => y.d <= BUILD_DAY);
+const years = yearRange(2023, BUILD_DAY, dayOf).map((y) => ({ y, d: dayOf(`${y}-01-01`) }));
 const catCount = (c: string) => events.filter((e) => e.category === c).length;
 const coreCount = events.filter((e) => e.core).length;
+const videoCount = events.filter((e) => e.video).length;
 const sourceCount = new Set(events.flatMap((e) => e.sources)).size;
 const verifyCount = events.filter((e) => e.verify).length;
+const threadTitlesJson = JSON.stringify(Object.fromEntries(threads.map((th) => [th.slug, th.title])));
+const siteBase = Astro.site ?? new URL('https://aimunin.com');
+const chronicleJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: t({ zh: '大事记', en: 'Timeline' }),
+  description: t({
+    zh: `自 2022 年 11 月 30 日 ChatGPT 发布起的 ${events.length} 件 AI 大事，按时间排列，每条附来源。`,
+    en: `${events.length} AI events since ChatGPT launched on November 30, 2022, in date order, each with sources.`,
+  }),
+  url: new URL(href('/chronicle/'), siteBase).href,
+  inLanguage: HTML_LANG[lang],
+  dateModified: LAST_EVENT.date.length === 7 ? `${LAST_EVENT.date}-01` : LAST_EVENT.date,
+  mainEntity: {
+    '@type': 'ItemList',
+    numberOfItems: events.length,
+  },
+};
 ---
 
 <Base
@@ -52,6 +70,7 @@ const verifyCount = events.filter((e) => e.verify).length;
     zh: `自 2022 年 11 月 30 日 ChatGPT 发布起的 ${events.length} 件 AI 大事，按时间排列，每条附来源。`,
     en: `${events.length} AI events since ChatGPT launched on November 30, 2022, in date order, each with sources.`,
   })}
+  jsonLd={chronicleJsonLd}
 >
   <aside class="rail" aria-label={t({ zh: '时间标尺', en: 'Time ruler' })} data-rail-box>
     <div class="rail-inner">
@@ -101,13 +120,16 @@ const verifyCount = events.filter((e) => e.verify).length;
     </div>
   </header>
 
-  <div class="filters" data-filters>
+  <div class="filters" data-filters data-thread-titles={threadTitlesJson}>
     <div class="wrap axis filters-inner">
       <p class="side f-count num" data-f-count aria-live="polite"></p>
       <div class="filters-controls">
         <div class="chips" role="group" aria-label={t({ zh: '筛选', en: 'Filter' })}>
           <button class="chip" type="button" aria-pressed="true" data-f="all">{t({ zh: '全部', en: 'All' })} <span class="n">{events.length}</span></button>
           <button class="chip" type="button" aria-pressed="false" data-f="core"><i class="chip-dot"></i>{t({ zh: '里程碑', en: 'Milestones' })} <span class="n">{coreCount}</span></button>
+          <button class="chip" type="button" aria-pressed="false" data-f="video">{t({ zh: '附视频', en: 'With video' })} <span class="n">{videoCount}</span></button>
+          {/* 通过 ?thread=<slug> 进入时显示当前线索筛选，点击即可取消 */}
+          <button class="chip chip--thread" type="button" aria-pressed="true" data-f-thread hidden></button>
           <span class="chips-sep" aria-hidden="true"></span>
           {
             CATEGORIES.map((c) => (
@@ -122,8 +144,14 @@ const verifyCount = events.filter((e) => e.verify).length;
           <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.5"></circle><path d="M13 13l4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg>
           <span class="visually-hidden">{t({ zh: '搜索事件', en: 'Search events' })}</span>
           <input type="search" placeholder={t({ zh: '搜索公司、模型、人物', en: 'Search companies, models, people' })} data-f-q autocomplete="off" />
+          <button class="search-clear" type="button" data-f-clear hidden aria-label={t({ zh: '清空搜索', en: 'Clear search' })}>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" fill="none"></path></svg>
+          </button>
           <kbd class="num">/</kbd>
         </label>
+        <button class="chip f-sort" type="button" aria-pressed="false" data-f-sort title={t({ zh: '切换时间倒序（最新在前）', en: 'Sort newest first' })}>
+          {t({ zh: '倒序 ↓', en: 'Newest ↓' })}
+        </button>
         {/* 窄屏没有左侧标尺：用一个跳转选单代替，跳到某一卷或最新 */}
         <label class="f-jump">
           <span class="visually-hidden">{t({ zh: '跳到', en: 'Jump to' })}</span>
@@ -140,7 +168,7 @@ const verifyCount = events.filter((e) => e.verify).length;
 
   {
     sections.map((s, i) => (
-      <section class="st" id={`year-${s.key}`} data-year={s.key} data-start={s.startDay}>
+      <section class="st" id={`year-${s.key}`} data-year={s.key} data-start={s.startDay} data-end={Math.min(s.endDay, BUILD_DAY)}>
         <header class={`st-open binding-${i % 4}`} data-opener>
           <div class="wrap axis st-open-inner">
             <div class="side st-side">
@@ -149,7 +177,7 @@ const verifyCount = events.filter((e) => e.verify).length;
                   <div class="reveal-pic">
                     {s.photo.video ? (
                       <>
-                        <video src={s.photo.video} poster={s.photo.src.replace(/\.jpg$/, '-800.jpg')} width={s.photo.width} height={s.photo.height} muted loop playsinline autoplay preload="metadata" aria-label={s.photo.caption} data-motion-video />
+                        <video src={s.photo.video} poster={s.photo.src.replace(/\.jpg$/, '-800.webp')} width={s.photo.width} height={s.photo.height} muted loop playsinline autoplay preload="metadata" aria-label={s.photo.caption} data-motion-video />
                         {/* 循环视频要能停下来：右下角一个方块按钮 */}
                         <button class="st-vid-btn" type="button" data-vid-toggle aria-label={t({ zh: '暂停视频', en: 'Pause video' })} data-label-play={t({ zh: '播放视频', en: 'Play video' })} data-label-pause={t({ zh: '暂停视频', en: 'Pause video' })}>
                           <svg viewBox="0 0 16 16" aria-hidden="true">
@@ -159,16 +187,23 @@ const verifyCount = events.filter((e) => e.verify).length;
                         </button>
                       </>
                     ) : (
-                      <img
-                        src={s.photo.src}
-                        srcset={`${s.photo.src.replace(/\.jpg$/, '-800.jpg')} 800w, ${s.photo.src} ${s.photo.width}w`}
-                        sizes="(min-width: 1024px) 36vw, calc(100vw - 32px)"
-                        width={s.photo.width}
-                        height={s.photo.height}
-                        alt={s.photo.caption}
-                        loading="lazy"
-                        decoding="async"
-                      />
+                      <picture>
+                        <source
+                          type="image/webp"
+                          srcset={`${s.photo.src.replace(/\.jpg$/, '-800.webp')} 800w, ${s.photo.src.replace(/\.jpg$/, '.webp')} ${s.photo.width}w`}
+                          sizes="(min-width: 1024px) 36vw, calc(100vw - 32px)"
+                        />
+                        <img
+                          src={s.photo.src}
+                          srcset={`${s.photo.src.replace(/\.jpg$/, '-800.jpg')} 800w, ${s.photo.src} ${s.photo.width}w`}
+                          sizes="(min-width: 1024px) 36vw, calc(100vw - 32px)"
+                          width={s.photo.width}
+                          height={s.photo.height}
+                          alt={s.photo.caption}
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      </picture>
                     )}
                   </div>
                   <figcaption>{s.photo.caption}</figcaption>
@@ -184,7 +219,9 @@ const verifyCount = events.filter((e) => e.verify).length;
               </p>
               <p class="st-desc reveal">{s.desc}</p>
               <p class="st-count num reveal">
-                {t({ zh: `${s.count} 件事，${s.core} 个里程碑`, en: `${s.count} events, ${s.core} milestones` })}
+                {s.count > 0
+                  ? t({ zh: `${s.count} 件事，${s.core} 个里程碑`, en: `${s.count} events, ${s.core} milestones` })
+                  : t({ zh: '这一卷还没有收录的事。', en: 'Nothing recorded in this volume yet.' })}
               </p>
             </div>
           </div>
@@ -296,6 +333,9 @@ const verifyCount = events.filter((e) => e.verify).length;
   .rail-year:hover,
   .rail-year.is-current {
     color: var(--accent-ink);
+  }
+  .rail-year.is-out {
+    opacity: 0.35;
   }
   .rail-y {
     position: absolute;
@@ -418,7 +458,10 @@ const verifyCount = events.filter((e) => e.verify).length;
     gap: 10px;
     flex: 1;
     min-width: 220px;
-    max-width: 480px;
+    max-width: 540px;
+  }
+  .f-sort {
+    flex: none;
   }
   .f-jump {
     display: none;
@@ -439,6 +482,9 @@ const verifyCount = events.filter((e) => e.verify).length;
   .search input::placeholder {
     color: var(--ink-3);
     opacity: 1;
+  }
+  .search:focus-within input::placeholder {
+    color: var(--ink-2);
   }
   .search {
     position: relative;
@@ -475,6 +521,30 @@ const verifyCount = events.filter((e) => e.verify).length;
   .search input::-webkit-search-cancel-button {
     -webkit-appearance: none;
   }
+  .search-clear {
+    position: relative;
+    flex: none;
+    width: 28px;
+    height: 28px;
+    display: grid;
+    place-items: center;
+    color: var(--ink-3);
+    transition: color 0.18s;
+  }
+  .search-clear:hover {
+    color: var(--ink);
+  }
+  .search-clear svg {
+    width: 13px;
+    height: 13px;
+  }
+  @media (hover: none), (max-width: 720px) {
+    .search-clear::after {
+      content: '';
+      position: absolute;
+      inset: -8px;
+    }
+  }
   .search kbd {
     font: inherit;
     font-size: var(--fs-small);
@@ -506,6 +576,9 @@ const verifyCount = events.filter((e) => e.verify).length;
     .st-side {
       padding-left: 0;
     }
+  }
+  .st-photo picture {
+    display: block;
   }
   .st-photo img,
   .st-photo video {

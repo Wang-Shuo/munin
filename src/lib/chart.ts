@@ -39,6 +39,38 @@ export function yiFromBillions(b: number, lang: Lang = 'zh'): string {
   return `${+yi.toFixed(0)} 亿`;
 }
 
-export function usd(v: number): string {
-  return v < 1 ? `$${v}` : `$${+v.toFixed(2)}`;
+/** 从 startYear 起生成不超过 maxDay 的新年刻度年份 */
+export function yearRange(startYear: number, maxDay: number, dayOfFn: (iso: string) => number): number[] {
+  const out: number[] = [];
+  for (let y = startYear; ; y++) {
+    if (dayOfFn(`${y}-01-01`) > maxDay) break;
+    out.push(y);
+  }
+  return out;
+}
+
+/** 线性纵轴的整洁刻度与上界（随数据增长自动扩充，不写死上限） */
+export function niceLinearScale(maxVal: number, targetSteps = 3): { domainMax: number; ticks: number[] } {
+  const safeMax = Math.max(1, maxVal);
+  const raw = safeMax / (targetSteps + 0.2);
+  const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const norm = raw / mag;
+  const mult = [1, 2, 2.5, 4, 5, 10].find((m) => m >= norm) ?? 10;
+  const step = mult * mag;
+  const ticks: number[] = [0];
+  for (let v = step; v <= safeMax + step * 0.05; v += step) ticks.push(Math.round(v * 1e6) / 1e6);
+  const padUnit = step / 8;
+  const domainMax = Math.ceil(Math.max(safeMax * 1.08, ticks[ticks.length - 1] + padUnit) / padUnit) * padUnit;
+  return { domainMax, ticks };
+}
+
+/** 对数纵轴的十倍刻度与上下界 */
+export function logDecadeScale(minVal: number, maxVal: number, floorMin = 0.05, ceilMin = 120): { domainMin: number; domainMax: number; ticks: number[] } {
+  const domainMin = Math.min(floorMin, minVal * 0.6);
+  const domainMax = Math.max(ceilMin, maxVal * 1.12);
+  const e0 = Math.ceil(Math.log10(domainMin));
+  const e1 = Math.floor(Math.log10(domainMax));
+  const ticks: number[] = [];
+  for (let e = e0; e <= e1; e++) ticks.push(Number(Math.pow(10, e).toPrecision(1)));
+  return { domainMin, domainMax, ticks };
 }

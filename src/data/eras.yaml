@@ -18,7 +18,10 @@ years:
     desc: o3 与 DeepSeek-R1 把推理推向大众，英伟达经历美股史上最大的单日市值损失；Claude Code 让编程 Agent 走进日常，AI 拿到奥数金牌，GPT-5 面向所有人开放。
   - no: 4
     title: 从工具到同事
-    desc: Cowork、Dots、Duet 让 Agent 走出代码；Mythos 强到暂不公开，GPT-6 面向所有人。这也是上市与管制之年：智谱、MiniMax、SpaceX 相继上市，Anthropic 被美国政府封杀后又公开递交招股书。
+    desc: Cowork、Dots、Duet 让 Agent 走出代码；Mythos 强到暂不公开，GPT-6 面向所有人。这也是上市与震荡之年：智谱、MiniMax、SpaceX 与 Anthropic 相继上市，Anthropic 被美国政府封杀后仍创下史上最大 IPO 募资纪录；年底黄仁勋在十一天内辞职又复职。
+  - no: 5
+    title: 新的一圈
+    desc: 第五个 AI 年从 2026 年 11 月 30 日开始。这一卷刚刚翻开，主题随后续收录的事件再定。
 
 capabilities:
   - key: talk

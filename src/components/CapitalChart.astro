@@ -3,7 +3,7 @@
 import ChartFrame from './ChartFrame.astro';
 import { getData } from '../lib/data';
 import { dayOf, dotDate } from '../lib/dates';
-import { linePath, linear, r1, SIZES, yiFromBillions as yiOf } from '../lib/chart';
+import { linePath, linear, niceLinearScale, r1, SIZES, yearRange, yiFromBillions as yiOf } from '../lib/chart';
 import { i18n } from '../i18n';
 
 const { lang, t } = i18n(Astro.url);
@@ -23,11 +23,13 @@ const d0 = dayOf('2024-07-01');
 const d1 = Math.max(...usdPts.map((p) => p.day)) + 20;
 const anFirst = an[0];
 const anLast = an[an.length - 1];
-const anMonths = Math.ceil((anLast.day - anFirst.day) / 30.44);
+const anMonths = anFirst && anLast ? Math.ceil((anLast.day - anFirst.day) / 30.44) : 0;
+const yScale = niceLinearScale(Math.max(...usdPts.map((p) => p.value)));
+const yearList = yearRange(2025, d1, dayOf);
 
 const views = SIZES.map((s) => {
   const x = linear(d0, d1, s.m.l, s.w - s.m.r);
-  const y = linear(0, 1350, s.h - s.m.b, s.m.t);
+  const y = linear(0, yScale.domainMax, s.h - s.m.b, s.m.t);
   const xy = (p: { day: number; value: number }) => [r1(x(p.day)), r1(y(p.value))] as [number, number];
   const oaDone = oa.filter((p) => !p.pending);
   const oaPend = oa.filter((p) => p.pending);
@@ -36,13 +38,13 @@ const views = SIZES.map((s) => {
     s,
     wide,
     oaLine: linePath(oaDone.map(xy)),
-    oaPendLine: oaPend.length ? linePath([xy(oaDone[oaDone.length - 1]), ...oaPend.map(xy)]) : '',
+    oaPendLine: oaPend.length && oaDone.length ? linePath([xy(oaDone[oaDone.length - 1]), ...oaPend.map(xy)]) : '',
     anLine: linePath(an.map(xy)),
     oaDots: oa.map((p) => ({ p, c: xy(p) })),
     anDots: an.map((p) => ({ p, c: xy(p) })),
     otherDots: others.map((p) => ({ p, c: xy(p) })),
-    ticks: [0, 400, 800, 1200].map((v) => ({ y: r1(y(v)), label: v ? yiFromBillions(v) : '0' })),
-    years: [2025, 2026].map((yy) => ({ yy, x: r1(x(dayOf(`${yy}-01-01`))) })),
+    ticks: yScale.ticks.map((v) => ({ y: r1(y(v)), label: v ? yiFromBillions(v) : '0' })),
+    years: yearList.map((yy) => ({ yy, x: r1(x(dayOf(`${yy}-01-01`))) })),
     hover: usdPts.map((p) => ({
       x: xy(p)[0],
       y: xy(p)[1],
@@ -116,8 +118,8 @@ const views = SIZES.map((s) => {
         {/* 宽图上给其他公司的点标上名字和金额：它们离零线很近，不标会被读成 0 */}
         {v.wide &&
           v.otherDots.map((d, k) => (
-            // 一个在零线下方偏左、一个在点的右上，避开年份刻度；“据报道”由空心点和图例说明
-            <text class="c-label" x={d.c[0] + (k % 2 ? 6 : -6)} y={d.c[1] + (k % 2 ? -10 : 14)} text-anchor={k % 2 ? 'start' : 'end'}>
+            // 第一个在零线下方偏左，其余在点的上方错开，避开年份刻度；“据报道”由空心点和图例说明
+            <text class="c-label" x={d.c[0] + (k === 1 ? 6 : -6)} y={d.c[1] + (k === 0 ? 14 : -10)} text-anchor={k === 1 ? 'start' : 'end'}>
               {`${d.p.company} ${t({ zh: yiOf(d.p.value, 'zh'), en: `$${yiOf(d.p.value, 'en')}` })}`}
             </text>
           ))}
@@ -132,9 +134,9 @@ const views = SIZES.map((s) => {
             <circle class:list={['c-dot', { 'c-dot--hollow': d.p.pending }]} cx={d.c[0]} cy={d.c[1]} r="4.5" />
           ),
         )}
-        {/* 末端标签总写公司名；Anthropic 的放在点的左下方，不压在 OpenAI 那段洽谈中的虚线上 */}
+        {/* 末端标签总写公司名；Anthropic IPO 已到最右上角，宽图放右侧、窄图放左上方 */}
         {v.anDots.length > 1 && (
-          <text class="c-label c-label--strong" x={v.anDots[v.anDots.length - 1].c[0] + (v.wide ? 10 : -10)} y={v.anDots[v.anDots.length - 1].c[1] + (v.wide ? 20 : 4)} text-anchor={v.wide ? 'start' : 'end'}>
+          <text class="c-label c-label--strong" x={v.anDots[v.anDots.length - 1].c[0] + (v.wide ? 10 : -8)} y={v.anDots[v.anDots.length - 1].c[1] + (v.wide ? 0 : -12)} text-anchor={v.wide ? 'start' : 'end'}>
             Anthropic {money(anLast.value)}
           </text>
         )}
@@ -150,7 +152,7 @@ const views = SIZES.map((s) => {
             </text>
           ) : null,
         )}
-        {v.wide && (
+        {v.wide && v.anDots.length > 1 && (
           <text class="c-anno-text" x={v.anDots[1].c[0] + 14} y={v.anDots[1].c[1] + 4}>
             {t({
               zh: `Anthropic：不到 ${anMonths} 个月，涨到约 ${anTimes(anLast.value, anFirst.value)} 倍`,

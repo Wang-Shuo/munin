@@ -1,0 +1,191 @@
+---
+// 模型上下文窗口（对数轴）：OpenAI 与 Anthropic 两条主线，其余突破与开源模型为空心点。
+import ChartFrame from './ChartFrame.astro';
+import { getData } from '../lib/data';
+import { dayOf, dotDate } from '../lib/dates';
+import { linear, linePath, log, r1, SIZES, yearRange } from '../lib/chart';
+import { i18n } from '../i18n';
+
+const { lang, t } = i18n(Astro.url);
+const { metrics } = getData(lang);
+
+const fmtCtx = (k: number) => {
+  if (k >= 1000) {
+    const m = Number((k / 1000).toFixed(1));
+    return `${m}M`;
+  }
+  return `${k}K`;
+};
+
+const SHORT: Record<string, string> = {
+  'gpt-3.5-turbo': 'GPT-3.5',
+  'Gemini 1.5 Pro (2M)': 'Gemini 1.5 (2M)',
+  'Claude Sonnet 4.6': 'Sonnet 4.6',
+  'Claude Opus 5.5': 'Opus 5.5',
+};
+
+const PLACE_WIDE: Record<string, string> = {
+  'gpt-3.5-turbo': 'b',
+  'GPT-4': 'r',
+  'Claude 2': 'al',
+  'GPT-4 Turbo': 'b',
+  'Claude 2.1': 'r',
+  'Gemini 1.5 Pro': 'al',
+  'Gemini 1.5 Pro (2M)': 'r',
+  'MiniMax-01': 'l',
+  'Llama 4 Scout': 'r',
+  'GPT-5': 'b',
+  'Claude Sonnet 4.6': 'al',
+  'GPT-5.4': 'b',
+  'Grok 4.7': 'b',
+  'Gemini 4 Neon': 'r',
+};
+const PLACE_NARROW: Record<string, string> = {
+  'gpt-3.5-turbo': 'r',
+  'Claude 2': 'a',
+  'Gemini 1.5 Pro': 'l',
+  'Llama 4 Scout': 'r',
+  'Gemini 4 Neon': 'l',
+};
+
+const pts = [...metrics.context.points]
+  .map((p) => ({ ...p, day: dayOf(p.date), name: SHORT[p.model] ?? p.model }))
+  .sort((a, b) => a.day - b.day);
+
+const oaPts = pts.filter((p) => p.series === 'openai');
+const anPts = pts.filter((p) => p.series === 'anthropic');
+const peak = pts.reduce((m, p) => (p.tokens > m.tokens ? p : m), pts[0]);
+const first = pts[0];
+const peakMult = Math.round(peak.tokens / first.tokens);
+const d0 = dayOf('2023-01-01');
+const d1 = Math.max(...pts.map((p) => p.day)) + 30;
+const yearList = yearRange(2023, d1, dayOf);
+const TICKS = [
+  { v: 10, label: '10K' },
+  { v: 100, label: '100K' },
+  { v: 1000, label: '1M' },
+  { v: 10000, label: '10M' },
+];
+
+const views = SIZES.map((s) => {
+  const wide = s.name === 'wide';
+  const x = linear(d0, d1, s.m.l, s.w - s.m.r);
+  const y = log(2.6, 18000, s.h - s.m.b, s.m.t);
+  const xyOf = (p: (typeof pts)[number]) => [r1(x(p.day)), r1(y(p.tokens))] as [number, number];
+  const place = wide ? PLACE_WIDE : PLACE_NARROW;
+  const peakXY = xyOf(peak);
+  return {
+    s,
+    wide,
+    oaLine: linePath(oaPts.map(xyOf)),
+    anLine: linePath(anPts.map(xyOf)),
+    peakXY,
+    dots: pts.map((p) => {
+      const [px, py] = xyOf(p);
+      const kind = p.series ?? 'other';
+      const pl = place[p.model];
+      const ringPad = p.model === peak.model ? 4 : 0;
+      const left = pl === 'l' || pl === 'al';
+      const lab = pl
+        ? {
+            x: r1(pl === 'r' ? px + 10 + ringPad : left ? px - (pl === 'l' ? 10 : 4) - ringPad : px),
+            y: r1(pl === 'a' || pl === 'al' ? py - 13 - ringPad : pl === 'b' ? py + 15 + ringPad : py),
+            anchor: pl === 'r' ? 'start' : left ? 'end' : 'middle',
+          }
+        : null;
+      return { p, px, py, kind, lab };
+    }),
+    ticks: TICKS.map((tk) => ({ y: r1(y(tk.v)), label: tk.label })),
+    years: yearList.map((yy) => ({ yy, x: r1(x(dayOf(`${yy}-01-01`))) })),
+    hover: pts.map((p) => {
+      const [px, py] = xyOf(p);
+      return {
+        x: px,
+        y: py,
+        v: `${fmtCtx(p.tokens)} tokens`,
+        l: `${p.model} (${p.vendor})`,
+        s: dotDate(p.date),
+      };
+    }),
+  };
+});
+---
+
+<ChartFrame
+  title={metrics.context.title}
+  unit={t({ zh: '最大输入 token · 对数轴', en: 'max input tokens · log scale' })}
+  note={t({ zh: `${metrics.context.note} 对数轴上每一格是十倍。`, en: `${metrics.context.note} Each gridline on the log scale is a factor of ten.` })}
+  legend={[
+    { label: 'OpenAI', kind: 'line' },
+    { label: 'Anthropic', kind: 'line-muted' },
+    { label: t({ zh: '其他（Google、Meta、MiniMax、DeepSeek、xAI、阿里）', en: 'Others (Google, Meta, MiniMax, DeepSeek, xAI, Alibaba)' }), kind: 'hollow' },
+  ]}
+  table={{
+    head: t({ zh: ['发布', '模型', '厂商', '窗口', '来源'], en: ['Released', 'Model', 'Vendor', 'Window', 'Source'] }),
+    rows: pts.map((p) => [dotDate(p.date), p.model, p.vendor, fmtCtx(p.tokens), { href: p.source, note: p.sourceNote }]),
+  }}
+>
+  {
+    views.map((v) => (
+      <svg
+        class={`chart-svg chart-svg--${v.s.name}`}
+        viewBox={`0 0 ${v.s.w} ${v.s.h}`}
+        data-points={JSON.stringify(v.hover)}
+        role="img"
+        aria-label={t({
+          zh: '各模型最大上下文窗口随时间变化（对数轴）',
+          en: 'Maximum model context windows over time (log scale)',
+        })}
+      >
+        {v.ticks.map((tk) => (
+          <g>
+            <line class="c-grid" x1={v.s.m.l} x2={v.s.w - v.s.m.r} y1={tk.y} y2={tk.y} />
+            <text class="c-tick" x={v.s.m.l - 10} y={tk.y} text-anchor="end">
+              {tk.label}
+            </text>
+          </g>
+        ))}
+        {v.years.map((yy) => (
+          <text class="c-tick" x={yy.x} y={v.s.h - v.s.m.b + 22} text-anchor="middle">
+            {v.wide ? yy.yy : `’${String(yy.yy).slice(2)}`}
+          </text>
+        ))}
+        <line class="c-axis" x1={v.s.m.l} x2={v.s.w - v.s.m.r} y1={v.s.h - v.s.m.b} y2={v.s.h - v.s.m.b} />
+        <circle class="c-anno" cx={v.peakXY[0]} cy={v.peakXY[1]} r="8" />
+        {v.wide && (
+          <text class="c-anno-text" x={v.s.m.l + 14} y={v.s.m.t + 16}>
+            <tspan x={v.s.m.l + 14}>
+              {t({
+                zh: `上限冲至 10M（${peakMult} 倍）`,
+                en: `Peak hit 10M (${peakMult.toLocaleString('en-US')}×)`,
+              })}
+            </tspan>
+            <tspan x={v.s.m.l + 14} dy="18">
+              {t({
+                zh: '2026 主力旗舰收敛到 1M',
+                en: '2026 flagships converge at 1M',
+              })}
+            </tspan>
+          </text>
+        )}
+        <path class="c-line c-line--muted" d={v.anLine} />
+        <path class="c-line" d={v.oaLine} />
+        {v.dots.map((d) =>
+          d.kind === 'anthropic' ? (
+            <rect class="c-dot c-dot--muted" x={d.px - 4.5} y={d.py - 4.5} width="9" height="9" rx="1" />
+          ) : (
+            <circle class:list={['c-dot', { 'c-dot--hollow': d.kind === 'other' }]} cx={d.px} cy={d.py} r="4.5" />
+          ),
+        )}
+        {v.dots.map(
+          (d) =>
+            d.lab && (
+              <text class="c-label" x={d.lab.x} y={d.lab.y} text-anchor={d.lab.anchor}>
+                {d.p.name}
+              </text>
+            ),
+        )}
+      </svg>
+    ))
+  }
+</ChartFrame>

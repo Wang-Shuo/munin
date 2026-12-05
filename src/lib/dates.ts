@@ -44,7 +44,3 @@ export function anniversaryOffset(date: string, today: Date = new Date()): numbe
   }
   return Math.round(best);
 }
-
-export function fmtNum(n: number): string {
-  return n.toLocaleString('en-US');
-}

@@ -5,9 +5,13 @@ import EventRow from '../../components/EventRow.astro';
 import PriceChart from '../../components/PriceChart.astro';
 import UsersChart from '../../components/UsersChart.astro';
 import CapitalChart from '../../components/CapitalChart.astro';
+import ComputeChart from '../../components/ComputeChart.astro';
+import HorizonChart from '../../components/HorizonChart.astro';
+import ContextChart from '../../components/ContextChart.astro';
+import { SITE } from '../../config';
 import { getData } from '../../lib/data';
 import { dotDate } from '../../lib/dates';
-import { countWord, i18n } from '../../i18n';
+import { countWord, HTML_LANG, i18n } from '../../i18n';
 
 // 英文版 src/pages/en/threads/[slug].astro 复用这一页，按网址取语言
 export function getStaticPaths() {
@@ -25,9 +29,26 @@ const first = th.events[0];
 const last = th.events[th.events.length - 1];
 const core = th.events.filter((e) => e.core).length;
 const n = th.events.length;
+const siteBase = Astro.site ?? new URL('https://aimunin.com');
+const toIso = (d: string) => (d.length === 7 ? `${d}-01` : d);
+const threadJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: th.title,
+  description: th.dek,
+  inLanguage: HTML_LANG[lang],
+  url: new URL(href(`/threads/${th.slug}/`), siteBase).href,
+  datePublished: toIso(first.date),
+  dateModified: toIso(last.date),
+  isPartOf: {
+    '@type': 'WebSite',
+    name: t({ zh: SITE.name, en: SITE.nameEn }),
+    url: new URL(href('/'), siteBase).href,
+  },
+};
 ---
 
-<Base current="threads" title={th.title} description={t({ zh: `${th.dek}。${paras[0].slice(0, 80)}…`, en: `${th.dek}. ${paras[0].slice(0, 160)}…` })}>
+<Base current="threads" title={th.title} description={t({ zh: `${th.dek}。${paras[0].slice(0, 80)}…`, en: `${th.dek}. ${paras[0].slice(0, 160)}…` })} jsonLd={threadJsonLd}>
   <article class="thread wrap">
     {/* 年轮在文档里排在正文前面：键盘和读屏先遇到它，不必走完整张列表；宽屏上它仍在左边吸顶 */}
     <aside class="t-side" aria-label={t({ zh: '这条线在年轮上', en: 'This thread on the rings' })}>
@@ -88,7 +109,14 @@ const n = th.events.length;
           <section class="t-chart">
             {th.chart === 'price' && <PriceChart />}
             {th.chart === 'users' && <UsersChart />}
-            {th.chart === 'capital' && <CapitalChart />}
+            {th.chart === 'capital' && (
+              <div class="t-chart-stack">
+                <CapitalChart />
+                <ComputeChart />
+              </div>
+            )}
+            {th.chart === 'horizon' && <HorizonChart />}
+            {th.chart === 'context' && <ContextChart />}
           </section>
         )
       }
@@ -96,7 +124,7 @@ const n = th.events.length;
       <section class="t-events" aria-labelledby="t-events-h">
         <div class="t-events-h">
           <h2 id="t-events-h">{t({ zh: `这条线上的 ${n} 件事`, en: `${n} events on this thread` })}</h2>
-          <a class="note link" href={href('/chronicle/')}>{t({ zh: '完整大事记 →', en: 'The full timeline →' })}</a>
+          <a class="note link" href={href(`/chronicle/?thread=${th.slug}`)}>{t({ zh: '在大事记中筛选 →', en: 'Filter in timeline →' })}</a>
         </div>
         <div data-thread-list>
           {th.events.map((e) => <EventRow e={e} compact exceptThread={th.slug} />)}
@@ -119,48 +147,8 @@ const n = th.events.length;
 </Base>
 
 <script>
-  import { getSpiral } from '../../scripts/spiral';
-
-  const holder = document.querySelector<HTMLElement>('[data-thread-spiral]')!;
-  const mobileSlot = document.querySelector<HTMLElement>('.t-viz--mobile')!;
-  const side = document.querySelector<HTMLElement>('.t-side')!;
-  const wide = matchMedia('(min-width: 1100px)');
-  // 窄屏时把年轮移到导语上方，宽屏时回到右侧粘性栏
-  const place = () => (wide.matches ? side : mobileSlot).appendChild(holder);
-  place();
-  wide.addEventListener('change', place);
-
-  const spiral = getSpiral(holder.querySelector('.spiral'));
-  // 读屏：年轮的说明是键盘的用法
-  spiral?.root.setAttribute('aria-describedby', 't-ring-keys');
-  if (spiral) {
-    const rows = [...document.querySelectorAll<HTMLElement>('[data-thread-list] .ev')];
-    let hovering = false;
-    for (const r of rows) {
-      r.addEventListener('pointerenter', () => {
-        hovering = true;
-        spiral.hoverById(Number(r.dataset.id));
-      });
-      r.addEventListener('pointerleave', () => {
-        hovering = false;
-        spiral.hover(-1);
-      });
-    }
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (hovering || !wide.matches) return;
-        for (const en of entries) {
-          if (en.isIntersecting) spiral.hoverById(Number((en.target as HTMLElement).dataset.id));
-        }
-      },
-      { rootMargin: '-45% 0px -50% 0px' },
-    );
-    rows.forEach((r) => io.observe(r));
-    const list = document.querySelector('[data-thread-list]')!;
-    new IntersectionObserver(([en]) => {
-      if (!en.isIntersecting && !hovering) spiral.hover(-1);
-    }).observe(list);
-  }
+  import { initThreadPage } from '../../scripts/thread';
+  initThreadPage();
 </script>
 
 <style>
@@ -207,6 +195,10 @@ const n = th.events.length;
   }
   .t-chart {
     margin-top: 64px;
+  }
+  .t-chart-stack {
+    display: grid;
+    gap: 56px;
   }
   .t-events {
     margin-top: 72px;

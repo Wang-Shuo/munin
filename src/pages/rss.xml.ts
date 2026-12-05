@@ -9,7 +9,7 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 // 英文版由 /en/rss.xml 复用
 export const GET: APIRoute = ({ site, url }) => {
   const lang = langOf(url.pathname);
-  const base = site ?? new URL('https://example.com');
+  const base = site ?? new URL('https://aimunin.com');
   const items = [...getData(lang).events]
     .reverse()
     .slice(0, 60)
