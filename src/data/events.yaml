@@ -263,7 +263,6 @@
   category: 政策与安全
   threads: [ rules, people ]
   sources:
-    - https://www.c-span.org/video/?528117-1/openai-ceo-testifies-artificial-intelligence
     - https://www.theverge.com/2023/5/16/23726119/congress-ai-hearing-sam-altman-openai
 - id: 22
   date: 2023-05-23
@@ -694,7 +693,7 @@
   category: 政策与安全
   threads: [ people ]
   sources:
-    - https://openai.com/index/openai-and-elon-musk/
+    - https://techcrunch.com/2024/03/01/elon-musk-openai-sam-altman-court/
 - id: 62
   date: 2024-03-04
   title: Claude 3 家族
@@ -732,7 +731,7 @@
   category: 产品
   threads: [ agents, embodied ]
   sources:
-    - https://www.cnbc.com/2024/03/13/figure-01-humanoid-robot-uses-openai-for-speech-and-reasoning-in-demo.html
+    - https://mashable.com/article/figure-01-open-ai
 - id: 65
   date: 2024-03-18
   title: NVIDIA 发布 Blackwell
@@ -853,7 +852,7 @@
   threads: [ rules, people ]
   note: 三天后，OpenAI 又因演员 Scarlett Johansson 指控“Sky”语音模仿其声音而暂停该音色。
   sources:
-    - https://fortune.com/2024/05/17/top-openai-researcher-resigns-saying-company-prioritized-shiny-products-over-ai-safety/
+    - https://techcrunch.com/2024/05/18/openai-created-a-team-to-control-superintelligent-ai-then-let-it-wither-source-says/
     - https://www.theguardian.com/technology/article/2024/may/20/chatgpr-suspends-scarlett-johansson-like-voice-openai
 - id: 75
   date: 2024-05-21
@@ -928,7 +927,6 @@
   category: 模型
   threads: [ media, open ]
   sources:
-    - https://kyutai.org/2024/07/03/moshi.html
     - https://github.com/kyutai-labs/moshi
 - id: 80
   date: 2024-07-18
@@ -973,7 +971,8 @@
   category: 模型
   threads: [ open, media, people ]
   sources:
-    - https://techcrunch.com/2024/08/01/stable-diffusion-creators-launch-black-forest-labs-secure-31m-for-flux-1-ai-image-generator/
+    - https://bfl.ai/blog/24-08-01-bfl
+    - https://github.com/black-forest-labs/flux
 - id: 250
   date: 2024-08-02
   title: Google 授权 Character.AI 技术并招回创始人
@@ -1355,7 +1354,7 @@
   threads: [ rules ]
   note: 自布莱切利宣言以来的全球 AI 安全峰会共识在此转向。
   sources:
-    - https://www.theguardian.com/technology/2025/feb/11/us-and-uk-refuse-to-sign-paris-summit-declaration-on-inclusive-ai
+    - https://techcrunch.com/2025/02/11/as-us-and-uk-refuse-to-sign-ai-action-summit-statement-countries-fail-to-agree-on-the-basics/
 - id: 111
   date: 2025-02-17
   title: Grok 3 发布
@@ -1535,7 +1534,6 @@
   note: 三个月前的除夕夜，宇树 H1 机器人刚在央视春晚舞台上扭秧歌破圈。
   sources:
     - https://www.aljazeera.com/news/2025/4/19/humans-outrun-robots-at-beijing-half-marathon
-    - https://news.cgtn.com/news/2025-01-28/Tradition-meets-tech-Unitree-robots-dance-st-Spring-Festival-Gala-1Axm5TuIAve/index.html
 - id: 128
   date: 2025-04-29
   title: Qwen3 开源
@@ -2141,7 +2139,7 @@
   category: 公司与融资
   threads: [ china, capital ]
   sources:
-    - https://www.chinadaily.com.cn/a/202512/05/WS69324021a310c228832c3f82.html
+    - https://pandaily.com/moore-threads-lists-on-star-market-becomes-china-s-first-public-gpu-company
 - id: 261
   date: 2025-12-08
   title: 美国放行 H200 对华出口
@@ -2180,7 +2178,6 @@
   follows: 167
   sources:
     - https://thewaltdisneycompany.com/the-walt-disney-company-and-openai-reach-landmark-agreement-to-bring-beloved-characters-from-across-disneys-brands-to-sora/
-    - https://www.cnbc.com/2026/03/24/openai-shutting-down-sora-video-disney-1236698277/
 - id: 182
   date: 2025-12-24
   title: 豆包日活突破 1 亿
@@ -2496,7 +2493,6 @@
   note: 6 月 16 日 SpaceX 行权（全股票），8 月 14 日交易完成；11 月 30 日产品重写更名为 Grok Build。
   follows: 207
   sources:
-    - https://techcrunch.com/2026/04/21/spacex-is-working-with-cursor-and-has-an-option-to-buy-the-startup-for-60b/
     - https://techcrunch.com/2026/06/16/spacex-to-acquire-cursor-for-60b-in-stock-days-after-blockbuster-ipo/
 - id: 208
   date: 2026-04-23
@@ -2634,7 +2630,8 @@
   threads: [ capital ]
   note: 五个月后，其 IPO 募资纪录被 Anthropic 超越。
   sources:
-    - https://techcrunch.com/2026/06/11/spacex-officially-prices-shares-at-135-in-largest-ipo-ever/
+    - https://techcrunch.com/2026/06/12/spacex-ipo-closes-up-19-and-delivers-the-worlds-first-trillionaire/
+    - https://techcrunch.com/2026/06/15/spacexs-biggest-ever-ipo-just-grew-to-85-7-billion-raised/
 - id: 220
   date: 2026-06-23
   title: 豆包大模型 2.1 Pro；日均 token 180 万亿
@@ -2769,7 +2766,6 @@
   threads: [ science, reasoning ]
   verify: 克雷千禧年问题标准表述针对无外力情形；10 月伦敦国王学院与剑桥学者指出其 Lean 代码证明的命题与自然语言论文不一致，11 月 20 日 Buckmaster 与 Alpöge 另发表无外力情形证明（此前曾指 OpenAI 抢先发表）。
   sources:
-    - https://openai.com/index/on-the-navier-stokes-millennium-prize-problem/
     - https://arxiv.org/abs/2610.08144
     - https://techcrunch.com/2026/09/08/openai-fought-dirty-on-career-making-math-problem-says-nyu-mathematician/
 - id: 232
@@ -2915,7 +2911,8 @@
   category: 模型
   threads: [ rules ]
   sources:
-    - https://openai.com/index/gpt-6-cyber/
+    - https://openai.com/index/introducing-gpt-6-cyber/
+    - https://deploymentsafety.openai.com/gpt-6-cyber
 - id: 301
   date: 2026-11-09
   title: Claude Fable 5.2 与 Mythos 5.2
@@ -2923,7 +2920,7 @@
   category: 模型
   threads: [ agents, rules ]
   sources:
-    - https://www.anthropic.com/news/introducing-claude-fable-5-2-and-claude-mythos-5-2
+    - https://www.anthropic.com/claude-fable-and-mythos-5-2
 - id: 302
   date: 2026-11-10
   title: Gemini 4 Carbon 与 Neon
@@ -2962,7 +2959,6 @@
   follows: 261
   sources:
     - https://www.bis.gov/press-release/bis-issues-rule-addressing-remote-access-american-super-intelligence-technology
-    - https://www.cnbc.com/2026/11/16/us-tightens-ai-chip-export-controls-to-deter-chinese-companies-from-accessing-compute-remotely.html
 - id: 306
   date: 2026-11-16
   title: Qwen4-Max 正式上线
@@ -3001,7 +2997,6 @@
   follows: 273
   sources:
     - https://www.anthropic.com/news/anthropic-prices-initial-public-offering
-    - https://www.anthropic.com/news/anthropic-announces-closing-of-initial-public-offering-including-full-exercise-of-underwriters-option-to-purchase-additional-shares-and-closing-of-concurrent-private-placement
 - id: 310
   date: 2026-11-20
   title: 腾讯开源 770B 混元旗舰 Hy4
@@ -3022,7 +3017,6 @@
   follows: 304
   sources:
     - https://nvidianews.nvidia.com/news/nvidia-board-reinstates-jensen-huang-as-president-ceo-and-board-director
-    - https://www.cnbc.com/2026/11/23/nvidia-reinstates-jensen-huang-as-ceo.html
 - id: 312
   date: 2026-11-30
   title: ChatGPT 四周年：Altman 与 Brockman 倡议超级智能上限
@@ -3039,7 +3033,8 @@
   threads: [ agents, capital ]
   follows: 267
   sources:
-    - https://www.businessinsider.com/spacex-rebrands-cursor-as-grok-build-2026-11
+    - https://forum.cursor.com/t/cursor-is-now-grok-build/179623
+    - https://github.com/xai-org/grok-build
 - id: 314
   date: 2026-12-01
   title: DeepSeek 开源华为昇腾推理框架 DeepInfer
