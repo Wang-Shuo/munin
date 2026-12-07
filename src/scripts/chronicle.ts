@@ -1,6 +1,6 @@
 // 大事记页：筛选与搜索、左侧标尺（滚动同步 + 拖动跳转）、锚点高亮。
 import { isoOfDay } from '../lib/dates';
-import { dayName, docLang } from '../i18n';
+import { dayName, docLang, localePath } from '../i18n';
 
 export function initChronicle() {
   const lang = docLang();
@@ -64,8 +64,37 @@ export function initChronicle() {
   }
 
   let visible: HTMLElement[] = rows;
-  // 和 EventRow 生成搜索文本时同一个规则：小写，去掉空格、连字符、点等
+  // 和 search-index.json 生成索引时同一个规则：小写，去掉空格、连字符、点等；
+  // 完整跨语种索引按需拉取，加载前先退回匹配当前行文本，保证首帧 HTML 不必携带 ~77KB 冗余属性
   const norm = (s: string) => s.toLowerCase().replace(/[\s\-._·・/—–]+/g, '');
+  let searchIndex: Record<string, string> | null = null;
+  let searchLoading: Promise<void> | null = null;
+  const fallbackText = new WeakMap<HTMLElement, string>();
+  const ensureSearchIndex = () => {
+    if (searchIndex || searchLoading) return;
+    searchLoading = fetch(localePath(lang, '/data/search-index.json'))
+      .then((r) => (r.ok ? (r.json() as Promise<Record<string, string>>) : null))
+      .then((data) => {
+        if (data) {
+          searchIndex = data;
+          if (state.q.trim()) apply(false);
+        }
+      })
+      .catch(() => {
+        searchLoading = null;
+      });
+  };
+  if (state.q.trim()) ensureSearchIndex();
+  const textOf = (r: HTMLElement) => {
+    const id = r.dataset.id ?? '';
+    if (searchIndex && id in searchIndex) return searchIndex[id];
+    let cached = fallbackText.get(r);
+    if (cached === undefined) {
+      cached = norm(r.textContent ?? '');
+      fallbackText.set(r, cached);
+    }
+    return cached;
+  };
   const catLabel = (cat: string) => chips.find((c) => c.dataset.cat === cat)?.title || cat;
   const zh = lang !== 'en';
   const hasThread = (r: HTMLElement, slug: string | null) => !slug || (r.dataset.threads ?? '').split(',').includes(slug);
@@ -75,7 +104,7 @@ export function initChronicle() {
     const needle = norm(state.q.trim());
     const hasCore = (r: HTMLElement) => r.dataset.core === '1';
     const hasVideo = (r: HTMLElement) => r.dataset.video === '1';
-    const hasText = (r: HTMLElement) => !needle || (r.dataset.text ?? '').includes(needle);
+    const hasText = (r: HTMLElement) => !needle || textOf(r).includes(needle);
     const inThread = (r: HTMLElement) => hasThread(r, state.thread);
     visible = [];
     for (const r of rows) {
@@ -240,7 +269,9 @@ export function initChronicle() {
     if (scrollY > top) scrollTo({ top, behavior: 'auto' });
   }
   let qTimer = 0;
+  q.addEventListener('focus', ensureSearchIndex, { once: true });
   q.addEventListener('input', () => {
+    ensureSearchIndex();
     if (qClear) qClear.hidden = !q.value;
     clearTimeout(qTimer);
     qTimer = window.setTimeout(() => {

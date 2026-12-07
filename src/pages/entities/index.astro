@@ -1,0 +1,264 @@
+---
+import Base from '../../layouts/Base.astro';
+import { SITE } from '../../config';
+import { getData } from '../../lib/data';
+import { ENTITIES, getEntityView, type EntityGroup } from '../../lib/entities';
+import { dotDate } from '../../lib/dates';
+import { HTML_LANG, i18n } from '../../i18n';
+import { breadcrumbNode, buildGraph, toIsoDate, websiteId } from '../../lib/schema';
+
+const { lang, t, href } = i18n(Astro.url);
+const { LAST_EVENT } = getData(lang);
+const views = ENTITIES.map((e) => getEntityView(e.slug, lang));
+const lastYear = Number(LAST_EVENT.date.slice(0, 4));
+
+const GROUP_DEFS: { key: EntityGroup; zh: string; en: string }[] = [
+  { key: 'frontier', zh: '前沿模型实验室', en: 'Frontier model labs' },
+  { key: 'ecosystem', zh: '算力芯片、编程与平台', en: 'Compute, coding & platforms' },
+  { key: 'china', zh: '中国大模型与生态', en: 'China AI leaders' },
+];
+const groups = GROUP_DEFS.map((g) => ({
+  ...g,
+  title: t(g),
+  items: views.filter((v) => v.group === g.key),
+}));
+
+const siteBase = Astro.site ?? new URL('https://aimunin.com');
+const pageUrl = new URL(href('/entities/'), siteBase).href;
+const pageTitle = t({
+  zh: `AI 公司与模型家族时间线目录（2022–${lastYear}）：${views.length} 个核心实体 · ${SITE.name}`,
+  en: `AI Companies & Models Timelines (2022–${lastYear}): ${views.length} Tracked Entities · ${SITE.nameEn}`,
+});
+const pageDesc = t({
+  zh: `按公司与模型家族查阅 2022–${lastYear} 年 AI 完整时间线：OpenAI、Anthropic、Google DeepMind、NVIDIA、DeepSeek、Meta、xAI、Qwen、豆包与 AI 编程工具，全部附一手来源。`,
+  en: `Browse sourced AI timelines by company and model family (2022–${lastYear}): OpenAI, Anthropic, Google DeepMind, Nvidia, DeepSeek, Meta Llama, xAI, Microsoft, Qwen, and coding agents.`,
+});
+
+const jsonLd = buildGraph(siteBase, lang, [
+  breadcrumbNode([
+    { name: t({ zh: SITE.name, en: SITE.nameEn }), url: new URL(href('/'), siteBase).href },
+    { name: t({ zh: '实体', en: 'Entities' }), url: pageUrl },
+  ]),
+  {
+    '@type': 'CollectionPage',
+    '@id': `${pageUrl}#webpage`,
+    name: pageTitle,
+    description: pageDesc,
+    url: pageUrl,
+    inLanguage: HTML_LANG[lang],
+    dateModified: toIsoDate(LAST_EVENT.date),
+    isPartOf: { '@id': websiteId(siteBase, lang) },
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: views.length,
+      itemListElement: views.map((v, idx) => ({
+        '@type': 'ListItem',
+        position: idx + 1,
+        name: v.name,
+        url: new URL(href(`/entities/${v.slug}/`), siteBase).href,
+      })),
+    },
+  },
+]);
+---
+
+<Base current="threads" exactTitle={pageTitle} description={pageDesc} jsonLd={jsonLd}>
+  <header class="ent-head wrap axis">
+    <div class="ent-head-main">
+      <nav class="crumb" aria-label={t({ zh: '位置', en: 'Breadcrumb' })}>
+        <a href={href('/')}>{t({ zh: SITE.name, en: SITE.nameEn })}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{t({ zh: '公司与模型', en: 'Entities' })}</span>
+      </nav>
+      <h1>{t({ zh: '按公司与模型读历史', en: 'Timelines by company & model' })}</h1>
+      <p class="ent-lede">
+        {t({
+          zh: `同一份一手核验档案，按 ${views.length} 个核心机构与模型家族切开，顺着单一主角完整读懂它的版本演进、融资与转折点。`,
+          en: `The same primary-sourced archive sliced across ${views.length} key labs, chipmakers, and model ecosystems—follow any single player from first launch to today.`,
+        })}
+      </p>
+    </div>
+    <p class="side ent-side num">
+      {t({ zh: `${views.length} 个实体档案 · 自动随大事记同步更新`, en: `${views.length} entity timelines · synced automatically from the archive` })}
+    </p>
+  </header>
+
+  <div class="ent-groups wrap">
+    {
+      groups.map((g) => (
+        <section class="ent-group" aria-labelledby={`eg-${g.key}`}>
+          <div class="ent-group-head axis">
+            <p class="side ent-group-n num">{t({ zh: `${g.items.length} 个`, en: `${g.items.length} tracked` })}</p>
+            <h2 class="ent-group-h" id={`eg-${g.key}`}>{g.title}</h2>
+          </div>
+          <ol class="ent-list">
+            {g.items.map((v) => {
+              const last = v.events[v.events.length - 1];
+              return (
+                <li class="ent-row axis">
+                  <div class="side ent-count num">
+                    <span class="ent-num">{v.events.length}</span>
+                    <span class="ent-unit">{t({ zh: '件大事', en: 'events' })}</span>
+                  </div>
+                  <div class="ent-text">
+                    <h3 class="ent-title">
+                      <a href={href(`/entities/${v.slug}/`)}>{v.name}</a>
+                    </h3>
+                    <p class="ent-dek">{v.dek}</p>
+                    <p class="ent-meta num">
+                      {dotDate(v.firstDate).slice(0, 7)} — {dotDate(v.lastUpdated).slice(0, 7)}
+                      {v.core.length > 0 && ` · ${t({ zh: `${v.core.length} 个里程碑`, en: `${v.core.length} milestones` })}`}
+                      {` · ${t({ zh: `${v.sourceCount} 个来源`, en: `${v.sourceCount} sources` })}`}
+                    </p>
+                    {last && (
+                      <p class="ent-last">
+                        <span class="num">{t({ zh: '最近一件', en: 'Latest' })}</span>
+                        {last.title}
+                      </p>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+      ))
+    }
+  </div>
+</Base>
+
+<style>
+  .side {
+    padding-right: clamp(24px, 3vw, 48px);
+    text-align: right;
+  }
+  .ent-head {
+    align-items: end;
+    padding-block: clamp(56px, 9vh, 108px) clamp(48px, 6vw, 80px);
+  }
+  .ent-side {
+    grid-column: 1;
+    grid-row: 1;
+    font-size: var(--fs-ui);
+    color: var(--ink-3);
+  }
+  .ent-head-main {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .crumb {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    font-size: var(--fs-small);
+    color: var(--ink-3);
+  }
+  .crumb a:hover {
+    color: var(--accent-ink);
+  }
+  .ent-head h1 {
+    font: 500 var(--fs-display) / 0.98 var(--serif);
+    letter-spacing: -0.03em;
+  }
+  .ent-lede {
+    margin-top: 24px;
+    max-width: 34em;
+    font-size: var(--fs-lead);
+    line-height: 1.6;
+  }
+  .ent-groups {
+    display: grid;
+    gap: clamp(56px, 6vw, 96px);
+    padding-bottom: 64px;
+  }
+  .ent-group-head {
+    align-items: baseline;
+    margin-bottom: 12px;
+  }
+  .ent-group-n {
+    font-size: var(--fs-small);
+    color: var(--ink-3);
+  }
+  .ent-group-h {
+    font: 500 var(--fs-lead) / 1.3 var(--serif);
+    color: var(--ink-3);
+  }
+  .ent-list {
+    display: grid;
+    gap: 4px;
+  }
+  .ent-row {
+    position: relative;
+    align-items: center;
+    padding-block: 20px;
+    transition: background 0.2s;
+  }
+  .ent-row:hover {
+    background: var(--paper-2);
+  }
+  .ent-count {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+  }
+  .ent-num {
+    font: 500 var(--fs-h2) / 1 var(--serif);
+    color: var(--ink);
+  }
+  .ent-unit {
+    font-size: var(--fs-small);
+    color: var(--ink-3);
+  }
+  .ent-text {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .ent-title {
+    font: 500 var(--fs-h3) / 1.2 var(--serif);
+  }
+  .ent-title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .ent-row:hover .ent-title {
+    color: var(--accent-ink);
+  }
+  .ent-dek {
+    font-size: var(--fs-body);
+  }
+  .ent-meta {
+    font-size: var(--fs-small);
+    color: var(--ink-3);
+  }
+  .ent-last {
+    font-size: var(--fs-small);
+    color: var(--ink-2);
+  }
+  .ent-last .num {
+    margin-right: 10px;
+    color: var(--ink-3);
+  }
+  @media (max-width: 1023px) {
+    .side {
+      text-align: left;
+      padding-right: 0;
+    }
+    .ent-side,
+    .ent-head-main {
+      grid-column: 1;
+      grid-row: auto;
+    }
+    .ent-side {
+      margin-top: 20px;
+    }
+    .ent-row {
+      grid-template-columns: 72px minmax(0, 1fr);
+      gap: 16px;
+    }
+    .ent-count {
+      align-items: flex-start;
+    }
+  }
+</style>

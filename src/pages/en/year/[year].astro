@@ -1,0 +1,10 @@
+---
+import Page from '../../year/[year].astro';
+import { getCalendarYears } from '../../../lib/years';
+
+export function getStaticPaths() {
+  return getCalendarYears().map((y) => ({ params: { year: String(y) } }));
+}
+---
+
+<Page />

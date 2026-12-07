@@ -7,6 +7,10 @@ import { dayOf, dotDate } from '../lib/dates';
 import { yearRange } from '../lib/chart';
 import { photoOfEra, photosIn } from '../lib/photos';
 import { HTML_LANG, i18n, monthShort } from '../i18n';
+import { breadcrumbNode, buildGraph, toIsoDate, websiteId } from '../lib/schema';
+import { getCalendarYears } from '../lib/years';
+import { milestoneSlugOf } from '../lib/milestones';
+import { SITE } from '../config';
 
 const { lang, t, href } = i18n(Astro.url);
 const { eraEvents, eras, events, LAST_EVENT, threads } = getData(lang);
@@ -44,32 +48,56 @@ const sourceCount = new Set(events.flatMap((e) => e.sources)).size;
 const verifyCount = events.filter((e) => e.verify).length;
 const threadTitlesJson = JSON.stringify(Object.fromEntries(threads.map((th) => [th.slug, th.title])));
 const siteBase = Astro.site ?? new URL('https://aimunin.com');
-const chronicleJsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'CollectionPage',
-  name: t({ zh: '大事记', en: 'Timeline' }),
-  description: t({
-    zh: `自 2022 年 11 月 30 日 ChatGPT 发布起的 ${events.length} 件 AI 大事，按时间排列，每条附来源。`,
-    en: `${events.length} AI events since ChatGPT launched on November 30, 2022, in date order, each with sources.`,
-  }),
-  url: new URL(href('/chronicle/'), siteBase).href,
-  inLanguage: HTML_LANG[lang],
-  dateModified: LAST_EVENT.date.length === 7 ? `${LAST_EVENT.date}-01` : LAST_EVENT.date,
-  mainEntity: {
-    '@type': 'ItemList',
-    numberOfItems: events.length,
+const lastYear = Number(LAST_EVENT.date.slice(0, 4));
+const chronUrl = new URL(href('/chronicle/'), siteBase).href;
+const chronTitle = t({
+  zh: `AI 大事记完整时间线（2022–${lastYear}）：${events.length} 件附来源 · ${SITE.name}`,
+  en: `Complete AI Timeline (2022–${lastYear}): ${events.length} Sourced Events · ${SITE.nameEn}`,
+});
+const chronDesc = t({
+  zh: `从 2022 年 11 月 30 日 ChatGPT 发布至今的 ${events.length} 件 AI 大事记（含 ${coreCount} 个里程碑、${sourceCount} 个一手来源），支持按类别、线索与关键词筛选检索。`,
+  en: `Full chronological AI timeline from ChatGPT’s launch (Nov 30, 2022) to ${lastYear}: ${events.length} events, ${coreCount} milestones, and ${sourceCount} primary sources, searchable and filterable.`,
+});
+const coreEvents = events.filter((e) => e.core);
+const calendarYears = getCalendarYears();
+const chronicleJsonLd = buildGraph(siteBase, lang, [
+  breadcrumbNode([
+    { name: t({ zh: SITE.name, en: SITE.nameEn }), url: new URL(href('/'), siteBase).href },
+    { name: t({ zh: '大事记', en: 'Timeline' }), url: chronUrl },
+  ]),
+  {
+    '@type': 'CollectionPage',
+    '@id': `${chronUrl}#webpage`,
+    name: chronTitle,
+    description: chronDesc,
+    url: chronUrl,
+    inLanguage: HTML_LANG[lang],
+    dateModified: toIsoDate(LAST_EVENT.date),
+    isPartOf: { '@id': websiteId(siteBase, lang) },
+    mainEntity: {
+      '@type': 'ItemList',
+      name: t({ zh: `AI 核心里程碑（${coreEvents.length} 件）`, en: `AI Key Milestones (${coreEvents.length} events)` }),
+      numberOfItems: coreEvents.length,
+      itemListOrder: 'https://schema.org/ItemListOrderAscending',
+      itemListElement: coreEvents.map((e, idx) => {
+        const ms = milestoneSlugOf(e.id);
+        return {
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: `${e.date} ${e.title}`,
+          url: ms ? new URL(href(`/events/${ms}/`), siteBase).href : `${chronUrl}#e${e.id}`,
+        };
+      }),
+    },
   },
-};
+]);
 ---
 
 <Base
   current="chronicle"
   credits={photosIn(lang)}
-  title={t({ zh: '大事记', en: 'Timeline' })}
-  description={t({
-    zh: `自 2022 年 11 月 30 日 ChatGPT 发布起的 ${events.length} 件 AI 大事，按时间排列，每条附来源。`,
-    en: `${events.length} AI events since ChatGPT launched on November 30, 2022, in date order, each with sources.`,
-  })}
+  exactTitle={chronTitle}
+  description={chronDesc}
   jsonLd={chronicleJsonLd}
 >
   <aside class="rail" aria-label={t({ zh: '时间标尺', en: 'Time ruler' })} data-rail-box>
@@ -117,6 +145,10 @@ const chronicleJsonLd = {
           en: `From ChatGPT’s launch on November 30, 2022, in ${sections.length} volumes, one per ring, each entry linked to its original sources.${verifyCount > 0 ? ` ${verifyCount} ${verifyCount === 1 ? 'entry is' : 'entries are'} marked “Unverified.”` : ''}`,
         })}
       </p>
+      <nav class="chron-years num" aria-label={t({ zh: '按自然年浏览', en: 'Browse by calendar year' })}>
+        <span>{t({ zh: '按年份归档：', en: 'By year:' })}</span>
+        {calendarYears.map((y) => <a class="link" href={href(`/year/${y}/`)}>{y}</a>)}
+      </nav>
     </div>
   </header>
 
@@ -427,6 +459,18 @@ const chronicleJsonLd = {
     font-size: var(--fs-lead);
     line-height: 1.6;
   }
+  .chron-years {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px 16px;
+    margin-top: 16px;
+    font-size: var(--fs-small);
+    color: var(--ink-3);
+  }
+  .chron-years a {
+    color: var(--ink-2);
+  }
 
   /* ---- 筛选栏 ---- */
   .filters {
@@ -656,6 +700,8 @@ const chronicleJsonLd = {
   .mo {
     position: relative;
     padding-top: 80px;
+    content-visibility: auto;
+    contain-intrinsic-size: auto 640px;
   }
   /* 月份像日历一样大号写在左侧，和这个月的第一件事齐平；年份小字在下面 */
   .mo-h {

@@ -63,6 +63,7 @@ for (const t of threads) {
   if (!t.slug || !/^[a-z0-9-]+$/.test(t.slug)) err(`线索 ${t.title}：slug 只能用小写字母、数字与连字符`);
   if (!t.title || !t.dek || !t.intro) err(`线索 ${t.slug}：需要 title、dek、intro`);
   if (t.chart && !THREAD_CHARTS.includes(t.chart)) err(`线索 ${t.slug}：chart 只能是 ${THREAD_CHARTS.join(' / ')}`);
+  if (t.published !== undefined && !isValidDate(t.published)) err(`线索 ${t.slug}：published 需为有效的 YYYY-MM-DD`);
   if (!events.some((e) => (e.threads ?? []).includes(t.slug))) warn.push(`线索 ${t.slug} 还没有任何事件`);
 }
 
@@ -213,7 +214,8 @@ for (const t of threads) {
   const et = enThreads.get(t.slug);
   if (!et || !et.title || !et.dek || !et.intro) warn.push(`线索 ${t.slug}：en/threads.yaml 里缺少 title / dek / intro`);
   else {
-    for (const k of ['title', 'dek', 'intro']) if (typeof et[k] === 'string' && HAN.test(et[k])) warn.push(`en/threads.yaml：${t.slug}.${k} 里还有中文`);
+    for (const k of ['title', 'dek', 'intro', 'seoTitle', 'seoDescription'])
+      if (typeof et[k] === 'string' && HAN.test(et[k])) warn.push(`en/threads.yaml：${t.slug}.${k} 里还有中文`);
   }
 }
 for (const slug of enThreads.keys()) if (!slugs.has(slug)) err(`en/threads.yaml：${slug} 在 threads.yaml 里不存在`);

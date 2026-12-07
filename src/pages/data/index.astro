@@ -11,6 +11,7 @@ import { getData } from '../../lib/data';
 import { dayOf, dotDate } from '../../lib/dates';
 import { yiFromBillions } from '../../lib/chart';
 import { HTML_LANG, i18n } from '../../i18n';
+import { breadcrumbNode, buildGraph, orgId, toIsoDate, websiteId } from '../../lib/schema';
 
 const { lang, t, href } = i18n(Astro.url);
 const { events, threads, threadBySlug, metrics, LAST_EVENT } = getData(lang);
@@ -63,6 +64,7 @@ const threadOf = (slug: string) => {
 const sections = [
   {
     id: 'users',
+    slug: 'chatgpt-users',
     toc: t({ zh: '周活跃用户', en: 'Weekly users' }),
     heading: t({ zh: '普及', en: 'Adoption' }),
     stat: wauText(wauLast.value),
@@ -74,6 +76,7 @@ const sections = [
   },
   {
     id: 'price',
+    slug: 'llm-api-pricing',
     toc: t({ zh: 'API 标价', en: 'API pricing' }),
     heading: t({ zh: '标价', en: 'Pricing' }),
     stat: usdPrice(lowestPrice.input),
@@ -85,6 +88,7 @@ const sections = [
   },
   {
     id: 'capital',
+    slug: 'ai-valuations',
     toc: t({ zh: '公司估值', en: 'Valuations' }),
     heading: t({ zh: '估值', en: 'Valuations' }),
     stat: moneyLabel(topDoneVal.value),
@@ -98,6 +102,7 @@ const sections = [
   },
   {
     id: 'compute',
+    slug: 'nvidia-datacenter-revenue',
     toc: t({ zh: '算力营收', en: 'Compute revenue' }),
     heading: t({ zh: '算力', en: 'Compute' }),
     stat: moneyLabel(compLast.datacenter),
@@ -109,6 +114,7 @@ const sections = [
   },
   {
     id: 'horizon',
+    slug: 'ai-time-horizon',
     toc: t({ zh: '自主任务时长', en: 'Time horizon' }),
     heading: t({ zh: '自主时长', en: 'Time horizon' }),
     stat: fmtDur(horLast.p50),
@@ -120,6 +126,7 @@ const sections = [
   },
   {
     id: 'context',
+    slug: 'model-context-windows',
     toc: t({ zh: '上下文窗口', en: 'Context window' }),
     heading: t({ zh: '上下文', en: 'Context window' }),
     stat: '1M',
@@ -150,37 +157,72 @@ const files = [
 ];
 
 const siteBase = Astro.site ?? new URL('https://aimunin.com');
-const dataJsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'Dataset',
-  name: t({ zh: `${SITE.name} · 六组曲线与开放数据`, en: `${SITE.nameEn} · Six curves & open data` }),
-  description: t({
-    zh: `自 2022-11-30 起追踪 AI 演进的六组量化曲线（周活、API 标价、估值、NVIDIA 数据中心营收、METR 自主任务时长、上下文窗口），共 ${totalPoints} 个来源数据点。`,
-    en: `Six quantitative curves tracking AI since 2022-11-30 (weekly users, API prices, valuations, Nvidia Data Center revenue, METR time horizon, context windows), ${totalPoints} sourced points.`,
-  }),
-  url: new URL(href('/data/'), siteBase).href,
-  inLanguage: HTML_LANG[lang],
-  license: 'https://creativecommons.org/licenses/by/4.0/',
-  isAccessibleForFree: true,
-  temporalCoverage: '2022-11-30/..',
-  dateModified: LAST_EVENT.date.length === 7 ? `${LAST_EVENT.date}-01` : LAST_EVENT.date,
-  distribution: files.map((f) => ({
-    '@type': 'DataDownload',
-    encodingFormat: 'application/json',
-    name: f.file,
-    description: t(f),
-    contentUrl: new URL(href(`/data/${f.file}`), siteBase).href,
-  })),
-};
+const lastYear = Number(LAST_EVENT.date.slice(0, 4));
+const dataUrl = new URL(href('/data/'), siteBase).href;
+const dataTitle = t({
+  zh: `AI 核心数据与趋势图表（2022–${lastYear}）：周活、标价与估值 · ${SITE.name}`,
+  en: `AI Statistics & Charts (2022–${lastYear}): Users, Pricing & Data · ${SITE.nameEn}`,
+});
+const dataDesc = t({
+  zh: `六组附一手来源的 AI 量化曲线（共 ${totalPoints} 点）：ChatGPT 周活、API 标价、公司估值、NVIDIA 营收、METR 自主时长与上下文窗口，开放 JSON。`,
+  en: `Six sourced AI charts (${totalPoints} points, 2022–${lastYear}): ChatGPT users, LLM API pricing, AI valuations, Nvidia revenue, METR horizon & context windows.`,
+});
+const latestMetricDate = [
+  ...wauPts.map((p) => p.month),
+  ...pricePts.map((p) => p.date),
+  ...metrics.valuations.points.map((p) => p.date),
+  ...compPts.map((p) => p.date),
+  ...horPts.map((p) => p.date),
+  ...ctxPts.map((p) => p.date),
+]
+  .map(toIsoDate)
+  .reduce((a, b) => (b > a ? b : a), SITE.epoch);
+const dataJsonLd = buildGraph(siteBase, lang, [
+  breadcrumbNode([
+    { name: t({ zh: SITE.name, en: SITE.nameEn }), url: new URL(href('/'), siteBase).href },
+    { name: t({ zh: '数据', en: 'Data' }), url: dataUrl },
+  ]),
+  {
+    '@type': 'Dataset',
+    '@id': `${dataUrl}#dataset`,
+    name: t({ zh: `${SITE.name} · AI 六组量化曲线与开放数据集`, en: `${SITE.nameEn} · AI Quantitative Curves & Open Dataset (2022–${lastYear})` }),
+    description: dataDesc,
+    url: dataUrl,
+    inLanguage: HTML_LANG[lang],
+    creator: { '@id': orgId(siteBase) },
+    publisher: { '@id': orgId(siteBase) },
+    isPartOf: { '@id': websiteId(siteBase, lang) },
+    license: 'https://creativecommons.org/licenses/by/4.0/',
+    isAccessibleForFree: true,
+    temporalCoverage: '2022-11-30/..',
+    dateModified: latestMetricDate,
+    keywords: t({
+      zh: ['AI 数据', 'ChatGPT 周活跃用户', '大模型 API 价格', 'OpenAI 估值', 'Anthropic 估值', 'NVIDIA 数据中心营收', 'METR 自主任务时长', '上下文窗口'],
+      en: ['AI statistics', 'ChatGPT weekly active users', 'LLM API pricing history', 'OpenAI valuation', 'Anthropic valuation', 'Nvidia Data Center revenue', 'METR time horizon', 'LLM context window'],
+    }),
+    variableMeasured: [
+      metrics.wau.title,
+      metrics.prices.title,
+      metrics.valuations.title,
+      metrics.compute.title,
+      metrics.horizon.title,
+      metrics.context.title,
+    ],
+    distribution: files.map((f) => ({
+      '@type': 'DataDownload',
+      encodingFormat: 'application/json',
+      name: f.file,
+      description: t(f),
+      contentUrl: new URL(href(`/data/${f.file}`), siteBase).href,
+    })),
+  },
+]);
 ---
 
 <Base
   current="data"
-  title={t({ zh: '数据', en: 'Data' })}
-  description={t({
-    zh: `六条穿过时间的 AI 量化曲线：周活跃用户、API 标价、公司估值、NVIDIA 数据中心营收、METR 自主任务时长与模型上下文窗口，共 ${totalPoints} 个附来源数据点。`,
-    en: `Six quantitative curves through time: weekly users, API prices, company valuations, Nvidia Data Center revenue, METR task time horizon and model context windows (${totalPoints} sourced points).`,
-  })}
+  exactTitle={dataTitle}
+  description={dataDesc}
   jsonLd={dataJsonLd}
 >
   <header class="dt-head wrap axis">
@@ -208,11 +250,16 @@ const dataJsonLd = {
     sections.map((s) => (
       <section class="dt-sec wrap axis" id={s.id} aria-labelledby={`${s.id}-h`}>
         <h2 id={`${s.id}-h`} class="reveal">
-          {s.heading}
+          <a href={href(`/data/${s.slug}/`)}>{s.heading}</a>
         </h2>
         <div class="side dt-side">
           <p class="dt-stat num">{s.stat}</p>
           <p class="dt-sub num">{s.sub}</p>
+          <p class="dt-thread">
+            <a class="link" href={href(`/data/${s.slug}/`)}>
+              {t({ zh: '独立数据页 · CSV 与 PNG →', en: 'Dedicated page, CSV & PNG →' })}
+            </a>
+          </p>
           {s.thread && (
             <p class="dt-thread">
               {t({ zh: '相关线索：', en: 'Thread: ' })}

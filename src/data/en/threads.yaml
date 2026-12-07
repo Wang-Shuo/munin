@@ -1,6 +1,8 @@
 # threads.yaml 的英文译文。只写需要翻译的字段，其余沿用中文数据。
 - slug: agents
   title: From chat box to coworker
+  seoTitle: "AI Agents Timeline (2023–2026): MCP, Claude Code & Cowork"
+  seoDescription: "Track AI agents from ChatGPT plugins, Devin, and MCP to Claude Code, Cursor, and autonomous coworkers—with METR time-horizon chart and primary sources."
   dek: "From plugins to always-on agents: how AI learned, step by step, to do things"
   intro: |
     In March 2023, ChatGPT gained plugins, browsing and a code interpreter, and the first sketch of tool use appeared. Every few months after that, the thread moved another step: GPTs and the Assistants API; Devin, billed as an “AI software engineer”; Claude moving the mouse and operating a computer on its own; and MCP, an open standard for connecting models to tools.
@@ -11,6 +13,8 @@
 
 - slug: reasoning
   title: The reasoning shift
+  seoTitle: "AI Reasoning Models Timeline: o1, o3 & DeepSeek-R1 (2024–2026)"
+  seoDescription: "How test-time compute reshaped AI: from AlphaProof, OpenAI o1 and o3 to DeepSeek-R1 and hybrid thinking models, with context-window data and sources."
   dek: From training ever-larger models to letting them think before they answer
   intro: |
     For the first two years, making models stronger followed one main road: more parameters, more data, bigger pre-training runs. In July 2024, AlphaProof and AlphaGeometry 2 reached silver-medal level at the International Mathematical Olympiad; two months later, OpenAI released o1-preview, trained with reinforcement learning to work through a chain of thought before replying, opening test-time compute as a second axis of scaling.
@@ -21,6 +25,8 @@
 
 - slug: entry
   title: The battle for the interface
+  seoTitle: "AI Interfaces Timeline: Search, Copilot & Browsers (2022–2026)"
+  seoDescription: "From Perplexity, Bing, and Copilot to Artifacts, Apple Intelligence, Atlas browser, and AI hardware: who owns the first screen of AI, with sources."
   dek: From search boxes, office suites and browsers to operating systems and hardware
   intro: |
     Once ChatGPT took off, the first direct clash was over the search box. Perplexity launched in December 2022 with cited answers; in February 2023, Google announced Bard and Microsoft unveiled the new Bing inside Edge, soon wiring models into Microsoft 365 and unifying them under Copilot. Meanwhile, the chat box itself experimented with new shapes: GPTs and the GPT Store tested an app-store model, Claude 3.5 Sonnet’s Artifacts turned the side panel into an interactive workspace, and NotebookLM’s Audio Overviews turned documents into two-host podcasts.
@@ -31,6 +37,8 @@
 
 - slug: price
   title: The price of intelligence
+  seoTitle: "LLM API Pricing History (2023–2026): GPT-4 to GPT-6 & Claude"
+  seoDescription: "Sourced LLM API token price history from GPT-4 ($30/1M) to GPT-4o mini, DeepSeek-V3, Claude Opus, and GPT-6 Astra—with interactive chart and table."
   dek: A flagship’s million tokens, from $30 down to $1.25 — and then back up to $8–$10
   intro: |
     When GPT-4 launched in March 2023, a million input tokens cost $30. Sixteen months later, GPT-4o mini was listed at $0.15, 200 times cheaper. Prices fell in China too: in May 2024, DeepSeek-V2 set off a wave of API price cuts, and days later Doubao priced its main model’s input at 0.0008 yuan per 1,000 tokens, opening the “li era” (a li being a thousandth of a yuan). DeepSeek-V3, released at year’s end, set a standard input list price of $0.27 ($0.14 promotional for its first 45 days).
@@ -39,6 +47,8 @@
 
 - slug: users
   title: Into everyday life
+  seoTitle: "ChatGPT Weekly Active Users & Adoption Timeline (2022–2026)"
+  seoDescription: "Sourced ChatGPT user growth timeline from 1M users in 5 days to 1.2B weekly active users, plus subscription tiers and Doubao adoption with chart data."
   dek: From “research preview” to over a billion people a week
   intro: |
     When ChatGPT launched, it was only a “research preview,” yet it passed 1 million users on day 5; Altman himself called it “incredibly limited” and warned against relying on it for anything important. In less than a year, 100 million people were using it every week; 200 million by August 2024, 300 million by year’s end, about 700 million by August 2025, and more than 1 billion in July 2026. At DevDay in late September 2026, OpenAI announced 1.2 billion weekly users.
@@ -47,6 +57,8 @@
 
 - slug: china
   title: The China story
+  seoTitle: "China AI Timeline (2023–2026): DeepSeek, Qwen, IPOs & Chips"
+  seoDescription: "Sourced timeline of China’s AI industry: ERNIE Bot, DeepSeek-V3/R1, Qwen, Kimi, Doubao, Zhipu & MiniMax Hong Kong IPOs, and US AI chip export controls."
   dek: From “taking on ChatGPT” to “the first listed LLM company”
   intro: |
     On March 16, 2023, Baidu unveiled ERNIE Bot in Beijing, and China’s catch-up officially began; two days earlier, Tsinghua University and Zhipu AI had open-sourced ChatGLM-6B. Then came Tongyi Qianwen, Baichuan, Doubao and Kimi. On August 15, the Interim Measures for the Management of Generative AI Services took effect, and on August 31 the first batch of large models completed registration and opened to the public.
@@ -57,6 +69,8 @@
 
 - slug: open
   title: The open-source relay
+  seoTitle: "Open-Source AI Models Timeline: Llama, Qwen & DeepSeek"
+  seoDescription: "From Meta’s leaked LLaMA weights, Alpaca, and QLoRA to Llama 3, Mistral, DeepSeek-R1, Qwen, and OpenAI’s gpt-oss: the sourced history of open-weight AI."
   dek: The moment the weights got out, this thread was set in motion
   intro: |
     In February 2023, Meta handed LLaMA to researchers, and the weights soon leaked. Within weeks, Stanford had fine-tuned the 7B version into Alpaca; then QLoRA made it possible to fine-tune a 65B model on a single 48GB GPU, and DPO removed the need for a reward model in preference alignment. The barrier kept falling.
@@ -67,6 +81,8 @@
 
 - slug: capital
   title: Compute and capital
+  seoTitle: "AI Valuations, IPOs & Nvidia Revenue Timeline (2023–2026)"
+  seoDescription: "Sourced record of OpenAI and Anthropic valuations through IPO, Cursor’s $60B deal, Stargate, and Nvidia’s Data Center quarterly revenue from FY23 to FY27."
   dek: Behind every capability, chips, data centers and ever-bigger numbers
   intro: |
     In May 2023, Nvidia’s market value touched $1 trillion for the first time; in June 2024, it overtook Microsoft as the world’s most valuable company; in October 2025, it became the first company worth $5 trillion. Along the way came the Blackwell chips, Stargate’s four-year, $500 billion plan, and a letter of intent between Nvidia and OpenAI for at least 10GW; later still, the Rubin platform launch and Vera Rubin entering mass production.
@@ -77,6 +93,8 @@
 
 - slug: science
   title: Exam hall and laboratory
+  seoTitle: "AI for Science Timeline: AlphaFold 3, Nobels & IMO Gold"
+  seoDescription: "How AI moved from professional exams to scientific discovery: AlphaFold 3, two Nobel Prizes, ARC-AGI, Gemini IMO gold, and math proof debates, sourced."
   dek: From professional exams and two Nobel Prizes to Olympiad gold
   intro: |
     When GPT-4 launched, the most tangible evidence was its exam scores: on a range of professional exams, it placed among the top human test-takers. After that, benchmarks fell one after another. In December 2024, o3 scored 75.7% on ARC-AGI-1, a test built specifically to measure generalizing from a few examples; in July 2025, Gemini Deep Think, solving problems in natural language, officially reached the IMO gold-medal standard, a step beyond AlphaProof’s silver-medal level the year before.
@@ -87,6 +105,8 @@
 
 - slug: embodied
   title: Into the physical world
+  seoTitle: "AI Robotics & World Models Timeline: Humanoids & Genie"
+  seoDescription: "From DeepMind RT-2, Figure 01, and Physical Intelligence π0 to humanoid marathons, Unitree’s IPO, World Labs, and Genie 3D world models, every entry sourced."
   dek: From vision-language-action models and humanoids to interactive 3D world models
   intro: |
     Once language models learned to read, write and code inside a screen, the next question surfaced quickly: could they understand 3D space and drive physical bodies in the real world? In July 2023, Google DeepMind introduced RT-2, the first vision-language-action (VLA) model, translating web-scale visual and language knowledge directly into robot control actions.
@@ -97,6 +117,8 @@
 
 - slug: media
   title: Generated sight & sound
+  seoTitle: "AI Video, Image & Voice Timeline: Midjourney, Sora & Veo"
+  seoDescription: "Track generative media from Midjourney V5, DALL·E 3, and NotebookLM podcasts to GPT-4o images, Kling, Veo, Seedance, and Sora’s rise and shutdown."
   dek: From Midjourney V5 and live voice to Sora’s shutdown
   intro: |
     In March 2023, Midjourney V5 pushed photorealism up a notch; later that year, ChatGPT added voice and image understanding and DALL·E 3 greatly improved prompt adherence. In February 2024, Sora released a snowy Tokyo street scene in which not a single frame had been filmed — though generating a realistic picture is not the same as understanding what is happening in it — and in September, NotebookLM’s Audio Overviews opened a new audio format with two-host podcasts.
@@ -107,6 +129,8 @@
 
 - slug: rules
   title: Rules and safety
+  seoTitle: "AI Regulation, Lawsuits & Safety Timeline (2023–2026)"
+  seoDescription: "Sourced AI governance timeline: the 6-month pause letter, EU AI Act, US executive orders, copyright lawsuits, Anthropic’s $1.5B settlement, and safety limits."
   dek: From the “six-month pause” letter to a model company blacklisted by the government
   intro: |
     In March 2023, an open letter called for a pause of at least six months on training systems more powerful than GPT-4, and Italy temporarily banned ChatGPT on privacy grounds. In May, testifying before the US Senate, Altman himself proposed an agency to license large models, and at the end of that month a one-sentence statement on AI risk placed the risk of extinction alongside pandemics and nuclear war. Rules followed: China’s interim measures on generative AI took effect in August 2023, the US issued Executive Order 14110, 28 countries and the EU signed the Bletchley Declaration, and the EU AI Act entered into force in August 2024.
@@ -117,6 +141,8 @@
 
 - slug: people
   title: People
+  seoTitle: "AI Founders & Leadership Timeline: Altman, Hinton & LeCun"
+  seoDescription: "The human story of AI: Geoffrey Hinton’s exit and Nobel Prize, the OpenAI board crisis, Ilya Sutskever and Yann LeCun’s labs, and Big Tech acqui-hires."
   dek: "Boardrooms, Nobels and poaching: the people of these years"
   intro: |
     In May 2023, Hinton left Google so he could speak openly about AI risk; a year and a half later, he won the Nobel Prize in Physics. In November 2023, OpenAI’s board removed Altman for not being “candid in his communications”; employees petitioned en masse, and five days later he was back. Musk, for his part, sued OpenAI in February 2024 for abandoning its founding mission; the case ran until May 2026, when a jury found his claims barred by the statute of limitations.

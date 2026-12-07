@@ -10,27 +10,59 @@ import { basePath, HTML_LANG, i18n, localePath } from '../i18n';
 
 interface Props {
   title?: string;
+  /** 可选：直接指定完整 <title>，用于精准控制搜索意图标题而不强制拼接后缀 */
+  exactTitle?: string;
   description?: string;
   current?: 'home' | 'chronicle' | 'threads' | 'data' | 'about';
   /** 这一页用到的图片，署名显示在页脚 */
   credits?: Credit[];
   /** 可选的结构化数据（JSON-LD） */
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  /** 为 true 时输出 noindex, follow 且省略 canonical 与 hreflang（用于 404 等非索引页） */
+  noindex?: boolean;
+  /** Open Graph 类型：专题文章页用 article，其余页面用 website */
+  ogType?: 'website' | 'article';
+  /** 可选：自定义 OG 图片路径 */
+  ogImage?: string;
+  /** 可选：OG 图片替代文本 */
+  ogImageAlt?: string;
 }
 const { lang, t, href } = i18n(Astro.url);
-const { title, description = t({ zh: SITE.description, en: SITE.descriptionEn }), current = 'home', credits = [], jsonLd } = Astro.props;
+const {
+  title,
+  exactTitle,
+  description = t({ zh: SITE.description, en: SITE.descriptionEn }),
+  current = 'home',
+  credits = [],
+  jsonLd,
+  noindex = false,
+  ogType = 'website',
+  ogImage,
+  ogImageAlt,
+} = Astro.props;
 const brand = `${SITE.name} ${SITE.nameEn}`;
-const fullTitle = t({
-  zh: title ? `${title} · ${SITE.name}` : `${brand} · ${SITE.tagline.replace(/。$/, '')}`,
-  en: title ? `${title} · ${SITE.nameEn}` : `${SITE.nameEn} · ${SITE.taglineEn}`,
-});
-const canonical = new URL(Astro.url.pathname, Astro.site);
-// 两种语言的同一页，互相标为 alternate
+const fullTitle =
+  exactTitle ??
+  t({
+    zh: title ? `${title} · ${SITE.name}` : `${brand} · ${SITE.tagline.replace(/。$/, '')}`,
+    en: title ? `${title} · ${SITE.nameEn}` : `${SITE.nameEn} · ${SITE.taglineEn}`,
+  });
+const siteBase = Astro.site ?? new URL('https://aimunin.com');
+const canonical = new URL(Astro.url.pathname, siteBase);
+// 两种语言的同一页，互相标为 alternate；x-default 指向英文版，承接 Google 全球非华语用户
 const base = basePath(Astro.url.pathname);
 const alternates = [
-  { hreflang: 'zh-CN', href: new URL(localePath('zh', base), Astro.site) },
-  { hreflang: 'en', href: new URL(localePath('en', base), Astro.site) },
+  { hreflang: 'zh-CN', href: new URL(localePath('zh', base), siteBase) },
+  { hreflang: 'en', href: new URL(localePath('en', base), siteBase) },
+  { hreflang: 'x-default', href: new URL(localePath('en', base), siteBase) },
 ];
+const resolvedOgImage = new URL(ogImage ?? t({ zh: '/og.png', en: '/og-en.png' }), siteBase);
+const resolvedOgImageAlt =
+  ogImageAlt ??
+  t({
+    zh: `${SITE.name}（${SITE.nameEn}）——自 2022 年 11 月 30 日起的 AI 大事年轮时间线`,
+    en: `${SITE.nameEn} — AI timeline and milestones since November 30, 2022`,
+  });
 ---
 
 <!doctype html>
@@ -40,8 +72,10 @@ const alternates = [
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
-    {alternates.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
+    <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'} />
+    {SITE.googleSiteVerification && <meta name="google-site-verification" content={SITE.googleSiteVerification} />}
+    {!noindex && <link rel="canonical" href={canonical} />}
+    {!noindex && alternates.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preload" href="/fonts/erode-500.woff2" as="font" type="font/woff2" crossorigin />
     {lang === 'zh' && (
@@ -53,16 +87,22 @@ const alternates = [
     <link rel="alternate" type="application/rss+xml" title={t({ zh: brand, en: SITE.nameEn })} href={href('/rss.xml')} />
     <meta name="theme-color" content="#e5e1d8" media="(prefers-color-scheme: light)" data-theme-color="light" />
     <meta name="theme-color" content="#151613" media="(prefers-color-scheme: dark)" data-theme-color="dark" />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content={t({ zh: brand, en: SITE.nameEn })} />
     <meta property="og:locale" content={t({ zh: 'zh_CN', en: 'en_US' })} />
+    <meta property="og:locale:alternate" content={t({ zh: 'en_US', en: 'zh_CN' })} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={new URL(t({ zh: '/og.png', en: '/og-en.png' }), Astro.site)} />
+    <meta property="og:image" content={resolvedOgImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={resolvedOgImageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={resolvedOgImage} />
+    <meta name="twitter:image:alt" content={resolvedOgImageAlt} />
     {jsonLd && <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />}
     <script is:inline>
       (function () {
@@ -94,6 +134,22 @@ const alternates = [
     {
       import.meta.env.PROD && SITE.cfBeaconToken && (
         <script is:inline type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: SITE.cfBeaconToken })} />
+      )
+    }
+    {
+      import.meta.env.PROD && SITE.ga4Id && (
+        <>
+          <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${SITE.ga4Id}`} />
+          <script is:inline define:vars={{ ga4Id: SITE.ga4Id }}>
+            window.dataLayer = window.dataLayer || [];
+            function gtag() {
+              dataLayer.push(arguments);
+            }
+            window.gtag = gtag;
+            gtag('js', new Date());
+            gtag('config', ga4Id, { anonymize_ip: true });
+          </script>
+        </>
       )
     }
     <style is:global>

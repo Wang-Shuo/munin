@@ -6,6 +6,11 @@ import { dayOf } from '../lib/dates';
 import { linear, linePath, niceLinearScale, r1, SIZES, yearRange } from '../lib/chart';
 import { i18n, monthShort } from '../i18n';
 
+interface Props {
+  openTable?: boolean;
+  exportSlug?: string;
+}
+const { openTable = false, exportSlug } = Astro.props;
 const { lang, t } = i18n(Astro.url);
 const { metrics } = getData(lang);
 const pts = [...metrics.wau.points].map((p) => ({ ...p, day: dayOf(p.month) })).sort((a, b) => a.day - b.day);
@@ -56,6 +61,8 @@ const views = SIZES.map((s) => {
   title={metrics.wau.title}
   unit={t({ zh: '每周活跃用户', en: 'Weekly active users' })}
   note={metrics.wau.note}
+  openTable={openTable}
+  exportSlug={exportSlug}
   table={{
     head: t({ zh: ['时间', '周活跃用户', '来源'], en: ['Month', 'Weekly active users', 'Source'] }),
     rows: pts.map((p) => [p.month.replace('-', '.'), fmt(p.value), { href: p.source }]),

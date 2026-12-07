@@ -6,6 +6,9 @@
   title: 从对话框到同事
   # 标题在窄屏上折行时，只在“/”处断开（不写就照常排）
   titleBreak: 从对话框/到同事
+  published: '2026-10-29'
+  seoTitle: AI Agent 智能体时间线（2023–2026）：从插件、MCP 到 Claude Code
+  seoDescription: 追踪 AI Agent 从 ChatGPT 插件、Devin、MCP 到 Claude Code、Cursor 与 Cowork 的完整演进史，附 METR 自主任务时长曲线与一手来源。
   dek: 从插件到常驻 Agent，AI 怎样一步步学会动手
   chart: horizon
   intro: |
@@ -17,6 +20,9 @@
 
 - slug: reasoning
   title: 推理范式
+  published: '2026-12-02'
+  seoTitle: AI 推理模型时间线（2024–2026）：o1、o3 与 DeepSeek-R1 演进
+  seoDescription: 梳理推理模型从 AlphaProof、OpenAI o1/o3、DeepSeek-R1 到混合思考与工具协同的演进脉络，附上下文窗口曲线与一手来源。
   dek: 从“把模型训得更大”，到“回答前让它多想一会儿”
   chart: context
   intro: |
@@ -28,6 +34,9 @@
 
 - slug: entry
   title: 入口之战
+  published: '2026-12-02'
+  seoTitle: AI 入口之战时间线（2022–2026）：搜索、Copilot 与浏览器助手
+  seoDescription: 回顾 Perplexity、新 Bing、Copilot、Apple Intelligence、Atlas 浏览器与硬件外设如何争夺 AI 时代第一屏入口，附一手来源。
   dek: 从搜索框、办公套件、浏览器到操作系统与硬件，谁来接管第一屏
   intro: |
     ChatGPT 走红后，第一轮正面交锋发生在搜索框。2022 年 12 月 Perplexity 上线，给出带引用的直接答案；2023 年 2 月，Google 宣布 Bard、微软发布集成在 Edge 里的新 Bing，随即把大模型接进 Microsoft 365 办公套件并更名 Copilot。对话框本身也在寻找平台形态：GPTs 与 GPT Store 尝试做应用商店，Claude 3.5 Sonnet 用 Artifacts 把右侧变成了可交互工作区，NotebookLM 音频概览用双人播客打开了另一种消费资料的方式。
@@ -38,6 +47,9 @@
 
 - slug: price
   title: 智能的标价
+  published: '2026-10-29'
+  seoTitle: 大模型 API 价格史（2023–2026）：GPT-4 到 GPT-6 与 DeepSeek 标价
+  seoDescription: 对比 OpenAI、Anthropic、DeepSeek 等大模型每百万 token 的 API 标价演变：从 30 美元降至 0.10 美元又分化回升，附完整来源表。
   dek: 旗舰一百万 token，从 30 美元降到 1.25 美元——然后又涨回 8 至 10 美元
   chart: price
   intro: |
@@ -47,6 +59,9 @@
 
 - slug: users
   title: 十亿人的日常
+  published: '2026-10-29'
+  seoTitle: ChatGPT 周活跃用户增长史（2022–2026）：从百万到 12 亿
+  seoDescription: 记录 ChatGPT 从研究预览破百万到每周 12 亿活跃用户的全过程，涵盖 Plus/Pro 订阅与豆包日活破亿节点，附一手数据曲线。
   dek: 从“研究预览”到每周十亿人以上
   chart: users
   intro: |
@@ -56,6 +71,9 @@
 
 - slug: china
   title: 中国线
+  published: '2026-10-29'
+  seoTitle: 中国 AI 大模型发展史（2023–2026）：DeepSeek、Qwen 与智谱上市
+  seoDescription: 完整记录中国 AI 四年轨迹：文心一言与备案落地、DeepSeek-R1 开源破圈、Qwen/Kimi/豆包竞争、智谱与 MiniMax 上市及算力芯片暗线。
   dek: 从“对标 ChatGPT”到“大模型第一股”
   intro: |
     2023 年 3 月 16 日，百度在北京发布文心一言，中国的追赶从这一天正式开始；两天前，清华与智谱已开源 ChatGLM-6B。随后是通义千问、百川、豆包、Kimi；8 月 15 日《生成式人工智能服务管理暂行办法》施行，8 月 31 日首批大模型通过备案，向公众开放。
@@ -66,6 +84,9 @@
 
 - slug: open
   title: 开源的接力
+  published: '2026-10-29'
+  seoTitle: 开源大模型时间线（2023–2026）：LLaMA、Mistral、Qwen 与 DeepSeek
+  seoDescription: 从 Meta LLaMA 权重外泄、Alpaca/QLoRA 到 Llama 3、Mistral、DeepSeek-V3/R1、Qwen 与 OpenAI gpt-oss，梳理全球开源 AI 演进史。
   dek: 权重流出去的那一刻，这条线就埋下了
   intro: |
     2023 年 2 月，Meta 把 LLaMA 交给研究者，权重很快流了出去。几周之内，斯坦福在 7B 版本上微调出 Alpaca；随后 QLoRA 让单张 48GB GPU 就能微调 65B 模型，DPO 让偏好对齐不再需要奖励模型。门槛一降再降。
@@ -76,6 +97,9 @@
 
 - slug: capital
   title: 算力与资本
+  published: '2026-10-29'
+  seoTitle: AI 公司估值、IPO 与英伟达算力营收时间线（2023–2026）
+  seoDescription: 追踪 OpenAI、Anthropic 纳斯达克 IPO、Cursor 等估值跃升与 NVIDIA 数据中心季度营收增长曲线，每条数据附官方财报与公告来源。
   dek: 所有能力背后，是芯片、数据中心与越来越大的数字
   chart: capital
   intro: |
@@ -87,6 +111,9 @@
 
 - slug: science
   title: 考场与实验室
+  published: '2026-10-29'
+  seoTitle: AI 科研与基准时间线（2023–2026）：AlphaFold 3、诺奖与 IMO 金牌
+  seoDescription: 记录 AI 从通过专业考试、AlphaFold 3、两座诺贝尔奖到 ARC-AGI、IMO 奥数金牌与数学证明争议的科研突破历程，附原始论文来源。
   dek: 从专业考试、两座诺贝尔奖到奥数金牌
   intro: |
     GPT-4 发布时，最直观的证据是考试成绩：多项专业考试达到人类前列。之后基准一个接一个被打穿——2024 年 12 月，o3 在专门考“举一反三”的 ARC-AGI-1 上拿到 75.7%；2025 年 7 月，Gemini Deep Think 用自然语言解题，正式达到 IMO 金牌标准，比前一年 AlphaProof 的银牌水平又进一步。
@@ -98,6 +125,9 @@
 - slug: embodied
   title: 走进物理世界
   titleBreak: 走进/物理世界
+  published: '2026-12-02'
+  seoTitle: 具身智能与世界模型时间线（2023–2026）：人形机器人、宇树与 Genie
+  seoDescription: 追踪 AI 走向物理世界的脉络：从 DeepMind RT-2、Figure 01、π0、人形机器人马拉松到宇树上市与 World Labs、Genie 3D 世界模型。
   dek: 从视觉-语言-动作模型、人形机器人到交互式 3D 世界模型
   intro: |
     语言模型在屏幕里学会读写和编程之后，下一个问题很快浮出水面：它能不能理解三维空间、驱动机械身体走进物理世界？2023 年 7 月，Google DeepMind 发布 RT-2，首次提出“视觉-语言-动作”（VLA）模型，把从网页图文中学到的知识直接转译为机器人的控制指令。
@@ -108,6 +138,9 @@
 
 - slug: media
   title: 生成的声画
+  published: '2026-10-29'
+  seoTitle: AI 图像、视频与语音时间线（2023–2026）：Midjourney、Sora 与可灵
+  seoDescription: 回顾生成式多模态演进：Midjourney V5、DALL·E 3、NotebookLM 播客、GPT-4o 原生生图、可灵/Veo/Seedance 视频竞争与 Sora 起落。
   dek: 从 Midjourney V5、实时语音到 Sora 停服
   intro: |
     2023 年 3 月，Midjourney V5 把照片级写实度推上一个台阶；同年 ChatGPT 补上语音对话与图像理解，DALL·E 3 大幅提升了提示词遵循。2024 年 2 月，Sora 放出东京下雪的街头，没有一帧是拍的——但能生成逼真的画面，不等于理解了画面里发生的事；同年 9 月，NotebookLM 音频概览用双人播客式对话打开了另一种声音形态。
@@ -118,6 +151,9 @@
 
 - slug: rules
   title: 规则与安全
+  published: '2026-10-29'
+  seoTitle: 全球 AI 监管法案、版权诉讼与模型安全时间线（2023–2026）
+  seoDescription: 梳理暂停训练公开信、中国暂行办法、欧盟《人工智能法》、美国行政令转向、纽约时报与 Anthropic 版权诉讼及前沿安全管制事件。
   dek: 从“暂停六个月”的公开信，到被政府封杀的模型公司
   intro: |
     2023 年 3 月，一封公开信呼吁暂停训练比 GPT-4 更强的系统至少 6 个月，意大利则以隐私为由暂时封禁了 ChatGPT；5 月，Altman 在美国参议院作证时主动提议设立机构对大模型实行许可监管，月底的一句话 AI 风险声明把灭绝风险与疫情、核战并列。规则随之而来：中国 2023 年 8 月施行生成式 AI 暂行办法，美国发布行政令 14110，28 国与欧盟签署布莱切利宣言，欧盟《人工智能法》2024 年 8 月生效。
@@ -128,6 +164,9 @@
 
 - slug: people
   title: 人物
+  published: '2026-10-29'
+  seoTitle: AI 关键人物时间线（2023–2026）：Altman、Hinton、Ilya 与 LeCun
+  seoDescription: 记录 AI 浪潮中的关键人物事件：Hinton 离职与获诺奖、OpenAI 董事会风波、Ilya/Mira/LeCun 出走创业，以及大厂“授权加招人”人才战。
   dek: 董事会、诺奖与挖角：这几年里的人
   intro: |
     2023 年 5 月，Hinton 离开 Google，以便公开谈论 AI 风险；一年半后，他拿到了诺贝尔物理学奖。2023 年 11 月，OpenAI 董事会以“沟通不坦诚”为由罢免 Altman，员工集体请愿，五天后他回归。马斯克则在 2024 年 2 月起诉 OpenAI 背离创立初衷，官司打到 2026 年 5 月，陪审团裁定他的指控已过诉讼时效。

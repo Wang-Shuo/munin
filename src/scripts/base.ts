@@ -1,7 +1,9 @@
-// 全站基础脚本：天数计数器、入场动画、减少动态视频暂停、深浅色切换、语言切换保留状态、订阅地址复制。
+// 全站基础脚本：天数计数器、入场动画、减少动态视频暂停、深浅色切换、语言切换保留状态、订阅地址复制、轻量埋点。
 import { todayDay } from '../lib/dates';
+import { initAnalytics } from './analytics';
 
 export function initBase() {
+  initAnalytics();
   // 计数器跟着访客的日期走：每天自动 +1，不必重新构建
   const today = todayDay();
   document.querySelectorAll<HTMLElement>('[data-today-count]').forEach((el) => {

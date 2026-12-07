@@ -8,6 +8,7 @@ export const GET: APIRoute = ({ site }) => {
 Allow: /
 Disallow: /og/
 Disallow: /en/og/
+Disallow: /*?*
 
 Sitemap: ${sitemap}
 `;

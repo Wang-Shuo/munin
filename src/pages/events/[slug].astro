@@ -1,0 +1,624 @@
+---
+import Base from '../../layouts/Base.astro';
+import { SITE } from '../../config';
+import { fmtClock, getData, hostOf, videoHref } from '../../lib/data';
+import { getMilestoneSlugs, getMilestoneView, milestoneSlugOf } from '../../lib/milestones';
+import { dotDate } from '../../lib/dates';
+import { HTML_LANG, i18n } from '../../i18n';
+import { breadcrumbNode, buildGraph, orgId, websiteId } from '../../lib/schema';
+
+export function getStaticPaths() {
+  return getMilestoneSlugs().map((m) => ({ params: { slug: m.slug } }));
+}
+
+const { lang, t, href } = i18n(Astro.url);
+const slug = Astro.params.slug!;
+const view = getMilestoneView(slug, lang);
+const { event: e } = view;
+const { threadBySlug } = getData(lang);
+const threads = e.threads.map((s) => threadBySlug.get(s)).filter((x): x is NonNullable<typeof x> => !!x);
+
+const siteBase = Astro.site ?? new URL('https://aimunin.com');
+const pageUrl = new URL(href(`/events/${slug}/`), siteBase).href;
+const ogImgUrl = new URL(t({ zh: '/og.png', en: '/og-en.png' }), siteBase).href;
+
+const linkForEvent = (id: number) => {
+  const ms = milestoneSlugOf(id);
+  return ms ? href(`/events/${ms}/`) : href(`/chronicle/#e${id}`);
+};
+
+const nodes: Record<string, unknown>[] = [
+  breadcrumbNode([
+    { name: t({ zh: SITE.name, en: SITE.nameEn }), url: new URL(href('/'), siteBase).href },
+    { name: t({ zh: '大事记', en: 'Timeline' }), url: new URL(href('/chronicle/'), siteBase).href },
+    { name: String(e.year), url: new URL(href(e.year >= 2023 ? `/year/${e.year}/` : '/chronicle/'), siteBase).href },
+    { name: e.title, url: pageUrl },
+  ]),
+  {
+    '@type': 'Article',
+    '@id': `${pageUrl}#article`,
+    headline: e.title,
+    description: view.seoDescription,
+    inLanguage: HTML_LANG[lang],
+    url: pageUrl,
+    mainEntityOfPage: { '@type': 'WebPage', '@id': pageUrl },
+    image: { '@type': 'ImageObject', url: ogImgUrl, width: 1200, height: 630 },
+    datePublished: '2026-12-07',
+    dateModified: view.isoDate > '2026-12-07' ? view.isoDate : '2026-12-07',
+    author: { '@id': orgId(siteBase) },
+    publisher: { '@id': orgId(siteBase) },
+    isPartOf: { '@id': websiteId(siteBase, lang) },
+    citation: e.sources,
+  },
+  {
+    '@type': 'FAQPage',
+    '@id': `${pageUrl}#faq`,
+    mainEntity: view.faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+
+if (e.video) {
+  nodes.push({
+    '@type': 'VideoObject',
+    '@id': `${pageUrl}#video`,
+    name: e.video.title,
+    description: e.video.label ?? e.summary,
+    thumbnailUrl: ogImgUrl,
+    uploadDate: view.isoDate,
+    embedUrl: videoHref(e.video),
+    contentUrl: videoHref(e.video),
+  });
+}
+
+const jsonLd = buildGraph(siteBase, lang, nodes);
+const citeText =
+  lang === 'en'
+    ? `${SITE.nameEn} (${SITE.name}), “${e.title} (${e.date}),” ${pageUrl}.`
+    : `${SITE.name}（${SITE.nameEn}），“${e.title}（${dotDate(e.date)}）”，${pageUrl}。`;
+---
+
+<Base current="chronicle" exactTitle={view.seoTitle} description={view.seoDescription} ogType="article" jsonLd={jsonLd}>
+  <article class="ms wrap">
+    <header class="ms-head axis">
+      <div class="side ms-side">
+        <time class="ms-date num" datetime={e.date}>{dotDate(e.date)}</time>
+        <p class="ms-day num">{view.dayLabel} · {e.era.name}</p>
+        <p class="ms-cat">{view.category} · {t({ zh: '里程碑', en: 'Milestone' })}</p>
+        <p class="ms-chron">
+          <a class="link" href={href(`/chronicle/#e${e.id}`)}>
+            {t({ zh: '在完整年轮大事记中定位 →', en: 'Locate in full timeline →' })}
+          </a>
+        </p>
+      </div>
+      <div class="ms-head-main">
+        <nav class="crumb" aria-label={t({ zh: '位置', en: 'Breadcrumb' })}>
+          <a href={href('/')}>{t({ zh: SITE.name, en: SITE.nameEn })}</a>
+          <span aria-hidden="true">/</span>
+          <a href={href('/chronicle/')}>{t({ zh: '大事记', en: 'Timeline' })}</a>
+          {
+            e.year >= 2023 && (
+              <>
+                <span aria-hidden="true">/</span>
+                <a class="num" href={href(`/year/${e.year}/`)}>{e.year}</a>
+              </>
+            )
+          }
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">{t({ zh: '里程碑档案', en: 'Milestone' })}</span>
+        </nav>
+        <h1>{e.title}</h1>
+        <p class="ms-summary">{e.summary}</p>
+        {e.note && <p class="ms-note">{e.note}</p>}
+      </div>
+    </header>
+
+    <section class="ms-sec axis" aria-labelledby="ms-fact-h">
+      <p class="side ms-k">{t({ zh: '档案卡片', en: 'Fact record' })}</p>
+      <div class="ms-main">
+        <h2 class="visually-hidden" id="ms-fact-h">{t({ zh: '核心事实与来源', en: 'Core facts and primary sources' })}</h2>
+        <dl class="ms-card">
+          <div>
+            <dt>{t({ zh: '发生日期', en: 'Date' })}</dt>
+            <dd class="num"><time datetime={e.date}>{e.date}</time>（{view.dayLabel}）</dd>
+          </div>
+          <div>
+            <dt>{t({ zh: '所属年轮', en: 'AI Year' })}</dt>
+            <dd>{e.era.name} · {e.era.title}</dd>
+          </div>
+          <div>
+            <dt>{t({ zh: '类别', en: 'Category' })}</dt>
+            <dd>{view.category}</dd>
+          </div>
+          <div>
+            <dt>{t({ zh: '一手原始来源', en: 'Primary sources' })}</dt>
+            <dd class="ms-srcs">
+              {e.sources.map((src) => (
+                <a class="ev-src num" href={src} target="_blank" rel="noopener" title={src}>
+                  {hostOf(src)}
+                </a>
+              ))}
+            </dd>
+          </div>
+          {e.dateNote && (
+            <div>
+              <dt>{t({ zh: '日期考据', en: 'Date note' })}</dt>
+              <dd>{e.dateNote}</dd>
+            </div>
+          )}
+        </dl>
+        <div class="ms-actions">
+          <button type="button" class="ms-act" data-copy={citeText} data-done={t({ zh: '已复制引用', en: 'Citation copied' })}>
+            {t({ zh: '复制引用格式', en: 'Copy citation' })}
+          </button>
+          <a class="ms-act" href={href(`/chronicle/#e${e.id}`)}>
+            {t({ zh: `大事记锚点 #e${e.id}`, en: `Timeline anchor #e${e.id}` })}
+          </a>
+        </div>
+      </div>
+    </section>
+
+    {
+      e.echo && (
+        <section class="ms-sec axis" aria-labelledby="ms-echo-h">
+          <p class="side ms-k">{t({ zh: '当年回响', en: 'Historical echo' })}</p>
+          <div class="ms-main">
+            <h2 class="visually-hidden" id="ms-echo-h">{t({ zh: '一手历史原话', en: 'Primary historical quote' })}</h2>
+            <figure class="ms-echo">
+              <blockquote cite={e.echo.source}>{e.echo.quote}</blockquote>
+              <figcaption class="num">
+                <a class="ev-src" href={e.echo.source} target="_blank" rel="noopener" title={e.echo.source}>
+                  {e.echo.who} · {dotDate(e.echo.date)}
+                </a>
+              </figcaption>
+            </figure>
+          </div>
+        </section>
+      )
+    }
+
+    {
+      e.video && (
+        <section class="ms-sec axis" aria-labelledby="ms-vid-h">
+          <p class="side ms-k">{t({ zh: '现场视频', en: 'Primary video' })}</p>
+          <div class="ms-main">
+            <h2 class="visually-hidden" id="ms-vid-h">{t({ zh: '原始影像记录', en: 'Original video record' })}</h2>
+            <a class="ms-video" href={videoHref(e.video)} target="_blank" rel="noopener">
+              <span class="ms-video-title">{e.video.title}</span>
+              <span class="ms-video-meta num">
+                {e.video.t ? `${fmtClock(e.video.t)}${e.video.label ? ` · ${e.video.label}` : ''} · ` : ''}
+                YouTube ↗
+              </span>
+            </a>
+          </div>
+        </section>
+      )
+    }
+
+    {
+      (e.prev || e.next.length > 0) && (
+        <section class="ms-sec axis" aria-labelledby="ms-chain-h">
+          <p class="side ms-k">{t({ zh: '前因与后续', en: 'Causal chain' })}</p>
+          <div class="ms-main">
+            <h2 class="ms-h2" id="ms-chain-h">{t({ zh: '事件演进链条', en: 'Earlier & later developments' })}</h2>
+            <ul class="ms-rel-list">
+              {e.prev && (
+                <li>
+                  <a href={linkForEvent(e.prev.id)}>
+                    <span class="num">← {t({ zh: '前序', en: 'Earlier' })} · {dotDate(e.prev.date)}</span>
+                    <span>{e.prev.title}</span>
+                  </a>
+                </li>
+              )}
+              {e.next.map((nx) => (
+                <li>
+                  <a href={linkForEvent(nx.id)}>
+                    <span class="num">{t({ zh: '后续', en: 'Later' })} · {dotDate(nx.date)} →</span>
+                    <span>{nx.title}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )
+    }
+
+    {
+      (view.entities.length > 0 || threads.length > 0 || view.datasets.length > 0) && (
+        <section class="ms-sec axis" aria-labelledby="ms-ctx-h">
+          <p class="side ms-k">{t({ zh: '所属脉络', en: 'In context' })}</p>
+          <div class="ms-main">
+            <h2 class="ms-h2" id="ms-ctx-h">{t({ zh: '相关实体、线索与量化曲线', en: 'Related entities, threads & data' })}</h2>
+            <div class="ms-pills">
+              {view.entities.map((ent) => (
+                <a class="ms-pill" href={href(`/entities/${ent.slug}/`)}>
+                  <span>{ent.shortName}</span>
+                  <span class="num">{t({ zh: '实体时间线 →', en: 'Entity →' })}</span>
+                </a>
+              ))}
+              {threads.map((th) => (
+                <a class="ms-pill" href={href(`/threads/${th.slug}/`)}>
+                  <span>{th.title}</span>
+                  <span class="num">{t({ zh: '线索 →', en: 'Thread →' })}</span>
+                </a>
+              ))}
+              {view.datasets.map((ds) => (
+                <a class="ms-pill" href={href(`/data/${ds.slug}/`)}>
+                  <span>{ds.shortLabel}</span>
+                  <span class="num">{ds.stat} →</span>
+                </a>
+              ))}
+            </div>
+          </div>
+        </section>
+      )
+    }
+
+    {
+      view.nearby.length > 0 && (
+        <section class="ms-sec axis" aria-labelledby="ms-near-h">
+          <p class="side ms-k">{t({ zh: '同期事件', en: 'Same fortnight' })}</p>
+          <div class="ms-main">
+            <h2 class="ms-h2" id="ms-near-h">{t({ zh: '前后两周内发生的事', en: 'What else happened within 14 days' })}</h2>
+            <ul class="ms-rel-list">
+              {view.nearby.map((nb) => (
+                <li>
+                  <a href={linkForEvent(nb.id)}>
+                    <span class="num">{dotDate(nb.date)}</span>
+                    <span>{nb.title}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )
+    }
+
+    <section class="ms-sec axis" aria-labelledby="ms-faq-h">
+      <p class="side ms-k">{t({ zh: '事实核对', en: 'Quick facts' })}</p>
+      <div class="ms-main">
+        <h2 class="ms-h2" id="ms-faq-h">{t({ zh: '常见查询', en: 'Frequently asked questions' })}</h2>
+        <dl class="ms-faq">
+          {view.faqs.map((f) => (
+            <div>
+              <dt>{f.q}</dt>
+              <dd>{f.a}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
+
+    <section class="ms-sec axis">
+      <p class="side ms-k">
+        <a class="link" href={href('/chronicle/')}>{t({ zh: '← 完整大事记', en: '← Full timeline' })}</a>
+      </p>
+      <nav class="ms-pager ms-main" aria-label={t({ zh: '相邻里程碑', en: 'Adjacent milestones' })}>
+        {
+          view.prevMilestone ? (
+            <a href={href(`/events/${view.prevMilestone.slug}/`)}>
+              <span class="ms-pager-dir num">← {dotDate(view.prevMilestone.date)}</span>
+              <span class="ms-pager-title">{view.prevMilestone.title}</span>
+            </a>
+          ) : (
+            <a href={href('/chronicle/')}>
+              <span class="ms-pager-dir">{t({ zh: '← 起点', en: '← Start' })}</span>
+              <span class="ms-pager-title">{t({ zh: '浏览全部大事记', en: 'Browse all events' })}</span>
+            </a>
+          )
+        }
+        {
+          view.nextMilestone ? (
+            <a href={href(`/events/${view.nextMilestone.slug}/`)} class="ms-pager-next">
+              <span class="ms-pager-dir num">{dotDate(view.nextMilestone.date)} →</span>
+              <span class="ms-pager-title">{view.nextMilestone.title}</span>
+            </a>
+          ) : (
+            <a href={href('/data/')} class="ms-pager-next">
+              <span class="ms-pager-dir">{t({ zh: '继续探索 →', en: 'Explore data →' })}</span>
+              <span class="ms-pager-title">{t({ zh: '六组量化曲线', en: 'Six quantitative charts' })}</span>
+            </a>
+          )
+        }
+      </nav>
+    </section>
+  </article>
+</Base>
+
+<style>
+  .side {
+    padding-right: clamp(24px, 3vw, 48px);
+    text-align: right;
+  }
+  .ms-head {
+    align-items: end;
+    padding-block: clamp(48px, 9vh, 96px) clamp(28px, 4vw, 44px);
+  }
+  .ms-side {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .ms-head-main {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+  }
+  .crumb {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 18px;
+    font-size: var(--fs-small);
+    color: var(--ink-3);
+  }
+  .crumb a:hover {
+    color: var(--accent-ink);
+  }
+  .ms-date {
+    display: block;
+    font: 500 var(--fs-h2) / 1.05 var(--serif);
+    color: var(--accent-ink);
+  }
+  .ms-day,
+  .ms-cat,
+  .ms-chron {
+    margin-top: 8px;
+    font-size: var(--fs-small);
+    color: var(--ink-3);
+  }
+  .ms-chron a {
+    color: var(--ink-2);
+  }
+  .ms-head h1 {
+    font: 500 var(--fs-display) / 1.04 var(--serif);
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+  .ms-summary {
+    margin-top: 22px;
+    max-width: 38em;
+    font-size: var(--fs-lead);
+    line-height: 1.7;
+  }
+  .ms-note {
+    position: relative;
+    margin-top: 18px;
+    padding-left: 18px;
+    max-width: 38em;
+    font: 500 var(--fs-body) / 1.85 var(--serif);
+  }
+  .ms-note::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.45em;
+    bottom: 0.45em;
+    width: 2px;
+    background: var(--accent);
+  }
+  .ms-sec {
+    align-items: start;
+    padding-top: clamp(40px, 5vw, 68px);
+  }
+  .ms-k {
+    grid-column: 1;
+    padding-top: 6px;
+    font-size: var(--fs-ui);
+    color: var(--ink-3);
+  }
+  .ms-main {
+    grid-column: 2;
+    min-width: 0;
+    max-width: 46em;
+  }
+  .ms-h2 {
+    margin-bottom: 16px;
+    font: 500 var(--fs-h3) / 1.25 var(--serif);
+  }
+  .ms-card {
+    display: grid;
+    margin: 0;
+    padding: 4px 20px;
+    background: var(--paper-2);
+  }
+  .ms-card > div {
+    display: grid;
+    grid-template-columns: 9em minmax(0, 1fr);
+    gap: 14px;
+    padding-block: 12px;
+    border-bottom: 1px solid var(--rule);
+    font-size: var(--fs-ui);
+    line-height: 1.6;
+  }
+  .ms-card > div:last-child {
+    border-bottom: 0;
+  }
+  .ms-card dt {
+    color: var(--ink-3);
+  }
+  .ms-card dd {
+    margin: 0;
+  }
+  .ms-srcs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+  }
+  .ms-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 12px;
+  }
+  .ms-act {
+    display: inline-flex;
+    align-items: center;
+    height: 36px;
+    padding: 0 14px;
+    background: var(--paper-2);
+    font-size: var(--fs-small);
+    color: var(--ink-2);
+    transition: background 0.18s, color 0.18s;
+  }
+  .ms-act:hover {
+    background: var(--paper-3);
+    color: var(--ink);
+  }
+  .ms-echo {
+    margin: 0;
+    padding: 18px 22px;
+    background: var(--paper-2);
+  }
+  .ms-echo blockquote {
+    margin: 0;
+    font: 400 var(--fs-lead) / 1.75 var(--serif);
+  }
+  .ms-echo figcaption {
+    margin-top: 10px;
+    font-size: var(--fs-small);
+    color: var(--ink-3);
+  }
+  .ms-video {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 16px 20px;
+    background: var(--paper-2);
+    transition: background 0.18s;
+  }
+  .ms-video:hover {
+    background: var(--paper-3);
+  }
+  .ms-video-title {
+    font: 500 var(--fs-body) / 1.45 var(--serif);
+  }
+  .ms-video-meta {
+    font-size: var(--fs-small);
+    color: var(--ink-3);
+  }
+  .ms-rel-list {
+    display: grid;
+    gap: 4px;
+  }
+  .ms-rel-list a {
+    display: grid;
+    grid-template-columns: 140px minmax(0, 1fr);
+    gap: 12px;
+    align-items: baseline;
+    padding: 10px 14px;
+    background: var(--paper-2);
+    font-size: var(--fs-ui);
+    transition: background 0.18s;
+  }
+  .ms-rel-list a:hover {
+    background: var(--paper-3);
+  }
+  .ms-rel-list .num {
+    font-size: var(--fs-small);
+    color: var(--ink-3);
+  }
+  .ms-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .ms-pill {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 9px 14px;
+    background: var(--paper-2);
+    font-size: var(--fs-small);
+    transition: background 0.18s;
+  }
+  .ms-pill:hover {
+    background: var(--paper-3);
+  }
+  .ms-pill .num {
+    color: var(--ink-3);
+  }
+  .ms-faq {
+    display: grid;
+    gap: 18px;
+    margin: 0;
+  }
+  .ms-faq > div {
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .ms-faq dt {
+    font: 500 var(--fs-lead) / 1.45 var(--serif);
+  }
+  .ms-faq dd {
+    margin: 8px 0 0;
+    font-size: var(--fs-body);
+    line-height: 1.8;
+    color: var(--ink-2);
+  }
+  .ms-pager {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 48px;
+  }
+  .ms-pager a {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 20px 22px;
+    background: var(--paper-2);
+    transition: background 0.2s;
+  }
+  .ms-pager a:hover {
+    background: var(--paper-3);
+  }
+  .ms-pager-next {
+    text-align: right;
+  }
+  .ms-pager-dir {
+    font-size: var(--fs-small);
+    color: var(--ink-3);
+  }
+  .ms-pager-title {
+    font: 500 var(--fs-body) / 1.4 var(--serif);
+  }
+  @media (max-width: 1023px) {
+    .side {
+      text-align: left;
+      padding-right: 0;
+    }
+    .ms-side,
+    .ms-head-main,
+    .ms-k,
+    .ms-main {
+      grid-column: 1;
+      grid-row: auto;
+    }
+    .ms-side {
+      order: 2;
+      margin-top: 22px;
+    }
+    .ms-k {
+      margin-bottom: 10px;
+      padding-top: 0;
+    }
+  }
+  @media (max-width: 600px) {
+    .ms-card > div,
+    .ms-rel-list a {
+      grid-template-columns: 1fr;
+      gap: 4px;
+    }
+    .ms-pager {
+      grid-template-columns: 1fr;
+    }
+    .ms-pager-next {
+      text-align: left;
+    }
+  }
+</style>

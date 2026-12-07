@@ -6,6 +6,11 @@ import { dayOf, dotDate } from '../lib/dates';
 import { linear, linePath, log, r1, SIZES, yearRange } from '../lib/chart';
 import { i18n } from '../i18n';
 
+interface Props {
+  openTable?: boolean;
+  exportSlug?: string;
+}
+const { openTable = false, exportSlug } = Astro.props;
 const { lang, t } = i18n(Astro.url);
 const { metrics } = getData(lang);
 
@@ -164,6 +169,8 @@ const views = SIZES.map((s) => {
   title={metrics.horizon.title}
   unit={t({ zh: '人类专家耗时 · 对数轴', en: 'human-expert time · log scale' })}
   note={metrics.horizon.note}
+  openTable={openTable}
+  exportSlug={exportSlug}
   legend={[
     { label: t({ zh: '前沿新高连线', en: 'Frontier record' }), kind: 'line' },
     { label: t({ zh: '其他受测模型', en: 'Other evaluated models' }), kind: 'hollow' },

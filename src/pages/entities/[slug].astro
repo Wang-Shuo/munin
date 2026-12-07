@@ -1,0 +1,326 @@
+---
+import Base from '../../layouts/Base.astro';
+import EventRow from '../../components/EventRow.astro';
+import { SITE } from '../../config';
+import { getData } from '../../lib/data';
+import { getDatasetView } from '../../lib/datasets';
+import { ENTITIES, getEntityView } from '../../lib/entities';
+import { dotDate } from '../../lib/dates';
+import { HTML_LANG, i18n } from '../../i18n';
+import { breadcrumbNode, buildGraph, websiteId } from '../../lib/schema';
+
+export function getStaticPaths() {
+  return ENTITIES.map((e) => ({ params: { slug: e.slug } }));
+}
+
+const { lang, t, href } = i18n(Astro.url);
+const slug = Astro.params.slug!;
+const view = getEntityView(slug, lang);
+const { threadBySlug } = getData(lang);
+const linkedDatasets = view.datasets.map((s) => getDatasetView(s, lang));
+const linkedThreads = view.threads.map((s) => threadBySlug.get(s)).filter((x): x is NonNullable<typeof x> => !!x);
+
+const idx = ENTITIES.findIndex((e) => e.slug === slug);
+const prev = getEntityView(ENTITIES[idx - 1]?.slug ?? ENTITIES[ENTITIES.length - 1].slug, lang);
+const next = getEntityView(ENTITIES[idx + 1]?.slug ?? ENTITIES[0].slug, lang);
+
+const siteBase = Astro.site ?? new URL('https://aimunin.com');
+const pageUrl = new URL(href(`/entities/${slug}/`), siteBase).href;
+
+const jsonLd = buildGraph(siteBase, lang, [
+  breadcrumbNode([
+    { name: t({ zh: SITE.name, en: SITE.nameEn }), url: new URL(href('/'), siteBase).href },
+    { name: t({ zh: '实体', en: 'Entities' }), url: new URL(href('/entities/'), siteBase).href },
+    { name: view.shortName, url: pageUrl },
+  ]),
+  {
+    '@type': 'CollectionPage',
+    '@id': `${pageUrl}#webpage`,
+    name: view.seoTitle,
+    description: view.seoDescription,
+    url: pageUrl,
+    inLanguage: HTML_LANG[lang],
+    dateModified: view.lastUpdated,
+    isPartOf: { '@id': websiteId(siteBase, lang) },
+    mainEntity: {
+      '@type': 'ItemList',
+      name: view.name,
+      numberOfItems: view.events.length,
+      itemListOrder: 'https://schema.org/ItemListOrderAscending',
+      itemListElement: view.events.slice(0, 30).map((e, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name: `${e.date} ${e.title}`,
+        url: new URL(href(`/chronicle/#e${e.id}`), siteBase).href,
+      })),
+    },
+  },
+]);
+---
+
+<Base current="threads" exactTitle={view.seoTitle} description={view.seoDescription} jsonLd={jsonLd}>
+  <article class="enp wrap">
+    <header class="enp-head axis">
+      <div class="side enp-side">
+        <dl class="enp-facts">
+          <div><dt>{t({ zh: '件收录事件', en: 'events recorded' })}</dt><dd class="num">{view.events.length}</dd></div>
+          {view.core.length > 0 && <div><dt>{t({ zh: '个里程碑', en: 'milestones' })}</dt><dd class="num">{view.core.length}</dd></div>}
+          <div><dt>{t({ zh: '个一手来源', en: 'primary sources' })}</dt><dd class="num">{view.sourceCount}</dd></div>
+        </dl>
+        <p class="enp-span num">{dotDate(view.firstDate)} — {dotDate(view.lastUpdated)}</p>
+      </div>
+      <div class="enp-head-main">
+        <nav class="crumb" aria-label={t({ zh: '位置', en: 'Breadcrumb' })}>
+          <a href={href('/')}>{t({ zh: SITE.name, en: SITE.nameEn })}</a>
+          <span aria-hidden="true">/</span>
+          <a href={href('/entities/')}>{t({ zh: '公司与模型', en: 'Entities' })}</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">{view.shortName}</span>
+        </nav>
+        <h1>{view.name}</h1>
+        <p class="enp-dek">{view.dek}</p>
+        <p class="enp-intro">{view.intro}</p>
+      </div>
+    </header>
+
+    {
+      (linkedDatasets.length > 0 || linkedThreads.length > 0) && (
+        <section class="enp-rel axis" aria-label={t({ zh: '关联数据与线索', en: 'Related data and threads' })}>
+          <p class="side enp-k">{t({ zh: '关联曲线与线索', en: 'Related charts & threads' })}</p>
+          <div class="enp-rel-list">
+            {linkedDatasets.map((d) => (
+              <a class="enp-pill" href={href(`/data/${d.slug}/`)}>
+                <span>{d.shortLabel}</span>
+                <span class="num">{d.stat} →</span>
+              </a>
+            ))}
+            {linkedThreads.map((th) => (
+              <a class="enp-pill enp-pill--thread" href={href(`/threads/${th.slug}/`)}>
+                <span>{th.title}</span>
+                <span class="num">{t({ zh: `${th.events.length} 件 →`, en: `${th.events.length} events →` })}</span>
+              </a>
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    <section class="enp-events axis" aria-labelledby="enp-ev-h">
+      <div class="side enp-k">
+        <p>{t({ zh: '完整时间线', en: 'Full timeline' })}</p>
+        <p class="enp-k-sub num">{t({ zh: `共 ${view.events.length} 件`, en: `${view.events.length} entries` })}</p>
+      </div>
+      <div class="enp-main">
+        <h2 class="enp-h2" id="enp-ev-h">
+          {t({ zh: `${view.shortName} 大事记（${view.events.length} 件）`, en: `${view.shortName} timeline (${view.events.length} events)` })}
+        </h2>
+        <div class="enp-list">
+          {view.events.map((e) => <EventRow e={e} compact />)}
+        </div>
+      </div>
+    </section>
+
+    <section class="enp-foot axis">
+      <p class="side enp-k">
+        <a class="link" href={href('/entities/')}>{t({ zh: `← 全部 ${ENTITIES.length} 个实体`, en: `← All ${ENTITIES.length} entities` })}</a>
+      </p>
+      <nav class="enp-pager enp-main" aria-label={t({ zh: '其他实体', en: 'Other entities' })}>
+        <a href={href(`/entities/${prev.slug}/`)}>
+          <span class="enp-pager-dir">{t({ zh: '← 上一个', en: '← Previous' })}</span>
+          <span class="enp-pager-title">{prev.name}</span>
+          <span class="enp-pager-meta num">{t({ zh: `${prev.events.length} 件大事`, en: `${prev.events.length} events` })}</span>
+        </a>
+        <a href={href(`/entities/${next.slug}/`)} class="enp-pager-next">
+          <span class="enp-pager-dir">{t({ zh: '下一个 →', en: 'Next →' })}</span>
+          <span class="enp-pager-title">{next.name}</span>
+          <span class="enp-pager-meta num">{t({ zh: `${next.events.length} 件大事`, en: `${next.events.length} events` })}</span>
+        </a>
+      </nav>
+    </section>
+  </article>
+</Base>
+
+<style>
+  .side {
+    padding-right: clamp(24px, 3vw, 48px);
+    text-align: right;
+  }
+  .enp-head {
+    align-items: end;
+    padding-block: clamp(48px, 9vh, 96px) clamp(32px, 4vw, 48px);
+  }
+  .enp-side {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .enp-head-main {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+  }
+  .crumb {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 18px;
+    font-size: var(--fs-small);
+    color: var(--ink-3);
+  }
+  .crumb a:hover {
+    color: var(--accent-ink);
+  }
+  .enp-head h1 {
+    font: 500 var(--fs-display) / 1 var(--serif);
+    letter-spacing: -0.03em;
+  }
+  .enp-dek {
+    margin-top: 16px;
+    font: 500 var(--fs-h3) / 1.4 var(--serif);
+  }
+  .enp-intro {
+    margin-top: 18px;
+    max-width: 42em;
+    font-size: var(--fs-body);
+    line-height: 1.8;
+    color: var(--ink-2);
+  }
+  .enp-facts {
+    display: grid;
+    gap: 14px;
+    margin: 0;
+  }
+  .enp-facts div {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+  .enp-facts dd {
+    margin: 0;
+    font: 400 var(--fs-h3) / 1.05 var(--serif);
+  }
+  .enp-facts dt {
+    font-size: var(--fs-small);
+    color: var(--ink-3);
+  }
+  .enp-span {
+    margin-top: 16px;
+    font-size: var(--fs-small);
+    color: var(--ink-3);
+  }
+  .enp-rel {
+    align-items: start;
+    padding-top: 28px;
+  }
+  .enp-k {
+    font-size: var(--fs-ui);
+    color: var(--ink-3);
+    padding-top: 6px;
+  }
+  .enp-k-sub {
+    margin-top: 6px;
+    font-size: var(--fs-small);
+  }
+  .enp-rel-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    max-width: 46em;
+  }
+  .enp-pill {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 9px 14px;
+    background: var(--paper-2);
+    font-size: var(--fs-small);
+    color: var(--ink);
+    transition: background 0.18s;
+  }
+  .enp-pill:hover {
+    background: var(--paper-3);
+  }
+  .enp-pill .num {
+    color: var(--ink-3);
+  }
+  .enp-events {
+    align-items: start;
+    padding-top: clamp(48px, 6vw, 72px);
+  }
+  .enp-main {
+    grid-column: 2;
+    min-width: 0;
+    max-width: 46em;
+  }
+  .enp-h2 {
+    margin-bottom: 16px;
+    font: 500 var(--fs-h2) / 1.15 var(--serif);
+    letter-spacing: -0.015em;
+  }
+  .enp-list :global(.ev) {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 180px;
+  }
+  .enp-foot {
+    align-items: center;
+    padding-block: clamp(56px, 7vw, 88px) 48px;
+  }
+  .enp-pager {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .enp-pager a {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 22px 24px;
+    background: var(--paper-2);
+    transition: background 0.2s;
+  }
+  .enp-pager a:hover {
+    background: var(--paper-3);
+  }
+  .enp-pager-next {
+    text-align: right;
+  }
+  .enp-pager-dir,
+  .enp-pager-meta {
+    font-size: var(--fs-small);
+    color: var(--ink-3);
+  }
+  .enp-pager-title {
+    font: 500 var(--fs-h3) / 1.35 var(--serif);
+  }
+  @media (max-width: 1023px) {
+    .side {
+      text-align: left;
+      padding-right: 0;
+    }
+    .enp-side,
+    .enp-head-main,
+    .enp-main {
+      grid-column: 1;
+      grid-row: auto;
+    }
+    .enp-side {
+      order: 2;
+      margin-top: 24px;
+    }
+    .enp-facts {
+      grid-auto-flow: column;
+      justify-content: start;
+      gap: 28px;
+    }
+    .enp-k {
+      margin-bottom: 12px;
+      padding-top: 0;
+    }
+  }
+  @media (max-width: 600px) {
+    .enp-pager {
+      grid-template-columns: 1fr;
+    }
+    .enp-pager-next {
+      text-align: left;
+    }
+  }
+</style>

@@ -1,0 +1,479 @@
+---
+import Base from '../../layouts/Base.astro';
+import EventRow from '../../components/EventRow.astro';
+import { SITE } from '../../config';
+import { dotDate } from '../../lib/dates';
+import { getCalendarYears, getYearView } from '../../lib/years';
+import { HTML_LANG, i18n, monthShort } from '../../i18n';
+import { breadcrumbNode, buildGraph, websiteId } from '../../lib/schema';
+
+export function getStaticPaths() {
+  return getCalendarYears().map((y) => ({ params: { year: String(y) } }));
+}
+
+const { lang, t, href } = i18n(Astro.url);
+const allYears = getCalendarYears();
+const year = Number(Astro.params.year);
+const view = getYearView(year, lang);
+const idx = allYears.indexOf(year);
+const prevYear = idx > 0 ? allYears[idx - 1] : null;
+const nextYear = idx < allYears.length - 1 ? allYears[idx + 1] : null;
+
+const siteBase = Astro.site ?? new URL('https://aimunin.com');
+const pageUrl = new URL(href(`/year/${year}/`), siteBase).href;
+
+const jsonLd = buildGraph(siteBase, lang, [
+  breadcrumbNode([
+    { name: t({ zh: SITE.name, en: SITE.nameEn }), url: new URL(href('/'), siteBase).href },
+    { name: t({ zh: '大事记', en: 'Timeline' }), url: new URL(href('/chronicle/'), siteBase).href },
+    { name: String(year), url: pageUrl },
+  ]),
+  {
+    '@type': 'CollectionPage',
+    '@id': `${pageUrl}#webpage`,
+    name: view.seoTitle,
+    description: view.seoDescription,
+    url: pageUrl,
+    inLanguage: HTML_LANG[lang],
+    dateModified: view.lastUpdated,
+    isPartOf: { '@id': websiteId(siteBase, lang) },
+    mainEntity: {
+      '@type': 'ItemList',
+      name: t({ zh: `${year} 年 AI 里程碑`, en: `${year} AI Milestones` }),
+      numberOfItems: view.core.length,
+      itemListOrder: 'https://schema.org/ItemListOrderAscending',
+      itemListElement: view.core.map((e, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name: `${e.date} ${e.title}`,
+        url: `${pageUrl}#e${e.id}`,
+      })),
+    },
+  },
+]);
+---
+
+<Base current="chronicle" exactTitle={view.seoTitle} description={view.seoDescription} jsonLd={jsonLd}>
+  <header class={`yr-open binding-${view.bindingIndex}`}>
+    <div class="wrap axis yr-open-inner">
+      <div class="side yr-side">
+        <dl class="yr-facts">
+          <div><dt>{t({ zh: '件事', en: 'events' })}</dt><dd class="num">{view.events.length}</dd></div>
+          <div><dt>{t({ zh: '个里程碑', en: 'milestones' })}</dt><dd class="num">{view.core.length}</dd></div>
+          <div><dt>{t({ zh: '个一手来源', en: 'primary sources' })}</dt><dd class="num">{view.sourceCount}</dd></div>
+        </dl>
+        <nav class="yr-years" aria-label={t({ zh: '切换年份', en: 'Browse by year' })}>
+          {
+            allYears.map((y) => (
+              <a href={href(`/year/${y}/`)} aria-current={y === year ? 'page' : undefined} class="num">
+                {y}
+              </a>
+            ))
+          }
+        </nav>
+      </div>
+      <div class="yr-head-main">
+        <nav class="yr-crumb" aria-label={t({ zh: '位置', en: 'Breadcrumb' })}>
+          <a href={href('/')}>{t({ zh: SITE.name, en: SITE.nameEn })}</a>
+          <span aria-hidden="true">/</span>
+          <a href={href('/chronicle/')}>{t({ zh: '大事记', en: 'Timeline' })}</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page" class="num">{year}</span>
+        </nav>
+        <h1>{view.heading}</h1>
+        <p class="yr-lede">{view.lede}</p>
+        {
+          year === 2023 && (
+            <p class="yr-note">
+              {t({
+                zh: '2022 年底的 3 件开篇事件（ChatGPT 发布、5 天破百万用户与 Perplexity 上线）收录于',
+                en: 'The 3 opening events from late 2022 (ChatGPT’s launch, 1M users in 5 days, and Perplexity) are in the ',
+              })}
+              <a class="yr-note-link" href={href('/chronicle/#e1')}>
+                {t({ zh: '完整大事记开头 →', en: 'full timeline start →' })}
+              </a>
+            </p>
+          )
+        }
+      </div>
+    </div>
+  </header>
+
+  {
+    (view.stats.length > 0 || view.core.length > 0) && (
+      <section class="yr-brief wrap axis" aria-labelledby="yr-brief-h">
+        <div class="side yr-brief-side">
+          <p class="yr-k">{t({ zh: `${year} 年关键数字`, en: `${year} in numbers` })}</p>
+          {view.stats.length > 0 && (
+            <dl class="yr-stats">
+              {view.stats.map((st) => (
+                <div>
+                  <dt>
+                    <a class="link" href={st.href}>
+                      {st.label}
+                    </a>
+                  </dt>
+                  <dd class="num">{st.value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+        </div>
+        <div class="yr-brief-main">
+          <h2 id="yr-brief-h">{t({ zh: `${year} 年核心里程碑（${view.core.length} 件）`, en: `Key ${year} milestones (${view.core.length})` })}</h2>
+          <ol class="yr-milestones">
+            {view.core.map((e) => (
+              <li>
+                <a href={`#e${e.id}`}>
+                  <span class="num yr-ms-date">{dotDate(e.date)}</span>
+                  <span class="yr-ms-title">{e.title}</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+    )
+  }
+
+  <div class="yr-list">
+    {
+      view.months.map((m) => (
+        <section class="mo wrap" data-month={m.key}>
+          <h3 class="mo-h num" aria-label={t({ zh: `${m.y} 年 ${m.m} 月`, en: `${monthShort(lang, m.m)} ${m.y}` })}>
+            <span class="mo-m">{t({ zh: `${m.m} 月`, en: monthShort(lang, m.m) })}</span>
+            <span class="mo-y">{t({ zh: `${m.y} 年`, en: String(m.y) })}</span>
+          </h3>
+          <div class="mo-list">
+            {m.events.map((e) => (
+              <EventRow e={e} level={4} />
+            ))}
+          </div>
+        </section>
+      ))
+    }
+  </div>
+
+  <section class="yr-foot wrap axis">
+    <p class="side yr-foot-side">
+      <a class="link" href={href('/chronicle/')}>{t({ zh: '← 返回完整大事记', en: '← Back to full timeline' })}</a>
+    </p>
+    <nav class="yr-pager" aria-label={t({ zh: '相邻年份', en: 'Adjacent years' })}>
+      {
+        prevYear ? (
+          <a href={href(`/year/${prevYear}/`)}>
+            <span class="yr-pager-dir">{t({ zh: '← 上一年', en: '← Previous year' })}</span>
+            <span class="yr-pager-title num">{prevYear}</span>
+          </a>
+        ) : (
+          <a href={href('/chronicle/#e1')}>
+            <span class="yr-pager-dir">{t({ zh: '← 起点', en: '← Day zero' })}</span>
+            <span class="yr-pager-title num">2022.11.30</span>
+          </a>
+        )
+      }
+      {
+        nextYear ? (
+          <a href={href(`/year/${nextYear}/`)} class="yr-pager-next">
+            <span class="yr-pager-dir">{t({ zh: '下一年 →', en: 'Next year →' })}</span>
+            <span class="yr-pager-title num">{nextYear}</span>
+          </a>
+        ) : (
+          <a href={href('/data/')} class="yr-pager-next">
+            <span class="yr-pager-dir">{t({ zh: '继续探索 →', en: 'Explore data →' })}</span>
+            <span class="yr-pager-title">{t({ zh: '六组量化趋势曲线', en: 'Six AI trend charts' })}</span>
+          </a>
+        )
+      }
+    </nav>
+  </section>
+</Base>
+
+<style>
+  .side {
+    padding-right: clamp(24px, 3vw, 48px);
+    text-align: right;
+  }
+  .yr-open {
+    padding-block: clamp(56px, 9vh, 112px) clamp(48px, 6vw, 80px);
+    background: var(--field);
+    color: var(--field-ink);
+  }
+  .yr-open-inner {
+    align-items: end;
+  }
+  .yr-side {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .yr-head-main {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+  }
+  .yr-crumb {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 18px;
+    font-size: var(--fs-small);
+    opacity: 0.78;
+  }
+  .yr-crumb a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+  .yr-head-main h1 {
+    font: 500 var(--fs-display) / 0.98 var(--serif);
+    letter-spacing: -0.03em;
+  }
+  .yr-lede {
+    margin-top: 22px;
+    max-width: 34em;
+    font-size: var(--fs-lead);
+    line-height: 1.65;
+    opacity: 0.92;
+  }
+  .yr-note {
+    margin-top: 14px;
+    font-size: var(--fs-small);
+    opacity: 0.84;
+  }
+  .yr-note-link {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+  .yr-facts {
+    display: grid;
+    gap: 16px;
+    margin: 0;
+  }
+  .yr-facts div {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+  .yr-facts dd {
+    margin: 0;
+    font: 400 var(--fs-h3) / 1.05 var(--serif);
+  }
+  .yr-facts dt {
+    font-size: var(--fs-small);
+    opacity: 0.78;
+  }
+  .yr-years {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px;
+    margin-top: 24px;
+  }
+  .yr-years a {
+    padding: 5px 10px;
+    font-size: var(--fs-small);
+    background: rgba(255, 255, 255, 0.12);
+    transition: background 0.18s;
+  }
+  .yr-years a:hover {
+    background: rgba(255, 255, 255, 0.24);
+  }
+  .yr-years a[aria-current='page'] {
+    background: var(--field-ink);
+    color: var(--field);
+    font-weight: 500;
+  }
+  .yr-brief {
+    align-items: start;
+    padding-top: clamp(48px, 6vw, 80px);
+  }
+  .yr-k {
+    font-size: var(--fs-ui);
+    color: var(--ink-3);
+  }
+  .yr-stats {
+    display: grid;
+    gap: 14px;
+    margin: 14px 0 0;
+  }
+  .yr-stats dt {
+    font-size: var(--fs-small);
+    color: var(--ink-3);
+  }
+  .yr-stats dd {
+    margin: 2px 0 0;
+    font: 500 var(--fs-lead) / 1.3 var(--serif);
+    color: var(--ink);
+  }
+  .yr-brief-main h2 {
+    margin-bottom: 16px;
+    font: 500 var(--fs-h2) / 1.15 var(--serif);
+    letter-spacing: -0.015em;
+  }
+  .yr-milestones {
+    display: grid;
+    gap: 4px;
+    max-width: 46em;
+  }
+  .yr-milestones a {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: 14px;
+    align-items: baseline;
+    padding: 8px 12px;
+    background: var(--paper-2);
+    transition: background 0.18s;
+  }
+  .yr-milestones a:hover {
+    background: var(--paper-3);
+  }
+  .yr-ms-date {
+    font-size: var(--fs-small);
+    color: var(--ink-3);
+  }
+  .yr-ms-title {
+    font: 500 var(--fs-body) / 1.45 var(--serif);
+  }
+  .yr-list .mo {
+    position: relative;
+    padding-top: 72px;
+    content-visibility: auto;
+    contain-intrinsic-size: auto 640px;
+  }
+  .mo-h {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .mo-m {
+    font: 500 var(--fs-h2) / 1 var(--serif);
+    letter-spacing: -0.02em;
+  }
+  .mo-y {
+    font-size: var(--fs-ui);
+    color: var(--ink-3);
+  }
+  @media (min-width: 1024px) {
+    .yr-list .mo {
+      display: grid;
+    }
+    .mo-h,
+    .mo-list {
+      grid-area: 1 / 1;
+    }
+    .mo-h {
+      position: sticky;
+      top: calc(var(--nav-h) + 24px);
+      z-index: 1;
+      align-self: start;
+      justify-self: start;
+      margin-top: 26px;
+      pointer-events: none;
+    }
+  }
+  .mo-list :global(.ev) {
+    grid-template-columns: var(--axis) minmax(0, 1fr);
+    gap: 0;
+  }
+  .mo-list :global(.ev-when) {
+    align-items: flex-end;
+    padding-right: clamp(24px, 3vw, 48px);
+    text-align: right;
+  }
+  .mo-list :global(.ev-body) {
+    max-width: 46em;
+  }
+  .mo-list :global(.ev-title) {
+    font-size: clamp(20px, 1.8vw, 26px);
+  }
+  .mo-list :global(.ev-d) {
+    font-size: var(--fs-h3);
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+  .mo-list :global(.ev-day) {
+    margin-top: 6px;
+  }
+  .yr-foot {
+    align-items: center;
+    padding-block: clamp(64px, 8vw, 96px) 48px;
+  }
+  .yr-foot-side {
+    font-size: var(--fs-ui);
+    color: var(--ink-3);
+  }
+  .yr-pager {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .yr-pager a {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 22px 24px;
+    background: var(--paper-2);
+    transition: background 0.2s;
+  }
+  .yr-pager a:hover {
+    background: var(--paper-3);
+  }
+  .yr-pager-next {
+    text-align: right;
+  }
+  .yr-pager-dir {
+    font-size: var(--fs-small);
+    color: var(--ink-3);
+  }
+  .yr-pager-title {
+    font: 500 var(--fs-h3) / 1.35 var(--serif);
+  }
+  @media (max-width: 1023px) {
+    .side {
+      text-align: left;
+      padding-right: 0;
+    }
+    .yr-side,
+    .yr-head-main {
+      grid-column: 1;
+      grid-row: auto;
+    }
+    .yr-side {
+      order: 2;
+      margin-top: 28px;
+    }
+    .yr-facts {
+      grid-auto-flow: column;
+      justify-content: start;
+      gap: 28px;
+    }
+    .yr-years {
+      justify-content: flex-start;
+    }
+    .yr-brief-side {
+      margin-bottom: 28px;
+    }
+    .mo-h {
+      flex-direction: row;
+      align-items: baseline;
+      gap: 12px;
+      padding-bottom: 8px;
+    }
+    .mo-m {
+      font-size: var(--fs-h3);
+    }
+    .yr-foot-side {
+      margin-bottom: 16px;
+    }
+  }
+  @media (max-width: 600px) {
+    .yr-milestones a {
+      grid-template-columns: 1fr;
+      gap: 2px;
+    }
+    .yr-pager {
+      grid-template-columns: 1fr;
+    }
+    .yr-pager-next {
+      text-align: left;
+    }
+  }
+</style>

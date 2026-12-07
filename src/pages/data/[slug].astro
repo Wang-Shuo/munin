@@ -1,0 +1,414 @@
+---
+import Base from '../../layouts/Base.astro';
+import EventRow from '../../components/EventRow.astro';
+import UsersChart from '../../components/UsersChart.astro';
+import PriceChart from '../../components/PriceChart.astro';
+import CapitalChart from '../../components/CapitalChart.astro';
+import ComputeChart from '../../components/ComputeChart.astro';
+import HorizonChart from '../../components/HorizonChart.astro';
+import ContextChart from '../../components/ContextChart.astro';
+import { SITE } from '../../config';
+import { getData } from '../../lib/data';
+import { DATASETS, getDatasetView, type DatasetSlug } from '../../lib/datasets';
+import { dotDate } from '../../lib/dates';
+import { HTML_LANG, i18n } from '../../i18n';
+import { breadcrumbNode, buildGraph, orgId, websiteId } from '../../lib/schema';
+
+export function getStaticPaths() {
+  return DATASETS.map((d) => ({ params: { slug: d.slug } }));
+}
+
+const { lang, t, href } = i18n(Astro.url);
+const slug = Astro.params.slug as DatasetSlug;
+const view = getDatasetView(slug, lang);
+const { threadBySlug } = getData(lang);
+const thread = threadBySlug.get(view.threadSlug);
+
+const idx = DATASETS.findIndex((d) => d.slug === slug);
+const prevMeta = DATASETS[idx - 1] ?? DATASETS[DATASETS.length - 1];
+const nextMeta = DATASETS[idx + 1] ?? DATASETS[0];
+const prev = getDatasetView(prevMeta.slug, lang);
+const next = getDatasetView(nextMeta.slug, lang);
+
+const siteBase = Astro.site ?? new URL('https://aimunin.com');
+const pageUrl = new URL(href(`/data/${slug}/`), siteBase).href;
+const csvUrl = new URL(href(`/data/${slug}.csv`), siteBase).href;
+const jsonUrl = new URL(href('/data/metrics.json'), siteBase).href;
+
+const jsonLd = buildGraph(siteBase, lang, [
+  breadcrumbNode([
+    { name: t({ zh: SITE.name, en: SITE.nameEn }), url: new URL(href('/'), siteBase).href },
+    { name: t({ zh: '数据', en: 'Data' }), url: new URL(href('/data/'), siteBase).href },
+    { name: view.shortLabel, url: pageUrl },
+  ]),
+  {
+    '@type': 'Dataset',
+    '@id': `${pageUrl}#dataset`,
+    name: view.heading,
+    description: view.seoDescription,
+    url: pageUrl,
+    inLanguage: HTML_LANG[lang],
+    creator: { '@id': orgId(siteBase) },
+    publisher: { '@id': orgId(siteBase) },
+    isPartOf: { '@id': websiteId(siteBase, lang) },
+    license: 'https://creativecommons.org/licenses/by/4.0/',
+    isAccessibleForFree: true,
+    temporalCoverage: `${view.temporalStart}/..`,
+    dateModified: view.lastUpdated,
+    keywords: view.keywords,
+    variableMeasured: view.variableMeasured,
+    distribution: [
+      {
+        '@type': 'DataDownload',
+        encodingFormat: 'text/csv',
+        name: `${slug}.csv`,
+        contentUrl: csvUrl,
+      },
+      {
+        '@type': 'DataDownload',
+        encodingFormat: 'application/json',
+        name: 'metrics.json',
+        contentUrl: jsonUrl,
+      },
+    ],
+  },
+  {
+    '@type': 'FAQPage',
+    '@id': `${pageUrl}#faq`,
+    mainEntity: view.faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: f.a,
+      },
+    })),
+  },
+]);
+---
+
+<Base current="data" exactTitle={view.seoTitle} description={view.seoDescription} jsonLd={jsonLd}>
+  <article class="ds wrap">
+    <header class="ds-head axis">
+      <div class="side ds-side">
+        <p class="ds-stat num">{view.stat}</p>
+        <p class="ds-sub num">{view.sub}</p>
+        <p class="ds-meta num">
+          {t({ zh: `${view.pointCount} 个一手来源点 · 更新至 ${dotDate(view.lastUpdated)}`, en: `${view.pointCount} sourced points · updated ${dotDate(view.lastUpdated)}` })}
+        </p>
+        {
+          thread && (
+            <p class="ds-thread">
+              {t({ zh: '相关线索：', en: 'Story thread: ' })}
+              <a class="link" href={href(`/threads/${thread.slug}/`)}>
+                {thread.title} →
+              </a>
+            </p>
+          )
+        }
+      </div>
+      <div class="ds-head-main">
+        <nav class="crumb" aria-label={t({ zh: '位置', en: 'Breadcrumb' })}>
+          <a href={href('/')}>{t({ zh: SITE.name, en: SITE.nameEn })}</a>
+          <span aria-hidden="true">/</span>
+          <a href={href('/data/')}>{t({ zh: '数据', en: 'Data' })}</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">{view.shortLabel}</span>
+        </nav>
+        <h1>{view.heading}</h1>
+        <p class="ds-lede">{view.lede}</p>
+      </div>
+    </header>
+
+    <section class="ds-sec axis" aria-labelledby="ds-tldr-h">
+      <p class="side ds-side-k">{t({ zh: '关键事实', en: 'Key facts' })}</p>
+      <div class="ds-main">
+        <h2 class="visually-hidden" id="ds-tldr-h">{t({ zh: '核心摘要', en: 'Key takeaways' })}</h2>
+        <ul class="ds-tldr">
+          {view.tldr.map((line) => <li>{line}</li>)}
+        </ul>
+      </div>
+    </section>
+
+    <section class="ds-sec axis" aria-labelledby="ds-chart-h">
+      <p class="side ds-side-k">
+        {t({ zh: '曲线与原始表', en: 'Chart & table' })}
+        <span class="ds-side-sub">{t({ zh: 'CC BY 4.0 开放复用', en: 'CC BY 4.0 open data' })}</span>
+      </p>
+      <div class="ds-main">
+        <h2 class="visually-hidden" id="ds-chart-h">{t({ zh: '交互图表与来源表', en: 'Interactive chart and source table' })}</h2>
+        {slug === 'chatgpt-users' && <UsersChart openTable exportSlug={slug} />}
+        {slug === 'llm-api-pricing' && <PriceChart openTable exportSlug={slug} />}
+        {slug === 'ai-valuations' && <CapitalChart openTable exportSlug={slug} />}
+        {slug === 'nvidia-datacenter-revenue' && <ComputeChart openTable exportSlug={slug} />}
+        {slug === 'ai-time-horizon' && <HorizonChart openTable exportSlug={slug} />}
+        {slug === 'model-context-windows' && <ContextChart openTable exportSlug={slug} />}
+      </div>
+    </section>
+
+    {
+      view.faqs.length > 0 && (
+        <section class="ds-sec axis" aria-labelledby="ds-faq-h">
+          <p class="side ds-side-k">{t({ zh: '常见问题', en: 'Questions' })}</p>
+          <div class="ds-main">
+            <h2 class="ds-h2" id="ds-faq-h">{t({ zh: '数据说明与常见问答', en: 'Frequently asked questions' })}</h2>
+            <dl class="ds-faq">
+              {view.faqs.map((f) => (
+                <div>
+                  <dt>{f.q}</dt>
+                  <dd>{f.a}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </section>
+      )
+    }
+
+    {
+      view.relatedEvents.length > 0 && (
+        <section class="ds-sec axis" aria-labelledby="ds-ev-h">
+          <p class="side ds-side-k">
+            {t({ zh: '背后事件', en: 'Behind the curve' })}
+            {thread && (
+              <span class="ds-side-sub">
+                <a class="link" href={href(`/threads/${thread.slug}/`)}>
+                  {t({ zh: `查看全部 ${thread.events.length} 件 →`, en: `All ${thread.events.length} events →` })}
+                </a>
+              </span>
+            )}
+          </p>
+          <div class="ds-main">
+            <h2 class="ds-h2" id="ds-ev-h">{t({ zh: '推动这条曲线的关键事件', en: 'Key milestones behind this curve' })}</h2>
+            <div class="ds-events">
+              {view.relatedEvents.map((e) => <EventRow e={e} compact />)}
+            </div>
+          </div>
+        </section>
+      )
+    }
+
+    <section class="ds-sec axis">
+      <p class="side ds-side-k">
+        <a class="link" href={href('/data/')}>{t({ zh: '← 全部六组数据', en: '← All six datasets' })}</a>
+      </p>
+      <nav class="ds-pager ds-main" aria-label={t({ zh: '其他数据曲线', en: 'Other datasets' })}>
+        <a href={href(`/data/${prev.slug}/`)}>
+          <span class="ds-pager-dir">{t({ zh: '← 上一组', en: '← Previous' })}</span>
+          <span class="ds-pager-title">{prev.shortLabel}</span>
+          <span class="ds-pager-stat num">{prev.stat}</span>
+        </a>
+        <a href={href(`/data/${next.slug}/`)} class="ds-pager-next">
+          <span class="ds-pager-dir">{t({ zh: '下一组 →', en: 'Next →' })}</span>
+          <span class="ds-pager-title">{next.shortLabel}</span>
+          <span class="ds-pager-stat num">{next.stat}</span>
+        </a>
+      </nav>
+    </section>
+  </article>
+</Base>
+
+<style>
+  .side {
+    padding-right: clamp(24px, 3vw, 48px);
+    text-align: right;
+  }
+  .ds-head {
+    align-items: end;
+    padding-block: clamp(48px, 9vh, 96px) clamp(32px, 4vw, 48px);
+  }
+  .ds-head-main {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+  }
+  .ds-side {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .crumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 18px;
+    font-size: var(--fs-small);
+    color: var(--ink-3);
+  }
+  .crumb a:hover {
+    color: var(--accent-ink);
+  }
+  .ds-head h1 {
+    font: 500 var(--fs-display) / 1.02 var(--serif);
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+  .ds-lede {
+    margin-top: 22px;
+    max-width: 36em;
+    font-size: var(--fs-lead);
+    line-height: 1.65;
+    color: var(--ink-2);
+  }
+  .ds-stat {
+    font: 500 var(--fs-h2) / 1.05 var(--serif);
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .ds-sub {
+    margin-top: 10px;
+    margin-left: auto;
+    max-width: 24ch;
+    font-size: var(--fs-small);
+    line-height: 1.6;
+    color: var(--ink-2);
+  }
+  .ds-meta {
+    margin-top: 10px;
+    font-size: var(--fs-small);
+    color: var(--ink-3);
+  }
+  .ds-thread {
+    margin-top: 14px;
+    font-size: var(--fs-small);
+    color: var(--ink-3);
+  }
+  .ds-thread a {
+    color: var(--ink-2);
+  }
+  .ds-sec {
+    align-items: start;
+    padding-top: clamp(48px, 6vw, 84px);
+  }
+  .ds-side-k {
+    grid-column: 1;
+    padding-top: 6px;
+    font-size: var(--fs-ui);
+    color: var(--ink-3);
+  }
+  .ds-side-sub {
+    display: block;
+    margin-top: 8px;
+    font-size: var(--fs-small);
+    color: var(--ink-3);
+  }
+  .ds-main {
+    grid-column: 2;
+    min-width: 0;
+  }
+  .ds-tldr {
+    display: grid;
+    gap: 10px;
+    max-width: 46em;
+    padding: 20px 24px;
+    background: var(--paper-2);
+    font-size: var(--fs-body);
+    line-height: 1.75;
+  }
+  .ds-tldr li {
+    position: relative;
+    padding-left: 16px;
+  }
+  .ds-tldr li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.72em;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .ds-h2 {
+    margin-bottom: 20px;
+    font: 500 var(--fs-h2) / 1.15 var(--serif);
+    letter-spacing: -0.015em;
+  }
+  .ds-faq {
+    display: grid;
+    gap: 20px;
+    max-width: 46em;
+    margin: 0;
+  }
+  .ds-faq > div {
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .ds-faq dt {
+    font: 500 var(--fs-lead) / 1.45 var(--serif);
+    color: var(--ink);
+  }
+  .ds-faq dd {
+    margin: 8px 0 0;
+    font-size: var(--fs-body);
+    line-height: 1.8;
+    color: var(--ink-2);
+  }
+  .ds-events {
+    max-width: 46em;
+  }
+  .ds-pager {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 48px;
+  }
+  .ds-pager a {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 22px 24px;
+    background: var(--paper-2);
+    transition: background 0.2s;
+  }
+  .ds-pager a:hover {
+    background: var(--paper-3);
+  }
+  .ds-pager-next {
+    text-align: right;
+  }
+  .ds-pager-dir {
+    font-size: var(--fs-small);
+    color: var(--ink-3);
+  }
+  .ds-pager-title {
+    font: 500 var(--fs-h3) / 1.35 var(--serif);
+  }
+  .ds-pager-stat {
+    font-size: var(--fs-small);
+    color: var(--ink-2);
+  }
+  @media (max-width: 1023px) {
+    .side {
+      text-align: left;
+      padding-right: 0;
+    }
+    .ds-head-main,
+    .ds-side,
+    .ds-side-k,
+    .ds-main {
+      grid-column: 1;
+      grid-row: auto;
+    }
+    .ds-side {
+      order: 2;
+      margin-top: 24px;
+    }
+    .ds-sub {
+      margin-left: 0;
+      max-width: none;
+    }
+    .ds-side-k {
+      margin-bottom: 12px;
+      padding-top: 0;
+    }
+  }
+  @media (max-width: 600px) {
+    .ds-pager {
+      grid-template-columns: 1fr;
+    }
+    .ds-pager-next {
+      text-align: left;
+    }
+  }
+</style>

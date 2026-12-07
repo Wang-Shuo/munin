@@ -8,9 +8,11 @@ import { BUILD_DAY, getData, YEARS_SINCE } from '../lib/data';
 import { anniversaryOffset, dayOf, dotDate, isoOfDay } from '../lib/dates';
 import { linear, linePath, log, r1, yiFromBillions } from '../lib/chart';
 import { countWord, HTML_LANG, i18n, monthDay, volumeName } from '../i18n';
+import { buildGraph, toIsoDate, websiteId } from '../lib/schema';
+import { milestoneSlugOf } from '../lib/milestones';
 
 const { lang, t, href } = i18n(Astro.url);
-const { capabilities, eraEvents, eras, events, metrics, threads } = getData(lang);
+const { capabilities, eraEvents, eras, events, LAST_EVENT, metrics, threads } = getData(lang);
 
 const core = events.filter((e) => e.core);
 const threadTitle = (slug: string) => threads.find((x) => x.slug === slug)!.title;
@@ -213,7 +215,7 @@ const fmtCtx = (k: number) => (k >= 1000 ? `${Number((k / 1000).toFixed(1))}M` :
 
 const curves = [
   {
-    href: href('/data/#users'),
+    href: href('/data/chatgpt-users/'),
     title: t({ zh: 'ChatGPT 周活跃用户', en: 'ChatGPT weekly users' }),
     value: wauText(wauLast.value),
     sub: t({
@@ -226,7 +228,7 @@ const curves = [
     dot: wauXY[wauXY.length - 1],
   },
   {
-    href: href('/data/#price'),
+    href: href('/data/llm-api-pricing/'),
     title: t({ zh: 'API 输入标价', en: 'API input price' }),
     value: usdPrice(lowestInput.input),
     sub: t({
@@ -239,7 +241,7 @@ const curves = [
     dot: flagXY[flagXY.length - 1],
   },
   {
-    href: href('/data/#capital'),
+    href: href('/data/ai-valuations/'),
     title: t({ zh: '头部公司估值', en: 'Leading company valuations' }),
     value: moneyLabel(topDoneVal.value),
     sub: latestPend
@@ -254,7 +256,7 @@ const curves = [
     dot: anValXY[anValXY.length - 1],
   },
   {
-    href: href('/data/#compute'),
+    href: href('/data/nvidia-datacenter-revenue/'),
     title: t({ zh: 'NVIDIA 数据中心季度营收', en: 'Nvidia Data Center revenue' }),
     value: moneyLabel(compLast.datacenter),
     sub: t({
@@ -267,7 +269,7 @@ const curves = [
     dot: compDcXY[compDcXY.length - 1],
   },
   {
-    href: href('/data/#horizon'),
+    href: href('/data/ai-time-horizon/'),
     title: t({ zh: 'AI 自主任务时长', en: 'Autonomous task horizon' }),
     value: fmtDur(hor50[hor50.length - 1].p50),
     sub: t({
@@ -280,7 +282,7 @@ const curves = [
     dot: hor50XY[hor50XY.length - 1],
   },
   {
-    href: href('/data/#context'),
+    href: href('/data/model-context-windows/'),
     title: t({ zh: '模型上下文窗口', en: 'Model context windows' }),
     value: '1M',
     sub: t({
@@ -296,23 +298,30 @@ const curves = [
 const curvesHead = t({ zh: `${countWord('zh', curves.length)}条曲线`, en: `${cap(countWord('en', curves.length))} curves` });
 
 const siteBase = Astro.site ?? new URL('https://aimunin.com');
-const homeJsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'WebSite',
-  name: t({ zh: SITE.name, en: SITE.nameEn }),
-  alternateName: t({ zh: SITE.nameEn, en: SITE.name }),
-  description: t({ zh: SITE.description, en: SITE.descriptionEn }),
-  inLanguage: HTML_LANG[lang],
-  url: new URL(href('/'), siteBase).href,
-  potentialAction: {
-    '@type': 'SearchAction',
-    target: `${new URL(href('/chronicle/'), siteBase).href}?q={search_term_string}`,
-    'query-input': 'required name=search_term_string',
+const lastYear = Number(LAST_EVENT.date.slice(0, 4));
+const homeTitle = t({
+  zh: `${SITE.name}（${SITE.nameEn}）· 2022–${lastYear} 人工智能大事记、时间线与量化数据`,
+  en: `AI Timeline (2022–${lastYear}): ${events.length} Sourced Milestones & Data · ${SITE.nameEn}`,
+});
+const homeDesc = t({
+  zh: `自 2022 年 11 月 30 日 ChatGPT 发布起逐日记录 AI 大事记：${events.length} 件附一手来源的里程碑、${threads.length} 条主题线索与 6 组量化曲线，持续更新。`,
+  en: `Explore ${events.length} sourced AI milestones from ChatGPT’s launch (Nov 30, 2022) through ${lastYear}: interactive ring timeline, ${threads.length} story threads, and 6 quantitative datasets.`,
+});
+const homeJsonLd = buildGraph(siteBase, lang, [
+  {
+    '@type': 'WebPage',
+    '@id': `${new URL(href('/'), siteBase).href}#webpage`,
+    url: new URL(href('/'), siteBase).href,
+    name: homeTitle,
+    description: homeDesc,
+    inLanguage: HTML_LANG[lang],
+    dateModified: toIsoDate(LAST_EVENT.date),
+    isPartOf: { '@id': websiteId(siteBase, lang) },
   },
-};
+]);
 ---
 
-<Base current="home" jsonLd={homeJsonLd}>
+<Base current="home" exactTitle={homeTitle} description={homeDesc} jsonLd={homeJsonLd}>
   <section class="mast" aria-labelledby="mast-h" data-eras={JSON.stringify(rings.map((r) => ({ key: r.key, name: r.name, title: r.title })))}>
     <div class="mast-inner wrap">
       <div class="mast-text">
@@ -430,8 +439,8 @@ const homeJsonLd = {
                   <ul class="gv-core">
                     {v.core.map((e, k) => (
                       <li data-day={e.day} data-id={e.id} style={gapOf(e.day - (k ? v.core[k - 1].day : v.startDay))}>
-                        {/* 整行是一个链接：日期和标题都能点，读屏念出来是“日期 标题” */}
-                        <a class="gv-row" href={href(`/chronicle/#e${e.id}`)}>
+                        {/* 整行是一个链接：日期和标题都能点，直达核心里程碑档案页（或大事记锚点） */}
+                        <a class="gv-row" href={milestoneSlugOf(e.id) ? href(`/events/${milestoneSlugOf(e.id)}/`) : href(`/chronicle/#e${e.id}`)}>
                           <span class="gv-date num">{dotDate(e.date)}</span>
                           <span class="gv-name">{keepTokens(e.title).map((part, k) => (k % 2 ? <span class="nowrap">{part}</span> : part))}</span>
                         </a>

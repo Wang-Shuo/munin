@@ -12,6 +12,7 @@ import { SITE } from '../../config';
 import { getData } from '../../lib/data';
 import { dotDate } from '../../lib/dates';
 import { countWord, HTML_LANG, i18n } from '../../i18n';
+import { breadcrumbNode, buildGraph, orgId, toIsoDate, truncateDesc, websiteId } from '../../lib/schema';
 
 // 英文版 src/pages/en/threads/[slug].astro 复用这一页，按网址取语言
 export function getStaticPaths() {
@@ -30,25 +31,40 @@ const last = th.events[th.events.length - 1];
 const core = th.events.filter((e) => e.core).length;
 const n = th.events.length;
 const siteBase = Astro.site ?? new URL('https://aimunin.com');
-const toIso = (d: string) => (d.length === 7 ? `${d}-01` : d);
-const threadJsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'Article',
-  headline: th.title,
-  description: th.dek,
-  inLanguage: HTML_LANG[lang],
-  url: new URL(href(`/threads/${th.slug}/`), siteBase).href,
-  datePublished: toIso(first.date),
-  dateModified: toIso(last.date),
-  isPartOf: {
-    '@type': 'WebSite',
-    name: t({ zh: SITE.name, en: SITE.nameEn }),
-    url: new URL(href('/'), siteBase).href,
+const threadUrl = new URL(href(`/threads/${th.slug}/`), siteBase).href;
+const pageTitle = th.seoTitle ?? th.title;
+const pageDesc =
+  th.seoDescription ??
+  truncateDesc(t({ zh: `${th.dek}。${paras[0]}`, en: `${th.dek}. ${paras[0]}` }), lang === 'en' ? 155 : 80, lang);
+const datePublished = th.published ?? '2026-10-29';
+const dateModified = toIsoDate(last.date);
+const ogImgUrl = new URL(t({ zh: '/og.png', en: '/og-en.png' }), siteBase).href;
+const threadJsonLd = buildGraph(siteBase, lang, [
+  breadcrumbNode([
+    { name: t({ zh: SITE.name, en: SITE.nameEn }), url: new URL(href('/'), siteBase).href },
+    { name: t({ zh: '线索', en: 'Threads' }), url: new URL(href('/threads/'), siteBase).href },
+    { name: th.title, url: threadUrl },
+  ]),
+  {
+    '@type': 'Article',
+    '@id': `${threadUrl}#article`,
+    headline: pageTitle,
+    alternativeHeadline: th.title,
+    description: pageDesc,
+    inLanguage: HTML_LANG[lang],
+    url: threadUrl,
+    mainEntityOfPage: { '@type': 'WebPage', '@id': threadUrl },
+    image: { '@type': 'ImageObject', url: ogImgUrl, width: 1200, height: 630 },
+    datePublished,
+    dateModified,
+    author: { '@id': orgId(siteBase) },
+    publisher: { '@id': orgId(siteBase) },
+    isPartOf: { '@id': websiteId(siteBase, lang) },
   },
-};
+]);
 ---
 
-<Base current="threads" title={th.title} description={t({ zh: `${th.dek}。${paras[0].slice(0, 80)}…`, en: `${th.dek}. ${paras[0].slice(0, 160)}…` })} jsonLd={threadJsonLd}>
+<Base current="threads" title={pageTitle} description={pageDesc} ogType="article" jsonLd={threadJsonLd}>
   <article class="thread wrap">
     {/* 年轮在文档里排在正文前面：键盘和读屏先遇到它，不必走完整张列表；宽屏上它仍在左边吸顶 */}
     <aside class="t-side" aria-label={t({ zh: '这条线在年轮上', en: 'This thread on the rings' })}>
@@ -124,7 +140,7 @@ const threadJsonLd = {
       <section class="t-events" aria-labelledby="t-events-h">
         <div class="t-events-h">
           <h2 id="t-events-h">{t({ zh: `这条线上的 ${n} 件事`, en: `${n} events on this thread` })}</h2>
-          <a class="note link" href={href(`/chronicle/?thread=${th.slug}`)}>{t({ zh: '在大事记中筛选 →', en: 'Filter in timeline →' })}</a>
+          <a class="note link" href={href(`/chronicle/?thread=${th.slug}`)} rel="nofollow">{t({ zh: '在大事记中筛选 →', en: 'Filter in timeline →' })}</a>
         </div>
         <div data-thread-list>
           {th.events.map((e) => <EventRow e={e} compact exceptThread={th.slug} />)}

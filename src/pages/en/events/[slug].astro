@@ -1,0 +1,10 @@
+---
+import Page from '../../events/[slug].astro';
+import { getMilestoneSlugs } from '../../../lib/milestones';
+
+export function getStaticPaths() {
+  return getMilestoneSlugs().map((m) => ({ params: { slug: m.slug } }));
+}
+---
+
+<Page />

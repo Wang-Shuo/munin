@@ -11,7 +11,8 @@
     "validate": "node scripts/validate-data.mjs",
     "check:links": "node scripts/check-links.mjs",
     "sync:md": "node scripts/validate-data.mjs && node scripts/sync-md.mjs",
-    "og": "node scripts/og.mjs"
+    "og": "node scripts/og.mjs",
+    "indexnow": "node scripts/indexnow.mjs"
   },
   "dependencies": {
     "@fontsource/noto-serif-sc": "^5.3.1",

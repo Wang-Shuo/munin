@@ -1,0 +1,10 @@
+---
+import Page from '../../entities/[slug].astro';
+import { ENTITIES } from '../../../lib/entities';
+
+export function getStaticPaths() {
+  return ENTITIES.map((e) => ({ params: { slug: e.slug } }));
+}
+---
+
+<Page />

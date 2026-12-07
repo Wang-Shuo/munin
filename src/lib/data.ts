@@ -101,6 +101,12 @@ export interface Thread {
   dek: string;
   intro: string;
   chart?: 'price' | 'users' | 'capital' | 'horizon' | 'context';
+  /** 专题页真实首次发布日期（YYYY-MM-DD，用于 Article JSON-LD 的 datePublished） */
+  published?: string;
+  /** 可选：面向搜索引擎的独立 <title>（不改变页面视觉 h1） */
+  seoTitle?: string;
+  /** 可选：面向搜索引擎的独立 <meta description> */
+  seoDescription?: string;
 }
 
 export interface ThreadWithEvents extends Thread {

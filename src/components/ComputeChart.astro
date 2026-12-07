@@ -6,6 +6,11 @@ import { dayOf, dotDate } from '../lib/dates';
 import { linear, linePath, niceLinearScale, r1, SIZES, yearRange, yiFromBillions as yiOf } from '../lib/chart';
 import { i18n } from '../i18n';
 
+interface Props {
+  openTable?: boolean;
+  exportSlug?: string;
+}
+const { openTable = false, exportSlug } = Astro.props;
 const { lang, t } = i18n(Astro.url);
 const { metrics } = getData(lang);
 const money = (b: number) => t({ zh: `${yiOf(b, 'zh')}美元`, en: `$${yiOf(b, 'en')}` });
@@ -70,6 +75,8 @@ const views = SIZES.map((s) => {
   title={metrics.compute.title}
   unit={t({ zh: '美元 · 季度', en: 'USD · quarterly' })}
   note={metrics.compute.note}
+  openTable={openTable}
+  exportSlug={exportSlug}
   legend={[
     { label: t({ zh: '数据中心营收', en: 'Data Center revenue' }), kind: 'accent' },
     { label: t({ zh: '公司总营收', en: 'Total revenue' }), kind: 'line-muted' },

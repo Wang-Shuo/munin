@@ -6,6 +6,11 @@ import { dayOf, dotDate } from '../lib/dates';
 import { linePath, log, logDecadeScale, linear, r1, SIZES, yearRange } from '../lib/chart';
 import { i18n } from '../i18n';
 
+interface Props {
+  openTable?: boolean;
+  exportSlug?: string;
+}
+const { openTable = false, exportSlug } = Astro.props;
 const { lang, t } = i18n(Astro.url);
 const { metrics } = getData(lang);
 
@@ -108,6 +113,8 @@ const views = SIZES.map((s) => {
   title={t({ zh: '一百万 token 的标价', en: 'List price per million tokens' })}
   unit={t({ zh: '美元 · 对数轴', en: 'USD · log scale' })}
   note={t({ zh: `${metrics.prices.note}对数轴上每一格是十倍。`, en: `${metrics.prices.note} Each gridline on the log scale is a factor of ten.` })}
+  openTable={openTable}
+  exportSlug={exportSlug}
   legend={[
     { label: t({ zh: 'OpenAI 旗舰', en: 'OpenAI flagship' }), kind: 'line' },
     { label: 'Anthropic Opus', kind: 'line-muted' },

@@ -2,12 +2,15 @@
 import Base from '../../layouts/Base.astro';
 import Spiral from '../../components/Spiral.astro';
 import SpiralMiniBase from '../../components/SpiralMiniBase.astro';
+import { SITE } from '../../config';
 import { getData, YEARS_SINCE } from '../../lib/data';
+import { ENTITIES } from '../../lib/entities';
 import { dotDate } from '../../lib/dates';
-import { countWord, i18n } from '../../i18n';
+import { countWord, HTML_LANG, i18n } from '../../i18n';
+import { breadcrumbNode, buildGraph, toIsoDate, websiteId } from '../../lib/schema';
 
 const { lang, t, href } = i18n(Astro.url);
-const { threads, threadBySlug, metrics } = getData(lang);
+const { LAST_EVENT, threads, threadBySlug, metrics } = getData(lang);
 // 带图表的线索在目录里注明图表的名字
 const chartName = {
   price: t({ zh: '一百万 token 的标价', en: 'List price per million tokens' }),
@@ -33,15 +36,50 @@ const groups = [
   })).filter((g) => g.items.length > 0),
   ...(extra.length ? [{ key: 'more', title: t({ zh: '其他线索', en: 'More threads' }), items: extra }] : []),
 ];
+const siteBase = Astro.site ?? new URL('https://aimunin.com');
+const lastYear = Number(LAST_EVENT.date.slice(0, 4));
+const threadsUrl = new URL(href('/threads/'), siteBase).href;
+const threadsTitle = t({
+  zh: `AI 发展脉络：${threads.length} 条关键主题线索（2022–${lastYear}）· ${SITE.name}`,
+  en: `AI Trends & Story Threads (2022–${lastYear}): ${threads.length} Thematic Timelines · ${SITE.nameEn}`,
+});
+const threadsDesc = t({
+  zh: `用 ${threads.length} 条主题线索读懂 2022–${lastYear} 年 AI 演进：Agent 智能体、推理范式、API 标价、开源大模型、算力与估值、中国线及全球监管，每条附原始来源。`,
+  en: `Follow ${threads.length} sourced thematic AI timelines from 2022 to ${lastYear}: AI agents, reasoning models, API pricing, open-source LLMs, valuations, China AI, robotics, and regulation.`,
+});
+const threadsJsonLd = buildGraph(siteBase, lang, [
+  breadcrumbNode([
+    { name: t({ zh: SITE.name, en: SITE.nameEn }), url: new URL(href('/'), siteBase).href },
+    { name: t({ zh: '线索', en: 'Threads' }), url: threadsUrl },
+  ]),
+  {
+    '@type': 'CollectionPage',
+    '@id': `${threadsUrl}#webpage`,
+    name: threadsTitle,
+    description: threadsDesc,
+    url: threadsUrl,
+    inLanguage: HTML_LANG[lang],
+    dateModified: toIsoDate(LAST_EVENT.date),
+    isPartOf: { '@id': websiteId(siteBase, lang) },
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: threads.length,
+      itemListElement: threads.map((th, idx) => ({
+        '@type': 'ListItem',
+        position: idx + 1,
+        name: th.seoTitle ?? th.title,
+        url: new URL(href(`/threads/${th.slug}/`), siteBase).href,
+      })),
+    },
+  },
+]);
 ---
 
 <Base
   current="threads"
-  title={t({ zh: '线索', en: 'Threads' })}
-  description={t({
-    zh: `${countWord('zh', threads.length)}条穿过时间的线：${threads.map((th) => th.title).join('、')}。`,
-    en: `${countWord('en', threads.length)} threads running through time: ${threads.map((th) => th.title).join(', ')}.`,
-  })}
+  exactTitle={threadsTitle}
+  description={threadsDesc}
+  jsonLd={threadsJsonLd}
 >
   <header class="toc-head wrap axis">
     <div class="toc-head-main">
@@ -53,7 +91,12 @@ const groups = [
         })}
       </p>
     </div>
-    <p class="side toc-side">{t({ zh: `${threads.length} 条线索，分 ${groups.length} 组，每一条都在年轮上串起它收录的事`, en: `${threads.length} threads in ${groups.length} groups, each traced on the rings` })}</p>
+    <p class="side toc-side">
+      {t({ zh: `${threads.length} 条线索，分 ${groups.length} 组，每一条都在年轮上串起它收录的事。`, en: `${threads.length} threads in ${groups.length} groups, each traced on the rings.` })}
+      <a class="link" href={href('/entities/')} style="display:block;margin-top:8px;">
+        {t({ zh: `或按 ${ENTITIES.length} 个公司与模型浏览 →`, en: `Or browse ${ENTITIES.length} companies & models →` })}
+      </a>
+    </p>
   </header>
   <SpiralMiniBase id="sp-mini-base" />
   <div class="toc-groups wrap">

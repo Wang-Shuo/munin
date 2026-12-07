@@ -1,0 +1,10 @@
+---
+import Page from '../../embed/[slug].astro';
+import { DATASETS } from '../../../lib/datasets';
+
+export function getStaticPaths() {
+  return DATASETS.map((d) => ({ params: { slug: d.slug } }));
+}
+---
+
+<Page />

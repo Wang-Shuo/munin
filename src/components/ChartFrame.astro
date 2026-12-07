@@ -1,6 +1,7 @@
 ---
 // 图表外框：标题、图例、两种尺寸的 SVG、悬停提示、数据表与注释。
 import { i18n } from '../i18n';
+import { SITE } from '../config';
 
 interface Props {
   title: string;
@@ -10,9 +11,24 @@ interface Props {
   legend?: { label: string; kind: 'line' | 'line-muted' | 'line-faint' | 'hollow' | 'square' | 'accent' | 'dash' | 'thick' | 'dot-muted' | 'diamond'; wideOnly?: boolean }[];
   /** 来源单元格：{ href, note }。href 是网址就链过去，旁边小字写注；还没有网址的照原文写，并注明“未附链接” */
   table: { head: string[]; rows: (string | number | { href: string; note?: string })[][] };
+  /** 独立指标页默认展开原始数据表，提升 Featured Snippet / AI Overviews 可抽取性 */
+  openTable?: boolean;
+  /** 可选：提供导出工具条（下载带版权水印 PNG、CSV 与复制引用） */
+  exportSlug?: string;
 }
-const { title, unit, note, legend = [], table } = Astro.props;
-const { t } = i18n(Astro.url);
+const { title, unit, note, legend = [], table, openTable = false, exportSlug } = Astro.props;
+const { lang, t, href } = i18n(Astro.url);
+const siteBase = Astro.site ?? new URL('https://aimunin.com');
+const exportUrl = exportSlug ? new URL(href(`/data/${exportSlug}/`), siteBase).href : '';
+const embedUrl = exportSlug ? new URL(href(`/embed/${exportSlug}/`), siteBase).href : '';
+const embedCode = exportSlug
+  ? `<iframe src="${embedUrl}" width="100%" height="520" style="border:0;" loading="lazy" title="${title.replace(/"/g, '&quot;')}"></iframe>`
+  : '';
+const exportCite = exportSlug
+  ? lang === 'en'
+    ? `${SITE.nameEn} (${SITE.name}), “${title},” ${exportUrl}.`
+    : `${SITE.name}（${SITE.nameEn}），“${title}”，${exportUrl}。`
+  : '';
 const isUrl = (v: unknown) => typeof v === 'string' && /^https?:\/\//.test(v);
 const host = (u: string) => {
   try {
@@ -49,12 +65,34 @@ const host = (u: string) => {
       <span class="num" data-tip-s></span>
     </div>
   </div>
-  <details class="chart-table">
+  {
+    exportSlug && (
+      <div class="chart-actions" data-chart-actions data-export-title={title} data-export-unit={unit ?? ''} data-export-slug={exportSlug}>
+        <button type="button" class="chart-act" data-export-png={exportSlug}>
+          {t({ zh: '下载 PNG 图表', en: 'Download PNG' })}
+        </button>
+        <a class="chart-act" href={href(`/data/${exportSlug}.csv`)} download={`${exportSlug}.csv`}>
+          {t({ zh: '下载 CSV', en: 'Download CSV' })}
+        </a>
+        <a class="chart-act" href={href('/data/metrics.json')}>
+          JSON
+        </a>
+        <button type="button" class="chart-act" data-copy={exportCite} data-done={t({ zh: '已复制引用', en: 'Citation copied' })}>
+          {t({ zh: '复制引用', en: 'Copy citation' })}
+        </button>
+        <button type="button" class="chart-act" data-copy={embedCode} data-done={t({ zh: '已复制嵌入码', en: 'Embed copied' })}>
+          {t({ zh: '嵌入图表', en: 'Copy embed' })}
+        </button>
+      </div>
+    )
+  }
+  <details class="chart-table" open={openTable || undefined}>
     <summary class="num">{t({ zh: `数据表与来源（${table.rows.length}）`, en: `Data and sources (${table.rows.length})` })}</summary>
     <div class="chart-table-scroll">
       <table>
+        <caption class="visually-hidden">{title}</caption>
         <thead>
-          <tr>{table.head.map((h) => <th>{h}</th>)}</tr>
+          <tr>{table.head.map((h) => <th scope="col">{h}</th>)}</tr>
         </thead>
         <tbody>
           {
@@ -93,7 +131,9 @@ const host = (u: string) => {
 
 <script>
   import { initCharts } from '../scripts/charts';
+  import { initChartExport } from '../scripts/chart-export';
   initCharts();
+  initChartExport();
 </script>
 
 <style is:global>
@@ -434,5 +474,30 @@ const host = (u: string) => {
   .seg-btn[aria-pressed='true'] {
     background: var(--ink);
     color: var(--paper);
+  }
+  .chart-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 14px;
+  }
+  .chart-act {
+    display: inline-flex;
+    align-items: center;
+    height: 36px;
+    padding: 0 14px;
+    background: var(--paper-2);
+    font-size: var(--fs-small);
+    color: var(--ink-2);
+    transition: background 0.18s, color 0.18s;
+  }
+  .chart-act:hover {
+    background: var(--paper-3);
+    color: var(--ink);
+  }
+  @media (hover: none), (max-width: 720px) {
+    .chart-act {
+      height: 44px;
+    }
   }
 </style>

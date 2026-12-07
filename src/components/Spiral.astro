@@ -213,19 +213,23 @@ const guideMarks = (() => {
 const beadJson =
   interactive && emitBeads
     ? JSON.stringify(
-        events.map((e, i) => ({
-          id: e.id,
-          d: e.day,
-          t: e.title,
-          dt: dotDate(e.date),
-          c: categoryLabel(e.category, lang),
-          k: e.core ? 1 : 0,
-          th: e.threads,
-          era: e.era.key,
-          x: f(beads[i].x),
-          y: f(beads[i].y),
-          r: beads[i].r,
-        })),
+        events.map((e, i) => {
+          // 单线索页（/threads/<slug>/）只与所属线索的珠子交互，其余背景珠省略文本字段以缩减约 40KB HTML 体积
+          if (thread && !e.threads.includes(thread)) return { id: 0, dt: '', th: [] };
+          return {
+            id: e.id,
+            d: e.day,
+            t: e.title,
+            dt: dotDate(e.date),
+            c: categoryLabel(e.category, lang),
+            k: e.core ? 1 : 0,
+            th: e.threads,
+            era: e.era.key,
+            x: f(beads[i].x),
+            y: f(beads[i].y),
+            r: beads[i].r,
+          };
+        }),
       ).replace(/</g, '\\u003c')
     : '';
 

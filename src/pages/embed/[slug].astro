@@ -1,0 +1,98 @@
+---
+// 轻量可嵌入图表页（/embed/<slug>/ 与 /en/embed/<slug>/）：无导航页脚，noindex，canonical 指回主数据页，底部附 aimunin.com 署名回链。
+import noto400Url from '@fontsource/noto-serif-sc/400.css?url';
+import noto500Url from '@fontsource/noto-serif-sc/500.css?url';
+import '../../styles/global.css';
+import UsersChart from '../../components/UsersChart.astro';
+import PriceChart from '../../components/PriceChart.astro';
+import CapitalChart from '../../components/CapitalChart.astro';
+import ComputeChart from '../../components/ComputeChart.astro';
+import HorizonChart from '../../components/HorizonChart.astro';
+import ContextChart from '../../components/ContextChart.astro';
+import { SITE } from '../../config';
+import { DATASETS, getDatasetView, type DatasetSlug } from '../../lib/datasets';
+import { dotDate } from '../../lib/dates';
+import { HTML_LANG, i18n } from '../../i18n';
+
+export function getStaticPaths() {
+  return DATASETS.map((d) => ({ params: { slug: d.slug } }));
+}
+
+const { lang, t, href } = i18n(Astro.url);
+const slug = Astro.params.slug as DatasetSlug;
+const view = getDatasetView(slug, lang);
+const siteBase = Astro.site ?? new URL('https://aimunin.com');
+const sourcePage = new URL(href(`/data/${slug}/`), siteBase).href;
+---
+
+<!doctype html>
+<html lang={HTML_LANG[lang]}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, follow" />
+    <link rel="canonical" href={sourcePage} />
+    <title>{view.heading} · {t({ zh: SITE.name, en: SITE.nameEn })}</title>
+    <link rel="preload" href="/fonts/erode-500.woff2" as="font" type="font/woff2" crossorigin />
+    {
+      lang === 'zh' && (
+        <>
+          <link rel="stylesheet" href={noto400Url} />
+          <link rel="stylesheet" href={noto500Url} />
+        </>
+      )
+    }
+  </head>
+  <body class="emb-body">
+    <main class="emb">
+      {slug === 'chatgpt-users' && <UsersChart />}
+      {slug === 'llm-api-pricing' && <PriceChart />}
+      {slug === 'ai-valuations' && <CapitalChart />}
+      {slug === 'nvidia-datacenter-revenue' && <ComputeChart />}
+      {slug === 'ai-time-horizon' && <HorizonChart />}
+      {slug === 'model-context-windows' && <ContextChart />}
+      <footer class="emb-foot num">
+        <a href={sourcePage} target="_blank" rel="noopener">
+          {t({ zh: `来源：${SITE.name}（aimunin.com）· 完整数据与来源表 ↗`, en: `Source: ${SITE.nameEn} (aimunin.com) · Full data & sources ↗` })}
+        </a>
+        <span>{t({ zh: `更新至 ${dotDate(view.lastUpdated)} · CC BY 4.0`, en: `Updated ${dotDate(view.lastUpdated)} · CC BY 4.0` })}</span>
+      </footer>
+    </main>
+  </body>
+</html>
+
+<style>
+  .emb-body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .emb {
+    padding: 18px 20px 14px;
+    max-width: 860px;
+    margin: 0 auto;
+  }
+  .emb :global(.chart-table) {
+    display: none;
+  }
+  .emb-foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px 16px;
+    margin-top: 14px;
+    padding-top: 10px;
+    border-top: 1px solid var(--rule);
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+  .emb-foot a {
+    color: var(--ink-2);
+    text-decoration: underline;
+    text-decoration-color: var(--ink-5);
+    text-underline-offset: 0.25em;
+  }
+  .emb-foot a:hover {
+    color: var(--accent-ink);
+  }
+</style>

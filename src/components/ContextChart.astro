@@ -6,6 +6,11 @@ import { dayOf, dotDate } from '../lib/dates';
 import { linear, linePath, log, r1, SIZES, yearRange } from '../lib/chart';
 import { i18n } from '../i18n';
 
+interface Props {
+  openTable?: boolean;
+  exportSlug?: string;
+}
+const { openTable = false, exportSlug } = Astro.props;
 const { lang, t } = i18n(Astro.url);
 const { metrics } = getData(lang);
 
@@ -114,6 +119,8 @@ const views = SIZES.map((s) => {
 <ChartFrame
   title={metrics.context.title}
   unit={t({ zh: '最大输入 token · 对数轴', en: 'max input tokens · log scale' })}
+  openTable={openTable}
+  exportSlug={exportSlug}
   note={t({ zh: `${metrics.context.note}对数轴上每一格是十倍。`, en: `${metrics.context.note} Each gridline on the log scale is a factor of ten.` })}
   legend={[
     { label: 'OpenAI', kind: 'line' },

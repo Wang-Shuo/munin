@@ -6,6 +6,7 @@ import { dotDate, isoOfDay } from '../lib/dates';
 import { photosIn } from '../lib/photos';
 import Spiral from '../components/Spiral.astro';
 import { HTML_LANG, i18n, localePath } from '../i18n';
+import { breadcrumbNode, buildGraph, orgId, websiteId } from '../lib/schema';
 
 const { lang, t, href } = i18n(Astro.url);
 const { eras, events, LAST_EVENT, threads, threadBySlug } = getData(lang);
@@ -64,38 +65,39 @@ const fields: [string, string, string][] = [
   ['follows, prev, next', '同一事件链的前后关联：follows 为前序事件 id，构建时自动生成双向的 prev 与 next（id、date、title）', 'Causal links along a multi-part story: follows is the earlier event’s id; prev and next (id, date, title) are derived automatically on build'],
   ['sources', '来源链接', 'Source links'],
 ];
-const datasetJsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'Dataset',
-  name: t({ zh: `${SITE.name}开放数据`, en: `${SITE.nameEn} open dataset` }),
-  description: t({
-    zh: `自 2022-11-30 起逐日记录的 ${events.length} 件 AI 大事、${threads.length} 条线索与六组指标数据，每条附原始来源。`,
-    en: `${events.length} AI events since 2022-11-30, ${threads.length} threads and six metric datasets, each entry sourced.`,
-  }),
-  url: new URL(href('/about/#data-h'), site).href,
-  inLanguage: HTML_LANG[lang],
-  license: 'https://creativecommons.org/licenses/by/4.0/',
-  isAccessibleForFree: true,
-  temporalCoverage: '2022-11-30/..',
-  dateModified: LAST_EVENT.date.length === 7 ? `${LAST_EVENT.date}-01` : LAST_EVENT.date,
-  distribution: files.map((f) => ({
-    '@type': 'DataDownload',
-    encodingFormat: 'application/json',
-    name: f.file,
-    description: t(f),
-    contentUrl: new URL(href(`/data/${f.file}`), site).href,
-  })),
-};
+const aboutUrl = new URL(href('/about/'), site).href;
+const aboutTitle = t({
+  zh: `关于 ${SITE.name}（${SITE.nameEn}）：AI 时间线核实方法、开放数据与 RSS 订阅`,
+  en: `About ${SITE.nameEn}: AI Timeline Methodology, Open Data & RSS`,
+});
+const aboutDesc = t({
+  zh: `了解 ${SITE.name}（${SITE.nameEn}）如何逐日核实与记录 ${events.length} 件 AI 大事、读懂年轮图表，以及 CC BY 4.0 开放 JSON 下载与双语 RSS 订阅方式。`,
+  en: `How ${SITE.nameEn} verifies and archives ${events.length} sourced AI milestones, how to read the rings, plus CC BY 4.0 open JSON data downloads and bilingual RSS feeds.`,
+});
+const aboutJsonLd = buildGraph(site, lang, [
+  breadcrumbNode([
+    { name: t({ zh: SITE.name, en: SITE.nameEn }), url: new URL(href('/'), site).href },
+    { name: t({ zh: '关于与方法', en: 'About & method' }), url: aboutUrl },
+  ]),
+  {
+    '@type': 'AboutPage',
+    '@id': `${aboutUrl}#webpage`,
+    name: aboutTitle,
+    description: aboutDesc,
+    url: aboutUrl,
+    inLanguage: HTML_LANG[lang],
+    dateModified: SITE.aboutUpdated,
+    isPartOf: { '@id': websiteId(site, lang) },
+    mainEntity: { '@id': orgId(site) },
+  },
+]);
 ---
 
 <Base
   current="about"
-  title={t({ zh: '关于与方法', en: 'About & method' })}
-  description={t({
-    zh: `${SITE.name}是什么、怎么读年轮、事件如何收录与核实、如何订阅、引用与获取数据。`,
-    en: `What ${SITE.nameEn} is, how to read the rings, how events are collected and checked, and how to subscribe, cite and download the data.`,
-  })}
-  jsonLd={datasetJsonLd}
+  exactTitle={aboutTitle}
+  description={aboutDesc}
+  jsonLd={aboutJsonLd}
 >
   <header class="ab-head wrap axis">
     <div class="ab-head-main">

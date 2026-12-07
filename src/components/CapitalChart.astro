@@ -6,6 +6,11 @@ import { dayOf, dotDate } from '../lib/dates';
 import { linePath, linear, niceLinearScale, r1, SIZES, yearRange, yiFromBillions as yiOf } from '../lib/chart';
 import { i18n } from '../i18n';
 
+interface Props {
+  openTable?: boolean;
+  exportSlug?: string;
+}
+const { openTable = false, exportSlug } = Astro.props;
 const { lang, t } = i18n(Astro.url);
 const { metrics } = getData(lang);
 const yiFromBillions = (b: number) => yiOf(b, lang);
@@ -59,6 +64,8 @@ const views = SIZES.map((s) => {
 <ChartFrame
   title={metrics.valuations.title}
   unit={t({ zh: '美元 · 多为投后', en: 'USD · mostly post-money' })}
+  openTable={openTable}
+  exportSlug={exportSlug}
   note={t({
     zh: `${metrics.valuations.note}图中不含以港元计的智谱（开盘市值 528.3 亿港元），见数据表。`,
     en: `${metrics.valuations.note} The chart leaves out Zhipu AI, valued in HK dollars (HK$52.83 billion at the open); see the data table.`,

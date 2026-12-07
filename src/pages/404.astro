@@ -7,29 +7,22 @@ import { i18n } from '../i18n';
 const { lang, t, href } = i18n(Astro.url);
 ---
 
-<Base title={t({ zh: '找不到这一页', en: 'Page not found' })}>
-  {
-    lang === 'zh' && (
-      <script is:inline>
-        if (/^\/en(\/|$)/.test(location.pathname) && !location.pathname.startsWith('/en/404')) location.replace('/en/404/');
-      </script>
-    )
-  }
-  <div class="wrap axis nf">
+<Base title={t({ zh: '找不到这一页', en: 'Page not found' })} noindex={true}>
+  <div class="wrap axis nf" data-nf-root>
     <div class="side nf-side">
       <Spiral variant="mini" interactive={false} kicker="" unit={t({ zh: '天', en: 'days' })} label={t({ zh: `年轮：今天是 ChatGPT 发布后的第 ${BUILD_DAY} 天`, en: `The rings: today is day ${BUILD_DAY} since ChatGPT` })} />
     </div>
     <div class="nf-main">
-      <h1>{t({ zh: '这一天还没有发生', en: 'This day hasn’t happened yet' })}</h1>
-      <p class="nf-lede">
-        {t({ zh: '404：你要找的页面不存在，也许它在第', en: '404: the page you’re looking for doesn’t exist. Maybe it comes after day' })}
+      <h1 data-nf-h1>{t({ zh: '这一天还没有发生', en: 'This day hasn’t happened yet' })}</h1>
+      <p class="nf-lede" data-nf-lede>
+        {t({ zh: '404：你要找的页面不存在，也许它在第', en: '404: the page you’re looking for doesn’t exist. Maybe it comes after day ' })}
         <span class="num" data-today-count>{BUILD_DAY}</span>{t({ zh: ' 天之后。', en: '.' })}
       </p>
       <div class="nf-actions">
-        <a class="btn btn--ink" href={href('/')}>{t({ zh: '回到年轮', en: 'Back to the rings' })}</a>
-        <a class="btn" href={href('/chronicle/')}>{t({ zh: '浏览大事记', en: 'Browse the timeline' })}</a>
+        <a class="btn btn--ink" href={href('/')} data-nf-home>{t({ zh: '回到年轮', en: 'Back to the rings' })}</a>
+        <a class="btn" href={href('/chronicle/')} data-nf-chron>{t({ zh: '浏览大事记', en: 'Browse the timeline' })}</a>
       </div>
-      <nav class="nf-more" aria-label={t({ zh: '其他页面', en: 'Other pages' })}>
+      <nav class="nf-more" aria-label={t({ zh: '其他页面', en: 'Other pages' })} data-nf-more>
         <a href={href('/threads/')}>{t({ zh: '线索', en: 'Threads' })}</a>
         <a href={href('/data/')}>{t({ zh: '数据', en: 'Data' })}</a>
         <a href={href('/about/')}>{t({ zh: '关于与方法', en: 'About & method' })}</a>
@@ -37,6 +30,42 @@ const { lang, t, href } = i18n(Astro.url);
       </nav>
     </div>
   </div>
+  {
+    lang === 'zh' && (
+      <script is:inline>
+        /* GitHub Pages 对不存在的 /en/* 路径也会返回 HTTP 404 + 根 404.html。
+           原地切换英文文案而非跳转到 HTTP 200 的 /en/404/，避免 Google Search Console 报 Soft 404。 */
+        (function () {
+          if (!/^\/en(\/|$)/.test(location.pathname)) return;
+          document.documentElement.lang = 'en';
+          document.title = 'Page not found · Munin';
+          var h1 = document.querySelector('[data-nf-h1]');
+          if (h1) h1.textContent = 'This day hasn’t happened yet';
+          var lede = document.querySelector('[data-nf-lede]');
+          var count = lede && lede.querySelector('[data-today-count]');
+          if (lede && count) {
+            lede.innerHTML = '404: the page you’re looking for doesn’t exist. Maybe it comes after day ';
+            lede.appendChild(count);
+            lede.appendChild(document.createTextNode('.'));
+          }
+          var home = document.querySelector('[data-nf-home]');
+          if (home) { home.setAttribute('href', '/en/'); home.textContent = 'Back to the rings'; }
+          var chron = document.querySelector('[data-nf-chron]');
+          if (chron) { chron.setAttribute('href', '/en/chronicle/'); chron.textContent = 'Browse the timeline'; }
+          var links = document.querySelectorAll('[data-nf-more] a');
+          var enNav = [
+            ['/en/threads/', 'Threads'],
+            ['/en/data/', 'Data'],
+            ['/en/about/', 'About & method'],
+            ['/en/about/#data-h', 'Open data'],
+          ];
+          links.forEach(function (a, i) {
+            if (enNav[i]) { a.setAttribute('href', enNav[i][0]); a.textContent = enNav[i][1]; }
+          });
+        })();
+      </script>
+    )
+  }
 </Base>
 
 <style>

@@ -170,6 +170,7 @@ export class Spiral {
     if (this.today === build) return;
     const now = new Date();
     this.data.forEach((b, i) => {
+      if (!b.dt) return;
       const off = anniversaryOffset(b.dt.replaceAll('.', '-'), now);
       this.beadEls[i].classList.toggle('sp-anniv', off !== null && off <= 3);
     });

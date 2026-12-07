@@ -1,6 +1,7 @@
 ---
 import { SITE } from '../config';
 import { getData } from '../lib/data';
+import { getCalendarYears } from '../lib/years';
 import { dotDate, isoOfDay } from '../lib/dates';
 import type { Credit } from '../lib/photos';
 import { i18n, volumeName } from '../i18n';
@@ -13,6 +14,7 @@ interface Props {
 const { credits, showNextVolume = true } = Astro.props;
 const { lang, t, href } = i18n(Astro.url);
 const { eras, events, LAST_EVENT, threads } = getData(lang);
+const calendarYears = getCalendarYears();
 const nextVolume = dotDate(isoOfDay(eras[eras.length - 1].endDay + 1));
 // 订阅地址直接写在页脚上，能复制；什么是 RSS、另一种语言的订阅在关于页
 const feed = new URL(href('/rss.xml'), Astro.site ?? 'https://aimunin.com').href;
@@ -56,7 +58,9 @@ const feed = new URL(href('/rss.xml'), Astro.site ?? 'https://aimunin.com').href
     <div class="footer-meta">
       <nav class="footer-links" aria-label={t({ zh: '页脚', en: 'Footer' })}>
         <a href={href('/chronicle/')}>{t({ zh: '大事记', en: 'Timeline' })}</a>
+        {calendarYears.map((y) => <a class="num" href={href(`/year/${y}/`)}>{y}</a>)}
         <a href={href('/threads/')}>{t({ zh: '线索', en: 'Threads' })}</a>
+        <a href={href('/entities/')}>{t({ zh: '公司与模型', en: 'Entities' })}</a>
         <a href={href('/data/')}>{t({ zh: '数据', en: 'Data' })}</a>
         <a href={href('/about/')}>{t({ zh: '关于与方法', en: 'About & method' })}</a>
         <a href={href('/about/#data-h')}>{t({ zh: '开放数据', en: 'Open data' })}</a>

@@ -1,6 +1,7 @@
 ---
 import type { ChronicleEvent } from '../lib/data';
 import { fmtClock, getData, hostOf, videoHref } from '../lib/data';
+import { milestoneSlugOf } from '../lib/milestones';
 import { dotDate } from '../lib/dates';
 import { categoryLabel } from '../config';
 import { dayName, i18n } from '../i18n';
@@ -20,29 +21,7 @@ const { lang, t, href } = i18n(Astro.url);
 const { threadBySlug } = getData(lang);
 const category = categoryLabel(e.category, lang);
 const tags = e.threads.filter((t) => t !== exceptThread).map((t) => threadBySlug.get(t)!);
-// 搜索文本：标题、摘要、编者按、类别、线索，加上日期（2023-03-14 / 2023.03.14）、来源域名、待核实与日期说明。
-// 去掉空格、连字符、点等再比，“gpt4”能找到 GPT-4，“deepseek r1”能找到 DeepSeek-R1，“2023.03”能找到那个月（chronicle.ts 用同一个规则）
-const verifyWord = t({ zh: '待核实', en: 'unverified' });
-const dateNoteWord = t({ zh: '日期说明', en: 'date note' });
-const echoWord = t({ zh: '当年回响', en: 'echo' });
-const normField = (s: string) => s.toLowerCase().replace(/[\s\-._·・/—–]+/g, '');
-// 每个字段各自去掉空格等再用“|”连起来：字段之间不会粘在一起（日期末尾的 14 和域名 openai 粘成“14openai”，搜“4o”就会误中）
-const searchText = [
-  e.title,
-  e.altSearch,
-  e.summary,
-  e.note,
-  e.echo && `${echoWord} ${e.echo.who} ${e.echo.quote}`,
-  category,
-  ...tags.map((t) => t.title),
-  e.date,
-  e.sources.map(hostOf).join(' '),
-  e.verify && `${verifyWord} ${e.verify}`,
-  e.dateNote && `${dateNoteWord} ${e.dateNote}`,
-]
-  .filter((x): x is string => !!x)
-  .map(normField)
-  .join('|');
+const milestoneSlug = e.core ? milestoneSlugOf(e.id) : undefined;
 // 同一个域名有几个来源时加序号，不然两个“news.qq.com ↗”分不清
 const hosts = e.sources.map(hostOf);
 const hostLabel = (h: string, i: number) => (hosts.filter((x) => x === h).length > 1 ? `${h} ${hosts.slice(0, i + 1).filter((x) => x === h).length}` : h);
@@ -57,7 +36,6 @@ const hostLabel = (h: string, i: number) => (hosts.filter((x) => x === h).length
   data-core={e.core ? '1' : undefined}
   data-video={!compact && e.video ? '1' : undefined}
   data-threads={compact || !e.threads.length ? undefined : e.threads.join(',')}
-  data-text={compact ? undefined : searchText}
 >
   <div class="ev-when">
     {
@@ -87,7 +65,7 @@ const hostLabel = (h: string, i: number) => (hosts.filter((x) => x === h).length
     <Heading class="ev-title">
       {
         compact ? (
-          <a href={href(`/chronicle/#e${e.id}`)}>{e.title}</a>
+          <a href={milestoneSlug ? href(`/events/${milestoneSlug}/`) : href(`/chronicle/#e${e.id}`)}>{e.title}</a>
         ) : (
           <a href={`#e${e.id}`} class="ev-anchor">
             {e.title}
@@ -165,6 +143,13 @@ const hostLabel = (h: string, i: number) => (hosts.filter((x) => x === h).length
           ))
         }
       </span>
+      {
+        !compact && milestoneSlug && (
+          <a class="ev-thread" href={href(`/events/${milestoneSlug}/`)}>
+            {t({ zh: '里程碑档案 →', en: 'Dossier →' })}
+          </a>
+        )
+      }
       <button
         class="ev-copy"
         type="button"
