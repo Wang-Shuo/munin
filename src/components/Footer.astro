@@ -46,8 +46,8 @@ const feed = new URL(href('/rss.xml'), Astro.site ?? 'https://aimunin.com').href
       </div>
       <p class="footer-hint">
         {t({
-          zh: '把地址粘到 Feedly、Inoreader 或 NetNewsWire 这类阅读器里，新收录的大事会自己出现。',
-          en: 'Paste the address into a feed reader such as Feedly, Inoreader or NetNewsWire, and new entries arrive on their own.',
+          zh: '复制到 RSS 阅读器，新收录的大事会自动更新。',
+          en: 'Add to any RSS reader for automatic updates.',
         })}
         <a href={href('/about/#subscribe-h')}>{t({ zh: '什么是 RSS', en: 'What is RSS?' })}</a>
       </p>

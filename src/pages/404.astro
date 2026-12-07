@@ -29,13 +29,6 @@ const { lang, t, href } = i18n(Astro.url);
         <a class="btn btn--ink" href={href('/')}>{t({ zh: '回到年轮', en: 'Back to the rings' })}</a>
         <a class="btn" href={href('/chronicle/')}>{t({ zh: '浏览大事记', en: 'Browse the timeline' })}</a>
       </div>
-      <p class="nf-note">
-        {t({
-          zh: '在找某一件事？大事记里每件事的链接都写成 /chronicle/#e 加编号，比如 ChatGPT 发布是 ',
-          en: 'Looking for a particular event? Each one in the timeline links as /chronicle/#e plus its number; ChatGPT’s launch, for instance, is ',
-        })}
-        <a class="link" href={href('/chronicle/#e1')}>/chronicle/#e1</a>{t({ zh: '。', en: '.' })}
-      </p>
       <nav class="nf-more" aria-label={t({ zh: '其他页面', en: 'Other pages' })}>
         <a href={href('/threads/')}>{t({ zh: '线索', en: 'Threads' })}</a>
         <a href={href('/data/')}>{t({ zh: '数据', en: 'Data' })}</a>
@@ -80,17 +73,11 @@ const { lang, t, href } = i18n(Astro.url);
     gap: 12px;
     margin-top: 32px;
   }
-  .nf-note {
-    margin-top: 32px;
-    font-size: var(--fs-ui);
-    line-height: 1.7;
-    color: var(--ink-2);
-  }
   .nf-more {
     display: flex;
     flex-wrap: wrap;
     column-gap: 24px;
-    margin-top: 12px;
+    margin-top: 24px;
     font-size: var(--fs-ui);
   }
   .nf-more a {

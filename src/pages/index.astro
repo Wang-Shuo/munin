@@ -227,7 +227,7 @@ const curves = [
   },
   {
     href: href('/data/#price'),
-    title: t({ zh: 'API 输入标价（对数轴）', en: 'API input price (log)' }),
+    title: t({ zh: 'API 输入标价', en: 'API input price' }),
     value: usdPrice(lowestInput.input),
     sub: t({
       zh: `最低（${lowestInput.model}）；旗舰 ${usdPrice(flagPts[0].input)} → ${usdPrice(flagMin.input)} → ${usdPrice(flagPts[flagPts.length - 1].input)}`,
@@ -255,7 +255,7 @@ const curves = [
   },
   {
     href: href('/data/#compute'),
-    title: t({ zh: 'NVIDIA 数据中心季度营收', en: 'NVIDIA Data Center revenue' }),
+    title: t({ zh: 'NVIDIA 数据中心季度营收', en: 'Nvidia Data Center revenue' }),
     value: moneyLabel(compLast.datacenter),
     sub: t({
       zh: `${compFirst.quarter} ${moneyLabel(compFirst.datacenter)} → ${compLast.quarter}（约 ${compRatio} 倍）`,
@@ -268,7 +268,7 @@ const curves = [
   },
   {
     href: href('/data/#horizon'),
-    title: t({ zh: 'AI 自主任务时长（METR · 对数轴）', en: 'Autonomous task horizon (METR · log)' }),
+    title: t({ zh: 'AI 自主任务时长', en: 'Autonomous task horizon' }),
     value: fmtDur(hor50[hor50.length - 1].p50),
     sub: t({
       zh: `50% 成功率：${hor50[0].model} ${fmtDur(hor50[0].p50)} → ${hor50[hor50.length - 1].model}`,
@@ -281,11 +281,11 @@ const curves = [
   },
   {
     href: href('/data/#context'),
-    title: t({ zh: '模型上下文窗口（对数轴）', en: 'Model context windows (log)' }),
-    value: `${fmtCtx(ctxPeak.tokens)} / 1M`,
+    title: t({ zh: '模型上下文窗口', en: 'Model context windows' }),
+    value: '1M',
     sub: t({
-      zh: `${fmtCtx(ctxPts[0].tokens)} 起步，峰值 ${fmtCtx(ctxPeak.tokens)}，2026 旗舰收敛于 1M`,
-      en: `${fmtCtx(ctxPts[0].tokens)} start, ${fmtCtx(ctxPeak.tokens)} peak, 2026 flagships at 1M`,
+      zh: `${fmtCtx(ctxPts[0].tokens)} 起步，峰值 ${fmtCtx(ctxPeak.tokens)}（${ctxPeak.model}），2026 旗舰收敛于此`,
+      en: `${fmtCtx(ctxPts[0].tokens)} start, ${fmtCtx(ctxPeak.tokens)} peak (${ctxPeak.model}); 2026 flagships converge here`,
     }),
     primary: linePath(ctxOaXY),
     secondary: linePath(ctxAnXY),
@@ -406,8 +406,8 @@ const homeJsonLd = {
         <a class="grow-skip" href="#threads-h">{t({ zh: '跳过这一段，往下看 ↓', en: 'Skip ahead ↓' })}</a>
         <p class="grow-intro">
           {t({
-            zh: '逐年翻开：每到 11 月 30 日翻开新的一卷，卷里是这一年的里程碑，读到哪一件，右边的年轮就长到那一天。卷末记下这一年 ChatGPT 的周活、收录的 API 最低标价，和几家公司最近一次融资的估值。点一行看那件事和它的来源。',
-            en: 'Year by year: a new volume opens every November 30 with that year’s milestones; as you read each one, the rings grow to that day. Each volume closes with the year’s ChatGPT weekly users, the lowest API list price among the models we track, and the latest funding valuations of the leading companies. Click a line for the entry and its sources.',
+            zh: '每到 11 月 30 日翻开新的一卷；往下读，年轮随这一年的里程碑一路长到今天。',
+            en: 'A new volume opens every November 30; scroll through each year’s milestones as the rings grow to today.',
           })}
         </p>
         {/* 读屏的大纲：先是这一段的标题，下面每卷一个三级标题，最后是收束的“四年，273 件事” */}
@@ -473,7 +473,7 @@ const homeJsonLd = {
                 )}
                 {v.events.length > 0 && (
                   <a class="gv-more" href={href(`/chronicle/#year-${v.key}`)}>
-                    {t({ zh: `这一年的 ${v.events.length} 件事 →`, en: `This year’s ${v.events.length} events →` })}
+                    {t({ zh: `这一年的 ${v.events.length} 件事 →`, en: `This year’s ${v.events.length} event${v.events.length === 1 ? '' : 's'} →` })}
                   </a>
                 )}
               </li>
@@ -495,8 +495,8 @@ const homeJsonLd = {
           <h2 id="grow-h">{t({ zh: `${yearsZh}，${events.length} 件事`, en: `${cap(yearsEn)}, ${events.length} events` })}</h2>
           <p class="grow-note">
             {t({
-              zh: `每一件都按日期排进年轮，附原始来源；其中 ${core.length} 件是里程碑，按 ${threads.length} 条线索串起脉络。日期或数字尚待确认的，标为“待核实”。`,
-              en: `Each one placed on the rings by date, with its original sources; ${core.length} are milestones, woven across ${threads.length} threads. Where a date or figure is still being checked, it is marked “Unverified.”`,
+              zh: `每一件都按日期排进年轮，附原始来源；其中 ${core.length} 件是里程碑，按 ${threads.length} 条线索串起脉络。`,
+              en: `Each one placed on the rings by date, with its original sources; ${core.length} are milestones, strung along ${threads.length} threads.`,
             })}
           </p>
         </div>
@@ -520,8 +520,8 @@ const homeJsonLd = {
         <p class="axis-now" data-axis-now aria-hidden="true">{t({ zh: `跨越${yearsZh}`, en: `Across ${yearsEn}` })}</p>
         <p class="axis-note">
           {t({
-            zh: `同一张年轮，换一条线去读：每条线索把散落在${yearsZh}里的事件按时间串起来。`,
-            en: `The same rings, read along a different line: each thread strings together, in order, events scattered across ${yearsEn}.`,
+            zh: '悬停或滚动一条线索，在年轮上串起它的事件。',
+            en: 'Hover or scroll a thread to string its events on the rings.',
           })}
         </p>
       </div>
@@ -558,8 +558,8 @@ const homeJsonLd = {
     <div class="cap-section">
       <p class="cap-lede reveal">
         {t({
-          zh: `${yearsZh}里，AI 先后学会了说、看与听、想、做，但新能力并没有替换旧能力，而是叠在上面。最早萌芽的不一定最早成熟：“${slowest.verb}”在 ${dotDate(slowest.first.date).slice(0, 7)}（${slowest.first.title}）就出现了，到普及用了 ${slowest.days} 天；“${fastest.verb}”只用了 ${fastest.days} 天。`,
-          en: `Over ${yearsEn} AI learned to talk, to see and hear, to think and to act, but each new capability didn’t replace the old ones; it stacked on top. What sprouts first doesn’t always mature first: “${slowest.verb}” appeared in ${dotDate(slowest.first.date).slice(0, 7)} (${slowest.first.title}) and took ${slowest.days} days to go mainstream; “${fastest.verb}” took only ${fastest.days}.`,
+          zh: `最早萌芽的不一定最早成熟：“${slowest.verb}”在 ${dotDate(slowest.first.date).slice(0, 7)}（${slowest.first.title}）就出现了，到普及用了 ${slowest.days} 天；“${fastest.verb}”只用了 ${fastest.days} 天。`,
+          en: `What sprouts first doesn’t always mature first: “${slowest.verb}” appeared in ${dotDate(slowest.first.date).slice(0, 7)} (${slowest.first.title}) and took ${slowest.days} days to go mainstream; “${fastest.verb}” took only ${fastest.days}.`,
         })}
       </p>
       <div class="reveal"><CapabilityChart /></div>

@@ -113,8 +113,8 @@ const chronicleJsonLd = {
       <h1>{t({ zh: '大事记', en: 'Timeline' })}</h1>
       <p class="chron-lede">
         {t({
-          zh: `从 2022 年 11 月 30 日 ChatGPT 发布起，按年轮分成 ${sections.length} 卷，每条附原始来源；日期、数字或来源尚待确认的${verifyCount > 0 ? ` ${verifyCount} 条` : '条目'}标为“待核实”。`,
-          en: `From ChatGPT’s launch on November 30, 2022, in ${sections.length} volumes, one per ring, each entry linked to its original sources. ${verifyCount === 1 ? 'The 1 entry whose' : verifyCount > 1 ? `The ${verifyCount} entries whose` : 'Entries whose'} date, figures or sources are still being checked ${verifyCount === 1 ? 'is' : 'are'} marked “Unverified.”`,
+          zh: `从 2022 年 11 月 30 日 ChatGPT 发布起，按年轮分成 ${sections.length} 卷，每条附原始来源${verifyCount > 0 ? `；其中 ${verifyCount} 条标为“待核实”` : ''}。`,
+          en: `From ChatGPT’s launch on November 30, 2022, in ${sections.length} volumes, one per ring, each entry linked to its original sources.${verifyCount > 0 ? ` ${verifyCount} ${verifyCount === 1 ? 'entry is' : 'entries are'} marked “Unverified.”` : ''}`,
         })}
       </p>
     </div>
@@ -220,7 +220,7 @@ const chronicleJsonLd = {
               <p class="st-desc reveal">{s.desc}</p>
               <p class="st-count num reveal">
                 {s.count > 0
-                  ? t({ zh: `${s.count} 件事，${s.core} 个里程碑`, en: `${s.count} events, ${s.core} milestones` })
+                  ? t({ zh: `${s.count} 件事，${s.core} 个里程碑`, en: `${s.count} event${s.count === 1 ? '' : 's'}, ${s.core} milestone${s.core === 1 ? '' : 's'}` })
                   : t({ zh: '这一卷还没有收录的事。', en: 'Nothing recorded in this volume yet.' })}
               </p>
             </div>

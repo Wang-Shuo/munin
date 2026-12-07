@@ -27,9 +27,9 @@ valuations:
     "SpaceX 全股票收购估值": "SpaceX all-stock acquisition valuation"
     "纳斯达克 IPO 完全稀释估值": "fully diluted Nasdaq IPO valuation"
 compute:
-  title: NVIDIA Data Center quarterly revenue
+  title: Nvidia Data Center quarterly revenue
   unit: USD billions
-  note: "Official NVIDIA quarterly earnings, plotted by fiscal quarter end date (FY23 Q4 ended 2023-01-29; FY27 Q3 ended 2026-10-25). The muted line shows total quarterly revenue."
+  note: "Official Nvidia quarterly earnings, plotted by fiscal quarter end date (FY23 Q4 ended 2023-01-29; FY27 Q3 ended 2026-10-25). The muted line shows total quarterly revenue."
 horizon:
   title: Autonomous task time horizon
   unit: minutes (human-expert duration)

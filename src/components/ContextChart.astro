@@ -114,7 +114,7 @@ const views = SIZES.map((s) => {
 <ChartFrame
   title={metrics.context.title}
   unit={t({ zh: '最大输入 token · 对数轴', en: 'max input tokens · log scale' })}
-  note={t({ zh: `${metrics.context.note} 对数轴上每一格是十倍。`, en: `${metrics.context.note} Each gridline on the log scale is a factor of ten.` })}
+  note={t({ zh: `${metrics.context.note}对数轴上每一格是十倍。`, en: `${metrics.context.note} Each gridline on the log scale is a factor of ten.` })}
   legend={[
     { label: 'OpenAI', kind: 'line' },
     { label: 'Anthropic', kind: 'line-muted' },

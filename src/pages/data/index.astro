@@ -122,10 +122,10 @@ const sections = [
     id: 'context',
     toc: t({ zh: '上下文窗口', en: 'Context window' }),
     heading: t({ zh: '上下文', en: 'Context window' }),
-    stat: `${fmtCtx(ctxPeak.tokens)} / 1M`,
+    stat: '1M',
     sub: t({
-      zh: `${fmtCtx(ctxFirst.tokens)} 起步，峰值 ${fmtCtx(ctxPeak.tokens)}（${ctxPeak.model}），2026 旗舰收敛于 1M`,
-      en: `From ${fmtCtx(ctxFirst.tokens)} to ${fmtCtx(ctxPeak.tokens)} peak (${ctxPeak.model}); 2026 flagships converge at 1M`,
+      zh: `${fmtCtx(ctxFirst.tokens)} 起步，峰值 ${fmtCtx(ctxPeak.tokens)}（${ctxPeak.model}），2026 旗舰收敛于此`,
+      en: `${fmtCtx(ctxFirst.tokens)} start, ${fmtCtx(ctxPeak.tokens)} peak (${ctxPeak.model}); 2026 flagships converge here`,
     }),
     thread: threadOf('reasoning'),
   },
@@ -156,7 +156,7 @@ const dataJsonLd = {
   name: t({ zh: `${SITE.name} · 六组曲线与开放数据`, en: `${SITE.nameEn} · Six curves & open data` }),
   description: t({
     zh: `自 2022-11-30 起追踪 AI 演进的六组量化曲线（周活、API 标价、估值、NVIDIA 数据中心营收、METR 自主任务时长、上下文窗口），共 ${totalPoints} 个来源数据点。`,
-    en: `Six quantitative curves tracking AI since 2022-11-30 (weekly users, API prices, valuations, NVIDIA Data Center revenue, METR time horizon, context windows), ${totalPoints} sourced points.`,
+    en: `Six quantitative curves tracking AI since 2022-11-30 (weekly users, API prices, valuations, Nvidia Data Center revenue, METR time horizon, context windows), ${totalPoints} sourced points.`,
   }),
   url: new URL(href('/data/'), siteBase).href,
   inLanguage: HTML_LANG[lang],
@@ -179,7 +179,7 @@ const dataJsonLd = {
   title={t({ zh: '数据', en: 'Data' })}
   description={t({
     zh: `六条穿过时间的 AI 量化曲线：周活跃用户、API 标价、公司估值、NVIDIA 数据中心营收、METR 自主任务时长与模型上下文窗口，共 ${totalPoints} 个附来源数据点。`,
-    en: `Six quantitative curves through time: weekly users, API prices, company valuations, NVIDIA Data Center revenue, METR task time horizon and model context windows (${totalPoints} sourced points).`,
+    en: `Six quantitative curves through time: weekly users, API prices, company valuations, Nvidia Data Center revenue, METR task time horizon and model context windows (${totalPoints} sourced points).`,
   })}
   jsonLd={dataJsonLd}
 >
@@ -188,8 +188,8 @@ const dataJsonLd = {
       <h1>{t({ zh: '数据', en: 'Data' })}</h1>
       <p class="dt-lede">
         {t({
-          zh: '六条穿过时间的曲线，从普及、标价、估值、算力、自主时长与上下文窗口六个尺度量 AI 的变化。每个数据点附一手来源，图下可展开完整表格。',
-          en: 'Six curves through time, measuring AI across adoption, pricing, valuations, compute revenue, autonomous task horizons and context windows. Every point links to a primary source, with expandable tables below each chart.',
+          zh: '六条穿过时间的曲线，从不同尺度量这几年 AI 的变化。每个数据点附一手来源，图下可展开完整表格。',
+          en: 'Six curves through time, measuring AI across six dimensions. Every point links to a primary source, with full tables below each chart.',
         })}
       </p>
     </div>

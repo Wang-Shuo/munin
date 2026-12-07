@@ -65,8 +65,8 @@
           <h1><xsl:value-of select="/rss/channel/title" /></h1>
           <p class="lede">
             <xsl:choose>
-              <xsl:when test="$zh">这是本站的 RSS 订阅地址。它是给阅读器读的，不是给人看的网页；把这一页的地址加进 RSS 阅读器，以后新收录的大事会自己出现在那里。</xsl:when>
-              <xsl:otherwise>This is the site’s RSS feed. It’s meant for feed readers rather than people: add this page’s address to a reader, and newly added events will show up there on their own.</xsl:otherwise>
+              <xsl:when test="$zh">这是本站的 RSS 订阅源。把本页地址加入 RSS 阅读器，新收录的大事会自动更新。</xsl:when>
+              <xsl:otherwise>This is the site’s RSS feed. Add its address to a feed reader and newly added events will arrive on their own.</xsl:otherwise>
             </xsl:choose>
           </p>
           <div class="how">

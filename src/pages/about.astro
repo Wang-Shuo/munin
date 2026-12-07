@@ -43,7 +43,7 @@ const toc = [
 const files = [
   { file: 'events.json', zh: `${events.length} 件事：日期、类别、所属年轮、线索、来源`, en: `${events.length} events: date, category, ring, threads, sources` },
   { file: 'threads.json', zh: `${threads.length} 条线索与各自收录的事件`, en: `${threads.length} threads and their events` },
-  { file: 'metrics.json', zh: '周活、API 标价、估值、NVIDIA 数据中心营收、METR 自主时长与上下文窗口六组数据，每个数据点附来源', en: 'Six datasets (weekly users, API prices, valuations, NVIDIA Data Center revenue, METR time horizon and context windows), each point sourced' },
+  { file: 'metrics.json', zh: '周活、API 标价、估值、NVIDIA 数据中心营收、METR 自主时长与上下文窗口六组数据，每个数据点附来源', en: 'Six datasets (weekly users, API prices, valuations, Nvidia Data Center revenue, METR time horizon and context windows), each point sourced' },
 ];
 
 const fields: [string, string, string][] = [
@@ -113,10 +113,10 @@ const datasetJsonLd = {
     <div class="side ab-head-side">
       {
         lang === 'zh' ? (
-          <p class="ab-side">英文名 <span lang="en">{SITE.nameEn}</span>，取 era（时代）与 weave（编织）：把一个时代里散落的事件，编成看得见的脉络。</p>
+          <p class="ab-side">英文名 <span lang="en">{SITE.nameEn}</span>，取自北欧神话中象征“记忆”的渡鸦：每天飞越世界，归来诉说所见。</p>
         ) : (
           <p class="ab-side">
-            The name joins <i>era</i> and <i>weave</i>: weaving the scattered events of an era into a pattern you can see. In Chinese it is <span lang="zh-CN">{SITE.name}</span>, “AI annals.”
+            Named after <i>Munin</i>, the raven of memory in Norse mythology—flying over the world each day and returning to tell what it saw. In Chinese, <span lang="zh-CN">{SITE.name}</span> (“AI annals”).
           </p>
         )
       }
@@ -175,18 +175,18 @@ const datasetJsonLd = {
       {
         lang === 'zh' ? (
           <div class="prose">
-            <p>目前收录 {events.length} 件事，引用 {sourceCount} 个来源页面。每条事件的日期都对照过来源页面或检索结果。</p>
-            <p>大事记里有两种小标签。日期、数字或来源尚待确认的 {verifyCount} 条，标上<span class="ab-tag">待核实</span>并写明原因；来源之间日期有出入的 {dateNoteCount} 条，标上<span class="ab-tag">日期说明</span>，写清各自的说法，比如官网公布与实际开放差了一天。</p>
+            <p>目前收录 {events.length} 件事，引用 {sourceCount} 个来源页面。每条事件的日期都对照过原始来源。</p>
+            <p>大事记里有两种小标签。{verifyCount > 0 ? `日期、数字或来源尚待确认的 ${verifyCount} 条，标上` : '日期、数字或来源尚待确认的条目会标上'}<span class="ab-tag">待核实</span>并写明原因；来源之间日期有出入的 {dateNoteCount} 条，标上<span class="ab-tag">日期说明</span>，写清各自的说法，比如官网公布与实际开放差了一天。</p>
             <p>{videoCount} 条事件附了视频（多为官方频道，也有新闻机构与播客），部分带有推荐起始时间点，点击会直接跳到那一刻。视频托管在 YouTube，部分地区可能无法访问。</p>
-            <p>绿色竖线引出的编者按由本站撰写，用来交代背景或说明为什么重要；所有事实均来自所附来源，与客观摘要分开呈现。另有 {echoCount} 条事件附有<span class="ab-tag">当年回响</span>，摘录当事人早先或同时期的公开原话并附一手出处，不打对错标签，留给读者自行对照；跨月、跨年的连续事件则标出“前序”与“后续”双向跳转。</p>
+            <p>竖线引出的编者按由本站撰写，用来交代背景或说明为什么重要；所有事实均来自所附来源，与客观摘要分开呈现。另有 {echoCount} 条事件附有<span class="ab-tag">当年回响</span>，摘录当事人早先或同时期的公开原话并附一手出处，不打对错标签，留给读者自行对照；跨月、跨年的连续事件则标出“前序”与“后续”双向跳转。</p>
             {SITE.issues && <p>发现错误或漏收的大事？<a class="link" href={SITE.issues} target="_blank" rel="noopener">在 GitHub 上提一个 issue</a>，附上来源链接。</p>}
           </div>
         ) : (
           <div class="prose">
-            <p>The timeline holds {events.length} events, citing {sourceCount} source pages. Every event’s date has been checked against its source page or search results.</p>
-            <p>Two small tags appear in the timeline. The {verifyCount} entries whose date, figures or sources are still being confirmed are tagged<span class="ab-tag">Unverified</span>with the reason given; the {dateNoteCount} where sources disagree on the date are tagged<span class="ab-tag">Date note</span>with what each says, for instance when an announcement and the actual rollout are a day apart.</p>
+            <p>The timeline holds {events.length} events, citing {sourceCount} source pages. Every event’s date has been checked against its original sources.</p>
+            <p>Two small tags appear in the timeline. {verifyCount === 1 ? 'The 1 entry whose date, figures or sources are still being confirmed is' : verifyCount > 1 ? `The ${verifyCount} entries whose date, figures or sources are still being confirmed are` : 'Entries whose date, figures or sources are still being confirmed are'} tagged <span class="ab-tag">Unverified</span> with the reason given; the {dateNoteCount} where sources disagree on the date are tagged <span class="ab-tag">Date note</span> with what each says, for instance when an announcement and the actual rollout are a day apart.</p>
             <p>{videoCount} events come with a video (mostly from official channels, along with news organizations and podcasts), some with a suggested start time that jumps straight to the moment. The videos are hosted on YouTube, which may be unavailable in some regions.</p>
-            <p>The editor’s notes set off by a green rule are written by this site to provide context or explain why an event matters; every fact rests on the cited sources and is kept separate from the plain summary. Another {echoCount} entries carry an<span class="ab-tag">Echo</span>—a verbatim historical quote from a primary source, presented without a hit-or-miss verdict—while multi-chapter stories link directly to their earlier and later entries.</p>
+            <p>The editor’s notes set off by a vertical rule are written by this site to provide context or explain why an event matters; every fact rests on the cited sources and is kept separate from the plain summary. Another {echoCount} entries carry an <span class="ab-tag">Echo</span> — a verbatim historical quote from a primary source, presented without a hit-or-miss verdict — while multi-chapter stories link directly to their earlier and later entries.</p>
             <p>This English edition is translated from the Chinese original, which remains the reference text.</p>
             {SITE.issues && <p>Found a mistake, or a major event that’s missing? <a class="link" href={SITE.issues} target="_blank" rel="noopener">Open an issue on GitHub</a> with a link to the source.</p>}
           </div>
@@ -252,7 +252,6 @@ const datasetJsonLd = {
           ))
         }
       </ul>
-      <p class="ab-note">{t({ zh: '在浏览器里直接打开这个地址，多数浏览器会显示一页说明和最近的条目。', en: 'Open the address in a browser and most browsers will show a short explanation and the latest entries.' })}</p>
     </div>
   </section>
 
@@ -354,23 +353,23 @@ const datasetJsonLd = {
         lang === 'zh' ? (
           <ul class="ab-log">
             <li class="reveal"><span class="num">2026.12.03</span>更名与数据卷升级：英文名改为 Munin（取自北欧神话中象征记忆的渡鸦），中文名仍为 AI 纪年；新增 NVIDIA 数据中心季度营收、METR 自主任务时长与模型上下文窗口三条曲线（共六组），并升格为独立一级栏目“数据”（/data/）。</li>
-            <li class="reveal"><span class="num">2026.12.02</span>进入第五卷，史料增补与脉络升级：补齐 11 月收官与四年前史盲区共 41 件事（总数达 {events.length} 件，时间线更新至 {dotDate(LAST_EVENT.date)}）；新增“走进物理世界”线索（共 {threads.length} 条）；以不加评判的一手原话摘录“当年回响”取代原预测栏目，并为连续演进事件补上“前序 / 后续”双向跳转；大事记支持中英双语检索、正倒序切换与附视频筛选。</li>
+            <li class="reveal"><span class="num">2026.12.02</span>进入第五卷，史料增补与脉络升级：补齐 11 月收官与四年前史盲区共 41 件事（总数达 314 件，时间线更新至 2026.12.01）；新增“走进物理世界”线索（共 13 条）；以不加评判的一手原话摘录“当年回响”取代原预测栏目，并为连续演进事件补上“前序 / 后续”双向跳转；大事记支持中英双语检索、正倒序切换与附视频筛选。</li>
             <li class="reveal"><span class="num">2026.10.31</span>英文版上线：全部页面、事件、线索、预测与数据都有了英文版，网址在 /en/ 下；导航栏右侧可切换语言。中文仍是底本。英文标语改为“Explore the milestones. Follow the threads.”</li>
             <li class="reveal"><span class="num">2026.10.31</span>改版：整站按一本布面精装的年鉴重排。年轮的一圈就是一卷，首页的卷会收成书脊，大事记每一卷先翻到封面色的扉页；标题与正文从 42% 的轴线起笔，日期、类别等旁注靠在轴线左侧；字体统一为衬线（Erode 与思源宋体）。</li>
             <li class="reveal"><span class="num">2026.10.30</span>定名：中文名 AI 纪年，英文名 Eraweave；标语“在变化中，看见脉络。”（A living history of AI.）</li>
             <li class="reveal"><span class="num">2026.10.30</span>分期改为年轮：每一圈是一个“AI 年”（11 月 30 日起），各有一个主题；原来的“会说 / 会看会听 / 会想 / 会做”四个阶段，改成四条叠加的能力线，首页新增能力线图。</li>
-            <li class="reveal"><span class="num">2026.10.30</span>事实核查与补充：逐条核对原有 242 件事、23 条预测与三组数据，修正 30 余处日期与表述，6 条“待核实”全部核清；新增 31 件事，时间线收录至 {dotDate(LAST_EVENT.date)}；补充 OpenAI 2026 年融资、Anthropic Haiku 系列价格等数据点。</li>
+            <li class="reveal"><span class="num">2026.10.30</span>事实核查与补充：逐条核对原有 242 件事、23 条预测与三组数据，修正 30 余处日期与表述，6 条“待核实”全部核清；新增 31 件事，时间线收录至 2026.10.26；补充 OpenAI 2026 年融资、Anthropic Haiku 系列价格等数据点。</li>
             <li class="reveal"><span class="num">2026.10.29</span>上线：242 件事、10 条线索、23 条预测。</li>
           </ul>
         ) : (
           <ul class="ab-log">
-            <li class="reveal"><span class="num">2026.12.03</span>Renaming & Data section: renamed the English edition to Munin (after the raven of memory in Norse mythology; Chinese remains AI 纪年); added three new curves (NVIDIA Data Center quarterly revenue, METR autonomous task time horizon, and model context windows — six curves total) and promoted Data (/en/data/) to a top-level section.</li>
-            <li class="reveal"><span class="num">2026.12.02</span>Volume 5, historical additions & narrative links: added 41 events across the November finale and earlier four-year gaps (bringing the archive to {events.length} events through {dotDate(LAST_EVENT.date)}); added the “Into the physical world” thread ({threads.length} threads total); replaced the standalone predictions section with judgment-free primary-source “Echo” quotes and bidirectional Earlier/Later event links; added cross-lingual search, newest-first sorting and video filtering to the timeline.</li>
+            <li class="reveal"><span class="num">2026.12.03</span>Renaming & Data section: renamed the English edition to Munin (after the raven of memory in Norse mythology; Chinese remains AI 纪年); added three new curves (Nvidia Data Center quarterly revenue, METR autonomous task time horizon, and model context windows — six curves total) and promoted Data (/en/data/) to a top-level section.</li>
+            <li class="reveal"><span class="num">2026.12.02</span>Volume 5, historical additions & narrative links: added 41 events across the November finale and earlier four-year gaps (bringing the archive to 314 events through 2026.12.01); added the “Into the physical world” thread (13 threads total); replaced the standalone predictions section with judgment-free primary-source “Echo” quotes and bidirectional Earlier/Later event links; added cross-lingual search, newest-first sorting and video filtering to the timeline.</li>
             <li class="reveal"><span class="num">2026.10.31</span>English edition: every page, event, thread, prediction and data file now has an English version under /en/; switch languages from the right side of the navigation bar. The Chinese edition remains the reference text. The English tagline is now “Explore the milestones. Follow the threads.”</li>
             <li class="reveal"><span class="num">2026.10.31</span>Redesign: the whole site reset as a clothbound annual. Each ring is a volume; on the home page the volumes fold into spines, and each volume of the timeline opens on a title page in its cover color. Headings and text start from an axis at 42%, with side notes such as dates and categories to its left; type is all serif (Erode and Source Han Serif).</li>
             <li class="reveal"><span class="num">2026.10.30</span>Naming: AI 纪年 in Chinese, Eraweave in English; tagline “A living history of AI.”</li>
             <li class="reveal"><span class="num">2026.10.30</span>Rings: each turn became an “AI year” (from November 30) with its own theme; the earlier four stages (talks / sees and hears / thinks / acts) became four stacked capability lines, with a new capability chart on the home page.</li>
-            <li class="reveal"><span class="num">2026.10.30</span>Fact-check and additions: the original 242 events, 23 predictions and three datasets checked one by one, 30-plus dates and phrasings corrected, and all 6 “unverified” entries resolved; 31 events added, bringing the timeline to {dotDate(LAST_EVENT.date)}; new data points including OpenAI’s 2026 funding and Anthropic Haiku pricing.</li>
+            <li class="reveal"><span class="num">2026.10.30</span>Fact-check and additions: the original 242 events, 23 predictions and three datasets checked one by one, 30-plus dates and phrasings corrected, and all 6 “unverified” entries resolved; 31 events added, bringing the timeline to 2026.10.26; new data points including OpenAI’s 2026 funding and Anthropic Haiku pricing.</li>
             <li class="reveal"><span class="num">2026.10.29</span>Launch: 242 events, 10 threads, 23 predictions.</li>
           </ul>
         )
@@ -491,6 +490,9 @@ const datasetJsonLd = {
     font-size: var(--fs-small);
     color: var(--ink-2);
     white-space: nowrap;
+  }
+  :global(html[lang='en']) .ab-tag {
+    margin-inline: 2px;
   }
   .ab-facts {
     display: grid;
