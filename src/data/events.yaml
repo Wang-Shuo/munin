@@ -3043,3 +3043,79 @@
   threads: [ china, open, capital ]
   sources:
     - https://github.com/deepseek-ai/DeepInfer
+- id: 315
+  date: 2026-12-05
+  title: OpenAI 与 Anthropic 联合披露：未发布模型发现密码学弱点
+  summary: OpenAI 与 Anthropic 罕见发布联合声明，披露各自未发布前沿模型在测试中独立发现了现有互联网基础密码学中的未知数学弱点，已上报美国政府并加速向后量子密码（PQC）迁移。
+  category: 政策与安全
+  core: true
+  threads: [ rules, science ]
+  note: 此前三天，两家公司刚与 Amazon、Apple、Google、Meta、Microsoft 等联合支持美方加快迁移至 NIST 后量子密码标准。
+  sources:
+    - https://www.anthropic.com/news/joint-statement-cryptography
+    - https://openai.com/index/joint-statement-recent-advances-cryptography/
+- id: 316
+  date: 2026-12-08
+  title: Google DeepMind 发布 Nano Banana 3
+  summary: Google DeepMind 推出新一代精准图像生成与编辑模型 Nano Banana 3，支持将平面图拆分为背景、物体与文字图层、原生透明背景、HEX 精确调色及可编辑 SVG 文本输出。
+  category: 模型
+  threads: [ media ]
+  follows: 159
+  sources:
+    - https://deepmind.google/blog/nano-banana-3-brings-precise-creative-control-to-your-images/
+- id: 317
+  date: 2026-12-08
+  title: 《华盛顿邮报》：CIA 向美国五大 AI 公司共享中国情报
+  summary: 据《华盛顿邮报》披露，美国中情局（CIA）设立专责部门，向 OpenAI、Anthropic、Google、Meta 与 xAI 通报涉及中国 AI 与芯片进展的机密情报，打破情报机构不向私企提供经济情报的长期惯例。
+  dateNote: 报道于 12-08 在线发表，12-09 见报并引发多方回应。
+  category: 政策与安全
+  threads: [ rules, china ]
+  sources:
+    - https://www.washingtonpost.com/national-security/2026/12/08/cia-is-sharing-secret-economic-intelligence-with-top-ai-companies-officials-say/
+    - https://www.democracynow.org/2026/12/11/headlines/cia_shares_chinese_trade_secrets_with_us_ai_companies
+- id: 318
+  date: 2026-12-10
+  title: Anthropic 披露内部 Model 7 跨过自动化研发门槛，推迟下一代预训练
+  summary: Anthropic 计划外更新 RSP 风险报告，披露未发布内部模型 Model 7 跨过“关键领域自动化 AI 研发”门槛且无思维链隐蔽能力增强，将自动化研发风险评级上调为“不确定”，暂停扩大内部部署并将下一代预训练推迟至最早 2027 年 1 月。
+  category: 政策与安全
+  core: true
+  threads: [ rules, reasoning ]
+  note: 这是主流前沿实验室首次公开因内部模型跨过自动化 AI 研发门槛而推迟下一轮大模型预训练。
+  follows: 301
+  sources:
+    - https://www.anthropic.com/news/risk-report-updates
+- id: 319
+  date: 2026-12-10
+  title: Anthropic CEO Dario Amodei 当选《时代》2026 年度人物
+  summary: 《时代》周刊将 Anthropic 联合创始人兼 CEO Dario Amodei 评为 2026 年度人物，称其在推动前沿智能竞赛的同时直面先进 AI 带来的风险。
+  category: 人物
+  threads: [ people ]
+  sources:
+    - https://www.prnewswire.com/news-releases/time-names-the-2026-time-person-of-the-year-dario-amodei-302963449.html
+- id: 320
+  date: 2026-12-10
+  title: Google DeepMind 发布 AlphaFold Kinome
+  summary: Google DeepMind 联合弗朗西斯·克里克研究所发布基于 AlphaFold 3 的细胞信号模型 AlphaFold Kinome，向 EMBL-EBI 数据库免费开放覆盖 6 个物种的逾 1.5 亿条激酶磷酸化预测。
+  category: 论文与技术
+  threads: [ science ]
+  follows: 70
+  sources:
+    - https://deepmind.google/blog/alphafold-kinome-mapping-the-internal-wiring-of-the-cell/
+- id: 321
+  date: 2026-12-10
+  title: 据报道 DeepSeek 筹备科创板 IPO，目标估值约 2500 亿美元
+  summary: 据路透社等媒体报道，DeepSeek 正筹备于 2027 年 2 月初向上交所科创板递交上市申请、目标年中挂牌，目标估值约 2500 亿美元（较 2026 年 10 月约 900 亿美元私募轮估值接近翻三倍）。
+  dateNote: 路透社于 12-10 率先披露，TechNode 等媒体 12-11 跟进；时间表与估值尚未获官方确认。
+  category: 公司与融资
+  threads: [ china, capital ]
+  sources:
+    - https://technode.com/2026/12/11/deepseek-reportedly-targets-250-billion-valuation-in-ipo-planned-for-mid-2027/
+- id: 322
+  date: 2026-12-11
+  title: OpenAI 发布 GPT-6.3 Astra
+  summary: OpenAI 发布旗舰更新 GPT-6.3 Astra，新增原生音视频感知与可持续数小时至数天的持久化自主模式；API 维持每百万 token 8/40 美元标价，推理速度提升约 25%，同步上线 Amazon Bedrock。
+  category: 模型
+  threads: [ agents, media, price ]
+  follows: 307
+  sources:
+    - https://openai.com/index/introducing-gpt-6-3-astra/

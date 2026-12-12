@@ -1084,3 +1084,31 @@
 - id: 314
   title: DeepSeek open-sources DeepInfer for Huawei Ascend chips
   summary: DeepSeek open-sourced DeepInfer on GitHub, a production-grade high-performance inference framework tuned for Huawei Ascend processors across kernels, communication and memory scheduling.
+- id: 315
+  title: OpenAI and Anthropic jointly disclose cryptography weaknesses found by unreleased models
+  summary: In a rare joint statement, OpenAI and Anthropic revealed that researchers testing unreleased frontier models independently uncovered pre-existing mathematical weaknesses in foundational internet cryptography, prompting government briefings and accelerated migration to post-quantum cryptography (PQC).
+  note: Three days earlier, both labs joined Amazon, Apple, Google, Meta, Microsoft and others in backing US guidance to speed up adoption of NIST’s post-quantum standards.
+- id: 316
+  title: Google DeepMind launches Nano Banana 3
+  summary: Google DeepMind rolled out Nano Banana 3, a precision image generation and editing model that splits flat images into editable background, object and text layers with native transparency, exact HEX recoloring and editable SVG text output.
+- id: 317
+  title: "Washington Post: CIA shares China AI intelligence with top US labs"
+  summary: The Washington Post reported that the CIA created a dedicated unit to share classified intelligence on China’s AI and chip advances with OpenAI, Anthropic, Google, Meta and xAI, breaking with a long-standing taboo against passing foreign economic intelligence to private firms.
+  dateNote: Published online Dec 8; widely reported Dec 9.
+- id: 318
+  title: Anthropic discloses Model 7 crossed automated R&D threshold and delays next pretraining
+  summary: In an off-cycle Responsible Scaling Policy risk update, Anthropic disclosed that its unreleased internal Model 7 crossed the threshold for automated AI R&D in key domains with stronger no-chain-of-thought covert capabilities, raising its automated R&D risk rating to “uncertain,” pausing wider internal rollout and delaying its next major pretraining run until at least January 2027.
+  note: It was the first time a major frontier lab publicly delayed a next-generation pretraining run after an internal model crossed an automated AI R&D threshold.
+- id: 319
+  title: Anthropic CEO Dario Amodei named TIME 2026 Person of the Year
+  summary: TIME named Anthropic co-founder and CEO Dario Amodei its 2026 Person of the Year, citing his role both driving the frontier AI race and voicing warnings about advanced AI risks.
+- id: 320
+  title: Google DeepMind introduces AlphaFold Kinome
+  summary: Built on AlphaFold 3 with the Francis Crick Institute, Google DeepMind unveiled AlphaFold Kinome and released more than 150 million kinase signaling predictions across six species into the EMBL-EBI AlphaFold Database for non-commercial research.
+- id: 321
+  title: DeepSeek reportedly targets $250B valuation for Shanghai STAR Market IPO
+  summary: Reuters and other outlets reported that DeepSeek is preparing to file for a Shanghai STAR Market IPO by early February 2027 for a mid-2027 debut at a target valuation near $250 billion—roughly triple its ~$90 billion private round in October 2026.
+  dateNote: First reported by Reuters on Dec 10 and followed by TechNode on Dec 11; timing and valuation remain unconfirmed officially.
+- id: 322
+  title: OpenAI releases GPT-6.3 Astra
+  summary: OpenAI launched GPT-6.3 Astra with native audio and video perception and a persistent autonomous mode for multi-hour to multi-day tasks, keeping standard API pricing at $8/$40 per million tokens while boosting speed by roughly 25% and launching on Amazon Bedrock.

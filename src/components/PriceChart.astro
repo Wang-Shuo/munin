@@ -28,10 +28,10 @@ const SHORT: Record<string, string> = {
 // 标签位置微调：r 右、l 左、a 上、b 下、al 左上、bl 左下；新增模型在宽屏默认放右侧
 const PLACE_WIDE: Record<string, string> = {
   'GPT-4 (8K)': 'r', 'GPT-4 Turbo': 'bl', 'GPT-4o': 'a', 'GPT-4o mini': 'b', 'GPT-5': 'a', 'GPT-5.4': 'b', 'GPT-5.5': 'al',
-  'GPT-6 Astra': 'al', 'GPT-6.2 Astra': 'r', 'GPT-4.5': 'r', 'Claude 3 Opus': 'a', 'Claude Opus 4': 'a', 'Claude Opus 4.5': 'l',
+  'GPT-6 Astra': 'al', 'GPT-6.2 Astra': 'b', 'GPT-6.3 Astra': 'r', 'GPT-4.5': 'r', 'Claude 3 Opus': 'a', 'Claude Opus 4': 'a', 'Claude Opus 4.5': 'l',
   'Grok 4.7': 'b', 'Claude Opus 5.5': 'l', 'Gemini 4 Neon': 'r', 'Claude 3 Haiku': 'a', 'Claude Haiku 4.5': 'r', 'Claude Haiku 5.5': 'r', 'DeepSeek-V3': 'a',
 };
-const PLACE_NARROW: Record<string, string> = { 'GPT-4 (8K)': 'r', 'GPT-4o mini': 'r', 'GPT-6.2 Astra': 'l', 'Claude Haiku 5.5': 'l' };
+const PLACE_NARROW: Record<string, string> = { 'GPT-4 (8K)': 'r', 'GPT-4o mini': 'r', 'GPT-6.3 Astra': 'l', 'Claude Haiku 5.5': 'l' };
 
 const pts = [...metrics.prices.points]
   .map((p) => ({ ...p, day: dayOf(p.date), name: SHORT[p.model] ?? p.model.replace(/^Claude /, '') }))

@@ -45,6 +45,8 @@ const PINNED_SLUGS: Record<number, string> = {
   304: 'jensen-huang-steps-down-nvidia-ceo',
   309: 'anthropic-nasdaq-ipo-1-5-trillion',
   311: 'jensen-huang-returns-nvidia-ceo',
+  315: 'openai-anthropic-cryptography-joint-statement',
+  318: 'anthropic-model-7-automated-rd-delay',
 };
 
 function fallbackSlug(id: number, enTitle: string): string {

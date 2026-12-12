@@ -33,7 +33,7 @@ compute:
 horizon:
   title: Autonomous task time horizon
   unit: minutes (human-expert duration)
-  note: "From METR Time Horizon 1.1: the human-expert duration of software engineering and research tasks a model completes autonomously at a 50% or 80% success rate (not wall-clock runtime). Past 16 hours (April 2026), tasks approach v1.1 suite saturation and METR marks wide confidence intervals."
+  note: "From METR Time Horizon 1.1: the human-expert duration of software engineering and research tasks a model completes autonomously at a 50% or 80% success rate (not wall-clock runtime). Past 16 hours (April 2026), tasks approach v1.1 suite saturation and METR marks wide confidence intervals; METR paused routine updates to the page after September 2026."
   sourceNotes:
     "METR-Horizon-v1.1 官方数据": "METR-Horizon-v1.1 official dataset"
     "METR-Horizon-v1.1（超出 16 小时，置信区间较宽）": "METR-Horizon-v1.1 (above 16 hrs; wide confidence interval)"
