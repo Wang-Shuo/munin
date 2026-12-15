@@ -922,11 +922,14 @@
     - https://www.riaa.com/record-companies-bring-landmark-cases-for-responsible-ai-against-suno-and-udio/
 - id: 284
   date: 2024-07-03
-  title: Kyutai 开源实时全双工语音模型 Moshi
-  summary: 法国非营利实验室 Kyutai 发布并开源原生全双工语音对话模型 Moshi，支持边听边说与实时打断。
+  title: Kyutai 展示实时全双工语音模型 Moshi
+  summary: 法国非营利实验室 Kyutai 展示了语音对话模型 Moshi。它可以同时听和说，支持实时打断。
+  dateNote: 2024 年 7 月 3 日首次展示，9 月 18 日开源。
   category: 模型
   threads: [ media, open ]
   sources:
+    - https://kyutai.org/blog/2024-07-03-meet-moshi/
+    - https://kyutai.org/blog/2024-09-18-moshi-release/
     - https://github.com/kyutai-labs/moshi
 - id: 80
   date: 2024-07-18
@@ -1839,7 +1842,8 @@
 - id: 158
   date: 2025-08-07
   title: GPT-5 发布
-  summary: OpenAI 发布带实时路由与内置思考的统一系统 GPT-5，向所有用户开放。
+  summary: OpenAI 发布 GPT-5，系统会根据问题选择直接回答或深入推理，并开始向 ChatGPT 用户分批开放。
+  dateNote: 8 月 7 日开始向 Free、Plus、Pro 和 Team 用户推送，公告称 Enterprise 和 Edu 用户将在下一周获得访问权限。
   category: 模型
   core: true
   threads: [ price, reasoning ]

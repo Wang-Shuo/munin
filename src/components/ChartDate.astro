@@ -1,0 +1,22 @@
+---
+import { basePath } from '../i18n';
+import type { Size } from '../lib/chart';
+
+interface Props {
+  size: Size;
+  start: number;
+  end: number;
+  right?: number;
+}
+const { size, start, end, right = size.w - size.m.r } = Astro.props;
+const top = size.m.t - 5;
+---
+{basePath(Astro.url.pathname) === '/data/' && (
+  <g
+    data-time-axis={JSON.stringify([start, end, size.m.l, right])}
+    display="none" pointer-events="none" aria-hidden="true"
+  >
+    <line y1={top} y2={size.h - size.m.b} stroke="var(--brand-red)" stroke-width="1.4" stroke-dasharray="4 3" />
+    <circle cy={top} r="4" fill="var(--brand-red)" />
+  </g>
+)}

@@ -175,7 +175,7 @@ const chronicleJsonLd = buildGraph(siteBase, lang, [
         <label class="search">
           <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.5"></circle><path d="M13 13l4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg>
           <span class="visually-hidden">{t({ zh: '搜索事件', en: 'Search events' })}</span>
-          <input type="search" placeholder={t({ zh: '搜索公司、模型、人物', en: 'Search companies, models, people' })} data-f-q autocomplete="off" />
+          <input type="search" id="search" placeholder={t({ zh: '搜索公司、模型、人物', en: 'Search companies, models, people' })} data-f-q autocomplete="off" />
           <button class="search-clear" type="button" data-f-clear hidden aria-label={t({ zh: '清空搜索', en: 'Clear search' })}>
             <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" fill="none"></path></svg>
           </button>
@@ -209,9 +209,9 @@ const chronicleJsonLd = buildGraph(siteBase, lang, [
                   <div class="reveal-pic">
                     {s.photo.video ? (
                       <>
-                        <video src={s.photo.video} poster={s.photo.src.replace(/\.jpg$/, '-800.webp')} width={s.photo.width} height={s.photo.height} muted loop playsinline autoplay preload="metadata" aria-label={s.photo.caption} data-motion-video />
+                        <video data-src={s.photo.video} poster={s.photo.src.replace(/\.jpg$/, '-800.webp')} width={s.photo.width} height={s.photo.height} muted loop playsinline preload="none" aria-label={s.photo.caption} />
                         {/* 循环视频要能停下来：右下角一个方块按钮 */}
-                        <button class="st-vid-btn" type="button" data-vid-toggle aria-label={t({ zh: '暂停视频', en: 'Pause video' })} data-label-play={t({ zh: '播放视频', en: 'Play video' })} data-label-pause={t({ zh: '暂停视频', en: 'Pause video' })}>
+                        <button class="st-vid-btn" type="button" data-vid-toggle hidden data-label-play={t({ zh: '播放视频', en: 'Play video' })} data-label-pause={t({ zh: '暂停视频', en: 'Pause video' })}>
                           <svg viewBox="0 0 16 16" aria-hidden="true">
                             <path class="i-pause" d="M4 3h3v10H4zM9 3h3v10H9z" fill="currentColor" />
                             <path class="i-play" d="M4 2.5l9 5.5-9 5.5z" fill="currentColor" />
@@ -703,6 +703,7 @@ const chronicleJsonLd = buildGraph(siteBase, lang, [
     content-visibility: auto;
     contain-intrinsic-size: auto 640px;
   }
+  .st-open[hidden] ~ .mo { padding-top: 32px }
   /* 月份像日历一样大号写在左侧，和这个月的第一件事齐平；年份小字在下面 */
   .mo-h {
     display: flex;
@@ -738,6 +739,8 @@ const chronicleJsonLd = buildGraph(siteBase, lang, [
     }
   }
   .mo-list :global(.ev) {
+    /* 加上全局的导航高度和 24px 的 scroll-padding，落点在筛选栏下方 16px。 */
+    scroll-margin-top: calc(var(--filters-h, 64px) - 8px);
     grid-template-columns: var(--axis) minmax(0, 1fr);
     gap: 0;
   }

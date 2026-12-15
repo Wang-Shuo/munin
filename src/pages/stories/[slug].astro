@@ -1,0 +1,10 @@
+---
+import Page from '../index.astro';
+import { storyPaths } from '../../lib/stories';
+
+export function getStaticPaths() {
+  return storyPaths();
+}
+---
+
+<Page />

@@ -1,0 +1,182 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { i18n } from '../i18n';
+import { getData, videoHref } from '../lib/data';
+import { dotDate } from '../lib/dates';
+import { explore, gapText, startId, titleSize, type Archive } from '../lib/explore';
+import { color, ink } from '../lib/ribbons';
+import { getStories } from '../lib/stories';
+import '../styles/explore.css';
+
+const { lang, t, href } = i18n(Astro.url);
+const { events, threads } = getData(lang);
+const archive: Archive = {
+  stories: Object.fromEntries(getStories(lang).flatMap((story) => story.moments.map(({ event }) => [
+    `${story.slug}.${event.id}`, { url: href(`${story.path}#moment-${event.id}`), question: story.title.join('') },
+  ]))),
+  titles: { all: t({ zh: '大事记', en: 'Archive' }), ...Object.fromEntries(threads.map((s) => [s.slug, s.title])) },
+  events: events.map(({ id, date, day, title, summary, threads, core, note, verify, dateNote, sources, video, echo }) => ({
+    id, date, day, title, summary, threads, core, note, verify, dateNote, sources, echo,
+    video: video && { ...video, url: videoHref(video) },
+  })),
+};
+const { event, previous, next, sameDay, slug, items, index, title, routes, ribbons } = explore(archive, startId);
+const count = t({ zh: `第 ${index + 1} 件，共 ${items.length} 件`, en: `${index + 1} of ${items.length}` });
+const pageTitle = t({ zh: '漫游', en: 'Explore' });
+const description = t({
+  zh: '选一件 AI 大事，沿不同线索阅读前后的记录，查看同日事件、原文和当时的声音。',
+  en: 'Follow an AI event across different threads and revisit the original sources, voices and other events of the day.',
+});
+---
+<Base current="explore" title={pageTitle} description={description}>
+  {/* 先把起点留在模板里，确认地址后再展示。直达其他事件时不会短暂读到起点或其来源。 */}
+  <template id="explore-view">
+    <article class="explore reading" style={`--route:${color(slug)};--route-ink:${ink(slug)}`}>
+      <header class="event-head">
+        <div class="event-actions">
+          <a href={href('/')} data-return><Icon name="back" /><span>{t({ zh: '返回', en: 'Back' })}</span></a>
+          <button data-shuffle hidden><Icon name="shuffle" />{t({ zh: '换一件', en: 'Shuffle' })}</button>
+        </div>
+        <h1 data-size={titleSize(event.title)} tabindex="-1">{event.title}</h1>
+        <p class="event-lead">{event.summary}</p>
+        <p class="warning" hidden={!event.verify}><b>{t({ zh: '待核实', en: 'Unverified' })}</b> <span>{event.verify}</span></p>
+        <div class="evidence">
+          <a data-original href={event.sources[0]} target="_blank" rel="noopener"><Icon name="paper" />{t({ zh: '查看原文', en: 'Original' })}<Icon name="external" size={12} /></a>
+          <button aria-controls="sources" aria-expanded="false" hidden={event.sources.length < 2}>
+            {t({ zh: '全部来源', en: 'Sources' })} <span>{event.sources.length}</span><Icon name="down" size={13} />
+          </button>
+          <button aria-controls="echo" aria-expanded="false" hidden={!event.echo}><Icon name="quote" />{t({ zh: '当年回响', en: 'In their words' })}<Icon name="down" size={13} /></button>
+          <button aria-controls="notes" aria-expanded="false" hidden={!event.note && !event.dateNote}>
+            <span>{t({ zh: '编者按', en: 'Editor’s note' })}</span><Icon name="down" size={13} />
+          </button>
+          <a data-video href={event.video?.url} target="_blank" rel="noopener" hidden={!event.video}><Icon name="video" />{t({ zh: '视频', en: 'Video' })}<Icon name="external" size={12} /></a>
+        </div>
+        <div class="proof" hidden id="sources"></div>
+        <div class="proof" hidden id="notes">
+          <p data-date-note><b>{t({ zh: '日期考据', en: 'Date note' })}</b> <span></span></p>
+          <p data-note><b>{t({ zh: '编者按', en: 'Editor’s note' })}</b> <span></span></p>
+        </div>
+        <div class="proof" hidden id="echo">
+          <blockquote></blockquote>
+          <p><span></span> <a target="_blank" rel="noopener" data-original>{t({ zh: '查看原文', en: 'Original' })}<Icon name="external" size={13} /></a></p>
+        </div>
+      </header>
+      <section class="journey" aria-label={title}>
+        <div class="fabric">
+          <svg viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true" class="loom">
+            {ribbons.map((line) => (
+              <g data-line={line.slug} stroke={color(line.slug)} fill="none">
+                <title>{archive.titles[line.slug]}</title>
+                <path vector-effect="non-scaling-stroke" d={line.path} />
+                <path vector-effect="non-scaling-stroke" d={line.hit} stroke="transparent" stroke-width="20" />
+              </g>
+            ))}
+          </svg>
+          <button class="when" disabled aria-haspopup="dialog" title={t({ zh: '从 ChatGPT 发布当天算起。查看当日收录', en: 'Days since ChatGPT launched. View this day.' })}>
+            <time datetime={event.date}>{dotDate(event.date)}</time>
+            <span>{t({ zh: `第 ${event.day} 天`, en: `Day ${event.day}` })}</span>
+          </button>
+          <button class="same" aria-haspopup="dialog" hidden={sameDay.length < 2}>
+            <span>{t({ zh: `同日 ${sameDay.length} 件`, en: `${sameDay.length} events` })}</span><Icon name="arrow" size={14} />
+          </button>
+        </div>
+        <div class="neighbors">
+          {[previous, next].map((entry, i) => (
+            <a href={entry ? href(`/chronicle/#e${entry.id}`) : href('/threads/')} class="neighbor">
+              <span class="gap">{!i && <Icon name="back" size={18} />}<span>{entry && gapText(entry.day - event.day, lang)}</span>{!!i && <Icon name="arrow" size={18} />}</span>
+              <strong>{entry?.title}</strong>
+            </a>
+          ))}
+        </div>
+        <div class="switches" role="group" aria-label={t({ zh: '选择阅读线索', en: 'Choose a thread' })}>
+          <span>{t({ zh: '换条线读', en: 'Read along' })}</span>
+          <div>
+            {routes.map((s) => <a href={href(`/threads/${s}/`)}>{archive.titles[s]}</a>)}
+          </div>
+        </div>
+        <template data-line-button>
+          <button class="line-switch">
+            <svg viewBox="0 0 44 22" fill="none" aria-hidden="true" width="30" height="18">
+              {[0, 1, 2, 3].map(j => <path d={`M0 ${16-j*2}C11 ${18-j*2} 9 ${1+j*3} 21 11 S33 ${20-j*4} 44 ${4+j*3}`} stroke="currentColor" stroke-width="1.6" />)}
+            </svg>
+            <span></span>
+          </button>
+        </template>
+      </section>
+      <section class="outline">
+        <div class="outline-head">
+          <h2><span>{title}</span> <small>{count}</small></h2>
+          <a data-full href={href(`/threads/${slug}/#t-e${event.id}`)}>{t({ zh: '展开整条线索', en: 'See full thread' })}<Icon name="arrow" /></a>
+        </div>
+        <div class="ruler" tabindex="0" role="slider" aria-label={t({ zh: '沿当前线索浏览', en: 'Browse this thread' })} aria-valuemin="1" aria-valuemax={items.length} aria-valuenow={index + 1}>
+          <svg aria-hidden="true"></svg>
+          <output hidden></output>
+        </div>
+        <div class="references">
+          <a data-archive href={href(`/chronicle/#e${event.id}`)}>{t({ zh: '在大事记中查看', en: 'View in archive' })}<Icon name="arrow" /></a>
+          <a data-compare href={href(`/data/?event=${event.id}`)}>{t({ zh: '在图表中标出这一天', en: 'Mark this date on charts' })}<Icon name="arrow" /></a>
+        </div>
+      </section>
+      <div class="visually-hidden" role="status" data-reading-status></div>
+      <dialog class="quick-find same-day" aria-labelledby="day-title">
+        <form method="dialog">
+          <div class="quick-field"><h2 id="day-title"></h2><button aria-label={t({ zh: '关闭', en: 'Close' })}><Icon name="close" size={20} /></button></div>
+          <p>{t({ zh: '同日记录不分先后。', en: 'Events on the same date are unordered.' })}</p>
+          <ul></ul>
+        </form>
+      </dialog>
+    </article>
+  </template>
+  <section class="reading explore-fallback" data-explore-fallback>
+    <h1>{t({ zh: '按日期查阅 AI 大事记', en: 'Browse the AI archive by date' })}</h1>
+    <p>{t({ zh: '互动漫游需要 JavaScript。你也可以在大事记中阅读每条记录和原文。', en: 'Interactive exploration requires JavaScript. All events and sources are available in the archive.' })}</p>
+    <p class="warning" hidden><b>{t({ zh: '待核实', en: 'Unverified' })}</b> <span></span></p>
+    <a class="link" data-original target="_blank" rel="noopener" hidden>{t({ zh: '查看原文', en: 'Original' })}<Icon name="external" size={13} /></a>
+    <a class="link" data-archive href={href('/chronicle/')}>{t({ zh: '阅读完整大事记', en: 'Read the archive' })}</a>
+    <noscript><p><a class="link" href={href(`/chronicle/#e${event.id}`)}>{t({ zh: '漫游起点', en: 'Starting event' })} · {event.title}</a></p></noscript>
+  </section>
+  <script is:inline type="application/json" id="archive" set:html={JSON.stringify(archive).replace(/</g, '\\u003c')} />
+  <script is:inline>
+    // 静态托管不读取查询参数。即使交互脚本下载失败，也只展示链接指向的记录。
+    (() => {
+      const id = new URLSearchParams(location.search).get('event');
+      const fallback = document.querySelector('[data-explore-fallback]');
+      if (id === null) {
+        fallback.replaceWith(document.getElementById('explore-view').content);
+        return;
+      }
+      const data = document.getElementById('archive');
+      data.archive = JSON.parse(data.textContent);
+      data.dataset.baseTitle = document.title;
+      const event = data.archive.events.find(e => String(e.id) === id);
+      const zh = document.documentElement.lang.startsWith('zh');
+      const link = fallback.querySelector('[data-archive]');
+      const title = fallback.querySelector('h1');
+      const description = fallback.querySelector('p');
+      if (event) {
+        title.textContent = event.title;
+        description.textContent = event.date.replaceAll('-', '.') + ' · ' + event.summary;
+        if (event.verify) {
+          fallback.querySelector('.warning span').textContent = event.verify;
+          fallback.querySelector('.warning').hidden = false;
+        }
+        const original = fallback.querySelector('[data-original]');
+        original.href = event.sources[0];
+        original.hidden = false;
+        link.href += '#e' + event.id;
+        link.textContent = zh ? '在大事记中查看' : 'View in archive';
+      } else {
+        title.textContent = zh ? '没有找到这条记录' : 'Event not found';
+        description.textContent = zh ? '请检查链接里的编号，或用事件名称和日期搜索。' : 'Check the event ID or search by name or date.';
+        link.href += '#search';
+        link.textContent = zh ? '搜索大事记' : 'Search the archive';
+      }
+      document.title = title.textContent + ' · ' + document.title;
+    })();
+  </script>
+  <script>
+    import { initExplore } from '../scripts/explore';
+    initExplore();
+  </script>
+</Base>

@@ -108,7 +108,7 @@ export function initAnalytics() {
       track('asset_export', { kind: 'download', file: href });
       return;
     }
-    if (link.matches('.ev-src, .chart-src a, .ev-video, .ev-echo-by a')) {
+    if (link.matches('[data-original], .ev-src, .chart-src a, .ev-video, .ev-echo-by a')) {
       let host = '';
       try {
         host = new URL(link.href).hostname.replace(/^www\./, '');

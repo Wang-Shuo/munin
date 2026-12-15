@@ -1,0 +1,81 @@
+# 一条导读引用同一条线索上的三件事。日期、出处和线索总数取自档案。
+# 问题中用一对 * 包住强调的词。source 是来源的下标，默认取第一条。
+- slug: reasoning
+  question:
+    zh: AI 为什么要先*「想一想」*？
+    en: Why does AI pause to *“think”*?
+  intro:
+    zh: 做数学题时，多花半分钟，往往能发现自己算错了哪一步。推理模型也会在回答前，花些时间试不同的解法，再检查结果。
+    en: With an extra minute, you might spot a mistake in your math. Reasoning models also spend time trying different approaches and checking their work before answering.
+  parts:
+    - id: 86
+      publisher: OpenAI
+      heading: { zh: 先试几种解法, en: Time to check the work }
+      body:
+        zh: OpenAI 推出 o1-preview。遇到难题，它能先试一种解法，发现走不通，再换一条路。
+        en: OpenAI released o1-preview. When one approach to a hard problem hit a dead end, the model could try another before replying.
+    - id: 102
+      publisher: DeepSeek
+      source: 1
+      heading: { zh: 推理模型可以下载了, en: A model you could run }
+      body:
+        zh: DeepSeek 开源了 R1。开发者可以下载这个推理模型，用自己的题目测试，再按需要改进它。
+        en: DeepSeek released R1 under the MIT license. Developers could download the model, run it on their own hardware and adapt it.
+    - id: 158
+      publisher: OpenAI
+      heading: { zh: 聊天时自动选择, en: Built into everyday chat }
+      body:
+        zh: GPT-5 开始分批开放。你照常提问，系统会判断该马上回答，还是花更多时间推理。
+        en: GPT-5 began rolling out. You could ask a question as usual and the system would choose a quick reply or a longer reasoning process.
+- slug: agents
+  question:
+    zh: AI 怎么学会了*自己动手*？
+    en: How did AI learn to *take action*?
+  intro:
+    zh: 请 AI 帮忙整理一张表，它能告诉你该点哪个按钮。后来，它也能移动鼠标，替你点下去。中间发生了什么？
+    en: Ask an assistant to sort a spreadsheet and it could explain which button to click. Eventually it could move the pointer and click for you. What changed?
+  parts:
+    - id: 17
+      publisher: OpenAI
+      heading: { zh: 先学会用工具, en: Using tools }
+      body:
+        zh: ChatGPT 开始试用插件。拿到一张表，它可以写一小段程序，自己运行，算出你要的数字。
+        en: ChatGPT began testing plugins. Given a spreadsheet, it could write and run a short program to calculate a result.
+    - id: 91
+      publisher: Anthropic
+      heading: { zh: 看屏幕，点鼠标, en: Clicking on a screen }
+      body:
+        zh: Claude 开始公开测试操作电脑的能力。它能查看屏幕截图，找到按钮，再移动鼠标点击。
+        en: Anthropic opened computer use for Claude to public testing. Claude could look at a screenshot, find a button and move the pointer to click it.
+    - id: 114
+      publisher: Anthropic
+      heading: { zh: 改完再检查, en: Checking the result }
+      body:
+        zh: Claude Code 开放研究预览。程序员说出问题，它能自己找文件、改代码，再跑测试。
+        en: Claude Code entered research preview. A developer could describe a bug and have it find the files, edit code and run tests in the project.
+- slug: media
+  question:
+    zh: 跟 AI 聊天，何时能*插话*了？
+    en: When could you *interrupt* an AI?
+  intro:
+    zh: 和人聊天，说到一半随时可以改口。要让 AI 也能接住这句话，听和说就得同时发生。
+    en: In a conversation, you can change your mind mid-sentence. To keep up, a voice assistant needs to listen even as it speaks.
+  parts:
+    - id: 37
+      publisher: OpenAI
+      heading: { zh: 先能听懂语音, en: Voice conversations }
+      body:
+        zh: ChatGPT 加入语音对话。你说一句，系统把声音转成文字，等模型回答后再念给你听。
+        en: Voice arrived in ChatGPT. Your words were transcribed, a model wrote a response and a voice read it back to you.
+    - id: 71
+      publisher: OpenAI
+      heading: { zh: 演示里可以打断, en: An interruption on stage }
+      body:
+        zh: 在 GPT-4o 的演示里，人可以打断正在说话的 AI。当天开放的是文字和图像，演示里的语音要再等等。
+        en: In the GPT-4o demo, a person could interrupt the AI mid-sentence. Text and vision launched that day. The voice feature came later.
+    - id: 284
+      publisher: Kyutai
+      heading: { zh: 边说也能边听, en: Listening while speaking }
+      body:
+        zh: 法国实验室 Kyutai 展示了语音模型 Moshi。它说话时也在听，你一插话，它就能接上。
+        en: French lab Kyutai demonstrated Moshi. It could listen as it spoke, letting a person jump in at any moment.

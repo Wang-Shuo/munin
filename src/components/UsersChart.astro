@@ -1,5 +1,6 @@
 ---
 // ChatGPT 周活：单一序列，强调色是主角；第一年没有官方数据，留白并说明。
+import ChartDate from './ChartDate.astro';
 import ChartFrame from './ChartFrame.astro';
 import { BUILD_DAY, getData } from '../lib/data';
 import { dayOf } from '../lib/dates';
@@ -107,6 +108,7 @@ const views = SIZES.map((s) => {
         <text class="c-label c-label--strong" x={r1(v.last[0]) + 10} y={r1(v.last[1]) + 5}>
           {fmt(pts[pts.length - 1].value)}
         </text>
+        <ChartDate size={v.s} start={0} end={maxDay + 20} right={v.right} />
       </svg>
     ))
   }

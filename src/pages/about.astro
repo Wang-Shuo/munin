@@ -32,6 +32,7 @@ const today = dotDate(isoOfDay(BUILD_DAY));
 const ccUrl = t({ zh: 'https://creativecommons.org/licenses/by/4.0/deed.zh-hans', en: 'https://creativecommons.org/licenses/by/4.0/deed.en' });
 
 const toc = [
+  { id: 'stories-h', zh: '故事与漫游', en: 'Stories and exploration' },
   { id: 'read-h', zh: '怎么读年轮', en: 'Reading the rings' },
   { id: 'collect-h', zh: '收录与核实', en: 'Collecting and checking' },
   { id: 'eras-h', zh: '年轮与能力线', en: 'Rings and capability lines' },
@@ -128,6 +129,25 @@ const aboutJsonLd = buildGraph(site, lang, [
     </div>
   </header>
 
+  <section class="ab-sec wrap axis" aria-labelledby="stories-h">
+    <h2 id="stories-h" class="reveal">{t({ zh: '故事与漫游', en: 'Stories and exploration' })}</h2>
+    <div class="ab-main prose">
+      {lang === 'zh' ? (
+        <>
+          <p><a class="link" href={href('/')}>首页</a>从一个问题讲起，用三个时刻串成一个故事。每段都附原文。点「从这里漫游」可以接着读前后的事，点「返回故事」就能回到出发的那一段。</p>
+          <p>在<a class="link" href={href('/explore/')}>漫游页</a>，几条线在同一件事上相交。以 DeepSeek-R1 为例，沿「推理范式」能读到 o3 和 Kimi k1.5，换到「开源的接力」则能读到 MiniMax-01 和万相 2.1。点线条或线名切换，点两侧标题或用左右方向键前后翻阅。下方的时间尺可以拖动。</p>
+          <p>想查某一天，按 <kbd>/</kbd> 搜索。输入 <a class="link" href={href('/chronicle/?q=2025.1.20')}>2025.1.20</a> 或「2025 年 1 月 20 日」都可以。找到多条时，回车查看全部，或用上下方向键选中一条再回车。</p>
+        </>
+      ) : (
+        <>
+          <p>Each <a class="link" href={href('/')}>story</a> answers one question through three moments. Read the original source or choose “Explore from here” to see what came before and after. “Back to story” takes you to the paragraph you left.</p>
+          <p>In <a class="link" href={href('/explore/')}>Explore</a>, several threads can meet at one event. At DeepSeek-R1, the reasoning thread leads to o3 and Kimi k1.5. Switch to the open-source thread and the neighbors become MiniMax-01 and Wan 2.1. Select a line or its name, follow the titles on either side, use the arrow keys or drag along the timeline.</p>
+          <p>Press <kbd>/</kbd> to search for a date like <a class="link" href={href('/chronicle/?q=2025.1.20')}>2025.1.20</a> or 2025-01-20. For multiple matches, press Enter to see them all or use the up and down arrows to choose one first.</p>
+        </>
+      )}
+    </div>
+  </section>
+
   <section class="ab-sec wrap axis" aria-labelledby="read-h">
     <h2 id="read-h" class="reveal">{t({ zh: '怎么读年轮', en: 'How to read the rings' })}</h2>
     <div class="side ab-figure">
@@ -148,15 +168,15 @@ const aboutJsonLd = buildGraph(site, lang, [
       {
         lang === 'zh' ? (
           <div class="prose">
-            <p>首页那张图是一条向外生长的螺旋：起点<i class="ab-key" aria-hidden="true">1</i>在内圈 12 点方向，是 ChatGPT 发布的那一天；每顺时针绕一圈是一年，从 11 月 30 日到下一年的 11 月 29 日，也就是大事记里的一卷。实线走到今天<i class="ab-key" aria-hidden="true">2</i>为止，虚线是今天到下一个周年之间还没走完的部分。</p>
-            <p>每颗珠子是一件事，大一号、着强调色的珠子是里程碑<i class="ab-key" aria-hidden="true">3</i>（首页刊头上是金色）；同一天或相邻几天的事件沿径向排成一串。悬停珠子看它是哪件事，点击（触屏上点按）展开详情。</p>
+            <p><a class="link" href={href('/rings/')}>年轮页</a>上的图是一条向外生长的螺旋：起点<i class="ab-key" aria-hidden="true">1</i>在内圈 12 点方向，是 ChatGPT 发布的那一天；每顺时针绕一圈是一年，从 11 月 30 日到下一年的 11 月 29 日，也就是大事记里的一卷。实线走到今天<i class="ab-key" aria-hidden="true">2</i>为止，虚线是今天到下一个周年之间还没走完的部分。</p>
+            <p>每颗珠子是一件事，大一号、着强调色的珠子是里程碑<i class="ab-key" aria-hidden="true">3</i>（年轮页上是金色）；同一天或相邻几天的事件沿径向排成一串。悬停珠子看它是哪件事，点击（触屏上点按）展开详情。</p>
             <p>因为每圈正好一年，同一个日期总落在同一个角度上：从中心指向“今天”的那条虚线，会穿过往年的同一天，那几颗带圈的珠子<i class="ab-key" aria-hidden="true">4</i>就是“往年今日”。</p>
             <p>线索是同一张年轮的另一种读法：选一条线索，属于它的珠子被点亮，再按时间先后用一根线串起来<i class="ab-key" aria-hidden="true">5</i>。不同的线索，串出来的形状完全不同；图中串的是“{guideTitle}”。</p>
           </div>
         ) : (
           <div class="prose">
-            <p>The chart on the home page is a spiral growing outward. It starts<i class="ab-key" aria-hidden="true">1</i> at twelve o’clock on the innermost ring, the day ChatGPT launched; each clockwise turn is one year, from November 30 to the following November 29, and one volume of the timeline. The solid line runs up to today<i class="ab-key" aria-hidden="true">2</i>; the dashed stretch is the part between today and the next anniversary that hasn’t happened yet.</p>
-            <p>Each bead is one event. The larger colored beads are milestones<i class="ab-key" aria-hidden="true">3</i> (gold on the home-page masthead). Events on the same or neighboring days stack outward along the radius. Hover a bead to see which event it is; click it (tap on a touchscreen) to open the details.</p>
+            <p>The chart on the <a class="link" href={href('/rings/')}>rings page</a> is a spiral growing outward. It starts<i class="ab-key" aria-hidden="true">1</i> at twelve o’clock on the innermost ring, the day ChatGPT launched; each clockwise turn is one year, from November 30 to the following November 29, and one volume of the timeline. The solid line runs up to today<i class="ab-key" aria-hidden="true">2</i>; the dashed stretch is the part between today and the next anniversary that hasn’t happened yet.</p>
+            <p>Each bead is one event. The larger colored beads are milestones<i class="ab-key" aria-hidden="true">3</i> (gold on the rings page). Events on the same or neighboring days stack outward along the radius. Hover a bead to see which event it is; click it (tap on a touchscreen) to open the details.</p>
             <p>Because each turn is exactly one year, a given date always falls at the same angle. The dashed line from the center to “Today” passes through the same day in earlier years; the circled beads<i class="ab-key" aria-hidden="true">4</i> it crosses are “on this day.”</p>
             <p>Threads are another way to read the same rings: pick one and its beads light up, joined in date order by a single line<i class="ab-key" aria-hidden="true">5</i>. Each thread traces a completely different shape; the one drawn here is “{guideTitle}.”</p>
           </div>
@@ -354,6 +374,7 @@ const aboutJsonLd = buildGraph(site, lang, [
       {
         lang === 'zh' ? (
           <ul class="ab-log">
+            <li class="reveal"><span class="num">2026.12.14</span>首页新增三篇故事。漫游页可以在同一件事上切换线索、查看同日记录，也能把日期带到数据图上。年轮回放保留在页脚。</li>
             <li class="reveal"><span class="num">2026.12.03</span>更名与数据卷升级：英文名改为 Munin（取自北欧神话中象征记忆的渡鸦），中文名仍为 AI 纪年；新增 NVIDIA 数据中心季度营收、METR 自主任务时长与模型上下文窗口三条曲线（共六组），并升格为独立一级栏目“数据”（/data/）。</li>
             <li class="reveal"><span class="num">2026.12.02</span>进入第五卷，史料增补与脉络升级：补齐 11 月收官与四年前史盲区共 41 件事（总数达 314 件，时间线更新至 2026.12.01）；新增“走进物理世界”线索（共 13 条）；以不加评判的一手原话摘录“当年回响”取代原预测栏目，并为连续演进事件补上“前序 / 后续”双向跳转；大事记支持中英双语检索、正倒序切换与附视频筛选。</li>
             <li class="reveal"><span class="num">2026.10.31</span>英文版上线：全部页面、事件、线索、预测与数据都有了英文版，网址在 /en/ 下；导航栏右侧可切换语言。中文仍是底本。英文标语改为“Explore the milestones. Follow the threads.”</li>
@@ -365,6 +386,7 @@ const aboutJsonLd = buildGraph(site, lang, [
           </ul>
         ) : (
           <ul class="ab-log">
+            <li class="reveal"><span class="num">2026.12.14</span>Three stories now open the site. Explore lets you switch threads at one event, see what else happened that day and mark the date on charts. Rings and replay remain in the footer.</li>
             <li class="reveal"><span class="num">2026.12.03</span>Renaming & Data section: renamed the English edition to Munin (after the raven of memory in Norse mythology; Chinese remains AI 纪年); added three new curves (Nvidia Data Center quarterly revenue, METR autonomous task time horizon, and model context windows — six curves total) and promoted Data (/en/data/) to a top-level section.</li>
             <li class="reveal"><span class="num">2026.12.02</span>Volume 5, historical additions & narrative links: added 41 events across the November finale and earlier four-year gaps (bringing the archive to 314 events through 2026.12.01); added the “Into the physical world” thread (13 threads total); replaced the standalone predictions section with judgment-free primary-source “Echo” quotes and bidirectional Earlier/Later event links; added cross-lingual search, newest-first sorting and video filtering to the timeline.</li>
             <li class="reveal"><span class="num">2026.10.31</span>English edition: every page, event, thread, prediction and data file now has an English version under /en/; switch languages from the right side of the navigation bar. The Chinese edition remains the reference text. The English tagline is now “Explore the milestones. Follow the threads.”</li>

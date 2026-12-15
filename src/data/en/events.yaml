@@ -586,7 +586,8 @@
   summary: DeepMind released Genie 3, which generates interactive 3D worlds in real time.
 - id: 158
   title: GPT-5 launches
-  summary: OpenAI released GPT-5, a unified system with real-time routing and built-in thinking, available to all users.
+  summary: OpenAI began rolling out GPT-5 in ChatGPT. The system decides when to answer directly and when to spend more time reasoning.
+  dateNote: The rollout began on August 7 for Free, Plus, Pro and Team users. OpenAI announced that Enterprise and Edu would follow the next week.
   echo:
     who: Yang Zhilin
     quote: From GPT-4 to GPT-4.5 to GPT-5, it will very likely keep unlocking more applications, perhaps even exponentially more.
@@ -977,8 +978,9 @@
   title: Major record labels sue Suno and Udio
   summary: The RIAA, representing Universal, Sony and Warner Music, sued AI music startups Suno and Udio for mass infringement of copyrighted sound recordings.
 - id: 284
-  title: Kyutai open-sources Moshi, a real-time full-duplex voice model
-  summary: French nonprofit lab Kyutai released and open-sourced Moshi, a native full-duplex spoken-dialogue model that listens and speaks simultaneously with live interruptions.
+  title: Kyutai demonstrates Moshi, a real-time full-duplex voice model
+  summary: French nonprofit lab Kyutai demonstrated Moshi, a voice model that listens and speaks at the same time and handles interruptions in real time.
+  dateNote: Kyutai demonstrated Moshi on July 3, 2024 and released it as open source on September 18.
 - id: 285
   title: Black Forest Labs launches with FLUX.1
   summary: Original Stable Diffusion authors founded Black Forest Labs and released the FLUX.1 image-generation family, including open-weights dev and Apache-2.0 schnell variants.

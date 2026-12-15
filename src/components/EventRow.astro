@@ -10,18 +10,23 @@ interface Props {
   e: ChronicleEvent;
   /** 线索页里不再重复标出当前线索 */
   exceptThread?: string;
+  guide?: { path: string; position: number; count: number };
   /** 紧凑模式：日期写全，用于线索页 */
   compact?: boolean;
   /** 标题层级：大事记里月份是 h3，事件是 h4；线索页事件直接在 h2 下，是 h3 */
   level?: 3 | 4;
 }
-const { e, exceptThread, compact = false, level = 3 } = Astro.props;
+const { e, exceptThread, guide, compact = false, level = 3 } = Astro.props;
 const Heading = level === 4 ? 'h4' : 'h3';
 const { lang, t, href } = i18n(Astro.url);
 const { threadBySlug } = getData(lang);
 const category = categoryLabel(e.category, lang);
 const tags = e.threads.filter((t) => t !== exceptThread).map((t) => threadBySlug.get(t)!);
 const milestoneSlug = e.core ? milestoneSlugOf(e.id) : undefined;
+const exploreHref = href(`/explore/?event=${e.id}${exceptThread ? `&thread=${exceptThread}` : ''}`);
+// 年度页没有跨年的条目，跨年引用要回到完整大事记。
+const relatedHref = ({ id, date }: { id: number; date: string }) =>
+  compact || (Astro.params.year && !date.startsWith(Astro.params.year)) ? href(`/chronicle/#e${id}`) : `#e${id}`;
 // 同一个域名有几个来源时加序号，不然两个“news.qq.com ↗”分不清
 const hosts = e.sources.map(hostOf);
 const hostLabel = (h: string, i: number) => (hosts.filter((x) => x === h).length > 1 ? `${h} ${hosts.slice(0, i + 1).filter((x) => x === h).length}` : h);
@@ -31,6 +36,7 @@ const hostLabel = (h: string, i: number) => (hosts.filter((x) => x === h).length
   class:list={['ev', { 'ev--core': e.core, 'ev--compact': compact }]}
   id={compact ? `t-e${e.id}` : `e${e.id}`}
   data-id={e.id}
+  data-date={compact ? undefined : e.date}
   data-day={e.day}
   data-cat={e.category}
   data-core={e.core ? '1' : undefined}
@@ -60,6 +66,12 @@ const hostLabel = (h: string, i: number) => (hosts.filter((x) => x === h).length
         </>
       )
     }
+    {guide && (
+      <a class="ev-guide" href={href(`${guide.path}#moment-${e.id}`)}
+        aria-label={t({ zh: `导读 ${guide.position}/${guide.count} · ${e.title}`, en: `Story ${guide.position}/${guide.count} · ${e.title}` })}>
+        {t({ zh: '导读', en: 'Story' })} {guide.position}/{guide.count}
+      </a>
+    )}
   </div>
   <div class="ev-body">
     <Heading class="ev-title">
@@ -95,13 +107,13 @@ const hostLabel = (h: string, i: number) => (hosts.filter((x) => x === h).length
       (e.prev || e.next.length > 0) && (
         <p class="ev-chain">
           {e.prev && (
-            <a class="ev-chain-link" href={compact ? href(`/chronicle/#e${e.prev.id}`) : `#e${e.prev.id}`}>
+            <a class="ev-chain-link" href={relatedHref(e.prev)}>
               <span class="num">← {t({ zh: '前序', en: 'Earlier' })} · {dotDate(e.prev.date).slice(0, 7)}</span>
               <span>{e.prev.title}</span>
             </a>
           )}
           {e.next.map((nx) => (
-            <a class="ev-chain-link" href={compact ? href(`/chronicle/#e${nx.id}`) : `#e${nx.id}`}>
+            <a class="ev-chain-link" href={relatedHref(nx)}>
               <span class="num">{t({ zh: '后续', en: 'Later' })} · {dotDate(nx.date).slice(0, 7)} →</span>
               <span>{nx.title}</span>
             </a>
@@ -143,6 +155,9 @@ const hostLabel = (h: string, i: number) => (hosts.filter((x) => x === h).length
           ))
         }
       </span>
+      <a class="ev-thread" href={exploreHref} aria-label={t({ zh: `从「${e.title}」开始漫游`, en: `Explore from ${e.title}` })}>
+        {t({ zh: '沿线漫游 →', en: 'Explore →' })}
+      </a>
       {
         !compact && milestoneSlug && (
           <a class="ev-thread" href={href(`/events/${milestoneSlug}/`)}>
@@ -229,6 +244,26 @@ const hostLabel = (h: string, i: number) => (hosts.filter((x) => x === h).length
     color: var(--ink-3);
     padding-top: 6px;
   }
+  .ev-guide {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    width: fit-content;
+    min-height: 32px;
+    color: var(--story-ink);
+    font: 500 13px/1.4 var(--sans);
+  }
+  .ev-guide::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    margin: 3px;
+    border-radius: 50%;
+    background: currentColor;
+    outline: 1px solid currentColor;
+    outline-offset: 2px;
+  }
+  .ev-guide:hover { text-decoration: underline; text-underline-offset: 4px }
   .ev-title {
     font: 500 var(--fs-lead) / 1.45 var(--serif);
     display: flex;
@@ -310,6 +345,7 @@ const hostLabel = (h: string, i: number) => (hosts.filter((x) => x === h).length
   .ev-echo-tag {
     padding: 1px 7px;
     background: var(--paper-3);
+    color: var(--ink-2);
     border-radius: 3px;
     color: var(--ink-2);
   }
@@ -474,7 +510,7 @@ const hostLabel = (h: string, i: number) => (hosts.filter((x) => x === h).length
       margin-top: 2px;
     }
   }
-  .ev.is-target {
+  .ev.is-target, .ev--compact:target {
     animation: ev-flash 2.2s var(--ease);
   }
   @keyframes ev-flash {

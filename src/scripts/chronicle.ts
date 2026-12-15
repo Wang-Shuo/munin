@@ -1,5 +1,6 @@
 // 大事记页：筛选与搜索、左侧标尺（滚动同步 + 拖动跳转）、锚点高亮。
 import { isoOfDay } from '../lib/dates';
+import { normSearch, parseSearchQuery } from '../lib/search-query';
 import { dayName, docLang, localePath } from '../i18n';
 
 export function initChronicle() {
@@ -64,33 +65,33 @@ export function initChronicle() {
   }
 
   let visible: HTMLElement[] = rows;
+  let visibleMonths: HTMLElement[] = [];
   // 和 search-index.json 生成索引时同一个规则：小写，去掉空格、连字符、点等；
   // 完整跨语种索引按需拉取，加载前先退回匹配当前行文本，保证首帧 HTML 不必携带 ~77KB 冗余属性
-  const norm = (s: string) => s.toLowerCase().replace(/[\s\-._·・/—–]+/g, '');
   let searchIndex: Record<string, string> | null = null;
   let searchLoading: Promise<void> | null = null;
   const fallbackText = new WeakMap<HTMLElement, string>();
   const ensureSearchIndex = () => {
     if (searchIndex || searchLoading) return;
     searchLoading = fetch(localePath(lang, '/data/search-index.json'))
-      .then((r) => (r.ok ? (r.json() as Promise<Record<string, string>>) : null))
+      .then((r) => {
+        if (!r.ok) throw new Error('Search index unavailable');
+        return r.json() as Promise<Record<string, string>>;
+      })
       .then((data) => {
-        if (data) {
-          searchIndex = data;
-          if (state.q.trim()) apply(false);
-        }
+        searchIndex = data;
+        if (state.q.trim()) apply(false);
       })
       .catch(() => {
         searchLoading = null;
       });
   };
-  if (state.q.trim()) ensureSearchIndex();
   const textOf = (r: HTMLElement) => {
     const id = r.dataset.id ?? '';
     if (searchIndex && id in searchIndex) return searchIndex[id];
     let cached = fallbackText.get(r);
     if (cached === undefined) {
-      cached = norm(r.textContent ?? '');
+      cached = normSearch(r.textContent ?? '');
       fallbackText.set(r, cached);
     }
     return cached;
@@ -101,10 +102,15 @@ export function initChronicle() {
 
   function apply(push = true) {
     syncOrder();
-    const needle = norm(state.q.trim());
+    const query = parseSearchQuery(state.q);
+    const needle = query.key;
+    if (query.needsIndex) ensureSearchIndex();
     const hasCore = (r: HTMLElement) => r.dataset.core === '1';
     const hasVideo = (r: HTMLElement) => r.dataset.video === '1';
-    const hasText = (r: HTMLElement) => !needle || textOf(r).includes(needle);
+    const matching = needle ? new Set(rows.filter((r) =>
+      query.matches(Number(r.dataset.id), r.dataset.date!, query.needsIndex ? textOf(r) : ''),
+    )) : null;
+    const hasText = (r: HTMLElement) => !matching || matching.has(r);
     const inThread = (r: HTMLElement) => hasThread(r, state.thread);
     visible = [];
     for (const r of rows) {
@@ -143,14 +149,19 @@ export function initChronicle() {
     }
     const filtered = Boolean(state.core || state.video || state.cat || state.thread || needle);
     for (const m of months) m.hidden = !m.querySelector('.ev:not([hidden])');
+    visibleMonths = months.filter(m => !m.hidden);
     // 未开任何筛选时保留刚开卷但尚无事件的空卷扉页，免得卷数、标尺和锚点落空
-    for (const s of years) s.hidden = filtered ? !s.querySelector('.ev:not([hidden])') : false;
+    for (const s of years) {
+      s.hidden = filtered ? !s.querySelector('.ev:not([hidden])') : false;
+      // 搜索结果紧跟筛选栏，避免每个年份的整屏卷首遮住命中的条目。
+      s.querySelector<HTMLElement>('[data-opener]')!.hidden = !!needle;
+    }
     for (const ry of railYears) {
       const sec = document.getElementById(`year-${ry.dataset.year}`);
       ry.classList.toggle('is-out', !!sec?.hidden);
     }
     empty.hidden = visible.length > 0;
-    if (!visible.length) renderEmpty();
+    if (!visible.length) renderEmpty(query.invalidDate);
     countEl.textContent =
       lang === 'en'
         ? filtered
@@ -189,7 +200,6 @@ export function initChronicle() {
       if (hm && document.getElementById(`e${hm[1]}`)?.hidden) hash = '';
       history.replaceState(null, '', `${location.pathname}${qs ? '?' + qs : ''}${hash}`);
     }
-    measure();
     onScroll();
   }
 
@@ -224,7 +234,7 @@ export function initChronicle() {
   });
 
   // 没有结果：说清是哪几个条件凑在一起，每个条件一个“去掉”的按钮；并把这句话挪进视野（不然页面塌下去，只看得到页脚）
-  function renderEmpty() {
+  function renderEmpty(invalidDate: boolean) {
     if (!emptyMsg || !emptyActs) return;
     const parts: { label: string; drop: () => void }[] = [];
     if (state.core) parts.push({ label: zh ? '里程碑' : 'milestones', drop: () => (state.core = false) });
@@ -241,8 +251,9 @@ export function initChronicle() {
       });
     const names = parts.map((p) => p.label).join(' + ');
     // 只有一个条件时不说“同时”：比如“没有符合搜索“xyz”的事。”
-    emptyMsg.textContent =
-      parts.length > 1
+    emptyMsg.textContent = invalidDate
+      ? (zh ? '日期无效，请检查月份和日期。' : 'Invalid date. Check the month and day.')
+      : parts.length > 1
         ? zh
           ? `${names}：没有同时符合这些条件的事。`
           : `No events match ${names} together.`
@@ -269,9 +280,7 @@ export function initChronicle() {
     if (scrollY > top) scrollTo({ top, behavior: 'auto' });
   }
   let qTimer = 0;
-  q.addEventListener('focus', ensureSearchIndex, { once: true });
   q.addEventListener('input', () => {
-    ensureSearchIndex();
     if (qClear) qClear.hidden = !q.value;
     clearTimeout(qTimer);
     qTimer = window.setTimeout(() => {
@@ -313,34 +322,26 @@ export function initChronicle() {
 
   // ---------- 位置：滚动同步标尺 ----------
   const navH = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) || 60;
-  let tops: number[] = [];
   /** 文档里的纵向位置，不受入场动画的 transform 影响 */
   const docTop = (el: HTMLElement) => {
     let y = 0;
     for (let n: HTMLElement | null = el; n; n = n.offsetParent as HTMLElement | null) y += n.offsetTop;
     return y;
   };
-  function measure() {
-    tops = visible.map((r) => docTop(r));
-  }
-  /** 定位线：筛选栏下沿再往下一点，越过它的那一行算“当前” */
-  const posLine = () => scrollY + navH() + filters.offsetHeight + 24;
-  function currentIndex(line: number) {
+  // 屏外月份延迟排版，高度会变化。先定位月份，只测当前月的事件，避免缓存失效和全页强制排版。
+  function currentAt(nodes: ArrayLike<HTMLElement>, line: number) {
     let lo = 0;
-    let hi = tops.length - 1;
-    let ans = 0;
-    while (lo <= hi) {
-      const mid = (lo + hi) >> 1;
-      if (tops[mid] <= line) {
-        ans = mid;
-        lo = mid + 1;
-      } else hi = mid - 1;
+    let hi = nodes.length - 1;
+    while (lo < hi) {
+      const mid = (lo + hi + 1) >> 1;
+      if (nodes[mid].getBoundingClientRect().top <= line) lo = mid;
+      else hi = mid - 1;
     }
-    return ans;
+    return nodes[lo];
   }
   /** 年份标题进入视口上部约三分之一，就算进入了这一年（锚点跳转后标题落在筛选栏下方，也能认出来） */
   function currentYear(line: number) {
-    const spy = Math.max(line - scrollY, innerHeight * 0.35);
+    const spy = Math.max(line, innerHeight * 0.35);
     let cur: HTMLElement | undefined;
     for (const y of years) if (!y.hidden && y.getBoundingClientRect().top <= spy) cur = y;
     return cur;
@@ -354,8 +355,9 @@ export function initChronicle() {
     requestAnimationFrame(() => {
       ticking = false;
       if (!visible.length) return;
-      const line = posLine();
-      const row = visible[currentIndex(line)];
+      const line = navH() + filters.offsetHeight + 24;
+      const monthNode = currentAt(visibleMonths, line);
+      const row = currentAt(monthNode.querySelectorAll<HTMLElement>('.ev:not([hidden])'), line);
       const year = currentYear(line) ?? row.closest<HTMLElement>('.st') ?? undefined;
       // 年份标题已越过定位线、这一年的第一条还没到：正序记在这一年开头，倒序记在这一年末尾
       const day =
@@ -386,10 +388,7 @@ export function initChronicle() {
     });
   }
   addEventListener('scroll', onScroll, { passive: true });
-  addEventListener('resize', () => {
-    measure();
-    onScroll();
-  });
+  addEventListener('resize', onScroll);
 
   // 筛选栏的实际高度（会折成两三行）：标尺和吸顶的月份都从它下沿开始
   const setFiltersH = () => document.documentElement.style.setProperty('--filters-h', `${filters.offsetHeight}px`);
@@ -424,37 +423,42 @@ export function initChronicle() {
     syncRail();
   }
 
-  // 扉页上的循环视频：右下角的按钮暂停 / 播放；滚出视口时自动暂停，省电省解码
-  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // 播放时才给视频地址。减少动态效果时只显示封面，仍允许主动播放。
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   document.querySelectorAll<HTMLButtonElement>('[data-vid-toggle]').forEach((b) => {
     const v = b.parentElement?.querySelector('video');
-    if (!v) return;
-    let userPaused = reduceMotion;
+    const src = v?.dataset.src;
+    if (!v || !src) return;
+    let userPaused = false;
+    let inView = false;
     const sync = () => {
       b.classList.toggle('is-paused', v.paused);
       b.setAttribute('aria-label', (v.paused ? b.dataset.labelPlay : b.dataset.labelPause) ?? '');
     };
+    const play = () => {
+      if (!v.hasAttribute('src')) v.src = src;
+      v.play().catch(sync);
+    };
+    const updatePlayback = () => {
+      if (!inView || reduceMotion.matches || userPaused) v.pause();
+      else if (v.paused) play();
+    };
     b.addEventListener('click', () => {
-      if (v.paused) {
-        userPaused = false;
-        v.play().catch(() => {});
-      } else {
-        userPaused = true;
-        v.pause();
-      }
+      userPaused = !v.paused;
+      if (userPaused) v.pause();
+      else play();
     });
     v.addEventListener('play', sync);
     v.addEventListener('pause', sync);
+    reduceMotion.addEventListener('change', updatePlayback);
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(([en]) => {
-        if (en.isIntersecting) {
-          if (!userPaused && v.paused) v.play().catch(() => {});
-        } else if (!v.paused) {
-          v.pause();
-        }
+        inView = en.isIntersecting;
+        updatePlayback();
       }).observe(v);
     }
     sync();
+    b.hidden = false;
   });
 
   const closestVisible = (day: number) => {
@@ -490,15 +494,10 @@ export function initChronicle() {
     if (sec && !sec.hidden) scrollTo({ top: docTop(sec) - navH() - filters.offsetHeight, behavior: 'auto' });
     else scrollToRow(closestVisible(Number(sec?.dataset.start ?? 0)), 'auto');
   });
-  document.fonts?.ready.then(() => {
-    measure();
-    onScroll();
-  });
+  document.fonts?.ready.then(onScroll);
 
   function scrollToRow(row: HTMLElement | undefined, behavior: ScrollBehavior = 'smooth') {
-    if (!row) return;
-    const top = docTop(row) - navH() - filters.offsetHeight - 16;
-    scrollTo({ top, behavior });
+    row?.scrollIntoView({ block: 'start', behavior: reduceMotion.matches ? 'auto' : behavior });
   }
 
   // ---------- 标尺：点击或拖动跳到那一天 ----------
@@ -520,6 +519,7 @@ export function initChronicle() {
 
   // ---------- 锚点：#e123 ----------
   function highlightHash() {
+    if (location.hash === '#search') return q.focus();
     const m = location.hash.match(/^#e(\d+)$/);
     if (!m) return;
     const row = document.getElementById(`e${m[1]}`);
@@ -544,4 +544,7 @@ export function initChronicle() {
 
   apply(false);
   highlightHash();
+  if (state.q.trim() && !location.hash) {
+    requestAnimationFrame(() => scrollTo({ top: docTop(filters) - navH(), behavior: 'auto' }));
+  }
 }

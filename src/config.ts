@@ -19,7 +19,7 @@ export const SITE = {
    *  关于页就会出现“发现错误？”那一行；留空时不显示 */
   issues: 'https://github.com/Wang-Shuo/munin/issues',
   /** 关于页最近一次实质更新日期（用于 sitemap <lastmod>） */
-  aboutUpdated: '2026-12-03',
+  aboutUpdated: '2026-12-14',
   /** 可选：Google Search Console HTML 元标签校验码（若已通过 DNS 验证则留空） */
   googleSiteVerification: '',
   /** IndexNow 公开密钥（对应 public/<key>.txt，部署后自动向 Bing / ChatGPT Search 等推送变更） */

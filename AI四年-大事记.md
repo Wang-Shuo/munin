@@ -1,6 +1,6 @@
 # AI 四年：ChatGPT 以来的大事记
 
-> 2022-11-30 至 2026-12-12 的 322 个事件（含中国线），每条附来源链接；可按阶段、类别、核心时刻筛选，作为四周年视频的事实骨架。
+> 2022-11-30 至 2026-12-14 的 322 个事件（含中国线），每条附来源链接；可按阶段、类别、核心时刻筛选，作为四周年视频的事实骨架。
 
 - 导出日期：2026-10-27
 - 网站数据同步：时间线、四个阶段、数据线索与当年的预测几张表由网站数据（src/data/*.yaml）生成，运行 `npm run sync:md` 更新；其余章节手工维护。
@@ -142,7 +142,7 @@ v1→v2（2026-10-27）：加入贯穿实录 T1–T4 与拍摄清单；结尾改
 |---|---|---|---|---|
 | 会说 | 2022-11-30 ChatGPT（#1） | 2023-03-14 GPT-4（#10） | 2023-11-06 周活 1 亿（#46） | 341 天 |
 | 会看会听 | 2023-09-25 ChatGPT 能看能听（#37） | 2024-05-13 GPT-4o 实时语音（#71） | 2025-03-25 原生生图刷屏（#120） | 547 天 |
-| 会想 | 2024-09-12 o1-preview（#86） | 2025-01-20 DeepSeek-R1 开源（#102） | 2025-08-07 GPT-5 人人可用（#158） | 329 天 |
+| 会想 | 2024-09-12 o1-preview（#86） | 2025-01-20 DeepSeek-R1 开源（#102） | 2025-08-07 GPT-5 分批开放（#158） | 329 天 |
 | 会做 | 2023-03-23 ChatGPT 插件（#17） | 2025-02-24 Claude Code（#114） | 2025-12-02 年化收入 10 亿美元（#179） | 985 天 |
 <!-- /sync:eras -->
 
@@ -248,7 +248,7 @@ v1→v2（2026-10-27）：加入贯穿实录 T1–T4 与拍摄清单；结尾改
 | 78 | 2024-06-19 | **Ilya 创立 Safe Superintelligence · 视频素材 1 条（见下方）**<br>Sutskever 与 Daniel Gross、Daniel Levy 创立 SSI，专注安全超级智能。 | 人物 | 多模态期 | [reuters.com](https://www.reuters.com/technology/artificial-intelligence/former-openai-chief-scientist-start-new-ai-company-2024-06-19/)<br>[ssi.inc](https://ssi.inc/) |
 | 79 | 2024-06-20 | **Claude 3.5 Sonnet 与 Artifacts · 视频素材 1 条（见下方）**<br>Claude 3.5 Sonnet 以中档价格超越 Claude 3 Opus，推出 Artifacts。 | 模型 | 多模态期 | [anthropic.com](https://www.anthropic.com/news/claude-3-5-sonnet)<br>[reuters.com](https://www.reuters.com/technology/artificial-intelligence/anthropic-launches-newest-ai-model-three-months-after-its-last-2024-06-20/) |
 | 283 | 2024-06-24 | **三大唱片公司起诉 Suno 与 Udio**<br>美国唱片业协会（RIAA）代表环球、索尼、华纳三大音乐集团起诉 AI 音乐公司 Suno 与 Udio 大规模侵犯录音版权。 | 政策与安全 | 多模态期 | [riaa.com](https://www.riaa.com/record-companies-bring-landmark-cases-for-responsible-ai-against-suno-and-udio/) |
-| 284 | 2024-07-03 | **Kyutai 开源实时全双工语音模型 Moshi**<br>法国非营利实验室 Kyutai 发布并开源原生全双工语音对话模型 Moshi，支持边听边说与实时打断。 | 模型 | 多模态期 | [github.com](https://github.com/kyutai-labs/moshi) |
+| 284 | 2024-07-03 | **Kyutai 展示实时全双工语音模型 Moshi**<br>法国非营利实验室 Kyutai 展示了语音对话模型 Moshi。它可以同时听和说，支持实时打断（2024 年 7 月 3 日首次展示，9 月 18 日开源）。 | 模型 | 多模态期 | [kyutai.org](https://kyutai.org/blog/2024-07-03-meet-moshi/)<br>[kyutai.org](https://kyutai.org/blog/2024-09-18-moshi-release/)<br>[github.com](https://github.com/kyutai-labs/moshi) |
 | 80 | 2024-07-18 | **GPT-4o mini**<br>小模型 GPT-4o mini 定价每百万 token 输入 0.15 / 输出 0.60 美元。 | 模型 | 多模态期 | [openai.com](https://openai.com/index/gpt-4o-mini-advancing-cost-efficient-intelligence/) |
 | 81 | 2024-07-23 | **Llama 3.1 405B**<br>Meta 发布开放权重模型 Llama 3.1 405B，称性能比肩顶级闭源模型。 | 模型 | 多模态期 | [ai.meta.com](https://ai.meta.com/blog/meta-llama-3-1/) |
 | 82 | 2024-07-25 | **AlphaProof 获 IMO 银牌水平**<br>Google DeepMind 的 AlphaProof 与 AlphaGeometry 2 在 IMO 2024 达到银牌水平。 | 论文与技术 | 多模态期 | [deepmind.google](https://deepmind.google/discover/blog/ai-solves-imo-problems-at-silver-medal-level/) |
@@ -340,7 +340,7 @@ v1→v2（2026-10-27）：加入贯穿实录 T1–T4 与拍摄清单；结尾改
 | 155 | 2025-08-04 | **ChatGPT 周活将达 7 亿**<br>OpenAI 称 ChatGPT 本周将达 7 亿周活，约为去年同期的 4 倍。 | 产品 | Agent 期 | [cnbc.com](https://www.cnbc.com/2025/08/04/openai-chatgpt-700-million-users.html)<br>[techcrunch.com](https://techcrunch.com/2025/08/04/openai-says-chatgpt-is-on-track-to-reach-700m-weekly-users/) |
 | 156 | 2025-08-05 | **gpt-oss 开源权重**<br>OpenAI 自 GPT-2 后首次发布开放权重的语言模型 gpt-oss-120b/20b。 | 模型 | Agent 期 | [openai.com](https://openai.com/index/introducing-gpt-oss/) |
 | 157 | 2025-08-05 | **Genie 3 世界模型 · 视频素材 1 条（见下方）**<br>DeepMind 发布可实时交互生成 3D 世界的 Genie 3。 | 模型 | Agent 期 | [deepmind.google](https://deepmind.google/discover/blog/genie-3-a-new-frontier-for-world-models/) |
-| 158 | 2025-08-07 | **GPT-5 发布 · 核心时刻 · 视频素材 3 条（见下方）**<br>OpenAI 发布带实时路由与内置思考的统一系统 GPT-5，向所有用户开放。 | 模型 | Agent 期 | [openai.com](https://openai.com/index/introducing-gpt-5/) |
+| 158 | 2025-08-07 | **GPT-5 发布 · 核心时刻 · 视频素材 3 条（见下方）**<br>OpenAI 发布 GPT-5，系统会根据问题选择直接回答或深入推理，并开始向 ChatGPT 用户分批开放（8 月 7 日开始向 Free、Plus、Pro 和 Team 用户推送，公告称 Enterprise 和 Edu 用户将在下一周获得访问权限）。 | 模型 | Agent 期 | [openai.com](https://openai.com/index/introducing-gpt-5/) |
 | 159 | 2025-08-26 | **Nano Banana（Gemini 2.5 Flash Image） · 视频素材 1 条（见下方）**<br>Google 发布支持多轮一致性编辑与角色保持的图像模型 Gemini 2.5 Flash Image。 | 模型 | Agent 期 | [developers.googleblog.com](https://developers.googleblog.com/en/introducing-gemini-2-5-flash-image/) |
 | 254 | 2025-08-26 | **国务院印发“人工智能+”行动意见**<br>国务院提出到 2027 年新一代智能终端、智能体等应用普及率超 70%，2030 年超 90%（8-21 签发，8-26 公布）。 | 政策与安全 | Agent 期 | [gov.cn](https://www.gov.cn/zhengce/content/202508/content_7037861.htm) |
 | 160 | 2025-09-01 | **中国 AI 生成内容标识办法施行**<br>《人工智能生成合成内容标识办法》生效，要求显式与隐式标识。 | 政策与安全 | Agent 期 | [cac.gov.cn](https://www.cac.gov.cn/2025-03/14/c_1743654684782215.htm) |

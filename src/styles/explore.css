@@ -1,0 +1,224 @@
+.explore { position: relative; overflow: clip; --pad: var(--reader-pad) }
+.event-head { position: relative; padding: clamp(48px, 5.1vw, 76px) var(--pad) 0; text-align: center }
+.event-head h1 {
+  font: 600 clamp(40px, 5.3vw, 74px)/1.16 var(--display-face);
+  letter-spacing: -.037em;
+  text-wrap: balance;
+  max-width: 22em;
+  margin: auto;
+  overflow-wrap: anywhere;
+}
+.event-head h1:focus { outline: none }
+.event-head [data-size=medium] { font-size: clamp(31px, 4.4vw, 58px) }
+.event-head [data-size=long] { font-size: clamp(25px, 3.6vw, 48px); max-width: 24em }
+.event-lead {
+  max-width: 41em;
+  margin: 18px auto 0;
+  font-size: clamp(15px, 1.33vw, 18px);
+  color: var(--ink-2);
+  letter-spacing: .006em;
+  line-height: 1.8;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.event-lead span { white-space: nowrap }
+.event-actions, .evidence, .outline-head, .references {
+  display: flex;
+  gap: 0 clamp(16px, 2.6vw, 28px);
+  align-items: center;
+  justify-content: space-between;
+}
+.event-actions { position: absolute; inset: 5px var(--pad) auto; pointer-events: none }
+.event-actions > * { pointer-events: auto }
+.evidence { flex-wrap: wrap; margin-top: 8px; justify-content: center }
+.event-actions > *, .evidence > *, .outline a, .same {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  font-size: 13px;
+  color: var(--ink-3);
+  font-weight: 500;
+}
+.evidence [aria-expanded=true] svg:last-child { transform: rotate(180deg) }
+.evidence [aria-expanded=true], .evidence [data-original], .proof a,
+.explore a:hover, .explore button:hover:not(:disabled) { color: var(--brand-red) }
+.proof {
+  width: min(100%, 620px);
+  margin: 8px auto 12px;
+  padding: 17px 20px 16px;
+  background: var(--paper-2);
+  font-size: 14px;
+  text-align: left;
+  overflow-wrap: anywhere;
+  border-radius: 4px;
+  line-height: 1.7;
+}
+.proof a { display: inline-flex; align-items: center; gap: 5px }
+.proof a:hover { text-decoration: underline; text-underline-offset: 4px }
+#sources a { display: flex; justify-content: space-between; padding: 10px 0; gap: 14px }
+#sources a + a { border-top: 1px solid var(--rule) }
+#sources b { color: var(--ink); font-weight: 500 }
+#sources span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; font-size: 13px }
+.proof blockquote { font-family: var(--display-face); font-size: 19px; line-height: 1.65 }
+#echo p { margin-top: 9px; color: var(--ink-3); font-size: 13px }
+#echo a { margin-inline-start: 8px }
+#notes p:not([hidden]) + p { margin-top: 12px }
+.warning { margin: 10px auto 0; max-width: 42em; color: var(--brand-red); font-size: 14px; line-height: 1.7 }
+.journey { margin-top: clamp(16px, 1.75vw, 28px) }
+.fabric { height: clamp(152px, 17.7vw, 260px); position: relative }
+.loom { width: 100%; height: 100%; overflow: visible }
+.loom g { cursor: pointer }
+.loom g path:first-of-type { stroke-width: .8; opacity: .49; transition: opacity .18s }
+.loom g:last-child path:first-of-type { stroke-width: clamp(.92px, .101vw, 1.62px); opacity: 1 }
+.loom g:hover path:first-of-type { opacity: 1 }
+.fabric::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  border-radius: 50%;
+  width: 12px;
+  height: 12px;
+  background: var(--route);
+  box-shadow: 0 0 0 3px var(--paper), 0 0 0 4.5px var(--route), 0 0 0 8px var(--paper);
+  pointer-events: none;
+}
+.when, .same { position: absolute; left: 50%; white-space: nowrap }
+.when {
+  top: calc(50% - 22px);
+  translate: -50% -100%;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  min-height: 44px;
+  justify-content: center;
+}
+.when time { font-size: clamp(17px, 1.8vw, 24px); font-weight: 600; letter-spacing: -.025em }
+.when:disabled { cursor: default; color: inherit }
+.explore:not([data-ready]) :is(button:not(.when), .ruler, [data-compare]) { display: none }
+.explore-fallback { padding: clamp(48px, 8vw, 120px) var(--reader-pad); text-align: center }
+.explore-fallback h1 { font: 600 clamp(28px, 4.4vw, 58px)/1.2 var(--display-face); text-wrap: balance; overflow-wrap: anywhere }
+.explore-fallback p { margin: 20px auto; max-width: 38em; line-height: 1.8; color: var(--ink-2) }
+.explore-fallback .warning { color: var(--brand-red) }
+.explore-fallback a { display: inline-flex; gap: 4px; align-items: center; min-height: 44px; margin-inline: 10px; color: var(--brand-red) }
+.when span { font-size: 12px; color: var(--ink-3); margin-top: 3px }
+.when::after { content: ''; background: var(--rule); position: absolute; width: 1px; height: 11px; bottom: -14px }
+.same { top: calc(50% + 17px); translate: -50% 0 }
+.neighbors { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 22%; padding: 0 var(--pad); margin-top: 2px }
+.neighbor { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; line-height: 1.35 }
+.neighbor:last-child { text-align: right; align-items: flex-end }
+.gap { display: flex; align-items: center; gap: 7px; color: var(--route-ink); font-weight: 500; font-size: 13px }
+.neighbor strong {
+  font-size: clamp(15px, 1.44vw, 21px);
+  line-height: 1.45;
+  font-weight: 560;
+  letter-spacing: -.01em;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.neighbor:not([data-event]) .gap { color: var(--ink-3) }
+.neighbor:not([data-event]) .gap svg { display: none }
+.neighbors a:hover { color: var(--route-ink) }
+.switches, .switches > div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px clamp(16px, 2.7vw, 38px);
+  flex-wrap: wrap;
+}
+.switches { padding: clamp(25px, 3vw, 38px) var(--pad) clamp(23px, 2.7vw, 33px) }
+.switches > span { font-size: 13px; color: var(--ink-3) }
+.line-switch {
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  gap: 8px;
+  font-size: 15px;
+  color: var(--ink-3);
+  font-weight: 500;
+  border-bottom: 2px solid transparent;
+}
+.line-switch svg { color: var(--line) }
+.switches .line-switch[aria-pressed=true], .switches .line-switch:hover:not(:disabled) { color: var(--line-ink) }
+.line-switch[aria-pressed=true] { font-weight: 650; border-color: currentColor }
+.outline { margin-inline: var(--pad); border-top: 1px solid var(--rule); padding-top: 14px }
+.outline-head h2 { font-size: 16px; font-weight: 600 }
+.outline-head small { font: 400 13px var(--sans); margin-left: 6px; color: var(--ink-3); white-space: nowrap }
+.outline-head a { flex: none }
+.ruler { position: relative; height: 68px; cursor: ew-resize; touch-action: pan-y; user-select: none }
+.ruler svg { width: 100%; height: 100%; overflow: visible; pointer-events: none }
+.ruler output {
+  position: absolute;
+  bottom: 60px;
+  min-width: 130px;
+  max-width: min(265px, 93%);
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 5px;
+  padding: 9px 13px;
+  line-height: 1.45;
+  font-size: 13px;
+  pointer-events: none;
+}
+.references { margin-top: 6px; flex-wrap: wrap }
+.same-day h2 { font-family: var(--display-face); font-size: 23px }
+.same-day .quick-field { justify-content: space-between }
+.same-day li a:last-child { color: var(--ink); white-space: normal; font-size: 16px }
+.same-day li a[aria-current], .same-day li a:hover { color: var(--brand-red) }
+@media (max-width: 860px) {
+  .neighbors { gap: 17% }
+  .line-switch { font-size: 14px }
+  .event-lead { margin-top: 14px }
+}
+@media (max-width: 660px) {
+  .event-head h1 { font-size: clamp(30px, 6.5vw, 40px) }
+  .event-head [data-size=medium] { font-size: 28px }
+  .event-head [data-size=long] { font-size: 24px }
+  .event-lead { font-size: 15px; line-height: 1.72; margin-top: 13px; max-width: 30em }
+  .event-actions { top: 3px }
+  .switches > span { display: none }
+  .neighbors { gap: 8% }
+  .evidence { margin-top: 6px; column-gap: 14px }
+  .journey { margin-top: 10px }
+  .fabric { height: 144px }
+  .neighbor { gap: 4px }
+  .gap { gap: 5px }
+  .outline-head h2 { font-size: 15px }
+  .outline-head small { font-size: 12px }
+  .line-switch svg { width: 25px }
+  .line-switch { gap: 6px }
+  .same { font-size: 12px; top: calc(50% + 13px) }
+  .when { top: calc(50% - 16px); min-height: 40px }
+  .when time { font-size: 16px }
+  .fabric::after { width: 8px; height: 8px }
+}
+@media (max-width: 520px) {
+  .switches { padding-top: 20px; padding-bottom: 19px }
+  .switches > div { column-gap: 14px }
+  .line-switch svg { width: 19px }
+  .line-switch { font-size: 13px; gap: 5px }
+  .fabric { height: 134px }
+  .outline { padding-top: 10px }
+  .outline-head { gap: 8px }
+  .neighbors { gap: 7% }
+  .neighbor strong { font-size: 14px }
+  .gap, .event-actions > *, .evidence > *, .outline a { font-size: 12px }
+  .evidence { column-gap: 12px }
+  .event-lead { max-width: 24em }
+}
+@media (max-width: 390px) {
+  .switches > div { column-gap: 12px }
+  .line-switch { gap: 4px }
+  .line-switch svg { width: 16px }
+  .event-lead { font-size: 14px }
+  .outline-head h2 { font-size: 14px }
+}
+@media (max-width: 350px) { .line-switch svg { display: none } }
+@media (prefers-reduced-motion: reduce) { .loom g path:first-of-type { transition: none } }

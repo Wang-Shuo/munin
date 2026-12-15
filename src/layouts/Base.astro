@@ -1,7 +1,6 @@
 ---
-import noto400Url from '@fontsource/noto-serif-sc/400.css?url';
-import noto500Url from '@fontsource/noto-serif-sc/500.css?url';
 import '../styles/global.css';
+import '../styles/reader.css';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import { SITE } from '../config';
@@ -13,7 +12,7 @@ interface Props {
   /** 可选：直接指定完整 <title>，用于精准控制搜索意图标题而不强制拼接后缀 */
   exactTitle?: string;
   description?: string;
-  current?: 'home' | 'chronicle' | 'threads' | 'data' | 'about';
+  current?: 'home' | 'explore' | 'rings' | 'chronicle' | 'threads' | 'data' | 'about';
   /** 这一页用到的图片，署名显示在页脚 */
   credits?: Credit[];
   /** 可选的结构化数据（JSON-LD） */
@@ -32,7 +31,7 @@ const {
   title,
   exactTitle,
   description = t({ zh: SITE.description, en: SITE.descriptionEn }),
-  current = 'home',
+  current = '',
   credits = [],
   jsonLd,
   noindex = false,
@@ -40,6 +39,7 @@ const {
   ogImage,
   ogImageAlt,
 } = Astro.props;
+const reader = current === 'home' || current === 'explore';
 const brand = `${SITE.name} ${SITE.nameEn}`;
 const fullTitle =
   exactTitle ??
@@ -60,16 +60,24 @@ const resolvedOgImage = new URL(ogImage ?? t({ zh: '/og.png', en: '/og-en.png' }
 const resolvedOgImageAlt =
   ogImageAlt ??
   t({
-    zh: `${SITE.name}（${SITE.nameEn}）——自 2022 年 11 月 30 日起的 AI 大事年轮时间线`,
-    en: `${SITE.nameEn} — AI timeline and milestones since November 30, 2022`,
+    zh: `${SITE.name}（${SITE.nameEn}），自 2022 年 11 月 30 日起，沿时间线读 AI 故事、查原始来源。`,
+    en: `${SITE.nameEn} — stories and a sourced AI timeline since November 30, 2022`,
   });
 ---
 
 <!doctype html>
-<html lang={HTML_LANG[lang]}>
+<html lang={HTML_LANG[lang]} data-reader={reader || undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    {current === 'home' && base === '/' && (
+      <script is:inline define:vars={{ ringsPath: href('/rings/') }}>
+        // 旧版年轮分享链接保留原来的日期和卷号。
+        if (/^#(?:day=|vol-\d|grow-|mast-h|cap-h|curves-h|next-h|threads-h|day-input)/.test(location.hash)) {
+          location.replace(ringsPath + location.search + location.hash);
+        }
+      </script>
+    )}
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'} />
@@ -77,15 +85,9 @@ const resolvedOgImageAlt =
     {!noindex && <link rel="canonical" href={canonical} />}
     {!noindex && alternates.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="preload" href="/fonts/erode-500.woff2" as="font" type="font/woff2" crossorigin />
-    {lang === 'zh' && (
-      <>
-        <link rel="stylesheet" href={noto400Url} />
-        <link rel="stylesheet" href={noto500Url} />
-      </>
-    )}
+    <link rel="preload" href={reader ? '/fonts/erode-600.woff2' : '/fonts/erode-500.woff2'} as="font" type="font/woff2" crossorigin />
     <link rel="alternate" type="application/rss+xml" title={t({ zh: brand, en: SITE.nameEn })} href={href('/rss.xml')} />
-    <meta name="theme-color" content="#e5e1d8" media="(prefers-color-scheme: light)" data-theme-color="light" />
+    <meta name="theme-color" content={reader ? '#faf9f4' : '#e5e1d8'} media="(prefers-color-scheme: light)" data-theme-color="light" />
     <meta name="theme-color" content="#151613" media="(prefers-color-scheme: dark)" data-theme-color="dark" />
     <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content={t({ zh: brand, en: SITE.nameEn })} />
@@ -110,7 +112,7 @@ const resolvedOgImageAlt =
           var t = localStorage.getItem('theme');
           if (t === 'light' || t === 'dark') {
             document.documentElement.dataset.theme = t;
-            var color = t === 'dark' ? '#151613' : '#e5e1d8';
+            var color = t === 'dark' ? '#151613' : document.documentElement.hasAttribute('data-reader') ? '#faf9f4' : '#e5e1d8';
             document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) {
               m.setAttribute('content', color);
             });
@@ -125,7 +127,7 @@ const resolvedOgImageAlt =
     <main id="main">
       <slot />
     </main>
-    <Footer credits={credits} showNextVolume={current !== 'home'} />
+    <Footer credits={credits} showNextVolume={current !== 'rings'} />
     <p class="visually-hidden" role="status" data-copy-live></p>
     <script>
       import { initBase } from '../scripts/base';

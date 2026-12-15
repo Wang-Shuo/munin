@@ -4,6 +4,7 @@ import { getData } from '../lib/data';
 import { DATASETS, getDatasetView } from '../lib/datasets';
 import { ENTITIES, getEntityView } from '../lib/entities';
 import { getMilestoneSlugs, getMilestoneView } from '../lib/milestones';
+import { storyPaths } from '../lib/stories';
 import { getCalendarYears, getYearView } from '../lib/years';
 import { HTML_LANG, LANGS, localePath } from '../i18n';
 
@@ -27,6 +28,9 @@ export const GET: APIRoute = ({ site }) => {
 
   const entries: { path: string; lastmod: string }[] = [
     { path: '/', lastmod: latestEventIso },
+    ...storyPaths().map(({ params }) => ({ path: `/stories/${params.slug}/`, lastmod: latestEventIso })),
+    { path: '/explore/', lastmod: latestEventIso },
+    { path: '/rings/', lastmod: latestEventIso },
     { path: '/chronicle/', lastmod: latestEventIso },
     ...getCalendarYears().map((y) => ({
       path: `/year/${y}/`,

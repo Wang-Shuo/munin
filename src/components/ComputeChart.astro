@@ -1,5 +1,6 @@
 ---
 // NVIDIA 数据中心季度营收（对照季度总营收）：SEC 官方财报口径，线性纵轴。
+import ChartDate from './ChartDate.astro';
 import ChartFrame from './ChartFrame.astro';
 import { getData } from '../lib/data';
 import { dayOf, dotDate } from '../lib/dates';
@@ -154,6 +155,7 @@ const views = SIZES.map((s) => {
             {money(last.datacenter)}
           </text>
         )}
+        <ChartDate size={v.s} start={d0} end={d1} />
       </svg>
     ))
   }

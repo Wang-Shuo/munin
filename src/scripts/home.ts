@@ -1,4 +1,4 @@
-// 首页的浏览器脚本。几块功能各自独立：一块出错只在控制台报错，不连累其余几块。
+// 年轮页的浏览器脚本。几块功能各自独立：一块出错只在控制台报错，不连累其余几块。
 // 放在 .ts 文件里而不是页面的 <script> 里，是为了让 `npm run build` 前的 tsc 能检查到它。
 import { getSpiral, type Spiral } from './spiral';
 import { anniversaryOffset, isoOfDay, todayDay } from '../lib/dates';
@@ -200,7 +200,7 @@ function initDayCard(spiral: Spiral) {
     sum.hidden = false;
     if (reset) reset.hidden = false;
     if (copyBtn) {
-      copyBtn.dataset.copy = localePath(lang, `/#day=${iso}`);
+      copyBtn.dataset.copy = localePath(lang, `/rings/#day=${iso}`);
       copyBtn.hidden = false;
     }
     setPicked(true);

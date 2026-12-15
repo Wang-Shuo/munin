@@ -1,0 +1,189 @@
+/* 故事、漫游与共享导航。年轮和长篇档案保留原有正文样式。 */
+@font-face {
+  font-family: 'Erode Display';
+  src: url('/fonts/erode-600.woff2') format('woff2');
+  font-display: swap;
+  font-weight: 600 700;
+  /* 与相邻的中文宋体对齐，保持英文标题的可读尺寸。 */
+  size-adjust: 111%;
+}
+:root {
+  --reader-pad: clamp(18px, 4vw, 64px);
+  --reader-width: 1580px;
+  --sans: 'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', Arial, sans-serif;
+  --display-face: 'Erode Display', 'Iowan Old Style', Georgia, 'Songti SC', 'STSong', 'Noto Serif SC', serif;
+  --brand-red: light-dark(#b52d1a, #ff8e75);
+  --nav-h: 76px;
+}
+:root[data-reader] {
+  --brand-red: light-dark(#bf331f, #ff8e75);
+  --paper: light-dark(#faf9f4, #151613);
+  --paper-2: light-dark(#f1f0e9, #21231f);
+  --ink: light-dark(#1d201e, #f5f4ea);
+  --ink-2: light-dark(#414640, #d2d4ca);
+  --ink-3: light-dark(#60665f, #b5b9ae);
+  --rule: light-dark(#dcded4, #383d34);
+  --accent: var(--brand-red);
+  --accent-ink: var(--brand-red);
+  --nav-bg: var(--paper);
+  --text: var(--sans);
+}
+.reading, .nav, .quick-find {
+  font: 400 15px/1.5 var(--sans);
+  font-variant-numeric: tabular-nums;
+  font-synthesis: weight;
+}
+.reading { max-width: var(--reader-width); margin: auto }
+.reading button, .reading a, .nav a, .nav button { touch-action: manipulation; -webkit-tap-highlight-color: transparent }
+.reading button { line-height: 1.3 }
+.reading svg { flex-shrink: 0 }
+.nav {
+  position: sticky;
+  top: 0;
+  height: var(--nav-h);
+  background: var(--nav-bg);
+  z-index: 50;
+}
+.nav-inner {
+  max-width: var(--reader-width);
+  margin-inline: auto;
+  padding-inline: var(--reader-pad);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  height: 100%;
+  align-items: center;
+  position: relative;
+}
+.nav-inner::after {
+  content: '';
+  position: absolute;
+  inset: auto var(--reader-pad) 0;
+  border-bottom: 1px solid var(--rule);
+}
+.brand, .nav-links, .nav-actions, .nav-actions a, .nav-actions button { display: flex; align-items: center }
+.brand { gap: 9px; justify-self: start; white-space: nowrap }
+.brand svg { color: light-dark(#de3921, #ff775d); width: 41px; height: 36px }
+.brand b { font: 700 25px/1 var(--display-face); letter-spacing: -.035em }
+.brand span { font-weight: 600; font-size: 13px; color: var(--ink-3); letter-spacing: .04em }
+.nav-links { gap: clamp(22px, 2.6vw, 44px); height: 100% }
+.nav-links a, .nav-actions a, .nav-actions button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  height: 100%;
+  font-size: 14px;
+  font-weight: 500;
+}
+.nav-links a[aria-current], .nav a:hover, .nav button:hover { color: var(--brand-red) }
+.nav-links a[aria-current] { font-weight: 650 }
+.nav-links a[aria-current]::after {
+  content: '';
+  height: 2px;
+  background: currentColor;
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 1;
+}
+.nav-actions { gap: 14px; height: 100%; justify-self: end }
+.nav-actions a, .nav-actions button { min-width: 26px; justify-content: center; gap: 7px }
+.nav-actions .lang-switch { font-size: 13px; font-weight: 600 }
+.quick-find {
+  width: min(630px, 94vw);
+  margin: min(10dvh, 90px) auto auto;
+  max-height: 84dvh;
+  padding: 0;
+  background: var(--paper);
+  color: var(--ink);
+  border: 0;
+  border-radius: 12px;
+  box-shadow: 0 12px 55px #1414102b;
+}
+.quick-find::backdrop { background: #151a1766 }
+html:has(.quick-find[open]) { overflow: hidden }
+.quick-find form { padding: 14px clamp(16px, 3vw, 28px) 16px }
+/* 短屏只滚动预览列表，保留输入框和查看全部结果的入口。 */
+[data-search-dialog] form { display: flex; flex-direction: column; max-height: inherit }
+[data-search-results] { overflow-y: auto; overscroll-behavior: contain }
+.quick-field, .quick-find li, .quick-find button, .quick-find a { display: flex; align-items: center; gap: 12px }
+.quick-field { border-bottom: 1px solid var(--brand-red) }
+.quick-field input { min-width: 0; flex: 1; border: 0; background: transparent; padding: 12px 0; font-size: 18px; outline: none }
+.quick-field input::placeholder, .quick-find time, .quick-find p { color: var(--ink-3) }
+.quick-find p { font-size: 13px; padding-block: 18px 6px }
+.quick-find li { justify-content: space-between; border-bottom: 1px solid var(--rule) }
+.quick-find a { padding: 12px 0; min-height: 44px; overflow-wrap: anywhere }
+[data-search-results] a { padding-inline: 5px }
+.quick-find a:first-child { flex: 1 }
+.quick-find li:focus-within { background: color-mix(in srgb, var(--paper-2) 45%, var(--paper)) }
+.quick-find a:focus-visible { color: var(--brand-red); outline-color: var(--brand-red); outline-offset: -2px }
+.quick-find a:last-child, .quick-find button, .quick-find a:hover { color: var(--brand-red) }
+.quick-find a:last-child, .quick-find time { white-space: nowrap; font-size: 13px }
+.quick-find button { font-size: 14px; min-height: 44px; margin: 7px 0 0 auto }
+.quick-field button { color: var(--ink); margin: 0; min-width: 30px; justify-content: center }
+[data-reader] .footer {
+  margin-top: clamp(48px, 6vw, 85px);
+  background: var(--paper-2);
+  color: var(--ink);
+  font: 400 14px/1.65 var(--sans);
+  --accent: var(--brand-red);
+}
+[data-reader] .footer-inner { padding: 24px var(--reader-pad) 28px; max-width: var(--reader-width) }
+[data-reader] .footer-top { grid-template-columns: 1fr auto auto; gap: 8px 24px }
+[data-reader] .footer-sub { display: flex; flex-wrap: wrap; gap: 0 14px; align-items: center; padding-block: 18px }
+[data-reader] .footer-call { font: 600 16px var(--sans); letter-spacing: 0 }
+[data-reader] .footer-feed { margin: 0 }
+[data-reader] .footer-url { font-size: 14px }
+[data-reader] .footer-hint { margin: 0; color: var(--ink-3); font-size: 13px }
+[data-reader] .footer-hint a { color: var(--ink) }
+[data-reader] .footer a:hover { color: var(--brand-red) }
+[data-reader] .footer-copy { padding: 0 10px; background: transparent; color: var(--brand-red) }
+[data-reader] .footer-links { column-gap: 17px }
+[data-reader] .footer :focus-visible { outline-color: var(--brand-red) }
+@media (max-width: 970px) {
+  :root { --nav-h: 62px }
+  .nav-actions { gap: 8px }
+  .nav-actions [data-search-open] span, .brand span { display: none }
+  .brand svg { width: 35px }
+  .brand b { font-size: 22px }
+  .nav-links { gap: 19px }
+  .nav-links a { font-size: 13px }
+  [data-reader] .footer-top { grid-template-columns: 1fr }
+}
+@media (max-width: 680px) {
+  :root { --nav-h: 58px }
+  .nav-inner { display: flex; justify-content: space-between; gap: 6px }
+  .brand { gap: 4px }
+  .brand b { display: none }
+  .brand svg { width: 29px }
+  .brand span { display: block; color: var(--ink) }
+  .nav-actions { gap: 4px }
+  .nav-links { gap: clamp(10px, 3vw, 17px) }
+  .nav-links a::before { content: ''; position: absolute; inset: 0 -5px }
+  .quick-find a:first-child { display: block }
+  .quick-find time { display: block }
+  [data-reader] .footer-top-link { justify-self: start }
+}
+@media (max-width: 515px) {
+  :lang(en) .nav-links { gap: 11px }
+  :lang(en) .nav-links a { font-size: 12px }
+  .brand svg { width: 26px }
+  .nav-actions a, .nav-actions button { min-width: 26px }
+  .nav-actions svg { width: 18px }
+}
+@media (max-width: 420px) {
+  :root { --reader-pad: 14px }
+  .nav-links a { font-size: 12px }
+  .nav-actions { gap: 2px }
+  :lang(en) .nav-links a[data-nav='home'] { display: none }
+}
+@media (max-width: 371px) {
+  .brand span { display: none }
+}
+@media (max-width: 359px) {
+  .nav-links a[data-nav='home'] { display: none }
+  :lang(en) .nav-links { gap: 8px }
+  :lang(en) .nav-links a { font-size: 11.5px }
+  .nav-actions a, .nav-actions button { min-width: 24px }
+  .nav-inner { padding-inline: 10px }
+  .nav-links a::before { inset-inline: -4px }
+}

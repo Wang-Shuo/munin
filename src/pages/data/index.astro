@@ -15,6 +15,7 @@ import { breadcrumbNode, buildGraph, orgId, toIsoDate, websiteId } from '../../l
 
 const { lang, t, href } = i18n(Astro.url);
 const { events, threads, threadBySlug, metrics, LAST_EVENT } = getData(lang);
+const chartDates = Object.fromEntries(events.filter((e) => !e.approx).map((e) => [e.id, [e.day, e.title]]));
 
 const moneyLabel = (b: number) => t({ zh: `${yiFromBillions(b, 'zh')}美元`, en: `$${yiFromBillions(b, 'en')}` });
 const wauText = (v: number) => t({ zh: `${v / 100} 亿`, en: v >= 1000 ? `${v / 1000}B` : `${v}M` });
@@ -234,6 +235,10 @@ const dataJsonLd = buildGraph(siteBase, lang, [
           en: 'Six curves through time, measuring AI across six dimensions. Every point links to a primary source, with full tables below each chart.',
         })}
       </p>
+      <div class="dt-marker" data-marked-date hidden>
+        <a class="dt-date" href={href('/explore/')}></a>
+        <a class="link" href={href('/data/')}>{t({ zh: '清除标记', en: 'Clear marker' })}</a>
+      </div>
     </div>
     <div class="side dt-head-side">
       <p class="dt-side-meta num">
@@ -255,6 +260,7 @@ const dataJsonLd = buildGraph(siteBase, lang, [
         <div class="side dt-side">
           <p class="dt-stat num">{s.stat}</p>
           <p class="dt-sub num">{s.sub}</p>
+          <a class="dt-date" data-date-legend href={href('/explore/')} hidden></a>
           <p class="dt-thread">
             <a class="link" href={href(`/data/${s.slug}/`)}>
               {t({ zh: '独立数据页 · CSV 与 PNG →', en: 'Dedicated page, CSV & PNG →' })}
@@ -326,6 +332,11 @@ const dataJsonLd = buildGraph(siteBase, lang, [
       </table>
     </div>
   </section>
+  <script is:inline type="application/json" id="chart-dates" set:html={JSON.stringify(chartDates).replace(/</g, '\\u003c')} />
+  <script>
+    import { markChartDate } from '../../scripts/chart-date';
+    markChartDate();
+  </script>
 </Base>
 
 <style>
@@ -361,6 +372,31 @@ const dataJsonLd = buildGraph(siteBase, lang, [
     line-height: 1.6;
     color: var(--ink-2);
   }
+  .dt-marker {
+    display: flex;
+    align-items: baseline;
+    gap: 6px 20px;
+    flex-wrap: wrap;
+    font-size: var(--fs-ui);
+  }
+  .dt-date {
+    display: inline-block;
+    margin-top: 16px;
+    font: 500 14px/1.55 var(--sans);
+    color: var(--brand-red);
+    overflow-wrap: anywhere;
+  }
+  .dt-date::before {
+    content: '';
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin-right: 7px;
+    border-radius: 50%;
+    background: currentColor;
+    vertical-align: 2px;
+  }
+  .dt-date:hover { text-decoration: underline; text-underline-offset: 4px }
   .dt-toc {
     display: flex;
     flex-direction: column;

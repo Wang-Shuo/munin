@@ -1,5 +1,6 @@
 ---
 // 模型上下文窗口（对数轴）：OpenAI 与 Anthropic 两条主线，其余突破与开源模型为空心点。
+import ChartDate from './ChartDate.astro';
 import ChartFrame from './ChartFrame.astro';
 import { getData } from '../lib/data';
 import { dayOf, dotDate } from '../lib/dates';
@@ -192,6 +193,7 @@ const views = SIZES.map((s) => {
               </text>
             ),
         )}
+        <ChartDate size={v.s} start={d0} end={d1} />
       </svg>
     ))
   }

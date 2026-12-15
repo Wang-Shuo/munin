@@ -2,8 +2,7 @@
 import { categoryLabel } from '../config';
 import { type ChronicleEvent, hostOf, type ThreadWithEvents } from './data';
 import { type Lang } from '../i18n';
-
-export const normSearch = (s: string): string => s.toLowerCase().replace(/[\s\-._·・/—–]+/g, '');
+import { normSearch } from './search-query';
 
 export function eventSearchText(e: ChronicleEvent, lang: Lang, threadBySlug: Map<string, ThreadWithEvents>): string {
   const category = categoryLabel(e.category, lang);

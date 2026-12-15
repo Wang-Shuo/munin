@@ -1,9 +1,11 @@
-// 全站基础脚本：天数计数器、入场动画、减少动态视频暂停、深浅色切换、语言切换保留状态、订阅地址复制、轻量埋点。
+// 全站基础脚本：天数计数器、入场动画、深浅色切换、语言切换保留状态、订阅地址复制、轻量埋点。
 import { todayDay } from '../lib/dates';
+import { initQuickFind } from './quick-find';
 import { initAnalytics } from './analytics';
 
 export function initBase() {
   initAnalytics();
+  initQuickFind();
   // 计数器跟着访客的日期走：每天自动 +1，不必重新构建
   const today = todayDay();
   document.querySelectorAll<HTMLElement>('[data-today-count]').forEach((el) => {
@@ -30,14 +32,6 @@ export function initBase() {
     reveals.forEach((el) => io.observe(el));
   }
 
-  // 减少动态效果时，循环视频只显示封面
-  if (still) {
-    document.querySelectorAll<HTMLVideoElement>('video[data-motion-video]').forEach((v) => {
-      v.autoplay = false;
-      v.pause();
-    });
-  }
-
   // 深浅色切换：同时同步 <meta name="theme-color"> 与按钮的 aria-pressed
   const btn = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
   const isDark = () => {
@@ -47,7 +41,7 @@ export function initBase() {
   const syncThemeMeta = (dark: boolean) => {
     btn?.setAttribute('aria-pressed', String(dark));
     if (document.documentElement.dataset.theme) {
-      const color = dark ? '#151613' : '#e5e1d8';
+      const color = dark ? '#151613' : document.documentElement.hasAttribute('data-reader') ? '#faf9f4' : '#e5e1d8';
       document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((m) => (m.content = color));
     }
   };

@@ -7,7 +7,7 @@ import type { Credit } from '../lib/photos';
 import { i18n, volumeName } from '../i18n';
 
 interface Props {
-  /** 首页结尾已经有一节专门讲下一卷，页脚就不再重复那一行 */
+  /** 年轮页结尾已经有一节专门讲下一卷，页脚就不再重复那一行 */
   showNextVolume?: boolean;
   credits: Credit[];
 }
@@ -57,6 +57,8 @@ const feed = new URL(href('/rss.xml'), Astro.site ?? 'https://aimunin.com').href
 
     <div class="footer-meta">
       <nav class="footer-links" aria-label={t({ zh: '页脚', en: 'Footer' })}>
+        <a href={href('/explore/')}>{t({ zh: '漫游', en: 'Explore' })}</a>
+        <a href={href('/rings/')}>{t({ zh: '年轮回放', en: 'Rings & replay' })}</a>
         <a href={href('/chronicle/')}>{t({ zh: '大事记', en: 'Timeline' })}</a>
         {calendarYears.map((y) => <a class="num" href={href(`/year/${y}/`)}>{y}</a>)}
         <a href={href('/threads/')}>{t({ zh: '线索', en: 'Threads' })}</a>

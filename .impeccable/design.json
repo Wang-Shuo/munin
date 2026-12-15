@@ -1,713 +1,788 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-04T05:29:17+00:00",
-  "title": "Design System: AI 纪年 · Eraweave",
+  "generatedAt": "2026-12-14T13:15:28.833Z",
+  "title": "Design System: AI 纪年 · Munin",
   "extensions": {
     "colorMeta": {
+      "brand-red": {
+        "role": "primary",
+        "displayName": "朱红",
+        "canonical": "#bf331f",
+        "tonalRamp": [
+          "oklch(15% 0.0726 31.31)",
+          "oklch(26% 0.1251 31.31)",
+          "oklch(38% 0.1655 31.31)",
+          "oklch(49% 0.1798 31.31)",
+          "oklch(61% 0.1678 31.31)",
+          "oklch(72% 0.1333 31.31)",
+          "oklch(84% 0.0777 31.31)",
+          "oklch(95% 0.0213 31.31)"
+        ]
+      },
+      "archive-red": {
+        "role": "primary",
+        "displayName": "朱红 · 灰骨色纸",
+        "canonical": "#b52d1a",
+        "tonalRamp": [
+          "oklch(15% 0.0702 31.24)",
+          "oklch(26% 0.1211 31.24)",
+          "oklch(38% 0.1601 31.24)",
+          "oklch(49% 0.1739 31.24)",
+          "oklch(61% 0.1618 31.24)",
+          "oklch(72% 0.1292 31.24)",
+          "oklch(84% 0.0827 31.24)",
+          "oklch(95% 0.0386 31.24)"
+        ]
+      },
+      "brand-red-dark": {
+        "role": "primary",
+        "displayName": "朱红 · 深色",
+        "canonical": "#ff8e75",
+        "tonalRamp": [
+          "oklch(15% 0.0573 33.52)",
+          "oklch(26% 0.0988 33.52)",
+          "oklch(38% 0.1307 33.52)",
+          "oklch(49% 0.1421 33.52)",
+          "oklch(61% 0.1325 33.52)",
+          "oklch(72% 0.1053 33.52)",
+          "oklch(84% 0.0614 33.52)",
+          "oklch(95% 0.0168 33.52)"
+        ]
+      },
       "paper": {
         "role": "neutral",
-        "displayName": "灰骨色纸",
-        "canonical": "oklch(91.0% 0.013 86.8)",
+        "displayName": "纸面",
+        "canonical": "#faf9f4",
         "tonalRamp": [
-          "#0c0b08",
-          "#272521",
-          "#44423c",
-          "#64615a",
-          "#85827a",
-          "#a8a59e",
-          "#cbc9c3",
-          "#f0eeea"
-        ]
-      },
-      "paper-2": {
-        "role": "neutral",
-        "displayName": "二号纸",
-        "canonical": "oklch(87.4% 0.016 86.4)",
-        "tonalRamp": [
-          "#0d0b08",
-          "#272520",
-          "#45423b",
-          "#656158",
-          "#868279",
-          "#a8a59c",
-          "#ccc9c2",
-          "#f1eee9"
-        ]
-      },
-      "paper-3": {
-        "role": "neutral",
-        "displayName": "三号纸",
-        "canonical": "oklch(83.1% 0.019 86.2)",
-        "tonalRamp": [
-          "#0d0b07",
-          "#28251e",
-          "#454239",
-          "#666156",
-          "#878277",
-          "#a9a59b",
-          "#cdc9c0",
-          "#f1eee8"
-        ]
-      },
-      "ink": {
-        "role": "neutral",
-        "displayName": "深褐墨",
-        "canonical": "oklch(24.5% 0.023 45.9)",
-        "tonalRamp": [
-          "#0f0a07",
-          "#2b231f",
-          "#4b3f3a",
-          "#6c5e57",
-          "#8e7f78",
-          "#afa29c",
-          "#d2c6c1",
-          "#f6ece8"
-        ]
-      },
-      "ink-2": {
-        "role": "neutral",
-        "displayName": "二号墨",
-        "canonical": "oklch(36.8% 0.028 49.3)",
-        "tonalRamp": [
-          "#100906",
-          "#2d231d",
-          "#4c3f38",
-          "#6e5d54",
-          "#907e75",
-          "#b1a199",
-          "#d4c6bf",
-          "#f7ece6"
-        ]
-      },
-      "ink-3": {
-        "role": "neutral",
-        "displayName": "旁注墨",
-        "canonical": "oklch(46.9% 0.025 55.7)",
-        "tonalRamp": [
-          "#0f0a07",
-          "#2b231e",
-          "#4b3f38",
-          "#6c5e55",
-          "#8e7f75",
-          "#afa299",
-          "#d2c7bf",
-          "#f5ede7"
-        ]
-      },
-      "ink-4": {
-        "role": "neutral",
-        "displayName": "珠子灰",
-        "canonical": "oklch(61.1% 0.024 55.9)",
-        "tonalRamp": [
-          "#0f0a07",
-          "#2b231e",
-          "#4a4039",
-          "#6b5e55",
-          "#8d7f76",
-          "#afa29a",
-          "#d1c7c0",
-          "#f5ede7"
-        ]
-      },
-      "ink-5": {
-        "role": "neutral",
-        "displayName": "最浅墨",
-        "canonical": "oklch(74.4% 0.019 64.8)",
-        "tonalRamp": [
-          "#0e0a07",
-          "#29241f",
-          "#48413a",
-          "#695f57",
-          "#8a8078",
-          "#aca39c",
-          "#cfc8c1",
-          "#f3ede8"
-        ]
-      },
-      "accent": {
-        "role": "primary",
-        "displayName": "纸面墨绿",
-        "canonical": "oklch(47.7% 0.086 154.9)",
-        "tonalRamp": [
-          "#001004",
-          "#092d19",
-          "#204c32",
-          "#386f4d",
-          "#5a916d",
-          "#84b293",
-          "#aed4ba",
-          "#d9f7e2"
-        ]
-      },
-      "accent-ink": {
-        "role": "primary",
-        "displayName": "墨绿字色",
-        "canonical": "oklch(40.7% 0.072 156.1)",
-        "tonalRamp": [
-          "#000f05",
-          "#102c1c",
-          "#274b35",
-          "#406d51",
-          "#618f72",
-          "#89b097",
-          "#b2d3bd",
-          "#ddf6e5"
-        ]
-      },
-      "green": {
-        "role": "primary",
-        "displayName": "刊头墨绿",
-        "canonical": "oklch(37.2% 0.061 160.1)",
-        "tonalRamp": [
-          "#010f07",
-          "#132b1f",
-          "#2a4a39",
-          "#446b56",
-          "#658d77",
-          "#8caf9b",
-          "#b4d1c1",
-          "#def5e8"
-        ]
-      },
-      "gold": {
-        "role": "secondary",
-        "displayName": "烫金",
-        "canonical": "oklch(76.7% 0.116 86.3)",
-        "tonalRamp": [
-          "#150800",
-          "#352100",
-          "#573d00",
-          "#7c5c00",
-          "#9f7d29",
-          "#bea160",
-          "#dec692",
-          "#ffedc4"
-        ]
-      },
-      "gold-hover": {
-        "role": "secondary",
-        "displayName": "烫金·亮",
-        "canonical": "oklch(82.0% 0.110 87.9)",
-        "tonalRamp": [
-          "#140800",
-          "#332200",
-          "#553e00",
-          "#795d00",
-          "#9c7e30",
-          "#bca264",
-          "#dcc795",
-          "#feedc6"
-        ]
-      },
-      "green-2": {
-        "role": "primary",
-        "displayName": "刊头二号纸",
-        "canonical": "oklch(33.1% 0.054 160.2)",
-        "tonalRamp": [
-          "#010f07",
-          "#132b1f",
-          "#2a4a39",
-          "#446b56",
-          "#658d77",
-          "#8caf9b",
-          "#b4d1c1",
-          "#def5e8"
-        ]
-      },
-      "green-3": {
-        "role": "primary",
-        "displayName": "刊头三号纸",
-        "canonical": "oklch(29.5% 0.048 159.6)",
-        "tonalRamp": [
-          "#010f07",
-          "#132b1f",
-          "#2a4a39",
-          "#446b56",
-          "#658d77",
-          "#8caf9b",
-          "#b4d1c1",
-          "#def5e8"
-        ]
-      },
-      "oxblood": {
-        "role": "tertiary",
-        "displayName": "牛血红",
-        "canonical": "oklch(37.7% 0.094 26.1)",
-        "tonalRamp": [
-          "#1b0303",
-          "#3d1815",
-          "#63312d",
-          "#8c4c47",
-          "#b16d67",
-          "#cf948d",
-          "#eebbb5",
-          "#ffe3de"
-        ]
-      },
-      "ochre": {
-        "role": "tertiary",
-        "displayName": "赭黄",
-        "canonical": "oklch(72.9% 0.115 84.4)",
-        "tonalRamp": [
-          "#160800",
-          "#352100",
-          "#583d00",
-          "#7d5b00",
-          "#a07c2b",
-          "#bfa161",
-          "#e0c692",
-          "#ffecc4"
-        ]
-      },
-      "umber": {
-        "role": "tertiary",
-        "displayName": "赭褐（刊头里的第三卷）",
-        "canonical": "oklch(45.3% 0.076 76.4)",
-        "tonalRamp": [
-          "#1c1100",
-          "#33240a",
-          "#4f3a14",
-          "#6e5020",
-          "#8f6e3f",
-          "#b19267",
-          "#d3b892",
-          "#f2dfc3"
-        ]
-      },
-      "navy": {
-        "role": "tertiary",
-        "displayName": "藏青",
-        "canonical": "oklch(34.3% 0.069 261.4)",
-        "tonalRamp": [
-          "#040b19",
-          "#19253a",
-          "#32425f",
-          "#4d6186",
-          "#6d83a9",
-          "#93a6c7",
-          "#bacae6",
-          "#e2efff"
-        ]
-      },
-      "on-field": {
-        "role": "neutral",
-        "displayName": "封面白",
-        "canonical": "oklch(95.5% 0.004 91.4)",
-        "tonalRamp": [
-          "#0b0b0a",
-          "#252524",
-          "#424240",
-          "#62615f",
-          "#838280",
-          "#a6a5a3",
-          "#cac9c7",
-          "#efeeed"
+          "oklch(15% 0.0027 97.35)",
+          "oklch(26% 0.0046 97.35)",
+          "oklch(38% 0.0061 97.35)",
+          "oklch(49% 0.0067 97.35)",
+          "oklch(61% 0.0062 97.35)",
+          "oklch(72% 0.0050 97.35)",
+          "oklch(84% 0.0029 97.35)",
+          "oklch(95% 0.0008 97.35)"
         ]
       },
       "paper-dark": {
         "role": "neutral",
-        "displayName": "夜纸",
-        "canonical": "oklch(19.8% 0.006 122.0)",
+        "displayName": "纸面 · 深色",
+        "canonical": "#151613",
         "tonalRamp": [
-          "#0b0b0a",
-          "#252523",
-          "#414240",
-          "#61625e",
-          "#82837f",
-          "#a4a5a2",
-          "#c8c9c7",
-          "#eeefed"
+          "oklch(15% 0.0024 121.99)",
+          "oklch(26% 0.0042 121.99)",
+          "oklch(38% 0.0056 121.99)",
+          "oklch(49% 0.0061 121.99)",
+          "oklch(61% 0.0057 121.99)",
+          "oklch(72% 0.0045 121.99)",
+          "oklch(84% 0.0026 121.99)",
+          "oklch(95% 0.0007 121.99)"
+        ]
+      },
+      "paper-2": {
+        "role": "neutral",
+        "displayName": "补充资料与页脚",
+        "canonical": "#f1f0e9",
+        "tonalRamp": [
+          "oklch(15% 0.0038 99.99)",
+          "oklch(26% 0.0065 99.99)",
+          "oklch(38% 0.0086 99.99)",
+          "oklch(49% 0.0093 99.99)",
+          "oklch(61% 0.0087 99.99)",
+          "oklch(72% 0.0069 99.99)",
+          "oklch(84% 0.0040 99.99)",
+          "oklch(95% 0.0011 99.99)"
         ]
       },
       "paper-2-dark": {
         "role": "neutral",
-        "displayName": "二号夜纸",
-        "canonical": "oklch(24.0% 0.010 124.9)",
+        "displayName": "补充资料与页脚 · 深色",
+        "canonical": "#21231f",
         "tonalRamp": [
-          "#0b0c09",
-          "#242622",
-          "#41433e",
-          "#60625d",
-          "#81837d",
-          "#a4a6a1",
-          "#c8cac5",
-          "#eeefec"
+          "oklch(15% 0.0032 128.82)",
+          "oklch(26% 0.0055 128.82)",
+          "oklch(38% 0.0073 128.82)",
+          "oklch(49% 0.0079 128.82)",
+          "oklch(61% 0.0074 128.82)",
+          "oklch(72% 0.0059 128.82)",
+          "oklch(84% 0.0034 128.82)",
+          "oklch(95% 0.0009 128.82)"
         ]
       },
-      "paper-3-dark": {
+      "ink": {
         "role": "neutral",
-        "displayName": "三号夜纸",
-        "canonical": "oklch(28.5% 0.011 122.1)",
+        "displayName": "标题与主要操作",
+        "canonical": "#1d201e",
         "tonalRamp": [
-          "#0b0c09",
-          "#242622",
-          "#41433e",
-          "#60625c",
-          "#81837d",
-          "#a4a6a0",
-          "#c8cac5",
-          "#eeefeb"
+          "oklch(15% 0.0024 156.76)",
+          "oklch(26% 0.0041 156.76)",
+          "oklch(38% 0.0054 156.76)",
+          "oklch(49% 0.0058 156.76)",
+          "oklch(61% 0.0054 156.76)",
+          "oklch(72% 0.0043 156.76)",
+          "oklch(84% 0.0025 156.76)",
+          "oklch(95% 0.0007 156.76)"
         ]
       },
       "ink-dark": {
         "role": "neutral",
-        "displayName": "骨白墨",
-        "canonical": "oklch(92.6% 0.017 88.0)",
+        "displayName": "标题与主要操作 · 深色",
+        "canonical": "#f5f4ea",
         "tonalRamp": [
-          "#0d0b07",
-          "#27251f",
-          "#45423a",
-          "#656157",
-          "#868278",
-          "#a8a59c",
-          "#ccc9c1",
-          "#f1eee8"
+          "oklch(15% 0.0053 102.01)",
+          "oklch(26% 0.0092 102.01)",
+          "oklch(38% 0.0122 102.01)",
+          "oklch(49% 0.0132 102.01)",
+          "oklch(61% 0.0124 102.01)",
+          "oklch(72% 0.0098 102.01)",
+          "oklch(84% 0.0057 102.01)",
+          "oklch(95% 0.0016 102.01)"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "导语与解释",
+        "canonical": "#414640",
+        "tonalRamp": [
+          "oklch(15% 0.0048 140.48)",
+          "oklch(26% 0.0083 140.48)",
+          "oklch(38% 0.0110 140.48)",
+          "oklch(49% 0.0119 140.48)",
+          "oklch(61% 0.0111 140.48)",
+          "oklch(72% 0.0089 140.48)",
+          "oklch(84% 0.0052 140.48)",
+          "oklch(95% 0.0014 140.48)"
+        ]
+      },
+      "ink-2-dark": {
+        "role": "neutral",
+        "displayName": "导语与解释 · 深色",
+        "canonical": "#d2d4ca",
+        "tonalRamp": [
+          "oklch(15% 0.0055 115.87)",
+          "oklch(26% 0.0095 115.87)",
+          "oklch(38% 0.0126 115.87)",
+          "oklch(49% 0.0137 115.87)",
+          "oklch(61% 0.0128 115.87)",
+          "oklch(72% 0.0102 115.87)",
+          "oklch(84% 0.0059 115.87)",
+          "oklch(95% 0.0016 115.87)"
+        ]
+      },
+      "ink-3": {
+        "role": "neutral",
+        "displayName": "辅助文字",
+        "canonical": "#60665f",
+        "tonalRamp": [
+          "oklch(15% 0.0053 141.23)",
+          "oklch(26% 0.0092 141.23)",
+          "oklch(38% 0.0121 141.23)",
+          "oklch(49% 0.0132 141.23)",
+          "oklch(61% 0.0123 141.23)",
+          "oklch(72% 0.0098 141.23)",
+          "oklch(84% 0.0057 141.23)",
+          "oklch(95% 0.0016 141.23)"
         ]
       },
       "ink-3-dark": {
         "role": "neutral",
-        "displayName": "夜间旁注墨",
-        "canonical": "oklch(69.9% 0.021 80.1)",
+        "displayName": "辅助文字 · 深色",
+        "canonical": "#b5b9ae",
         "tonalRamp": [
-          "#0d0b07",
-          "#28241e",
-          "#474138",
-          "#676055",
-          "#888176",
-          "#aaa49a",
-          "#cec8c0",
-          "#f2eee7"
+          "oklch(15% 0.0064 123.11)",
+          "oklch(26% 0.0111 123.11)",
+          "oklch(38% 0.0147 123.11)",
+          "oklch(49% 0.0159 123.11)",
+          "oklch(61% 0.0149 123.11)",
+          "oklch(72% 0.0118 123.11)",
+          "oklch(84% 0.0069 123.11)",
+          "oklch(95% 0.0019 123.11)"
         ]
       },
-      "deep-dark": {
-        "role": "tertiary",
-        "displayName": "夜间藏青色面",
-        "canonical": "oklch(31.7% 0.061 259.8)",
-        "tonalRamp": [
-          "#050b18",
-          "#1a2538",
-          "#33425c",
-          "#4e6282",
-          "#6e83a5",
-          "#94a6c4",
-          "#bbcae3",
-          "#e3efff"
-        ]
-      },
-      "card-dark": {
+      "rule": {
         "role": "neutral",
-        "displayName": "夜间详情卡",
-        "canonical": "oklch(26.3% 0.013 126.2)",
+        "displayName": "分隔线与标尺",
+        "canonical": "#dcded4",
         "tonalRamp": [
-          "#0a0c09",
-          "#242621",
-          "#40433d",
-          "#5f635b",
-          "#80847c",
-          "#a3a69f",
-          "#c8cac4",
-          "#edefeb"
+          "oklch(15% 0.0055 115.86)",
+          "oklch(26% 0.0095 115.86)",
+          "oklch(38% 0.0125 115.86)",
+          "oklch(49% 0.0136 115.86)",
+          "oklch(61% 0.0127 115.86)",
+          "oklch(72% 0.0101 115.86)",
+          "oklch(84% 0.0059 115.86)",
+          "oklch(95% 0.0016 115.86)"
+        ]
+      },
+      "rule-dark": {
+        "role": "neutral",
+        "displayName": "分隔线与标尺 · 深色",
+        "canonical": "#383d34",
+        "tonalRamp": [
+          "oklch(15% 0.0067 131.10)",
+          "oklch(26% 0.0116 131.10)",
+          "oklch(38% 0.0153 131.10)",
+          "oklch(49% 0.0167 131.10)",
+          "oklch(61% 0.0155 131.10)",
+          "oklch(72% 0.0123 131.10)",
+          "oklch(84% 0.0072 131.10)",
+          "oklch(95% 0.0020 131.10)"
+        ]
+      },
+      "logo": {
+        "role": "primary",
+        "displayName": "标志曲线",
+        "canonical": "#de3921",
+        "tonalRamp": [
+          "oklch(15% 0.0827 31.41)",
+          "oklch(26% 0.1425 31.41)",
+          "oklch(38% 0.1885 31.41)",
+          "oklch(49% 0.2048 31.41)",
+          "oklch(61% 0.1911 31.41)",
+          "oklch(72% 0.1519 31.41)",
+          "oklch(84% 0.0885 31.41)",
+          "oklch(95% 0.0243 31.41)"
+        ]
+      },
+      "logo-dark": {
+        "role": "primary",
+        "displayName": "标志曲线 · 深色",
+        "canonical": "#ff775d",
+        "tonalRamp": [
+          "oklch(15% 0.0691 32.45)",
+          "oklch(26% 0.1191 32.45)",
+          "oklch(38% 0.1576 32.45)",
+          "oklch(49% 0.1712 32.45)",
+          "oklch(61% 0.1597 32.45)",
+          "oklch(72% 0.1270 32.45)",
+          "oklch(84% 0.0740 32.45)",
+          "oklch(95% 0.0203 32.45)"
+        ]
+      },
+      "thread-reasoning": {
+        "role": "secondary",
+        "displayName": "推理范式 · 主线",
+        "canonical": "#de3921",
+        "tonalRamp": [
+          "oklch(15% 0.0827 31.41)",
+          "oklch(26% 0.1425 31.41)",
+          "oklch(38% 0.1885 31.41)",
+          "oklch(49% 0.2048 31.41)",
+          "oklch(61% 0.1911 31.41)",
+          "oklch(72% 0.1519 31.41)",
+          "oklch(84% 0.0885 31.41)",
+          "oklch(95% 0.0243 31.41)"
+        ]
+      },
+      "thread-open": {
+        "role": "secondary",
+        "displayName": "开源的接力 · 主线",
+        "canonical": "#336b9e",
+        "tonalRamp": [
+          "oklch(15% 0.0405 248.45)",
+          "oklch(26% 0.0698 248.45)",
+          "oklch(38% 0.0924 248.45)",
+          "oklch(49% 0.1004 248.45)",
+          "oklch(61% 0.0937 248.45)",
+          "oklch(72% 0.0744 248.45)",
+          "oklch(84% 0.0434 248.45)",
+          "oklch(95% 0.0119 248.45)"
+        ]
+      },
+      "thread-china": {
+        "role": "secondary",
+        "displayName": "中国线 · 主线",
+        "canonical": "#ae681d",
+        "tonalRamp": [
+          "oklch(15% 0.0495 61.81)",
+          "oklch(26% 0.0853 61.81)",
+          "oklch(38% 0.1129 61.81)",
+          "oklch(49% 0.1227 61.81)",
+          "oklch(61% 0.1145 61.81)",
+          "oklch(72% 0.0910 61.81)",
+          "oklch(84% 0.0530 61.81)",
+          "oklch(95% 0.0145 61.81)"
+        ]
+      },
+      "thread-agents": {
+        "role": "secondary",
+        "displayName": "从对话框到同事 · 主线",
+        "canonical": "#147969",
+        "tonalRamp": [
+          "oklch(15% 0.0362 178.66)",
+          "oklch(26% 0.0625 178.66)",
+          "oklch(38% 0.0826 178.66)",
+          "oklch(49% 0.0898 178.66)",
+          "oklch(61% 0.0838 178.66)",
+          "oklch(72% 0.0666 178.66)",
+          "oklch(84% 0.0388 178.66)",
+          "oklch(95% 0.0106 178.66)"
+        ]
+      },
+      "thread-entry": {
+        "role": "secondary",
+        "displayName": "入口之战 · 主线",
+        "canonical": "#9a4355",
+        "tonalRamp": [
+          "oklch(15% 0.0473 9.43)",
+          "oklch(26% 0.0816 9.43)",
+          "oklch(38% 0.1079 9.43)",
+          "oklch(49% 0.1172 9.43)",
+          "oklch(61% 0.1094 9.43)",
+          "oklch(72% 0.0869 9.43)",
+          "oklch(84% 0.0506 9.43)",
+          "oklch(95% 0.0139 9.43)"
+        ]
+      },
+      "thread-price": {
+        "role": "secondary",
+        "displayName": "智能的标价 · 主线",
+        "canonical": "#8157a3",
+        "tonalRamp": [
+          "oklch(15% 0.0495 308.26)",
+          "oklch(26% 0.0854 308.26)",
+          "oklch(38% 0.1130 308.26)",
+          "oklch(49% 0.1228 308.26)",
+          "oklch(61% 0.1145 308.26)",
+          "oklch(72% 0.0910 308.26)",
+          "oklch(84% 0.0530 308.26)",
+          "oklch(95% 0.0146 308.26)"
+        ]
+      },
+      "thread-users": {
+        "role": "secondary",
+        "displayName": "十亿人的日常 · 主线",
+        "canonical": "#ce4826",
+        "tonalRamp": [
+          "oklch(15% 0.0710 35.06)",
+          "oklch(26% 0.1224 35.06)",
+          "oklch(38% 0.1619 35.06)",
+          "oklch(49% 0.1759 35.06)",
+          "oklch(61% 0.1641 35.06)",
+          "oklch(72% 0.1304 35.06)",
+          "oklch(84% 0.0760 35.06)",
+          "oklch(95% 0.0208 35.06)"
+        ]
+      },
+      "thread-capital": {
+        "role": "secondary",
+        "displayName": "算力与资本 · 主线",
+        "canonical": "#97443e",
+        "tonalRamp": [
+          "oklch(15% 0.0455 26.18)",
+          "oklch(26% 0.0785 26.18)",
+          "oklch(38% 0.1038 26.18)",
+          "oklch(49% 0.1128 26.18)",
+          "oklch(61% 0.1053 26.18)",
+          "oklch(72% 0.0837 26.18)",
+          "oklch(84% 0.0487 26.18)",
+          "oklch(95% 0.0134 26.18)"
+        ]
+      },
+      "thread-science": {
+        "role": "secondary",
+        "displayName": "考场与实验室 · 主线",
+        "canonical": "#47764b",
+        "tonalRamp": [
+          "oklch(15% 0.0341 146.20)",
+          "oklch(26% 0.0587 146.20)",
+          "oklch(38% 0.0777 146.20)",
+          "oklch(49% 0.0844 146.20)",
+          "oklch(61% 0.0788 146.20)",
+          "oklch(72% 0.0626 146.20)",
+          "oklch(84% 0.0365 146.20)",
+          "oklch(95% 0.0100 146.20)"
+        ]
+      },
+      "thread-embodied": {
+        "role": "secondary",
+        "displayName": "走进物理世界 · 主线",
+        "canonical": "#5a6091",
+        "tonalRamp": [
+          "oklch(15% 0.0315 277.86)",
+          "oklch(26% 0.0543 277.86)",
+          "oklch(38% 0.0719 277.86)",
+          "oklch(49% 0.0781 277.86)",
+          "oklch(61% 0.0729 277.86)",
+          "oklch(72% 0.0579 277.86)",
+          "oklch(84% 0.0338 277.86)",
+          "oklch(95% 0.0093 277.86)"
+        ]
+      },
+      "thread-media": {
+        "role": "secondary",
+        "displayName": "生成的声画 · 主线",
+        "canonical": "#b24975",
+        "tonalRamp": [
+          "oklch(15% 0.0580 356.66)",
+          "oklch(26% 0.1000 356.66)",
+          "oklch(38% 0.1323 356.66)",
+          "oklch(49% 0.1438 356.66)",
+          "oklch(61% 0.1342 356.66)",
+          "oklch(72% 0.1066 356.66)",
+          "oklch(84% 0.0621 356.66)",
+          "oklch(95% 0.0170 356.66)"
+        ]
+      },
+      "thread-rules": {
+        "role": "secondary",
+        "displayName": "规则与安全 · 主线",
+        "canonical": "#496e86",
+        "tonalRamp": [
+          "oklch(15% 0.0229 237.77)",
+          "oklch(26% 0.0394 237.77)",
+          "oklch(38% 0.0522 237.77)",
+          "oklch(49% 0.0567 237.77)",
+          "oklch(61% 0.0529 237.77)",
+          "oklch(72% 0.0420 237.77)",
+          "oklch(84% 0.0245 237.77)",
+          "oklch(95% 0.0067 237.77)"
+        ]
+      },
+      "thread-people": {
+        "role": "secondary",
+        "displayName": "人物 · 主线",
+        "canonical": "#885e32",
+        "tonalRamp": [
+          "oklch(15% 0.0328 65.57)",
+          "oklch(26% 0.0565 65.57)",
+          "oklch(38% 0.0747 65.57)",
+          "oklch(49% 0.0812 65.57)",
+          "oklch(61% 0.0757 65.57)",
+          "oklch(72% 0.0602 65.57)",
+          "oklch(84% 0.0351 65.57)",
+          "oklch(95% 0.0096 65.57)"
+        ]
+      },
+      "thread-all": {
+        "role": "secondary",
+        "displayName": "大事记 · 主线",
+        "canonical": "#ce3820",
+        "tonalRamp": [
+          "oklch(15% 0.0768 31.85)",
+          "oklch(26% 0.1324 31.85)",
+          "oklch(38% 0.1752 31.85)",
+          "oklch(49% 0.1904 31.85)",
+          "oklch(61% 0.1776 31.85)",
+          "oklch(72% 0.1412 31.85)",
+          "oklch(84% 0.0823 31.85)",
+          "oklch(95% 0.0226 31.85)"
+        ]
+      },
+      "counter-reasoning": {
+        "role": "secondary",
+        "displayName": "推理范式 · 副线",
+        "canonical": "#b67a22",
+        "tonalRamp": [
+          "oklch(15% 0.0495 71.22)",
+          "oklch(26% 0.0853 71.22)",
+          "oklch(38% 0.1129 71.22)",
+          "oklch(49% 0.1227 71.22)",
+          "oklch(61% 0.1145 71.22)",
+          "oklch(72% 0.0910 71.22)",
+          "oklch(84% 0.0530 71.22)",
+          "oklch(95% 0.0145 71.22)"
+        ]
+      },
+      "counter-agents": {
+        "role": "secondary",
+        "displayName": "从对话框到同事 · 副线",
+        "canonical": "#719534",
+        "tonalRamp": [
+          "oklch(15% 0.0530 127.23)",
+          "oklch(26% 0.0914 127.23)",
+          "oklch(38% 0.1209 127.23)",
+          "oklch(49% 0.1314 127.23)",
+          "oklch(61% 0.1226 127.23)",
+          "oklch(72% 0.0974 127.23)",
+          "oklch(84% 0.0568 127.23)",
+          "oklch(95% 0.0156 127.23)"
+        ]
+      },
+      "counter-media": {
+        "role": "secondary",
+        "displayName": "生成的声画 · 副线",
+        "canonical": "#447b9a",
+        "tonalRamp": [
+          "oklch(15% 0.0305 235.05)",
+          "oklch(26% 0.0526 235.05)",
+          "oklch(38% 0.0696 235.05)",
+          "oklch(49% 0.0756 235.05)",
+          "oklch(61% 0.0705 235.05)",
+          "oklch(72% 0.0561 235.05)",
+          "oklch(84% 0.0327 235.05)",
+          "oklch(95% 0.0090 235.05)"
         ]
       }
     },
     "typographyMeta": {
       "display": {
-        "displayName": "大字",
-        "purpose": "内页页名与每卷扉页上的大字。"
+        "displayName": "故事问题",
+        "purpose": "首页与分篇的主要问题，仅强调一个短语。"
       },
       "headline": {
-        "displayName": "标题",
-        "purpose": "首页刊头标题、生长段收束句与区块标题。"
+        "displayName": "事件标题",
+        "purpose": "漫游的短标题，居中排列。"
+      },
+      "headline-medium": {
+        "displayName": "中等长度标题",
+        "purpose": "在漫游中为较长的事件名称腾出空间。"
+      },
+      "headline-long": {
+        "displayName": "长标题",
+        "purpose": "漫游长标题的行宽上限为 24em。"
       },
       "title": {
-        "displayName": "小标题",
-        "purpose": "卷名、小标题；生长段里每卷封面的标题。"
+        "displayName": "段落标题",
+        "purpose": "各段在日期之后概括发生了什么。"
+      },
+      "brand": {
+        "displayName": "站名",
+        "purpose": "导航中的 Munin 字标。"
+      },
+      "intro": {
+        "displayName": "故事导语",
+        "purpose": "用读者熟悉的事物解释问题。"
       },
       "lead": {
-        "displayName": "导语",
-        "purpose": "导语；事件标题、大事记旁注里的日子（500）。"
+        "displayName": "事件摘要",
+        "purpose": "漫游中的事实摘要，位于证据之前。"
       },
       "body": {
-        "displayName": "正文",
-        "purpose": "事件摘要、编者按（500）、关于页正文。"
+        "displayName": "故事正文",
+        "purpose": "每个节点下的解释文字。"
+      },
+      "date": {
+        "displayName": "事件日期",
+        "purpose": "与节点对应的年月日，数字等宽。"
       },
       "ui": {
-        "displayName": "界面",
-        "purpose": "导航、按钮、卡片正文；卷封面里的简介与里程碑标题。"
+        "displayName": "界面正文",
+        "purpose": "阅读页、导航和快速搜索的基础字号。"
+      },
+      "navigation": {
+        "displayName": "主导航",
+        "purpose": "桌面栏目名和导航操作。"
       },
       "label": {
-        "displayName": "小字",
-        "purpose": "说明、元信息、来源、筛选；卷封面的起止行、里程碑日期与年度统计；最小字号。"
+        "displayName": "查证链接",
+        "purpose": "原文与档案入口。"
       },
-      "numeral": {
-        "displayName": "等宽数字",
-        "purpose": "所有日期、天数、计数；.num 类。"
+      "action": {
+        "displayName": "完整时间线",
+        "purpose": "故事末尾的主要操作。"
+      },
+      "thread": {
+        "displayName": "线索名",
+        "purpose": "漫游中切换阅读线索的按钮。"
+      },
+      "proof": {
+        "displayName": "补充材料",
+        "purpose": "展开的来源、日期考据和编者按。"
+      },
+      "search": {
+        "displayName": "快速搜索",
+        "purpose": "模态框中的查询文字。"
+      },
+      "chart-label": {
+        "displayName": "日期图例",
+        "purpose": "标记日期和返回原事件的链接。"
       }
     },
     "shadows": [
       {
-        "name": "float-card",
-        "value": "0 18px 50px -18px rgba(0, 0, 0, 0.28), 0 2px 6px rgba(0, 0, 0, 0.05)",
-        "purpose": "唯一的阴影：浮在年轮上的事件详情卡。"
+        "name": "dialog",
+        "value": "0 12px 55px #1414102b",
+        "purpose": "让搜索与同日记录对话框浮在正文之上。"
+      },
+      {
+        "name": "story-node",
+        "value": "0 0 0 2px var(--paper), 0 0 0 3.5px var(--strand), 0 0 0 6px var(--paper)",
+        "purpose": "在故事节点周围留出两圈纸色间隔。"
+      },
+      {
+        "name": "event-node",
+        "value": "0 0 0 3px var(--paper), 0 0 0 4.5px var(--route), 0 0 0 8px var(--paper)",
+        "purpose": "让交点从多条线索中显现。"
       }
     ],
     "motion": [
       {
-        "name": "ease",
-        "value": "cubic-bezier(0.22, 0.8, 0.24, 1)",
-        "purpose": "全站唯一的缓动曲线。"
+        "name": "timeline-hover",
+        "value": "background .18s",
+        "purpose": "完整时间线按钮悬停时跟随线索色。"
       },
       {
-        "name": "state",
-        "value": "0.2s",
-        "purpose": "按钮、链接、筛选的颜色与底色过渡。"
+        "name": "line-hover",
+        "value": "opacity .18s",
+        "purpose": "悬停时加深曲线。"
       },
       {
-        "name": "press",
-        "value": "scale(0.97)",
-        "purpose": "按钮与筛选按下时的反馈。"
+        "name": "thread-change",
+        "value": "opacity 280ms ease-out",
+        "purpose": "当前线束由 0.45 淡入到 1。"
       },
       {
-        "name": "reveal",
-        "value": "opacity 0.7s, translateY(16px) 0.9s, stagger 80ms",
-        "purpose": "入场：上浮淡入；只用在扉页和区块开头，事件条目不加（快速滚动和跳转时不露出空白的纸）；减少动态效果时直接显示。"
+        "name": "neighbors",
+        "value": "opacity 230ms ease-out, transform 230ms ease-out",
+        "purpose": "相邻事件从下方 4px 处淡入。"
       },
       {
-        "name": "card-in",
-        "value": "0.22s",
-        "purpose": "浮动详情卡出现。"
-      },
-      {
-        "name": "pulse",
-        "value": "2.4s infinite",
-        "purpose": "年轮上“今天”指针末端的光晕。"
-      },
-      {
-        "name": "grow-scale",
-        "value": "GROW_SVH_PER_DAY = min(60/365, 480/today’s day) svh per day; ≤560px ×0.6",
-        "purpose": "卷与卷之间、卷封面里的里程碑行之间按相隔天数拉开；一年最多约 60svh，整段总长封顶约 480svh；卷封面之间与“今天”一行至少 32px。"
-      },
-      {
-        "name": "reading-line",
-        "value": "55% of viewport (narrow: max(55%, ring bottom + 96px))",
-        "purpose": "读线：经过卷首、卷封面里的每行里程碑和“今天”；读到哪里，年轮就长到那一天（scrub）。"
-      },
-      {
-        "name": "row-tint",
-        "value": "opacity 0.4s var(--ease)",
-        "purpose": "卷封面里的里程碑行，生长时三级亮度：未读 0.78；读过 0.9、金珠 0.6；正在读 1、金珠全实。行里的日期生长时不另减淡（赭褐封面上 0.9 × 0.85 会低于 4.5:1）。"
-      },
-      {
-        "name": "reading-mark",
-        "value": "cx/cy 0.35s var(--ease); stroke accent 2px; r = bead r + 7; no hand",
-        "purpose": "往下读时，年轮上正在读的那件里程碑套上光圈（刊头里是金色），读到下一件时滑过去；中心写这件事的日期，天数仍跟滚动。悬停时让位，移开后回来；生长结束时清掉。"
-      },
-      {
-        "name": "tuck",
-        "value": "opacity 0.3s, visibility 0.3s",
-        "purpose": "往下读以后往年今日收起，生长时最近收录与尖端标注收起；读图说明在宽屏上生长时留着，只在窄屏收起。矮的桌面窗口里往年今日在左栏，原地收起。"
-      },
-      {
-        "name": "ghost",
-        "value": "stroke-opacity 0 → 0.14, 0.4s var(--ease)",
-        "purpose": "滚动驱动年轮时，到今天为止的整条轨道画成淡底影；未到的珠子 0.16、未到的“第N年”标记 0.3。回放不画底影。"
+        "name": "reduced-motion",
+        "value": "0.001ms",
+        "purpose": "缩短 CSS 动效，跳过换线与翻页动画，卷首视频仅应读者要求播放。"
       }
     ],
     "breakpoints": [
       {
-        "name": "xs",
-        "value": "480px"
+        "name": "导航紧凑、故事缩小栏距",
+        "value": "970px"
       },
       {
-        "name": "sm",
-        "value": "600px"
+        "name": "缩小相邻事件间距",
+        "value": "860px"
       },
       {
-        "name": "md",
-        "value": "720px"
+        "name": "故事竖排与手机导航",
+        "value": "680px"
       },
       {
-        "name": "footer",
-        "value": "860px",
-        "purpose": "页脚顶行与图片来源变单栏"
+        "name": "漫游紧凑排版",
+        "value": "660px"
       },
       {
-        "name": "axis",
-        "value": "1023px"
+        "name": "曲线缩高、操作缩字",
+        "value": "520px"
       },
       {
-        "name": "thread-ring",
-        "value": "1099px"
+        "name": "英文导航与图标缩小",
+        "value": "515px"
       },
       {
-        "name": "short-desktop",
-        "value": "(min-width: 1024px) and (max-height: 800px)"
+        "name": "窄屏通用边距",
+        "value": "420px"
+      },
+      {
+        "name": "小屏正文调整",
+        "value": "390px"
+      },
+      {
+        "name": "标志旁隐藏中文站名",
+        "value": "371px"
+      },
+      {
+        "name": "极窄导航保留至少 24px 宽的操作区",
+        "value": "359px"
+      },
+      {
+        "name": "线名省略小图形",
+        "value": "350px"
       }
     ]
   },
   "components": [
     {
-      "name": "Button",
-      "kind": "button",
-      "refersTo": "button",
-      "description": "默认按钮：二号纸底、方角，悬停下沉一级纸色。",
-      "html": "<button class=\"ds-btn\">打开大事记</button>",
-      "css": ".ds-btn{display:inline-flex;align-items:center;gap:10px;height:48px;padding:0 24px;border:0;border-radius:0;background:var(--paper-2,#dad5ca);color:var(--ink,#2a1d17);font-family: var(--serif, 'Erode', 'Noto Serif SC', serif);font-size:16px;cursor:pointer;transition:background .2s,color .2s,transform .2s cubic-bezier(.22,.8,.24,1)}.ds-btn:hover{background:var(--paper-3,#cdc7ba)}.ds-btn:active{transform:scale(.97)}.ds-btn:focus-visible{outline:2px solid var(--accent,#2f6b47);outline-offset:3px;border-radius:2px}"
-    },
-    {
-      "name": "Ink Button",
-      "kind": "button",
-      "refersTo": "button-ink",
-      "description": "深褐墨底按钮，悬停变墨绿。",
-      "html": "<button class=\"ds-btn-ink\">一分钟回放</button>",
-      "css": ".ds-btn-ink{display:inline-flex;align-items:center;height:48px;padding:0 24px;border:0;border-radius:0;background:var(--ink,#2a1d17);color:var(--paper,#e5e1d8);font-family: var(--serif, 'Erode', 'Noto Serif SC', serif);font-size:16px;cursor:pointer;transition:background .2s,color .2s,transform .2s cubic-bezier(.22,.8,.24,1)}.ds-btn-ink:hover{background:var(--accent,#2f6b47);color:#fff}.ds-btn-ink:active{transform:scale(.97)}.ds-btn-ink:focus-visible{outline:2px solid var(--accent,#2f6b47);outline-offset:3px;border-radius:2px}"
-    },
-    {
-      "name": "Gold Button",
-      "kind": "button",
-      "refersTo": "button-gold",
-      "description": "唯一的实色按钮：烫金，只用在墨绿刊头上的主操作。",
-      "html": "<div style=\"background:#1f4a35;padding:24px\"><button class=\"ds-btn-gold\">翻开年鉴</button></div>",
-      "css": ".ds-btn-gold{display:inline-flex;align-items:center;height:48px;padding:0 24px;border:0;border-radius:0;background:#d4ae55;color:#2a1d17;font-family: var(--serif, 'Erode', 'Noto Serif SC', serif);font-size:16px;cursor:pointer;transition:background .2s,transform .2s cubic-bezier(.22,.8,.24,1)}.ds-btn-gold:hover{background:#e2c06c}.ds-btn-gold:active{transform:scale(.97)}.ds-btn-gold:focus-visible{outline:2px solid #d4ae55;outline-offset:3px;border-radius:2px}"
-    },
-    {
-      "name": "Filter Chip",
-      "kind": "chip",
-      "refersTo": "chip",
-      "description": "大事记的类别 / 里程碑筛选；计数按当前组合实时算，用 ink-3；选中时反白、计数 0.8；组合起来为 0 的变淡（is-zero）但仍可点。",
-      "html": "<div class=\"ds-chips\"><button class=\"ds-chip\" aria-pressed=\"true\">全部 <span class=\"ds-n\">273</span></button><button class=\"ds-chip\" aria-pressed=\"false\"><i class=\"ds-dot\"></i>里程碑 <span class=\"ds-n\">30</span></button><button class=\"ds-chip\" aria-pressed=\"false\">模型 <span class=\"ds-n\">108</span></button><button class=\"ds-chip is-zero\" aria-pressed=\"false\">人物 <span class=\"ds-n\">0</span></button></div>",
-      "css": ".ds-chips{display:flex;gap:6px;flex-wrap:wrap}.ds-chip{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border:0;border-radius:0;background:var(--paper-2,#dad5ca);color:var(--ink-2,#4c3b32);font-family: var(--serif, 'Erode', 'Noto Serif SC', serif);font-size:13px;cursor:pointer;transition:background .18s,color .18s,transform .18s cubic-bezier(.22,.8,.24,1)}.ds-chip:hover{background:var(--paper-3,#cdc7ba);color:var(--ink,#2a1d17)}.ds-chip:active{transform:scale(.97)}.ds-chip[aria-pressed=true]{background:var(--ink,#2a1d17);color:var(--paper,#e5e1d8)}.ds-chip:focus-visible{outline:2px solid var(--accent,#2f6b47);outline-offset:3px}.ds-n{font-variant-numeric:tabular-nums;color:var(--ink-3,#66574d)}.ds-chip[aria-pressed=true] .ds-n{color:inherit;opacity:.8}.ds-chip.is-zero:not([aria-pressed=true]){color:var(--ink-3,#66574d)}.ds-dot{width:6px;height:6px;border-radius:50%;background:var(--accent,#2f6b47)}"
-    },
-    {
-      "name": "Search Field",
-      "kind": "input",
-      "refersTo": "search-field",
-      "description": "大事记搜索：与筛选同高，聚焦时整框下沉一级纸色。",
-      "html": "<label class=\"ds-search\"><svg viewBox=\"0 0 16 16\" width=\"15\" height=\"15\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"><circle cx=\"7\" cy=\"7\" r=\"5\"/><path d=\"M11 11l3.5 3.5\"/></svg><input type=\"search\" placeholder=\"搜索公司、模型、人物\"><kbd>/</kbd></label>",
-      "css": ".ds-search{display:flex;align-items:center;gap:8px;height:36px;padding:0 10px 0 14px;max-width:320px;background:var(--paper-2,#dad5ca);color:var(--ink-3,#66574d);transition:background .2s}.ds-search:focus-within{background:var(--paper-3,#cdc7ba);color:var(--ink,#2a1d17)}.ds-search input{flex:1;min-width:0;border:0;outline:0;background:none;font-family: var(--serif, 'Erode', 'Noto Serif SC', serif);font-size:16px;color:var(--ink,#2a1d17)}.ds-search kbd{font-family: var(--serif, 'Erode', 'Noto Serif SC', serif);font-size:13px;padding:1px 7px;background:var(--paper-3,#cdc7ba);color:var(--ink-2,#4c3b32)}"
-    },
-    {
-      "name": "Navigation",
+      "name": "栏目导航",
       "kind": "nav",
       "refersTo": "nav",
-      "description": "吸顶导航：纸色底，悬停胶囊浅底，当前页下方一颗墨绿圆点；触屏上点击区扩到 44px，只往外扩到相邻控件之前，栏目链接垫一层方形点击区。",
-      "html": "<nav class=\"ds-nav\"><span class=\"ds-brand\">AI 纪年 <em>Eraweave</em></span><span class=\"ds-links\"><a href=\"#\" aria-current=\"page\">大事记</a><a href=\"#\">线索</a><a href=\"#\">预测</a><a href=\"#\">关于</a></span><span class=\"ds-day\">第 <b>1431</b> 天</span></nav>",
-      "css": ".ds-nav{display:flex;align-items:center;gap:28px;height:60px;padding:0 24px;background:var(--paper,#e5e1d8);color:var(--ink,#2a1d17);font-family: var(--serif, 'Erode', 'Noto Serif SC', serif);}.ds-brand{font-weight:500;font-size:19px;letter-spacing:.02em;white-space:nowrap}.ds-brand em{font-style:normal;font-weight:400;font-size:16px;color:var(--ink-3,#66574d);margin-left:6px}.ds-links{display:flex;gap:4px;margin-left:auto}.ds-links a{position:relative;padding:6px 12px;font-size:16px;color:var(--ink-2,#4c3b32);text-decoration:none;border-radius:999px;transition:color .2s,background .2s}.ds-links a:hover{color:var(--ink,#2a1d17);background:rgba(42,29,23,.07)}.ds-links a:focus-visible{outline:2px solid var(--accent,#2f6b47);outline-offset:3px}.ds-links a[aria-current=page]{color:var(--ink,#2a1d17)}.ds-links a[aria-current=page]::after{content:'';position:absolute;left:50%;bottom:-1px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--accent,#2f6b47)}.ds-day{font-size:13px;font-variant-numeric:tabular-nums;color:var(--ink-3,#66574d);padding:8px 12px;background:var(--paper-2,#dad5ca)}.ds-day b{color:var(--ink,#2a1d17);font-weight:500}"
+      "description": "当前栏目使用朱红文字和底线，键盘焦点另有外框。",
+      "html": "<nav class=\"ds-nav\" aria-label=\"主导航\"><a href=\"/\" aria-current=\"page\">故事</a><a href=\"/explore/\">漫游</a><a href=\"/chronicle/\">大事记</a><a href=\"/threads/\">线索</a><a href=\"/data/\">数据</a></nav>",
+      "css": ".ds-nav{display:flex;align-items:center;justify-content:center;gap:clamp(10px,2.6vw,44px);height:var(--nav-h,76px);background:var(--paper,light-dark(#faf9f4,#151613));border-bottom:1px solid var(--rule,light-dark(#dcded4,#383d34));font:400 15px/1.5 var(--sans,'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', Arial, sans-serif);font-variant-numeric:tabular-nums}.ds-nav a{display:flex;align-items:center;height:100%;font-weight:500;font-size:14px;white-space:nowrap;text-decoration:none;color:var(--ink,light-dark(#1d201e,#f5f4ea));position:relative}.ds-nav a[aria-current],.ds-nav a:hover{color:var(--brand-red,light-dark(#bf331f,#ff8e75))}.ds-nav a[aria-current]{font-weight:650}.ds-nav a[aria-current]::after{content:\"\";position:absolute;inset:auto 0 -1px;height:2px;background:currentColor}.ds-nav a:focus-visible{outline:2px solid var(--accent,var(--brand-red,light-dark(#bf331f,#ff8e75)));outline-offset:3px;border-radius:2px}"
     },
     {
-      "name": "Volume Cover",
-      "kind": "card",
-      "refersTo": "volume-cover",
-      "description": "生长段里的每一卷：整块封面色、方角；标题、起止行、简介、全部里程碑（整行一个链接，读线）、这一年的事件刻度、年度统计与“这一年的 N 件事 →”。读过的行日期左边一颗金色小珠子，正在读的最亮；日期不染金。刊头里第一卷用 green-3，第三卷用 umber。",
-      "html": "<div style=\"background:#1f4a35;padding:24px\"><section class=\"ds-gv\"><h3>先想，再动手</h3><p class=\"ds-gv-range\">第三卷 · 2024.11.30 — 2025.11.29</p><p class=\"ds-gv-desc\">o3 与 DeepSeek-R1 把推理推向大众；Claude Code 让编程 Agent 走进日常。</p><ul class=\"ds-gv-core\"><li class=\"is-reached\"><a class=\"ds-row\" href=\"#\"><span class=\"ds-date\">2024.12.20</span><span>o3 公布，ARC-AGI 突破</span></a></li><li class=\"is-current\"><a class=\"ds-row\" href=\"#\"><span class=\"ds-date\">2025.01.20</span><span>DeepSeek-R1 开源</span></a></li><li><a class=\"ds-row\" href=\"#\"><span class=\"ds-date\">2025.08.07</span><span>GPT-5 发布</span></a></li></ul><svg class=\"ds-gv-strip\" viewBox=\"0 0 1000 24\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><line class=\"b\" x1=\"0\" x2=\"1000\" y1=\"23.5\" y2=\"23.5\"/><line class=\"t c\" x1=\"60\" x2=\"60\" y1=\"1\" y2=\"23\"/><line class=\"t\" x1=\"180\" x2=\"180\" y1=\"11\" y2=\"23\"/><line class=\"t c\" x1=\"140\" x2=\"140\" y1=\"1\" y2=\"23\"/><line class=\"t\" x1=\"420\" x2=\"420\" y1=\"11\" y2=\"23\"/><line class=\"t c\" x1=\"690\" x2=\"690\" y1=\"1\" y2=\"23\"/></svg><dl class=\"ds-gv-stats\"><div><dt><a href=\"#\">周活</a></dt><dd>3 亿 → 8 亿</dd></div><div><dt><a href=\"#\">API 最低标价</a></dt><dd>$0.15（GPT-4o mini）</dd></div><div><dt><a href=\"#\">估值</a></dt><dd>OpenAI 3,000 · Anthropic 1,830 · Cursor 293（亿美元）</dd></div></dl><a class=\"ds-gv-more\" href=\"#\">这一年的 91 件事 →</a></section></div>",
-      "css": ".ds-gv{display:grid;padding:32px;background:var(--umber,#6e5020);color:#f1f0ed;font-family:var(--serif,'Erode','Noto Serif SC',serif)}.ds-gv h3{margin:0;font-weight:500;font-size:40px;line-height:1.15;letter-spacing:-.02em}.ds-gv-range{margin:8px 0 0;font-size:13px;opacity:.8;font-variant-numeric:tabular-nums}.ds-gv-desc{max-width:34em;margin:16px 0 0;font-size:16px;line-height:1.7;text-wrap:pretty}.ds-gv-core{display:grid;gap:12px;margin:20px 0 0;padding:0;list-style:none;font-size:16px}.ds-row{display:grid;grid-template-columns:7em minmax(0,1fr);gap:0 12px;align-items:baseline;padding-block:3px;color:inherit;text-decoration:none;opacity:.78;transition:opacity .4s cubic-bezier(.22,.8,.24,1)}.ds-date{position:relative;font-size:13px;font-variant-numeric:tabular-nums;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.25em}.ds-date::before{content:'';position:absolute;left:-14px;top:.5em;width:6px;height:6px;border-radius:50%;background:#d4ae55;opacity:0;transition:opacity .4s cubic-bezier(.22,.8,.24,1)}.is-reached .ds-row{opacity:.9}.is-current .ds-row{opacity:1}.is-reached .ds-date::before{opacity:.6}.is-current .ds-date::before{opacity:1}.ds-row:hover span:last-child{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.25em}.ds-gv a:focus-visible{outline:2px solid #f1f0ed;outline-offset:3px}.ds-gv-strip{width:100%;height:28px;margin-top:24px;overflow:visible}.ds-gv-strip line{stroke:currentColor;vector-effect:non-scaling-stroke}.ds-gv-strip .b{stroke-opacity:.3;stroke-width:1}.ds-gv-strip .t{stroke-opacity:.5;stroke-width:1.5}.ds-gv-strip .t.c{stroke-opacity:1}.ds-gv-stats{display:grid;gap:2px;margin:16px 0 0;font-size:13px;line-height:1.6}.ds-gv-stats>div{display:grid;grid-template-columns:7em minmax(0,1fr);gap:0 12px;align-items:baseline}.ds-gv-stats dd{margin:0;font-variant-numeric:tabular-nums}.ds-gv-stats dt a{color:inherit;opacity:.85;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.25em}.ds-gv-stats dt a:hover{opacity:1}.ds-gv-more{justify-self:start;margin-top:12px;font-size:16px;color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.3em}"
-    },
-    {
-      "name": "Event Row",
-      "kind": "custom",
-      "refersTo": "event-row",
-      "description": "大事记与线索页共用的一条：左边大号日子、写全的日期“YYYY.MM.DD · 第 N 天”与类别，右边标题（大事记 h4、线索页 h3）、摘要、编者按、元信息；“日期说明”“待核实”是同一种三号纸小标签。里程碑的日子是墨绿并跟一颗珠子。没有入场动画。",
-      "html": "<article class=\"ds-ev\"><div class=\"ds-when\"><span class=\"ds-d\">30</span><time class=\"ds-day\" datetime=\"2022-11-30\">2022.11.30 · 起点</time><span class=\"ds-cat\">产品与应用</span></div><div><h3 class=\"ds-title\">ChatGPT 发布</h3><p class=\"ds-sum\">OpenAI 以研究预览的形式发布 ChatGPT，免费开放试用。</p><p class=\"ds-note\">对话界面让大模型第一次直接到了普通人手里。</p><div class=\"ds-meta\"><a href=\"#\">openai.com 1</a><a href=\"#\">openai.com 2</a></div><p class=\"ds-aside\"><span class=\"ds-tag\">日期说明</span>按美国太平洋时间计。</p></div></article>",
-      "css": ".ds-ev{display:grid;grid-template-columns:92px minmax(0,1fr);gap:0 20px;padding:26px 0 28px;font-family: var(--serif, 'Erode', 'Noto Serif SC', serif);color:var(--ink,#2a1d17)}.ds-when{display:flex;flex-direction:column;gap:4px}.ds-d{font-weight:500;font-size:22px;line-height:1.2;font-variant-numeric:tabular-nums;color:var(--accent-ink,#245539)}.ds-d::after{content:'';display:inline-block;width:.22em;height:.22em;margin-left:.18em;border-radius:50%;background:var(--accent,#2f6b47);vertical-align:.5em}.ds-day,.ds-meta,.ds-aside{font-size:13px;color:var(--ink-3,#66574d);font-variant-numeric:tabular-nums}.ds-cat{margin-top:6px;font-size:13px;color:var(--ink-2,#4c3b32)}.ds-meta{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:12px}.ds-meta a{color:inherit;text-decoration:none}.ds-meta a::after{content:\" ↗\";opacity:.6}.ds-meta a:hover{color:var(--ink,#2a1d17)}.ds-aside{margin:8px 0 0;line-height:1.7}.ds-tag{padding:2px 8px;margin-right:8px;background:var(--paper-3,#cdc7ba);border-radius:3px;color:var(--ink-2,#4c3b32)}.ds-title{margin:0;font-weight:500;font-size:22px;line-height:1.45}.ds-sum{margin:8px 0 0;font-size:18px;line-height:1.8}.ds-note{position:relative;margin:12px 0 0;padding-left:18px;font-weight:500;font-size:18px;line-height:1.85}.ds-note::before{content:'';position:absolute;left:0;top:.45em;bottom:.45em;width:2px;background:var(--accent,#2f6b47)}"
-    },
-    {
-      "name": "Seal",
-      "kind": "custom",
-      "refersTo": "seal",
-      "description": "预测判定的五枚印章：说中实底、部分说中描边、说错墨底（这三枚歪 5°）；未到期虚线边、无法检验浅底（不歪）。两字、三字竖排，四字两行。",
-      "html": "<div class=\"ds-seals\"><span class=\"ds-seal ds-hit\"><span>说中</span></span><span class=\"ds-seal ds-partial ds-four\"><span>部分<br>说中</span></span><span class=\"ds-seal ds-miss\"><span>说错</span></span><span class=\"ds-seal ds-due ds-three\"><span>未到期</span></span><span class=\"ds-seal ds-open ds-four\"><span>无法<br>检验</span></span></div>",
-      "css": ".ds-seals{display:flex;gap:16px;align-items:center}.ds-seal{--c:var(--accent,#2f6b47);display:inline-grid;place-items:center;width:30px;height:50px;border:1.5px solid var(--c);border-radius:3px;color:var(--c);transform:rotate(-5deg);font-family: var(--serif, 'Erode', 'Noto Serif SC', serif);font-weight:500;font-size:17px;line-height:1}.ds-seal>span{writing-mode:vertical-rl;letter-spacing:.06em}.ds-four{width:50px}.ds-four>span{writing-mode:horizontal-tb;line-height:1.12;letter-spacing:.04em;text-align:center}.ds-three{font-size:14.5px}.ds-hit{background:var(--c);color:var(--paper,#e5e1d8)}.ds-partial{--c:var(--accent-ink,#245539)}.ds-miss{--c:var(--ink,#2a1d17);background:var(--ink,#2a1d17);color:var(--paper,#e5e1d8)}.ds-due{--c:var(--ink-2,#4c3b32);border-style:dashed;transform:none}.ds-open{--c:var(--ink,#2a1d17);border-color:var(--paper-3,#cdc7ba);background:var(--paper-3,#cdc7ba);transform:none}"
-    },
-    {
-      "name": "Day Field",
+      "name": "快速搜索",
       "kind": "input",
-      "refersTo": "day-field",
-      "description": "刊头的“把指针转到你的那一天”：墨绿上的方角日期框，紧挨一个 44px 清除按钮。",
-      "html": "<div style=\"background:#1f4a35;padding:24px\"><span class=\"ds-dayf\"><input type=\"date\" value=\"2024-05-13\" aria-label=\"你的那一天\"><button type=\"button\" aria-label=\"清除\"><svg viewBox=\"0 0 16 16\" width=\"14\" height=\"14\"><path d=\"M4 4l8 8M12 4l-8 8\" stroke=\"currentColor\" stroke-width=\"1.6\" fill=\"none\"/></svg></button></span></div>",
-      "css": ".ds-dayf{display:inline-flex;align-items:center}.ds-dayf input{height:44px;padding:0 10px;border:0;border-radius:0;background:#193e2c;color:#f1f0ed;color-scheme:dark;font:400 16px/1 var(--serif,'Erode','Noto Serif SC',serif);font-variant-numeric:tabular-nums;transition:background .2s}.ds-dayf input:hover{background:#143424}.ds-dayf input:focus-visible{outline:2px solid #d4ae55;outline-offset:2px}.ds-dayf button{width:44px;height:44px;display:grid;place-items:center;border:0;background:none;color:rgba(241,240,237,.78);cursor:pointer;transition:color .2s}.ds-dayf button:hover{color:#f1f0ed}.ds-dayf button:focus-visible{outline:2px solid #d4ae55;outline-offset:2px}"
+      "refersTo": "search-field",
+      "description": "多条匹配时回车查看全部结果。用方向键选中事件后回车直达，Tab 可查看该条原文。",
+      "html": "<form class=\"ds-search\" action=\"/chronicle/\" method=\"get\" role=\"search\"><svg width=\"21\" height=\"21\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M17.75 10.5a7.25 7.25 0 1 1-14.5 0 7.25 7.25 0 1 1 14.5 0ZM16 16l5 5\"/></svg><input name=\"q\" type=\"search\" aria-label=\"搜索大事记\" placeholder=\"搜事件、公司、日期或编号\"/><button aria-label=\"搜索\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 12h18m-7-7 7 7-7 7\"/></svg></button></form>",
+      "css": ".ds-search{display:flex;align-items:center;gap:12px;background:var(--paper,light-dark(#faf9f4,#151613));color:var(--ink,light-dark(#1d201e,#f5f4ea));border-bottom:1px solid var(--brand-red,light-dark(#bf331f,#ff8e75));font:400 15px/1.5 var(--sans,'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', Arial, sans-serif);font-variant-numeric:tabular-nums}.ds-search input{padding:12px 0;min-width:0;flex:1;border:0;background:transparent;color:inherit;font:inherit;font-size:18px;outline:none}.ds-search input::placeholder{color:var(--ink-3,light-dark(#60665f,#b5b9ae))}.ds-search button{border:0;background:none;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;min-width:30px;min-height:44px;color:inherit}.ds-search button:hover{color:var(--brand-red,light-dark(#bf331f,#ff8e75))}.ds-search button:focus-visible{outline:2px solid var(--accent,var(--brand-red,light-dark(#bf331f,#ff8e75)));outline-offset:3px;border-radius:2px}"
     },
     {
-      "name": "Copy Button",
-      "kind": "button",
-      "refersTo": "copy-button",
-      "description": "可复制的地址：整段可选的 code 加一个方角“复制”按钮，实底比所在的底深一级、悬停再深一级（纸面 paper-2→paper-3，墨绿面 green-2→green-3），高 44px。全站共用 button[data-copy] 脚本：写剪贴板、按钮字换成“已复制”2 秒、role=status 播报；剪贴板不可用时选中 data-copy-target 指的地址。",
-      "html": "<div class=\"ds-copyset\"><div class=\"ds-copy-row\"><span class=\"ds-copy-k\">中文</span><code class=\"ds-copy-url\">https://eraweave.example.com/rss.xml</code><button type=\"button\" class=\"ds-copy\">复制</button></div><div class=\"ds-copy-field\"><span class=\"ds-copy-k ds-b\">RSS</span><code class=\"ds-copy-url ds-copy-url--f\">https://eraweave.example.com/rss.xml</code><button type=\"button\" class=\"ds-copy ds-copy--f\">已复制</button></div></div>",
-      "css": ".ds-copyset{display:grid;gap:24px;font-family:var(--serif,'Erode','Noto Serif SC',serif)}.ds-copy-row,.ds-copy-field{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px}.ds-copy-row{padding-block:10px;border-block:1px solid var(--rule,rgba(42,29,23,.14));color:var(--ink,#2a1d17)}.ds-copy-field{padding:24px;background:var(--green,#1f4a35);color:var(--on-field,#f1f0ed)}.ds-copy-k{min-width:5em;font-size:13px;color:var(--ink-3,#66574d)}.ds-copy-k.ds-b{min-width:0;font-size:16px;font-weight:600;color:inherit}.ds-copy-url{flex:1 1 18em;min-width:0;font:400 16px/1.5 inherit;font-family:inherit;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;user-select:all}.ds-copy-url--f{flex:0 1 auto;font-size:18px}.ds-copy{min-height:44px;padding:0 18px;border:0;border-radius:0;background:var(--paper-2,#dad5ca);color:var(--ink,#2a1d17);font:400 13px/1 inherit;font-family:inherit;cursor:pointer;transition:background .2s,transform .2s}.ds-copy:hover{background:var(--paper-3,#cdc7ba)}.ds-copy:active{transform:scale(.97)}.ds-copy:focus-visible{outline:2px solid var(--accent,#2f6b47);outline-offset:3px;border-radius:2px}.ds-copy--f{background:#193e2c;color:#f1f0ed;font-size:16px}.ds-copy--f:hover{background:#143424}.ds-copy--f:focus-visible{outline-color:#d4ae55}"
-    },
-    {
-      "name": "Guide Spiral",
+      "name": "故事节点",
       "kind": "custom",
-      "refersTo": "guide-key",
-      "description": "年轮的读图示意变体（Spiral guide=线索 slug）：串出一条线索的墨绿线，轨道退到 0.16；图上 1–5 号是墨色圆、纸色数字，细墨线连到所指的珠子，自动避开珠子与彼此；正文里同号的 .ab-key 编号键与之对应。编号只属于这张示意图。",
-      "html": "<div class=\"ds-guide\"><svg viewBox=\"-130 -130 260 260\" width=\"220\" height=\"220\" role=\"img\" aria-label=\"读图示意\"><g class=\"ds-g-track\" fill=\"none\"><circle r=\"40\"/><circle r=\"70\"/><circle r=\"100\"/></g><polyline class=\"ds-g-line\" points=\"0,-40 28,-28 40,0 50,48 0,70 -60,40 -70,0 -70,-70 0,-100\"/><g class=\"ds-g-bead\"><circle cx=\"0\" cy=\"-40\" r=\"3\"/><circle cx=\"40\" cy=\"0\" r=\"3\"/><circle cx=\"0\" cy=\"70\" r=\"3\"/><circle cx=\"-70\" cy=\"0\" r=\"3\"/><circle cx=\"-71\" cy=\"-71\" r=\"3\"/><circle cx=\"60\" cy=\"-80\" r=\"2.2\" class=\"m\"/><circle cx=\"95\" cy=\"30\" r=\"2.2\" class=\"m\"/></g><circle class=\"ds-g-core\" cx=\"-50\" cy=\"86\" r=\"4.5\"/><g class=\"ds-g-lead\"><line x1=\"0\" y1=\"-40\" x2=\"22\" y2=\"-62\"/><line x1=\"-50\" y1=\"86\" x2=\"-82\" y2=\"104\"/><line x1=\"-70\" y1=\"0\" x2=\"-102\" y2=\"-14\"/></g><g class=\"ds-g-mark\" transform=\"translate(22 -62)\"><circle r=\"11\"/><text>1</text></g><g class=\"ds-g-mark\" transform=\"translate(-82 104)\"><circle r=\"11\"/><text>3</text></g><g class=\"ds-g-mark\" transform=\"translate(-102 -14)\"><circle r=\"11\"/><text>5</text></g></svg><p class=\"ds-g-prose\">起点<i class=\"ds-key\" aria-hidden=\"true\">1</i>在内圈 12 点方向；大一号的绿色珠子是里程碑<i class=\"ds-key\" aria-hidden=\"true\">3</i>；选一条线索，它的珠子按时间用一根线串起来<i class=\"ds-key\" aria-hidden=\"true\">5</i>。</p></div>",
-      "css": ".ds-guide{display:flex;flex-wrap:wrap;align-items:center;gap:24px;font-family:var(--serif,'Erode','Noto Serif SC',serif);color:var(--ink,#2a1d17)}.ds-g-track circle{stroke:var(--ink,#2a1d17);stroke-opacity:.16;stroke-width:1}.ds-g-line{fill:none;stroke:var(--accent,#2f6b47);stroke-width:1.25;stroke-opacity:.9;stroke-linecap:round;stroke-linejoin:round}.ds-g-bead circle{fill:var(--accent,#2f6b47)}.ds-g-bead circle.m{fill:var(--ink-4,#8f8076)}.ds-g-core{fill:var(--accent,#2f6b47)}.ds-g-lead line{stroke:var(--ink,#2a1d17);stroke-width:1;stroke-opacity:.55}.ds-g-mark circle{fill:var(--ink,#2a1d17);stroke:var(--paper,#e5e1d8);stroke-width:2}.ds-g-mark text{fill:var(--paper,#e5e1d8);font:600 12px var(--serif,'Erode',serif);text-anchor:middle;dominant-baseline:central;font-variant-numeric:tabular-nums}.ds-g-prose{max-width:22em;margin:0;font-size:18px;line-height:1.8}.ds-key{display:inline-grid;place-items:center;width:1.5em;height:1.5em;margin-inline:3px;border-radius:50%;background:var(--ink,#2a1d17);color:var(--paper,#e5e1d8);font:600 13px/1 inherit;font-family:inherit;font-style:normal;font-variant-numeric:tabular-nums;vertical-align:.15em}"
+      "refersTo": "story-moment",
+      "description": "从这里漫游后，可返回出发时的段落。线索色标题与双圈标明阅读位置。",
+      "html": "<article class=\"ds-moment\" id=\"moment-102\"><div class=\"ds-wave\"><svg aria-hidden=\"true\" viewBox=\"0 0 100 100\" preserveAspectRatio=\"none\"><path d=\"M0 50C17 50 25 33.2 50 25.39S82 50 100 50M0 50C17 50 25 32.21 50 26.09S82 50 100 50M0 50C17 50 25 31.21 50 26.79S82 50 100 50M0 50C17 50 25 30.22 50 27.5S82 50 100 50M0 50C17 50 25 29.23 50 28.2S82 50 100 50M0 50C17 50 25 28.23 50 28.91S82 50 100 50M0 50C17 50 25 27.24 50 29.61S82 50 100 50M0 50C17 50 25 26.25 50 30.32S82 50 100 50M0 50C17 50 25 25.26 50 31.02S82 50 100 50M0 50C17 50 25 24.26 50 31.73S82 50 100 50M0 50C17 50 25 23.27 50 32.43S82 50 100 50M0 50C17 50 25 22.28 50 33.13S82 50 100 50M0 50C17 50 25 21.28 50 33.84S82 50 100 50M0 50C17 50 25 20.29 50 34.54S82 50 100 50M0 50C17 50 25 19.3 50 35.25S82 50 100 50M0 50C17 50 25 18.3 50 35.95S82 50 100 50M0 50C17 50 25 17.31 50 36.66S82 50 100 50M0 50C17 50 25 16.32 50 37.36S82 50 100 50M0 50C17 50 25 15.32 50 38.07S82 50 100 50M0 50C17 50 25 14.33 50 38.77S82 50 100 50M0 50C17 50 25 13.34 50 39.47S82 50 100 50M0 50C17 50 25 12.34 50 40.18S82 50 100 50M0 50C17 50 25 11.35 50 40.88S82 50 100 50M0 50C17 50 25 10.36 50 41.59S82 50 100 50M0 50C17 50 25 9.37 50 42.29S82 50 100 50M0 50C17 50 25 8.37 50 43S82 50 100 50M0 50C17 50 25 7.38 50 43.7S82 50 100 50M0 50C17 50 25 6.39 50 44.41S82 50 100 50M0 50C17 50 25 5.39 50 45.11S82 50 100 50M0 50C17 50 25 4.4 50 45.81S82 50 100 50\" vector-effect=\"non-scaling-stroke\" fill=\"none\" stroke=\"var(--counter,#b67a22)\" stroke-width=\".65\" opacity=\".48\"/><path d=\"M0 50C17 50 25 73.45 50 44.64S82 50 100 50M0 50C17 50 25 74.84 50 46.4S82 50 100 50M0 50C17 50 25 76.22 50 48.15S82 50 100 50M0 50C17 50 25 77.61 50 49.91S82 50 100 50M0 50C17 50 25 78.99 50 51.66S82 50 100 50M0 50C17 50 25 80.38 50 53.42S82 50 100 50M0 50C17 50 25 81.77 50 55.18S82 50 100 50M0 50C17 50 25 83.15 50 56.93S82 50 100 50M0 50C17 50 25 84.54 50 58.69S82 50 100 50M0 50C17 50 25 85.93 50 60.44S82 50 100 50M0 50C17 50 25 87.31 50 62.2S82 50 100 50M0 50C17 50 25 88.7 50 63.95S82 50 100 50M0 50C17 50 25 90.08 50 65.71S82 50 100 50M0 50C17 50 25 91.47 50 67.47S82 50 100 50M0 50C17 50 25 92.86 50 69.22S82 50 100 50M0 50C17 50 25 94.24 50 70.98S82 50 100 50M0 50C17 50 25 95.63 50 72.73S82 50 100 50M0 50C17 50 25 97.02 50 74.49S82 50 100 50M0 50C17 50 25 98.4 50 76.25S82 50 100 50M0 50C17 50 25 99.79 50 78S82 50 100 50M0 50C17 50 25 101.17 50 79.76S82 50 100 50M0 50C17 50 25 102.56 50 81.51S82 50 100 50M0 50C17 50 25 103.95 50 83.27S82 50 100 50M0 50C17 50 25 105.33 50 85.02S82 50 100 50M0 50C17 50 25 106.72 50 86.78S82 50 100 50M0 50C17 50 25 108.11 50 88.54S82 50 100 50M0 50C17 50 25 109.49 50 90.29S82 50 100 50M0 50C17 50 25 110.88 50 92.05S82 50 100 50M0 50C17 50 25 112.26 50 93.8S82 50 100 50M0 50C17 50 25 113.65 50 95.56S82 50 100 50\" vector-effect=\"non-scaling-stroke\" fill=\"none\" stroke=\"var(--strand,#de3921)\" stroke-width=\"1.05\" opacity=\"1\"/></svg><svg aria-hidden=\"true\" viewBox=\"0 0 100 100\" preserveAspectRatio=\"none\"><path d=\"M0 50C17 50 25 33.2 50 25.39S82 50 100 50M0 50C17 50 25 32.21 50 26.09S82 50 100 50M0 50C17 50 25 31.21 50 26.79S82 50 100 50M0 50C17 50 25 30.22 50 27.5S82 50 100 50M0 50C17 50 25 29.23 50 28.2S82 50 100 50M0 50C17 50 25 28.23 50 28.91S82 50 100 50M0 50C17 50 25 27.24 50 29.61S82 50 100 50M0 50C17 50 25 26.25 50 30.32S82 50 100 50M0 50C17 50 25 25.26 50 31.02S82 50 100 50M0 50C17 50 25 24.26 50 31.73S82 50 100 50M0 50C17 50 25 23.27 50 32.43S82 50 100 50M0 50C17 50 25 22.28 50 33.13S82 50 100 50M0 50C17 50 25 21.28 50 33.84S82 50 100 50M0 50C17 50 25 20.29 50 34.54S82 50 100 50M0 50C17 50 25 19.3 50 35.25S82 50 100 50M0 50C17 50 25 18.3 50 35.95S82 50 100 50M0 50C17 50 25 17.31 50 36.66S82 50 100 50M0 50C17 50 25 16.32 50 37.36S82 50 100 50M0 50C17 50 25 15.32 50 38.07S82 50 100 50M0 50C17 50 25 14.33 50 38.77S82 50 100 50M0 50C17 50 25 13.34 50 39.47S82 50 100 50M0 50C17 50 25 12.34 50 40.18S82 50 100 50M0 50C17 50 25 11.35 50 40.88S82 50 100 50M0 50C17 50 25 10.36 50 41.59S82 50 100 50M0 50C17 50 25 9.37 50 42.29S82 50 100 50M0 50C17 50 25 8.37 50 43S82 50 100 50M0 50C17 50 25 7.38 50 43.7S82 50 100 50M0 50C17 50 25 6.39 50 44.41S82 50 100 50M0 50C17 50 25 5.39 50 45.11S82 50 100 50M0 50C17 50 25 4.4 50 45.81S82 50 100 50\" vector-effect=\"non-scaling-stroke\" fill=\"none\" stroke=\"var(--counter,#b67a22)\" stroke-width=\".65\" opacity=\".48\"/><path d=\"M0 50C17 50 25 73.45 50 44.64S82 50 100 50M0 50C17 50 25 74.84 50 46.4S82 50 100 50M0 50C17 50 25 76.22 50 48.15S82 50 100 50M0 50C17 50 25 77.61 50 49.91S82 50 100 50M0 50C17 50 25 78.99 50 51.66S82 50 100 50M0 50C17 50 25 80.38 50 53.42S82 50 100 50M0 50C17 50 25 81.77 50 55.18S82 50 100 50M0 50C17 50 25 83.15 50 56.93S82 50 100 50M0 50C17 50 25 84.54 50 58.69S82 50 100 50M0 50C17 50 25 85.93 50 60.44S82 50 100 50M0 50C17 50 25 87.31 50 62.2S82 50 100 50M0 50C17 50 25 88.7 50 63.95S82 50 100 50M0 50C17 50 25 90.08 50 65.71S82 50 100 50M0 50C17 50 25 91.47 50 67.47S82 50 100 50M0 50C17 50 25 92.86 50 69.22S82 50 100 50M0 50C17 50 25 94.24 50 70.98S82 50 100 50M0 50C17 50 25 95.63 50 72.73S82 50 100 50M0 50C17 50 25 97.02 50 74.49S82 50 100 50M0 50C17 50 25 98.4 50 76.25S82 50 100 50M0 50C17 50 25 99.79 50 78S82 50 100 50M0 50C17 50 25 101.17 50 79.76S82 50 100 50M0 50C17 50 25 102.56 50 81.51S82 50 100 50M0 50C17 50 25 103.95 50 83.27S82 50 100 50M0 50C17 50 25 105.33 50 85.02S82 50 100 50M0 50C17 50 25 106.72 50 86.78S82 50 100 50M0 50C17 50 25 108.11 50 88.54S82 50 100 50M0 50C17 50 25 109.49 50 90.29S82 50 100 50M0 50C17 50 25 110.88 50 92.05S82 50 100 50M0 50C17 50 25 112.26 50 93.8S82 50 100 50M0 50C17 50 25 113.65 50 95.56S82 50 100 50\" vector-effect=\"non-scaling-stroke\" fill=\"none\" stroke=\"var(--strand,#de3921)\" stroke-width=\"1.05\" opacity=\"1\"/></svg></div><time datetime=\"2025-01-20\">2025.01.20</time><h2>推理模型可以下载了</h2><p>DeepSeek 开源了 R1。开发者可以下载这个推理模型，用自己的题目测试，再按需要改进它。</p><div class=\"ds-links\"><a href=\"https://api-docs.deepseek.com/news/news250120\" target=\"_blank\" rel=\"noopener\">DeepSeek 原文<svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 19 19 5M5 5h14v14\"/></svg></a><a href=\"/explore/?event=102&amp;thread=reasoning&amp;story=reasoning.102\">从这里漫游<svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 12h18m-7-7 7 7-7 7\"/></svg></a></div></article>",
+      "css": ".ds-moment{background:var(--paper,light-dark(#faf9f4,#151613));color:var(--ink,light-dark(#1d201e,#f5f4ea));font:400 15px/1.5 var(--sans,'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', Arial, sans-serif);font-variant-numeric:tabular-nums}.ds-wave{height:100px;display:flex;position:relative;overflow:hidden;margin-bottom:4px}.ds-wave svg{width:100%;height:100%;flex:none;transform:translateX(-50%)}.ds-wave svg+svg{transform:translateX(-50%) scaleY(-1)}.ds-wave::after{content:\"\";position:absolute;top:50%;left:50%;translate:-50% -50%;border-radius:50%;width:10px;height:10px;background:var(--strand,#de3921);box-shadow:0 0 0 2px var(--paper,light-dark(#faf9f4,#151613)),0 0 0 3.5px var(--strand,#de3921),0 0 0 6px var(--paper,light-dark(#faf9f4,#151613))}.ds-moment time{font-size:14px;font-weight:550;letter-spacing:.025em;color:var(--story-ink,light-dark(color-mix(in srgb, #de3921 86%, black), color-mix(in srgb, #de3921 55%, white)))}.ds-moment h2{margin:8px 0 0;font:600 clamp(20px,1.85vw,28px)/1.35 var(--display-face,'Erode Display', 'Iowan Old Style', Georgia, 'Songti SC', 'STSong', 'Noto Serif SC', serif);letter-spacing:-.015em}.ds-moment p{font-size:clamp(15px,1.15vw,17px);line-height:1.85;margin:11px 0 8px;color:var(--ink-2,light-dark(#414640,#d2d4ca))}.ds-links{display:flex;gap:0 17px;flex-wrap:wrap}.ds-links a{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:500;min-height:42px;color:var(--ink-3,light-dark(#60665f,#b5b9ae));text-decoration:none}.ds-links a:first-child{color:var(--story-ink,light-dark(color-mix(in srgb, #de3921 86%, black), color-mix(in srgb, #de3921 55%, white)))}.ds-links a:hover{text-decoration:underline;text-underline-offset:4px}.ds-links a:focus-visible{outline:2px solid var(--accent,var(--brand-red,light-dark(#bf331f,#ff8e75)));outline-offset:3px;border-radius:2px}.ds-moment:target h2{color:var(--story-ink,var(--brand-red,light-dark(#bf331f,#ff8e75)))}.ds-moment:target .ds-wave::after{outline:1.5px solid var(--strand,#de3921);outline-offset:7px}"
+    },
+    {
+      "name": "查看完整时间线",
+      "kind": "button",
+      "refersTo": "timeline-button",
+      "description": "落在带有线索名和件数的标题。导读节点在年轮和列表中都有同色标记。",
+      "html": "<a class=\"ds-timeline\" href=\"/threads/reasoning/#t-events-h\">查看完整时间线 · 27 件事<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 12h18m-7-7 7 7-7 7\"/></svg></a>",
+      "css": ".ds-timeline{display:inline-flex;align-items:center;justify-content:center;gap:8px;color:var(--paper,light-dark(#faf9f4,#151613));background:var(--ink,light-dark(#1d201e,#f5f4ea));box-sizing:border-box;min-height:45px;border-radius:4px;padding:9px 21px;font:400 15px/1.5 var(--sans,'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', Arial, sans-serif);font-variant-numeric:tabular-nums;font-size:14px;text-decoration:none;transition:background .18s}.ds-timeline:hover{background:var(--story-ink,light-dark(color-mix(in srgb, #de3921 86%, black), color-mix(in srgb, #de3921 55%, white)))}.ds-timeline:focus-visible{outline:2px solid var(--accent,var(--brand-red,light-dark(#bf331f,#ff8e75)));outline-offset:3px;border-radius:2px}@media(prefers-reduced-motion:reduce){.ds-timeline{transition:none}}"
+    },
+    {
+      "name": "线索切换",
+      "kind": "chip",
+      "refersTo": "thread-switch",
+      "description": "线名保留文字、底线和按下状态。每个符号使用对应的线索色。",
+      "html": "<div class=\"ds-switches\" role=\"group\" aria-label=\"选择阅读线索\"><button class=\"ds-thread\" type=\"button\" aria-pressed=\"true\" style=\"--line:#de3921;--line-ink:light-dark(color-mix(in srgb, #de3921 86%, black), color-mix(in srgb, #de3921 55%, white))\"><svg viewBox=\"0 0 44 22\" fill=\"none\" aria-hidden=\"true\" width=\"30\" height=\"18\"><path d=\"M0 16C11 18 9 1 21 11 S33 20 44 4\" stroke=\"currentColor\" stroke-width=\"1.6\"/><path d=\"M0 14C11 16 9 4 21 11 S33 16 44 7\" stroke=\"currentColor\" stroke-width=\"1.6\"/><path d=\"M0 12C11 14 9 7 21 11 S33 12 44 10\" stroke=\"currentColor\" stroke-width=\"1.6\"/><path d=\"M0 10C11 12 9 10 21 11 S33 8 44 13\" stroke=\"currentColor\" stroke-width=\"1.6\"/></svg><span>推理范式</span></button><button class=\"ds-thread\" type=\"button\" aria-pressed=\"false\" style=\"--line:#336b9e;--line-ink:light-dark(color-mix(in srgb, #336b9e 86%, black), color-mix(in srgb, #336b9e 55%, white))\"><svg viewBox=\"0 0 44 22\" fill=\"none\" aria-hidden=\"true\" width=\"30\" height=\"18\"><path d=\"M0 16C11 18 9 1 21 11 S33 20 44 4\" stroke=\"currentColor\" stroke-width=\"1.6\"/><path d=\"M0 14C11 16 9 4 21 11 S33 16 44 7\" stroke=\"currentColor\" stroke-width=\"1.6\"/><path d=\"M0 12C11 14 9 7 21 11 S33 12 44 10\" stroke=\"currentColor\" stroke-width=\"1.6\"/><path d=\"M0 10C11 12 9 10 21 11 S33 8 44 13\" stroke=\"currentColor\" stroke-width=\"1.6\"/></svg><span>开源的接力</span></button><button class=\"ds-thread\" type=\"button\" aria-pressed=\"false\" style=\"--line:#ae681d;--line-ink:light-dark(color-mix(in srgb, #ae681d 86%, black), color-mix(in srgb, #ae681d 55%, white))\"><svg viewBox=\"0 0 44 22\" fill=\"none\" aria-hidden=\"true\" width=\"30\" height=\"18\"><path d=\"M0 16C11 18 9 1 21 11 S33 20 44 4\" stroke=\"currentColor\" stroke-width=\"1.6\"/><path d=\"M0 14C11 16 9 4 21 11 S33 16 44 7\" stroke=\"currentColor\" stroke-width=\"1.6\"/><path d=\"M0 12C11 14 9 7 21 11 S33 12 44 10\" stroke=\"currentColor\" stroke-width=\"1.6\"/><path d=\"M0 10C11 12 9 10 21 11 S33 8 44 13\" stroke=\"currentColor\" stroke-width=\"1.6\"/></svg><span>中国线</span></button></div>",
+      "css": ".ds-switches{display:flex;flex-wrap:wrap;justify-content:center;gap:3px clamp(16px,2.7vw,38px);background:var(--paper,light-dark(#faf9f4,#151613))}.ds-thread{border:0;background:none;padding:0;cursor:pointer;display:inline-flex;gap:8px;align-items:center;box-sizing:border-box;min-height:42px;font:500 15px/1.3 var(--sans,'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', Arial, sans-serif);border-bottom:2px solid transparent;color:var(--ink-3,light-dark(#60665f,#b5b9ae))}.ds-thread svg{color:var(--line)}.ds-thread[aria-pressed=true],.ds-thread:hover{color:var(--line-ink)}.ds-thread[aria-pressed=true]{font-weight:650;border-color:currentColor}.ds-thread:focus-visible{outline:2px solid var(--accent,var(--brand-red,light-dark(#bf331f,#ff8e75)));outline-offset:3px;border-radius:2px}"
+    },
+    {
+      "name": "事件原文",
+      "kind": "button",
+      "refersTo": "event-source",
+      "description": "直接打开事件的首条原始来源。",
+      "html": "<a class=\"ds-source\" href=\"https://www.deepseek.com/en/news/deepseek-r1/\" target=\"_blank\" rel=\"noopener\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 2h8l5 5v15H5V2h1m7 0v6h6M8 12h8m-8 4h6\"/></svg>查看原文<svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 19 19 5M5 5h14v14\"/></svg></a>",
+      "css": ".ds-source{font:400 15px/1.5 var(--sans,'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', Arial, sans-serif);font-variant-numeric:tabular-nums;display:inline-flex;gap:5px;align-items:center;justify-content:center;min-height:40px;font-size:13px;font-weight:500;color:var(--brand-red,light-dark(#bf331f,#ff8e75));text-decoration:none}.ds-source:hover{color:var(--brand-red,light-dark(#bf331f,#ff8e75))}.ds-source:focus-visible{outline:2px solid var(--accent,var(--brand-red,light-dark(#bf331f,#ff8e75)));outline-offset:3px;border-radius:2px}"
+    },
+    {
+      "name": "全部来源",
+      "kind": "card",
+      "refersTo": "evidence-panel",
+      "description": "展开后按来源顺序列出域名和原文链接。同域名的来源用编号区分。",
+      "html": "<div class=\"ds-proof\"><a href=\"https://www.deepseek.com/en/news/deepseek-r1/\" target=\"_blank\" rel=\"noopener\"><b>deepseek.com</b><span>打开原文<svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 19 19 5M5 5h14v14\"/></svg></span></a><a href=\"https://api-docs.deepseek.com/news/news250120\" target=\"_blank\" rel=\"noopener\"><b>api-docs.deepseek.com</b><span>打开原文<svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 19 19 5M5 5h14v14\"/></svg></span></a></div>",
+      "css": ".ds-proof{box-sizing:border-box;width:min(100%,620px);padding:17px 20px 16px;background:var(--paper-2,light-dark(#f1f0e9,#21231f));font:400 14px/1.7 var(--sans,'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', Arial, sans-serif);border-radius:4px;overflow-wrap:anywhere}.ds-proof a{display:flex;align-items:center;justify-content:space-between;padding:10px 0;gap:14px;color:var(--brand-red,light-dark(#bf331f,#ff8e75));text-decoration:none}.ds-proof a+a{border-top:1px solid var(--rule,light-dark(#dcded4,#383d34))}.ds-proof b{color:var(--ink,light-dark(#1d201e,#f5f4ea));font-weight:500}.ds-proof span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font-size:13px}.ds-proof a:hover{text-decoration:underline;text-underline-offset:4px}.ds-proof a:focus-visible{outline:2px solid var(--accent,var(--brand-red,light-dark(#bf331f,#ff8e75)));outline-offset:3px;border-radius:2px}"
+    },
+    {
+      "name": "图表日期图例",
+      "kind": "custom",
+      "refersTo": "chart-date",
+      "description": "标记日期与事件名。点击回到原事件、线索和故事阅读位置。",
+      "html": "<a class=\"ds-chart-label\" href=\"/explore/?event=102&amp;thread=reasoning\">2025.01.20 · DeepSeek-R1 开源</a>",
+      "css": ".ds-chart-label{display:inline-block;overflow-wrap:anywhere;font:500 14px/1.55 var(--sans,'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', Arial, sans-serif);color:var(--brand-red,light-dark(#b52d1a,#ff8e75));text-decoration:none}.ds-chart-label::before{content:\"\";display:inline-block;vertical-align:2px;background:currentColor;border-radius:50%;width:7px;height:7px;margin-right:7px}.ds-chart-label:hover{text-decoration:underline;text-underline-offset:4px}.ds-chart-label:focus-visible{outline:2px solid var(--accent,var(--brand-red,light-dark(#b52d1a,#ff8e75)));outline-offset:3px;border-radius:2px}"
     }
   ],
   "narrative": {
-    "northStar": "布面精装的年鉴",
-    "overview": "整站按一本按年分卷装订的年鉴来排。年轮的一圈就是一卷，每一卷有自己的布面封面色；首页往下读时，每到一卷开始，生长段里就翻开这一卷的整块封面；大事记里每一卷先翻到一整页封面色的扉页。纸是灰骨色，墨是深褐，刊头是整屏墨绿，书末是一页墨绿的版权页（页脚），金色只留给最要紧的东西：刊头里的里程碑、唯一的实色按钮。\n\n气质是安静、有书卷气，克制而准确：像一本拿在手里的书，而不是一个 App。事实、日期、数字排在前面，版面不替内容烘托情绪。新意放在交互上，而不是装饰上：年轮可以回放、悬停、指向任何一天，往下读时随滚动从第 0 天重新长到今天，每到一卷开始就翻开它的封面；这些动作都不喧闹，减少动态效果时直接显示结果。\n\n组件像印刷品一样平实：方角，不描边，不加常驻阴影，层级靠纸色深浅（`paper` → `paper-2` → `paper-3`）和整块的封面色来分。版面很疏：区块之间留出 120 到 200px 的空白，标题从左起 42% 的轴线起笔，左侧放旁注。",
+    "northStar": "从一个问题读进 AI 历史",
+    "overview": "先让读者看懂发生了什么。首页用一个日常问题开篇，接着讲三个有日期的时刻。每段都把发布者和原文放在解释旁边，读到哪一件，就能查哪一件。\n\n漫游从其中一件事展开。读者可以沿着不同线索看它的来路和后续，也可以随时打开原文、查同日记录或回到大事记。中英文共用这套阅读顺序，切换语言时保留事件、线索和锚点。",
     "keyCharacteristics": [
-      "一种衬线贯穿全站：英文与数字用 Erode，中文用思源宋体，标题正文都是。",
-      "灰骨色纸、深褐墨；四卷封面色按墨绿、牛血红、赭黄、藏青循环。",
-      "42% 轴线：标题与正文从轴线起笔，月份、日子、第几天等旁注靠轴线右对齐。",
-      "平：方角、无描边、无常驻阴影，用留白和底色区分区块。",
-      "年轮是招牌：螺旋时间线上的珠子与线，是全站唯一的主图形。"
+      "暖白纸面承载深色文字，衬线标题与无衬线正文分工清楚。",
+      "彩线在日期处收拢，交点与正文里的事件一一对应。",
+      "原文入口紧邻事实，补充资料按需展开。",
+      "桌面横读三段，手机顺着左侧的彩线向下读。"
     ],
     "rules": [
       {
-        "name": "The 金色稀缺 Rule",
-        "body": "金色只出现在两处：墨绿色面上的重点，以及唯一的实色按钮。纸面上的强调色是墨绿，不是金色（深色模式除外）。",
+        "name": "同一条线保持同色",
+        "body": "换事件、切换语言或转为竖排时保留线索色。画线和节点用原色，文字用 `ink(slug)`。浅色模式混入 14% 黑，深色模式混入 45% 白，均在 sRGB 中计算。故事副线只衬托主线，配色由 `src/pages/index.astro` 指定。",
         "section": "colors"
       },
       {
-        "name": "The 封面整块 Rule",
-        "body": "四种封面色只作为整块的卷封面出现，一卷一色；不拿来给标签、图标或文字上色。",
-        "section": "colors"
-      },
-      {
-        "name": "The 七档字号 Rule",
-        "body": "字号只用 `global.css` 里的七档（`--fs-small` 到 `--fs-display`），最小 13px；新组件不另造字号。现有的例外只有几处：年轮里的标注与图表的刻度标签（13–15px）、浮动详情卡的标题（20px）与编者按（14px）、印章（17px，三字印 14.5px；小号 12.5px，三字 10.5px），以及英文印章里的小号大写（9.5–11px）。别把它们当作先例。",
+        "name": "先保留完整的名称",
+        "body": "漫游按标题长度选择字号，型号和短语尽量整组换行。故事问题只给一处关键词着色，字形保持直立。标题与导语采用平衡换行，正文允许长单词在必要时断行。",
         "section": "typography"
       },
       {
-        "name": "The 标点挤压 Rule",
-        "body": "标题里的全角标点做挤压（`font-feature-settings: 'halt'`），大字号下逗号、句号不留半个字的空洞；正文不挤压。标题用 `font` 简写定字号时，简写会把这个设置重置掉，要写在它后面。",
-        "section": "typography"
-      },
-      {
-        "name": "The 一种衬线 Rule",
-        "body": "不引入无衬线体或等宽体；需要对齐的数字用 `.num`（等宽数字），而不是换字体。标题用 500，正文用 400。",
-        "section": "typography"
-      },
-      {
-        "name": "The 纸面无影 Rule",
-        "body": "静止的东西都贴在纸上。只有临时浮在年轮上方的详情卡可以有阴影，它关上就消失。",
+        "name": "对话框浮在正文之上",
+        "body": "搜索和同日记录使用同一套模态层，阴影为 `0 12px 55px #1414102b`，遮罩为 `#151a1766`。打开时锁定背景滚动，关闭后回到阅读位置。",
         "section": "elevation"
       }
     ],
     "dos": [
-      "Do 用纸色深浅（`paper` → `paper-2` → `paper-3`）和整块封面色区分层级与区块。",
-      "Do 有旁注的区块（大事记、线索、刊头的收束、下一卷），标题和正文从 42% 轴线起笔，把日期、第几天、类别做成靠轴线右对齐的旁注；内容本身铺满整宽的区块（能力线图、预测记分板），标题从左边距起笔，和下面的内容对齐。",
-      "Do 所有数字用等宽数字（`.num`）。",
-      "Do 给扉页和区块开头的入场元素加 `reveal`：上浮 16px 淡入，同批错开 80ms；脚本没运行或要求减少动态效果时直接显示。事件条目不加：快速滚动和跳转时不能露出空白的纸。",
-      "Do 吸顶在筛选栏下面的东西（标尺、月份标题）从量出来的 `--filters-h` 算偏移，不写死筛选栏的高度。",
-      "Do 让筛选上的计数跟着当前组合走；组合起来是 0 件的筛选只变淡、不禁用；没有结果时写明是哪几个条件冲突，并给出逐个去掉的办法。",
-      "Do 让滚动驱动的效果在减少动态效果或没有脚本时直接给出结果：年轮停在今天，卷封面是紧排的静态列表。读者自己点“一分钟回放”时，回放照常播放：这是读者主动要的动画。",
-      "Do 状态切换和换版时让文档顺序等于画面顺序：用 `hidden` 切换各在其位的两块内容，或由脚本把节点挪到新位置，不靠 CSS `order` 重排。",
-      "Do 触屏上的小控件用伪元素把可点区域扩到 44px 上下，排版不变；只往外侧扩，扩到相邻控件之前为止，不互相盖住。",
-      "Do 新的一卷按墨绿、牛血红、赭黄、藏青的顺序循环取封面色；放在墨绿刊头里时，第一卷换 `green-3`，第三卷换 `umber`。",
-      "Do 写文案和画图形时只用两套比喻：年轮管时间，珠子和线管事件与线索。",
-      "Do 图表的每条数据都附可以点开的来源网址，表格里写它的域名；补充说明写进 `sourceNote`，用 `ink-3` 放在括号里。"
+      "Do 从读者能提出的问题写起，用有日期的具体事件解释变化。",
+      "Do 将发布者和原文入口放在对应解释旁边，让查证只需一次点击。",
+      "Do 同时提供彩线和线名，给当前线索保留粗体、底线和可读状态。",
+      "Do 用中英文长标题、窄屏、深色模式和键盘顺序检查阅读路径。"
     ],
     "donts": [
-      "Don't 在标题上方放小标签，不给标题、区块编 01 / 02 这类号。关于页读图示意上的 1–5 号指的是图上的位置，属于图本身，只在那张示意图和它的正文里用。",
-      "Don't 用细线分隔区块（页脚各行之间也不画线）；图表的坐标轴、刻度和数据线属于图本身，数据表、地址列表的 1px 行线属于表本身，都不算分隔线。",
-      "Don't 用渐变、毛玻璃或常驻阴影（浮动详情卡除外）。",
-      "Don't 给按钮、筛选、卡片加圆角或描边。",
-      "Don't 引入第二种字体，也不另造七档以外的字号；不小于 13px。",
-      "Don't 在首页放照片；照片只用在大事记每卷扉页和预测记分板的说话人像，来自开放许可图库。",
-      "Don't 引入星图之类的新意象。",
-      "Don't 用直线把线索的珠子连起来横穿各圈；线顺着年轮的轨道从一颗珠子走到下一颗。"
+      "Don't 把编者判断写进事实摘要，或把待核实提示藏进折叠区。",
+      "Don't 在换线时跳走当前事件，或把超出图表范围的日期挤到坐标轴边缘。",
+      "Don't 给故事的三个段落分别套上浮动卡片，避免切断彩线与日期的对应关系。",
+      "Don't 在文案或模板里写死事件总数、周年数或当前年份。"
     ]
   }
 }

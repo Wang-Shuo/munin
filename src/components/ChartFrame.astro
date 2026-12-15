@@ -9,8 +9,8 @@ interface Props {
   note?: string;
   /** wideOnly：只在宽图上出现的标记，窄屏上图例也不列 */
   legend?: { label: string; kind: 'line' | 'line-muted' | 'line-faint' | 'hollow' | 'square' | 'accent' | 'dash' | 'thick' | 'dot-muted' | 'diamond'; wideOnly?: boolean }[];
-  /** 来源单元格：{ href, note }。href 是网址就链过去，旁边小字写注；还没有网址的照原文写，并注明“未附链接” */
-  table: { head: string[]; rows: (string | number | { href: string; note?: string })[][] };
+  /** 站内记录提供 label，外部来源显示主机名；还没有网址的照原文写，并注明“未附链接” */
+  table: { head: string[]; rows: (string | number | { href: string; label?: string; note?: string })[][] };
   /** 独立指标页默认展开原始数据表，提升 Featured Snippet / AI Overviews 可抽取性 */
   openTable?: boolean;
   /** 可选：提供导出工具条（下载带版权水印 PNG、CSV 与复制引用） */
@@ -100,8 +100,10 @@ const host = (u: string) => {
               <tr>
                 {r.map((c) =>
                   typeof c === 'object' ? (
-                    <td class="chart-src">
-                      {isUrl(c.href) ? (
+                    <td class={c.label ? undefined : 'chart-src'}>
+                      {c.label && /^\/(?!\/)/.test(c.href) ? (
+                        <a class="link" href={c.href}>{c.label}</a>
+                      ) : isUrl(c.href) ? (
                         <a class="link" href={c.href} target="_blank" rel="noopener" title={c.href}>{host(c.href)}</a>
                       ) : (
                         <>

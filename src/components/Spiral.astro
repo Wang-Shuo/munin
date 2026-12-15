@@ -13,6 +13,8 @@ interface Props {
   variant?: 'hero' | 'page' | 'mini';
   /** 预先点亮的线索（线索页与卡片） */
   thread?: string;
+  /** 线索详情页上与故事导读对应的事件。 */
+  storyIds?: number[];
   /** 渲染哪些线索的连线：首页要全部，以便悬停切换 */
   lines?: 'all' | 'none' | 'thread';
   interactive?: boolean;
@@ -35,6 +37,7 @@ interface Props {
 const {
   variant = 'hero',
   thread,
+  storyIds,
   lines = variant === 'mini' ? 'none' : thread ? 'thread' : 'none',
   interactive = variant !== 'mini',
   intro = false,
@@ -328,13 +331,20 @@ const ariaLabel =
           <g class="sp-beads">
             {events.map((e, i) => (
               <circle
-                class:list={['sp-bead', { core: e.core, on: thread ? e.threads.includes(thread) : false, 'sp-anniv': !mini && isAnniv(e.date) }]}
+                class:list={['sp-bead', { core: e.core, on: thread ? e.threads.includes(thread) : false, 'sp-anniv': !mini && isAnniv(e.date), 'sp-story': storyIds?.includes(e.id) }]}
                 cx={f(beads[i].x)}
                 cy={f(beads[i].y)}
                 r={rOf(i)}
               />
             ))}
           </g>
+          {storyIds && (
+            <g stroke="var(--story-ink)" stroke-width="2" fill="none" pointer-events="none">
+              {events.map((e, i) => storyIds.includes(e.id) && (
+                <circle cx={f(beads[i].x)} cy={f(beads[i].y)} r={rOf(i) + 5} />
+              ))}
+            </g>
+          )}
           {interactive && (
             <g class="sp-hover">
               <line class="sp-hover-hand" />

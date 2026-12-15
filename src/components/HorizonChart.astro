@@ -1,5 +1,6 @@
 ---
 // AI 自主任务时长（METR Time Horizon 1.1，对数轴）：支持 50% / 80% 成功率切换。
+import ChartDate from './ChartDate.astro';
 import ChartFrame from './ChartFrame.astro';
 import { getData } from '../lib/data';
 import { dayOf, dotDate } from '../lib/dates';
@@ -239,6 +240,7 @@ const views = SIZES.map((s) => {
             )}
           </g>
         ))}
+        <ChartDate size={v.s} start={d0} end={d1} />
       </svg>
     ))
   }

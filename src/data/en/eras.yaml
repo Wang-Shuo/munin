@@ -8,7 +8,7 @@ years:
     desc: "Sora and GPT-4o let models see, hear and speak; DeepSeek-V2 and Doubao set off a price war. In the second half, o1 begins to “think before it answers,” Claude learns to operate a computer, and MCP connects models to tools."
   - no: 3
     title: Think first, then act
-    desc: "o3 and DeepSeek-R1 bring reasoning to the masses, and Nvidia suffers the biggest single-day loss of market value in US stock market history; Claude Code makes coding agents part of everyday work, AI wins Olympiad gold, and GPT-5 opens to everyone."
+    desc: "o3 and DeepSeek-R1 bring reasoning to the masses, and Nvidia suffers the biggest single-day loss of market value in US stock market history. Claude Code makes coding agents part of everyday work, AI wins Olympiad gold, and GPT-5 begins rolling out."
   - no: 4
     title: From tool to coworker
     desc: "Cowork, Dots and Duet take agents beyond code; Mythos is too powerful to release for now, and GPT-6 opens to everyone. It is also a year of IPOs and upheaval: Zhipu AI, MiniMax, SpaceX and Anthropic go public in turn — Anthropic setting an all-time IPO fundraising record even after being blacklisted by the US government — and the year closes with Jensen Huang resigning and returning as Nvidia CEO within eleven days."
@@ -37,7 +37,7 @@ capabilities:
     milestones:
       - { id: 86, label: o1-preview }
       - { id: 102, label: DeepSeek-R1 open-sourced }
-      - { id: 158, label: GPT-5 for everyone }
+      - { id: 158, label: GPT-5 rollout }
   - key: act
     verb: Acts
     desc: Uses tools, operates computers and completes multistep tasks on its own.

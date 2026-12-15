@@ -1,5 +1,6 @@
 ---
 // 估值：OpenAI 与 Anthropic 两条线；OpenAI 最后一段是洽谈中的投前估值，用虚线与空心点。
+import ChartDate from './ChartDate.astro';
 import ChartFrame from './ChartFrame.astro';
 import { getData } from '../lib/data';
 import { dayOf, dotDate } from '../lib/dates';
@@ -167,6 +168,7 @@ const views = SIZES.map((s) => {
             })}
           </text>
         )}
+        <ChartDate size={v.s} start={d0} end={d1} />
       </svg>
     ))
   }

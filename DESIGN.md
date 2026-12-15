@@ -1,425 +1,366 @@
 ---
-name: AI 纪年 · Munin
-description: 布面精装的 AI 年鉴：灰骨色纸、深褐墨，一圈年轮一卷书。
+name: "AI 纪年 · Munin"
+description: "从一个问题读三个时刻，沿彩线看事件的前后，随时查阅原文。"
 colors:
-  paper: "#e5e1d8"
-  paper-2: "#dad5ca"
-  paper-3: "#cdc7ba"
-  ink: "#2a1d17"
-  ink-2: "#4c3b32"
-  ink-3: "#66574d"
-  ink-4: "#8f8076"
-  ink-5: "#b5aaa0"
-  accent: "#2f6b47"
-  accent-ink: "#245539"
-  on-accent: "#ffffff"
-  green: "#1f4a35"
-  oxblood: "#6b2a26"
-  ochre: "#c9a14a"
-  umber: "#6e5020"
-  navy: "#24385c"
-  gold: "#d4ae55"
-  gold-hover: "#e2c06c"
-  green-2: "#193e2c"
-  green-3: "#143424"
-  on-field: "#f1f0ed"
+  brand-red: "#bf331f"
+  archive-red: "#b52d1a"
+  brand-red-dark: "#ff8e75"
+  paper: "#faf9f4"
   paper-dark: "#151613"
-  paper-2-dark: "#1e201b"
-  paper-3-dark: "#292b25"
-  ink-dark: "#ebe6da"
-  ink-3-dark: "#a59d90"
-  on-accent-dark: "#151613"
-  deep-dark: "#1f3251"
-  card-dark: "#23261f"
+  paper-2: "#f1f0e9"
+  paper-2-dark: "#21231f"
+  ink: "#1d201e"
+  ink-dark: "#f5f4ea"
+  ink-2: "#414640"
+  ink-2-dark: "#d2d4ca"
+  ink-3: "#60665f"
+  ink-3-dark: "#b5b9ae"
+  rule: "#dcded4"
+  rule-dark: "#383d34"
+  logo: "#de3921"
+  logo-dark: "#ff775d"
+  thread-reasoning: "#de3921"
+  thread-open: "#336b9e"
+  thread-china: "#ae681d"
+  thread-agents: "#147969"
+  thread-entry: "#9a4355"
+  thread-price: "#8157a3"
+  thread-users: "#ce4826"
+  thread-capital: "#97443e"
+  thread-science: "#47764b"
+  thread-embodied: "#5a6091"
+  thread-media: "#b24975"
+  thread-rules: "#496e86"
+  thread-people: "#885e32"
+  thread-all: "#ce3820"
+  counter-reasoning: "#b67a22"
+  counter-agents: "#719534"
+  counter-media: "#447b9a"
 typography:
   display:
-    fontFamily: "Erode, Noto Serif SC, Source Han Serif SC, Songti SC, STSong, serif"
-    fontSize: "clamp(56px, 8vw, 128px)"
-    fontWeight: 500
-    lineHeight: 1
+    fontFamily: "'Erode Display', 'Iowan Old Style', Georgia, 'Songti SC', 'STSong', 'Noto Serif SC', serif"
+    fontSize: "clamp(34px, 4.7vw, 66px)"
+    fontWeight: 600
+    lineHeight: 1.24
     letterSpacing: "-0.03em"
   headline:
-    fontFamily: "Erode, Noto Serif SC, Source Han Serif SC, Songti SC, STSong, serif"
-    fontSize: "clamp(36px, 4vw, 64px)"
-    fontWeight: 500
-    lineHeight: 1.08
-    letterSpacing: "-0.025em"
+    fontFamily: "'Erode Display', 'Iowan Old Style', Georgia, 'Songti SC', 'STSong', 'Noto Serif SC', serif"
+    fontSize: "clamp(40px, 5.3vw, 74px)"
+    fontWeight: 600
+    lineHeight: 1.16
+    letterSpacing: "-0.037em"
+  headline-medium:
+    fontFamily: "'Erode Display', 'Iowan Old Style', Georgia, 'Songti SC', 'STSong', 'Noto Serif SC', serif"
+    fontSize: "clamp(31px, 4.4vw, 58px)"
+    fontWeight: 600
+    lineHeight: 1.16
+    letterSpacing: "-0.037em"
+  headline-long:
+    fontFamily: "'Erode Display', 'Iowan Old Style', Georgia, 'Songti SC', 'STSong', 'Noto Serif SC', serif"
+    fontSize: "clamp(25px, 3.6vw, 48px)"
+    fontWeight: 600
+    lineHeight: 1.16
+    letterSpacing: "-0.037em"
   title:
-    fontFamily: "Erode, Noto Serif SC, Source Han Serif SC, Songti SC, STSong, serif"
-    fontSize: "clamp(28px, 3vw, 44px)"
-    fontWeight: 500
-    lineHeight: 1.1
-    letterSpacing: "-0.02em"
-  lead:
-    fontFamily: "Erode, Noto Serif SC, Source Han Serif SC, Songti SC, STSong, serif"
-    fontSize: "clamp(20px, 1.6vw, 24px)"
+    fontFamily: "'Erode Display', 'Iowan Old Style', Georgia, 'Songti SC', 'STSong', 'Noto Serif SC', serif"
+    fontSize: "clamp(20px, 1.85vw, 28px)"
+    fontWeight: 600
+    lineHeight: 1.35
+    letterSpacing: "-0.015em"
+  brand:
+    fontFamily: "'Erode Display', 'Iowan Old Style', Georgia, 'Songti SC', 'STSong', 'Noto Serif SC', serif"
+    fontSize: "25px"
+    fontWeight: 700
+    lineHeight: 1
+    letterSpacing: "-0.035em"
+  intro:
+    fontFamily: "'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', Arial, sans-serif"
+    fontSize: "clamp(15px, 1.27vw, 18px)"
     fontWeight: 400
-    lineHeight: 1.6
-  body:
-    fontFamily: "Erode, Noto Serif SC, Source Han Serif SC, Songti SC, STSong, serif"
-    fontSize: "18px"
+    lineHeight: 1.85
+  lead:
+    fontFamily: "'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', Arial, sans-serif"
+    fontSize: "clamp(15px, 1.33vw, 18px)"
     fontWeight: 400
     lineHeight: 1.8
-  ui:
-    fontFamily: "Erode, Noto Serif SC, Source Han Serif SC, Songti SC, STSong, serif"
-    fontSize: "16px"
+    letterSpacing: "0.006em"
+  body:
+    fontFamily: "'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', Arial, sans-serif"
+    fontSize: "clamp(15px, 1.15vw, 17px)"
     fontWeight: 400
-    lineHeight: 1.75
-  label:
-    fontFamily: "Erode, Noto Serif SC, Source Han Serif SC, Songti SC, STSong, serif"
-    fontSize: "13px"
+    lineHeight: 1.85
+  date:
+    fontFamily: "'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', Arial, sans-serif"
+    fontSize: "14px"
+    fontWeight: 550
+    lineHeight: 1.5
+    letterSpacing: "0.025em"
+  ui:
+    fontFamily: "'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', Arial, sans-serif"
+    fontSize: "15px"
     fontWeight: 400
     lineHeight: 1.5
-  numeral:
-    fontFamily: "Erode, Noto Serif SC, Source Han Serif SC, Songti SC, STSong, serif"
+  navigation:
+    fontFamily: "'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', Arial, sans-serif"
+    fontSize: "14px"
     fontWeight: 500
-    fontFeature: "tnum"
+    lineHeight: 1.5
+  label:
+    fontFamily: "'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', Arial, sans-serif"
+    fontSize: "13px"
+    fontWeight: 500
+    lineHeight: 1.5
+  action:
+    fontFamily: "'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', Arial, sans-serif"
+    fontSize: "14px"
+    fontWeight: 400
+    lineHeight: 1.5
+  thread:
+    fontFamily: "'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', Arial, sans-serif"
+    fontSize: "15px"
+    fontWeight: 500
+    lineHeight: 1.3
+  proof:
+    fontFamily: "'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', Arial, sans-serif"
+    fontSize: "14px"
+    fontWeight: 400
+    lineHeight: 1.7
+  search:
+    fontFamily: "'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', Arial, sans-serif"
+    fontSize: "18px"
+    fontWeight: 400
+    lineHeight: 1.5
+  chart-label:
+    fontFamily: "'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', Arial, sans-serif"
+    fontSize: "14px"
+    fontWeight: 500
+    lineHeight: 1.55
 rounded:
-  none: "0px"
   focus: "2px"
-  tag: "3px"
-  float: "10px"
-  pill: "999px"
+  panel: "4px"
+  tooltip: "5px"
+  dialog: "12px"
+  node: "50%"
 spacing:
-  chip-gap: "6px"
-  card-pad: "32px"
-  gutter: "clamp(16px, 2.4vw, 32px)"
-  section: "clamp(120px, 12vw, 200px)"
-  wrap: "1376px"
-  nav: "60px"
+  reader-width: "1580px"
+  reader-pad: "clamp(18px, 4vw, 64px)"
+  compact-pad: "14px"
+  story-inset: "4%"
+  story-gap: "4.7%"
+  story-top: "clamp(35px, 4.6vw, 70px)"
+  event-top: "clamp(48px, 5.1vw, 76px)"
+  intro-gap: "18px"
+  inline-icon: "4px"
+  inline-action: "8px"
+  nav-h: "76px"
+  nav-h-tablet: "62px"
+  nav-h-mobile: "58px"
+  footer-gap: "clamp(48px, 6vw, 85px)"
 components:
-  button:
-    backgroundColor: "{colors.paper-2}"
-    textColor: "{colors.ink}"
-    typography: "{typography.ui}"
-    rounded: "{rounded.none}"
-    padding: "0 24px"
-    height: "48px"
-  button-hover:
-    backgroundColor: "{colors.paper-3}"
-  button-ink:
-    backgroundColor: "{colors.ink}"
-    textColor: "{colors.paper}"
-    rounded: "{rounded.none}"
-    padding: "0 24px"
-    height: "48px"
-  button-ink-hover:
-    backgroundColor: "{colors.accent}"
-    textColor: "{colors.on-accent}"
-  button-gold:
-    backgroundColor: "{colors.gold}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.none}"
-    padding: "0 24px"
-    height: "48px"
-  button-gold-hover:
-    backgroundColor: "{colors.gold-hover}"
-  chip:
-    backgroundColor: "{colors.paper-2}"
-    textColor: "{colors.ink-2}"
-    typography: "{typography.label}"
-    rounded: "{rounded.none}"
-    padding: "0 14px"
-    height: "36px"
-  chip-pressed:
-    backgroundColor: "{colors.ink}"
-    textColor: "{colors.paper}"
-  chip-zero:
-    textColor: "{colors.ink-3}"
-  search-field:
-    backgroundColor: "{colors.paper-2}"
-    textColor: "{colors.ink}"
-    typography: "{typography.ui}"
-    rounded: "{rounded.none}"
-    padding: "0 10px 0 14px"
-    height: "36px"
-  search-field-focus:
-    backgroundColor: "{colors.paper-3}"
-  jump-select:
-    backgroundColor: "{colors.paper-2}"
-    textColor: "{colors.ink}"
-    typography: "{typography.label}"
-    rounded: "{rounded.none}"
-    padding: "0 10px"
-    height: "36px"
-  tag:
-    backgroundColor: "{colors.paper-3}"
-    textColor: "{colors.ink-2}"
-    typography: "{typography.label}"
-    rounded: "{rounded.tag}"
-    padding: "2px 8px"
-  volume-cover:
-    backgroundColor: "{colors.green}"
-    textColor: "{colors.on-field}"
-    rounded: "{rounded.none}"
-    padding: "32px"
-  volume-cover-masthead-1:
-    backgroundColor: "{colors.green-3}"
-    textColor: "{colors.on-field}"
-  volume-cover-masthead-3:
-    backgroundColor: "{colors.umber}"
-    textColor: "{colors.on-field}"
-  day-field:
-    backgroundColor: "{colors.green-2}"
-    textColor: "{colors.on-field}"
-    typography: "{typography.ui}"
-    rounded: "{rounded.none}"
-    padding: "0 10px"
-    height: "44px"
-  day-field-hover:
-    backgroundColor: "{colors.green-3}"
-  copy-button:
-    backgroundColor: "{colors.paper-2}"
-    textColor: "{colors.ink}"
-    typography: "{typography.label}"
-    rounded: "{rounded.none}"
-    padding: "0 18px"
-    height: "44px"
-  copy-button-hover:
-    backgroundColor: "{colors.paper-3}"
-  copy-button-field:
-    backgroundColor: "{colors.green-2}"
-    textColor: "{colors.on-field}"
-    typography: "{typography.ui}"
-    rounded: "{rounded.none}"
-    padding: "0 18px"
-    height: "44px"
-  copy-button-field-hover:
-    backgroundColor: "{colors.green-3}"
-  guide-key:
-    backgroundColor: "{colors.ink}"
-    textColor: "{colors.paper}"
-    typography: "{typography.label}"
-    rounded: "{rounded.pill}"
-    width: "1.5em"
-    height: "1.5em"
-  event-card:
-    backgroundColor: "{colors.paper}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.float}"
-    padding: "18px 20px 16px"
-    width: "min(340px, 64%)"
   nav:
     backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    typography: "{typography.navigation}"
+    height: "{spacing.nav-h}"
+  nav-current:
+    textColor: "{colors.brand-red}"
+  search-field:
+    textColor: "{colors.ink}"
+    typography: "{typography.search}"
+    padding: "12px 0"
+  quick-find:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.dialog}"
+    width: "min(630px, 94vw)"
+  story-moment:
     textColor: "{colors.ink-2}"
-    typography: "{typography.ui}"
-    height: "60px"
+    typography: "{typography.body}"
+  story-node:
+    rounded: "{rounded.node}"
+    size: "10px"
+  story-link:
+    textColor: "{colors.ink-3}"
+    typography: "{typography.label}"
+  timeline-button:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.paper}"
+    typography: "{typography.action}"
+    rounded: "{rounded.panel}"
+    padding: "9px 21px"
+  thread-switch:
+    textColor: "{colors.ink-3}"
+    typography: "{typography.thread}"
+  event-source:
+    textColor: "{colors.brand-red}"
+    typography: "{typography.label}"
+  evidence-panel:
+    backgroundColor: "{colors.paper-2}"
+    textColor: "{colors.ink}"
+    typography: "{typography.proof}"
+    rounded: "{rounded.panel}"
+    padding: "17px 20px 16px"
+    width: "min(100%, 620px)"
+  event-node:
+    rounded: "{rounded.node}"
+    size: "12px"
+  time-ruler:
+    height: "68px"
+  ruler-tooltip:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.paper}"
+    rounded: "{rounded.tooltip}"
+    padding: "9px 13px"
+  chart-date:
+    textColor: "{colors.archive-red}"
+    typography: "{typography.chart-label}"
 ---
 
 # Design System: AI 纪年 · Munin
 
 ## Overview
 
-**Creative North Star: "布面精装的年鉴"**
+**Creative North Star: "从一个问题读进 AI 历史"**
 
-整站按一本按年分卷装订的年鉴来排。年轮的一圈就是一卷，每一卷有自己的布面封面色；首页往下读时，每到一卷开始，生长段里就翻开这一卷的整块封面；大事记里每一卷先翻到一整页封面色的扉页。纸是灰骨色，墨是深褐，刊头是整屏墨绿，书末是一页墨绿的版权页（页脚），金色只留给最要紧的东西：刊头里的里程碑、唯一的实色按钮。
+先让读者看懂发生了什么。首页用一个日常问题开篇，接着讲三个有日期的时刻。每段都把发布者和原文放在解释旁边，读到哪一件，就能查哪一件。
 
-气质是安静、有书卷气，克制而准确：像一本拿在手里的书，而不是一个 App。事实、日期、数字排在前面，版面不替内容烘托情绪。新意放在交互上，而不是装饰上：年轮可以回放、悬停、指向任何一天，往下读时随滚动从第 0 天重新长到今天，每到一卷开始就翻开它的封面；这些动作都不喧闹，减少动态效果时直接显示结果。
-
-组件像印刷品一样平实：方角，不描边，不加常驻阴影，层级靠纸色深浅（`paper` → `paper-2` → `paper-3`）和整块的封面色来分。版面很疏：区块之间留出 120 到 200px 的空白，标题从左起 42% 的轴线起笔，左侧放旁注。
+漫游从其中一件事展开。读者可以沿着不同线索看它的来路和后续，也可以随时打开原文、查同日记录或回到大事记。中英文共用这套阅读顺序，切换语言时保留事件、线索和锚点。
 
 **Key Characteristics:**
-- 一种衬线贯穿全站：英文与数字用 Erode，中文用思源宋体，标题正文都是。
-- 灰骨色纸、深褐墨；四卷封面色按墨绿、牛血红、赭黄、藏青循环。
-- 42% 轴线：标题与正文从轴线起笔，月份、日子、第几天等旁注靠轴线右对齐。
-- 平：方角、无描边、无常驻阴影，用留白和底色区分区块。
-- 年轮是招牌：螺旋时间线上的珠子与线，是全站唯一的主图形。
+
+- 暖白纸面承载深色文字，衬线标题与无衬线正文分工清楚。
+- 彩线在日期处收拢，交点与正文里的事件一一对应。
+- 原文入口紧邻事实，补充资料按需展开。
+- 桌面横读三段，手机顺着左侧的彩线向下读。
 
 ## Colors
 
-一张暖灰的纸、一种深褐的墨、四种布面封面色，再加一点烫金。
-
 ### Primary
-- **纸面墨绿** (`accent`): 纸面上的强调色：里程碑珠子、线索的线（顺着年轮的轨道走，见“年轮”）、焦点框、编者按左侧的竖条、选中文字的底色。文字用更深的 **墨绿字色**（`accent-ink`），而强调色实底上的字用 **强调反白字色**（`on-accent`：浅色纸面为白字，深色模式与墨绿色面上换深色墨字），保证对比度。
-- **刊头墨绿** (`green`): 墨绿色面：首页刊头（整屏）、页脚的版权页，以及第一卷的封面色（第一卷的封面放在刊头里时换成更深一级的 `green-3`，看得出是一块封面）。在这片绿上，强调色换成金色。绿面上也按“纸色深浅”分层：`green-2`、`green-3` 是墨绿上的二号、三号“纸”，给刊头的日期框、页脚的“复制”按钮和它们的悬停用；两者是 `global.css` 里的全局 token，墨绿面上要实底控件时取它们，不另调色。
+
+**朱红**（`brand-red`）标出当前导航项、漫游原文、展开状态和待核实提示。灰骨色档案页上的导航和图表日期改用深一档的 `archive-red`，与纸面的对比度约为 4.8∶1。两种纸面在深色模式下都使用 `brand-red-dark`。标志的五道曲线用更亮的朱红（`logo`）。故事中的原文链接跟随本篇线索色。
 
 ### Secondary
-- **烫金** (`gold`): 墨绿色面上的强调色（刊头里的里程碑、年轮尖端标注的日期、往下读时年轮上正在读的那颗珠子外的光圈、卷封面里读过和正在读的里程碑前那颗小珠子、生长段末尾的“今天，第 N 天”、刊头链接与页脚链接的悬停色），以及全站唯一的实色按钮。悬停时提亮为 `gold-hover`。深色模式下，它接替墨绿成为纸面强调色。金色不做卷封面上的字色：赭褐封面上金字只有 3.53:1。
 
-### Tertiary
-- **牛血红** (`oxblood`)、**赭黄** (`ochre`)、**藏青** (`navy`): 第二到第四卷的封面色，与墨绿一起按 `.binding-0` 到 `.binding-3` 循环，新的一卷顺序接上。它们只用作整块的卷封面（首页生长段里的卷封面、大事记扉页），不用作零散的点缀。赭黄卷上的字用深褐墨，其余三卷用 **封面白**（`on-field`）。赭黄放在墨绿刊头里会读成金色，和金色里程碑混在一起，所以刊头里的第三卷换成深一级的 **赭褐**（`umber`），字用封面白；这是刊头里唯一的封面色替换，离开刊头仍用赭黄。
+**线索色**取自 `src/lib/ribbons.ts`。按 `thread-` 后的标识查找颜色，推理用朱红，开源用蓝，中国线用赭黄。线索名来自 `src/data/threads.yaml`。未归入线索的事件沿整部大事记阅读，使用备用色（`thread-all`）。
+
+**同一条线保持同色。** 换事件、切换语言或转为竖排时保留线索色。画线和节点用原色，文字用 `ink(slug)`。浅色模式混入 14% 黑，深色模式混入 45% 白，均在 sRGB 中计算。故事副线只衬托主线，配色由 `src/pages/index.astro` 指定。
 
 ### Neutral
-- **灰骨色纸** (`paper`): 页面底色，也是导航栏底色。
-- **二号纸** (`paper-2`) / **三号纸** (`paper-3`): 按钮、筛选、搜索框的底色，以及区块之间的底色深浅变化；悬停和按下时下沉一级。
-- **深褐墨** (`ink`): 正文与标题。`ink-2` 到 `ink-5` 依次变浅：次要文字、旁注与说明、年轮上的普通珠子、最浅的辅助线。
-- **深色模式**: 纸变成近黑的 `paper-dark`，墨变成骨白的 `ink-dark`，纸面强调色换成烫金；原本深褐的整条色面（`--deep`）换成藏青 `deep-dark`，免得整条翻成刺眼的浅色。刊头年轮上弹出的浮动详情卡用 `card-dark`（浅色模式下它是一张灰骨色纸）。深浅色跟随系统，也可手动切换。
 
-### Named Rules
-**The 金色稀缺 Rule.** 金色只出现在两处：墨绿色面上的重点，以及唯一的实色按钮。纸面上的强调色是墨绿，不是金色（深色模式除外）。
+**纸面与墨色**按用途配对。`paper` 是主画布，`paper-2` 用于补充资料和阅读页页脚。`ink` 用于标题、主要操作和时间尺上的里程碑，`ink-2` 用于导语与解释，`ink-3` 用于辅助链接、次要说明和计数。`rule` 用于导航底边、换题区和时间尺。
 
-**The 封面整块 Rule.** 四种封面色只作为整块的卷封面出现，一卷一色；不拿来给标签、图标或文字上色。
+文档头部同名的 `-dark` 项对应深色模式。页面默认跟随系统，手动选择写入 `data-theme` 并在本地保存。读取 `light-dark()` 定义的颜色时沿用页面的 `color-scheme`。主题按钮用 `aria-pressed` 表示当前是否为深色。
 
 ## Typography
 
-**Display Font:** Erode（自托管于 `public/fonts/`，400/500/600），中文回退到思源宋体（Noto Serif SC）、Songti SC、STSong
-**Body Font:** 同一组衬线
-**Label/Mono Font:** 不另设；数字用等宽数字（`tabular-nums`）
+展示字体采用自托管的 Erode Display。`/fonts/erode-600.woff2` 覆盖 600–700，`size-adjust` 为 111%，让拉丁字母与相邻的宋体接近等高。中文标题依次回退到宋体和思源宋体。正文与界面采用 Helvetica Neue、Helvetica 和苹方等无衬线字体。日期与计数使用等宽数字。
 
-**Character:** 整本年鉴只有一种衬线。Erode 的西文与数字有一点刻印感，思源宋体的中文端正耐读，两者放在一起像一本认真排过的中文书。
+| 用途 | 桌面规格 | 窄屏处理 |
+| --- | --- | --- |
+| 故事问题 | 600，34–66px，行高 1.24 | 680px 及以下，中文 21–33px，英文 29px，行高 1.3 |
+| 漫游事件 | 600，短标题 40–74px，中等 31–58px，长标题 25–48px | 660px 及以下，依次为 30–40px、28px、24px |
+| 故事段标题 | 600，20–28px，行高 1.35 | 21px |
+| 导语与解释 | 400，导语 15–18px，解释 15–17px，故事行高 1.85，漫游导语 1.8 | 主要用 15px，390px 及以下用 14px |
+| 日期与查证 | 故事日期 14px，核心查证链接 13px | 故事日期 13px，漫游的部分操作在 520px 及以下用 12px |
 
-### Hierarchy
-- **Display** (500, clamp(56px, 8vw, 128px), 0.95–1, -0.03em): 内页的页名（大事记、线索、数据、关于）和每一卷扉页上的大字。页脚的“订阅更新”直接用这一档（`--fs-display`），不另设字号；年轮中心的天数（随容器缩放）是同一气质的变体。
-- **Headline** (500, clamp(36px, 4vw, 64px), 1.08–1.12, -0.025em): 首页刊头标题、生长段的收束句“四年，273 件事”与各区块标题（含关于页各节、404 的标题）。
-- **Title** (500, clamp(28px, 3vw, 44px), 1.1–1.25, -0.02em): 卷名、小标题；生长段里每卷封面的标题、线索目录里每条线索的标题、关于页降成附录的“更新记录”也用这一档。
-- **Lead** (400, clamp(20px, 1.6vw, 24px), 1.6): 导语；事件标题、大事记旁注里的日子也用这一档（500）。
-- **Body** (400, 18px, 1.8): 事件摘要、编者按（500）、关于页正文。
-- **UI** (400, 16px, 1.75): 导航、按钮、卡片正文、往年今日的条目、年轮尖端标注的标题（500）、卷封面里的简介与里程碑标题。
-- **Label** (400, 13px, 1.5): 标题旁的说明、元信息、来源、筛选；卷封面里的起止行、里程碑日期与年度统计。最小就是 13px。
-
-### Named Rules
-**The 七档字号 Rule.** 字号只用 `global.css` 里的七档（`--fs-small` 到 `--fs-display`），最小 13px；新组件不另造字号。现有的例外只有几处：年轮里的标注与图表的刻度标签（13–15px）、浮动详情卡的标题（20px）与编者按（14px）。分享卡是一张固定 1200×630 的图，按像素排，不算网页上的字号。别把它们当作先例。
-
-**The 标点挤压 Rule.** 标题里的全角标点做挤压（`font-feature-settings: 'halt'`），大字号下逗号、句号不留半个字的空洞；正文不挤压。标题用 `font` 简写定字号时，简写会把这个设置重置掉，要写在它后面。
-
-**The 一种衬线 Rule.** 不引入无衬线体或等宽体；需要对齐的数字用 `.num`（等宽数字），而不是换字体。标题用 500，正文用 400。
+**先保留完整的名称。** 漫游按标题长度选择字号，型号和短语尽量整组换行。故事问题只给一处关键词着色，字形保持直立。标题与导语采用平衡换行，正文允许长单词在必要时断行。
 
 ## Layout
 
-内容最宽 1376px（`--wrap`），左右留白 clamp(16px, 2.4vw, 32px)。区块之间的上间距是 clamp(120px, 12vw, 200px)，页脚前再空出 clamp(120px, 14vw, 200px)。导航栏吸顶，高 60px（窄屏 54px）。
+`src/styles/reader.css` 定义共享导航和阅读页基础样式。`Base.astro` 只给故事与漫游正文启用 `data-reader`。正文与导航内容最大宽度为 1580px，通用边距为 `clamp(18px, 4vw, 64px)`，420px 及以下收至 14px。
 
-**轴线**：`.axis` 网格把版面分成左 42% 与右侧两栏。标题与正文从轴线起笔；左栏放靠轴线右对齐的旁注：大事记里是大号的月份与日子、写全的日期与第几天、类别，以及固定在最左的时间标尺（见下面“大事记”）。1023px 以下轴线收到左边距，变成单栏。
+### 故事首页与内页
 
-**整屏色面**：首页刊头是墨绿色面，分左右两栏（约 0.9 : 1.1，栏距 clamp(24px, 4vw, 64px)）。左栏第一屏（一屏减去导航栏）是书名、导语、回放按钮“一分钟回放四年”（英文版“Replay four years in a minute”，年数跟着卷数走）与“浏览大事记 →”，紧接在两个主操作下面 28px 处是第一屏唯一的往下出口：一行 UI 档、`ink-2` 的“往下读：逐年翻开 ↓”（英文“Read on: year by year ↓”），真的会生长时（有脚本、不要求减少动态效果）脚本把它换成“往下读，年轮从第 0 天重新长到今天 ↓”；右栏是年轮，吸顶在导航栏下，宽度取 min(100%, 一屏 − 导航栏 − 250px)，让年轮和下面的读图说明、往年今日（依次）同在一屏。矮的桌面窗口（宽 ≥1024px 且高 ≤800px，比如 1366×650 的笔记本）换一种分法：往年今日 / 你的那一天整块挪到左栏“往下读”下面 36px、靠左对齐，由脚本移动这个节点，读屏和键盘的顺序就是画面顺序；右栏只剩年轮和读图说明，年轮宽度改取 min(100%, 一屏 − 导航栏 − 96px)（1366×650 下约 494px），尖端标注和中心那行说明重新放得下。刊头里只有年轮这一个对象。
+`/` 和 `/stories/<slug>/` 共用 `src/styles/stories.css`。桌面问题与导语居中，中文导语最宽 34em，英文 38em。主图横贯三栏，节点对准各栏中心。文字区两侧各留 4%，日期、标题、解释、查证链接从上到下排列，三栏的查证链接底部对齐。
 
-**页脚（版权页）**：墨绿的一块，按内容定高（上下内距 40px / 48px），像书末的版权页：顶行三栏（约 7 : 4 : auto）是站名与计数（“273 件大事，12 条线索；最近收录 YYYY.MM.DD”）、下一卷从哪天开始（首页结尾已经讲过下一卷，首页的页脚不写这一栏）、“回到开头 ↑”；中间是订阅（见 Components“页脚”）；下面一行是栏目链接（“开放数据”到关于页 `#data-h`）与靠右的“2022.11.30 至今”，两行之间不画分隔线；最后是本页用到的图片来源，两栏小字。860px 以下顶行和图片来源都变单栏。
+680px 及以下改为单列，标题与导语左对齐。左侧为彩线预留 43–53px，每段随正文高度独立拉伸。日期与交点齐平，完整时间线按钮对齐正文，换题链接一行一个。
 
-**生长段**：刊头左栏往下接一卷卷封面（见 Components），中间没有别的旁注。卷与卷之间、封面里的里程碑行之间都按相隔的天数拉开，每天 min(60/365, 480/今天的天数) svh：一年最多约 60svh，年数多了整段按比例压缩，总长封顶在约 480svh；560px 以下再乘 0.6。卷封面之间至少 32px。最后一行是金色的“今天，第 N 天”，离上一卷至少 32px，天数跟着访客当天更新。读线在屏幕 55% 处，经过的是每卷的卷首、封面里的每一行里程碑和最后的“今天”；读到哪里，右边吸顶的年轮就长到那一天，两处之间按比例插值。卷列表前有一句说明挑选规则。“往下读”跳到卷列表开头，并让它停在读线上方。收束句“四年，273 件事”和一段说明是刊头网格的第三行，年轮那一栏跨三行吸顶，读完收束一段才松开；往下读以后，收起的往年今日在宽屏上移出文档流（还在年轮下面时绝对定位；矮窗口里它本就在左栏），吸顶的那一栏只剩年轮和读图说明，所以读到最后，完整的年轮、尖端标注和收束句同时在屏幕上；不生长时（减少动态效果或没有脚本）收束一段铺满整宽、落在 42% 轴线上，卷封面也从 42% 轴线起、铺到右边距，里程碑紧排，成了一份静态的年鉴。1023px 以下改成一栏：年轮缩到最宽 420px（往下读、年轮在生长时再缩到 220px，给卷封面让地方），整条墨绿底吸顶在导航栏下（字从它底下滚过；减少动态效果或没有脚本时不生长，年轮带也不吸顶），读线放在年轮下方 96px 与屏幕 55% 中靠下的那个；书名、往年今日、读图说明、生长段依次往下。560px 以下卷封面左右出血到屏幕边（内距 24px 加页边距），日期一栏收到 6.5em。
+### 漫游
 
-**大事记**：筛选栏吸顶在导航栏下；它会折成两三行，所以由脚本量出实际高度写进 `--filters-h`，标尺和吸顶的月份都从这个量出来的下沿算起，不写死高度。未加任何筛选时，刚过 11 月 30 日开启、尚未收录条目的空卷扉页照常保留（写“这一卷还没有收录的事。”），只在开启筛选且该卷无匹配条目时收起。宽屏上月份标题（大号月份、下面小字年份）在左栏旁注区吸顶，停在筛选栏下沿往下 26px 处，只在自己这个月里停留，读到下个月才换。时间标尺固定在最左，从筛选栏下沿往下 12px 起、到屏幕底 16px 止；三种时候它淡出让开（0.35s）：筛选栏还没吸顶时（刊头和第一页扉页还在屏幕上）、某一卷扉页经过屏幕中间时、页脚进入视野时。滚动时弹出约 1 秒的位置提示（`.pos-pill`，写当前年月和第几天）同样在页脚进入视野后不再弹出：页脚变矮以后，它会压在页脚的图片来源上。标尺游标上的标签只写年月（YYYY.MM），写长了会压到右边大号的月份；“年月 · 第几天”放在它的 `title` 里。1023px 以下没有标尺，月份标题横排、不吸顶；筛选栏里换上一个“跳到…”选单（每卷一项，加“最新”），和搜索框并排；画面上的计数收起，但仍留给读屏播报（“显示 n / 273 件”）。没有结果时，空状态落在 42% 轴线上（窄屏回到左边距），并把页面滚回筛选栏，让这句话留在视野里，而不是页面塌下去只剩页脚。
+`/explore/` 使用 `src/styles/explore.css`。标题、摘要与证据入口居中，导语最宽 41em。日期位于交点上方，同日记录入口在下方。相邻事件分列左右，接下来依次是线索名、时间尺和档案入口。
 
-**轴线上的内页（关于、404、线索目录）**：同一个 `.axis` 网格，标题从 42% 起笔，左栏是靠轴线右对齐的旁注。文档里标题总在最前：关于页每一节先是 `h2`，再是旁注，再是正文；网格把旁注放进第 1 栏、跨两行（`grid-row: 1 / span 2`），标题和正文落在第 2 栏的上下两行，所以 1023px 以下单栏时读到的顺序就是源码顺序，不靠 CSS 重排。关于页页头的旁注除了名字的来历，还放一份本页目录（小字链接一列，窄屏横排）。404 反过来：左栏的迷你年轮（到今天为止，最宽 240px）在文档里排第一，窄屏上它是页面开头的图（160px），标题接在下面；页上有“回到年轮”“浏览大事记”两个按钮、到其他页面的文字链接，并说明单件事的链接写作 `/chronicle/#e` 加编号。线索目录是一行一条线索的 `.axis` 行：左栏 132px 的迷你年轮（窄屏 96px），右栏是标题、副题、元信息和“最近一件”（见 Components“线索目录”）。
+660px 及以下仍保留左右关系，缩小中间留白，允许操作和线名换行。曲线区高 144px，520px 及以下收至 134px。很窄时先省略线名旁的小图形，保留文字与选中标识。
 
-**断点**：480px（导航收紧、隐藏天数）、600px、720px（导航压缩）、860px（页脚顶行与图片来源变单栏）、1023px（轴线收起）、1099px（线索页的年轮从左栏挪到正文上方）；另有一条看高度的：宽 ≥1024px 且高 ≤800px 是矮的桌面窗口（往年今日挪进左栏，年轮放大）。年轮用容器查询（360px、440px、600px、760px）调整自身的标注密度和中心、尖端写得下多少。
+### 年轮与长篇档案的适用范围
+
+`/rings/` 保留墨绿刊头、金色里程碑和逐年展开的卷封面。`/chronicle/`、`/threads/`、`/data/` 等长页沿用 `src/styles/global.css` 的灰骨色纸与深褐墨。英文与数字使用 Erode，中文优先用设备上的思源宋体或系统宋体。档案正文最大宽度 1376px，双栏段落的正文从 42% 轴线起笔。它们共用新版导航与搜索。页脚的“年轮回放”通往 `/rings/`，原有 `/#day=…` 链接仍能定位到相应日期。
+
+年轮页的四条能力线按日期定位。新卷刚开始时，从右向左给年份标签预留字宽与间隔，保持网格原位。图中保留能聚焦的链接，数据表列出全部节点的日期、名称和档案链接。
 
 ## Elevation & Depth
 
-系统是平的。深度只靠两件事：纸色的深浅（`paper` / `paper-2` / `paper-3`）和整块的封面色面。没有常驻阴影，没有渐变，没有毛玻璃。
+故事正文、曲线和相邻事件直接排在纸面上。补充资料靠第二层纸色区分，时间尺提示用墨底纸色字。节点周围的同心圆由无模糊描边组成，在曲线交叉处留出纸色间隙。
 
-唯一的例外是浮在年轮上的事件详情卡，它离开纸面浮起来，需要一层投影（见 sidecar 里的 `float-card`）。窄屏上吸顶的年轮色带和线索区的小年轮条压在滚过的字上面，靠整块实色底遮住，不加阴影。
-
-### Named Rules
-**The 纸面无影 Rule.** 静止的东西都贴在纸上。只有临时浮在年轮上方的详情卡可以有阴影，它关上就消失。
+**对话框浮在正文之上。** 搜索和同日记录使用同一套模态层，阴影为 `0 12px 55px #1414102b`，遮罩为 `#151a1766`。打开时锁定背景滚动，关闭后回到阅读位置。
 
 ## Shapes
 
-方角是默认：按钮、筛选、搜索框、日期框、卷封面、回放条，连同回放条里的播放键和详情卡的关闭键，都是 0 圆角。圆形只属于“珠子”这一套意象：年轮上的珠子、里程碑后面跟的小圆点、导航当前页下方的 4px 圆点，以及关于页读图示意上的编号圆点和正文里与它对应的编号键（见“年轮”里的读图示意）。
-
-例外有四处：导航链接、语言切换和主题切换悬停时是胶囊形或圆形的浅底（`pill`）；所有小标签是 3px 小圆角（小标签只有一种写法：三号纸底、内距 2px 8px、`ink-2` 字，包括事件条目与年轮详情卡里的“待核实”“日期说明”，关于页正文里解释这两种标签时用的同一种真标签，线索目录里注明图表的“附图表：…”，以及 RSS 订阅页里的类别）；浮动详情卡是 10px 圆角；图表图例里的小色块（1px、4px）照搬图里实际的标记形状（`rx="1"` 的方点、圆点、转 45° 的空心菱形、圆头的粗线、虚线），跟着图走，不跟界面走。焦点框是 2px 墨绿实线，2px 圆角，向外偏 3px。
+- 故事节点为实心圆加同心细环，桌面圆心直径 10px，手机 6px。漫游交点更大，分别为 12px 和 8px。
+- 完整时间线按钮与补充资料使用 4px 圆角，时间尺提示为 5px，模态框为 12px。换线按钮以文字和底线标明状态。
+- 图标使用 `src/components/Icon.astro` 的内联 SVG。24 单位画布上用 1.7 单位圆头描边，外链斜向上，站内前进水平向右。装饰图形对辅助技术隐藏。
 
 ## Components
 
-### Buttons
-- **Shape:** 方角（0px），高 48px，左右内距 24px。
-- **Default:** 二号纸底、深褐墨字；悬停下沉为三号纸；按下缩到 0.97。
-- **Ink:** 深褐墨底、纸色字；悬停变强调色底与对应的反白字（`--on-accent`）。
-- **Gold:** 唯一的实色按钮，烫金底、深褐墨字，悬停提亮。只用在墨绿刊头上的主操作。
-- **文字链接:** 下划线 1px，下划线偏移 0.3em，悬停变墨绿（色面上变金）。
-- **复制 (Copy):** 把一个地址（订阅地址）整段写在页面上，旁边一个“复制”按钮。地址是 `code`、整段可选中（`user-select: all`），长了在任意处换行；按钮方角、无描边、高 44px、左右内距 18px，实底比所在的底深一级、悬停再深一级：纸面上是 `paper-2` → `paper-3`（Label 档，关于页“订阅”），墨绿面上是 `green-2` → `green-3`（UI 档，页脚）。同一个脚本按 `button[data-copy]` 接管全站的复制按钮：写进剪贴板，按钮字换成“已复制”（`data-done`）2 秒，旁边一个只给读屏的 `role="status"` 念出来；剪贴板不可用时（非 https、旧浏览器）退回到选中 `data-copy-target` 指的那段地址，让读者自己复制。新的可复制地址照这个写法加，不另写脚本。
+### 导航与搜索
 
-### Chips
-- **Style:** 方角，高 36px，二号纸底，`ink-2` 字，13px；计数用等宽数字、`ink-3` 字色，不靠降低不透明度变浅：13px 的数字要够 4.5:1。
-- **State:** 选中（`aria-pressed`）时反白为深褐墨底、纸色字，计数跟着反白（继承字色、0.8 不透明度）；悬停下沉一级纸色；按下缩到 0.97。“里程碑”筛选前面带一颗 6px 墨绿珠子。
-- **实时计数（大事记）:** 每个筛选上的数字按当前组合实时算：“全部”是只算搜索词的件数，“里程碑”和各类别是加上它以后的件数。组合起来会是 0 件的筛选字色降为 `ink-3`，但仍可点，不禁用。“全部”指不限类别、不限里程碑，不清掉搜索词；连搜索一起清的是“清除全部筛选”。
-- **无结果:** 一句话写明是哪几个条件凑在一起没有结果（“里程碑 + 政策与安全：没有同时符合这些条件的事。”）；条件不止一个时，每个条件给一个同样写法的“去掉X”筛选按钮，下面是文字链接“清除全部筛选”。整块落在 42% 轴线上，并滚进视野（见 Layout）。
-- **图表切换（标价图的输入 / 输出）:** 同一种方角筛选：二号纸底、`ink-2` 字、Label 档、左右内距 14px、高 36px（触屏和 720px 以下 44px），两块相隔 2px 紧挨，放在图标题这一行的最右边；选中（`aria-pressed`）反白为深褐墨底、纸色字，悬停下沉一级纸色。不做成胶囊形。
+吸顶导航左侧为标志与站名，中间依次是故事、漫游、大事记、线索、数据，右侧为搜索、语言和主题。当前项带 `aria-current` 与 2px 底线。常规高度 76px，970px 及以下为 62px，680px 及以下为 58px。窄屏逐步收起文字，标志始终可回到首页。359px 及以下导航边距收至 10px，右侧三个操作各保留至少 24px 宽的触控区和 2px 间隔。
 
-### Cards / Containers
-- **卷封面:** 首页生长段里的每一卷，整块封面色（按卷循环，刊头里第一卷、第三卷的替换见 Colors），方角，内距 32px（560px 以下 24px、左右出血）。从上到下：标题（Title 档，`h3`，前面有只给读屏的卷名前缀；整份卷列表由一个只给读屏的 `h2`“逐年翻开”命名）→ 小字等宽的起止行“第N卷 · 起 — 止”（卷名只在这里出现）→ 一段简介（UI 档）→ 这一卷的全部里程碑，一行一件 → 一条这一年的刻度 → 年度统计 → “这一年的 N 件事 →”。每行里程碑整行是一个链接，到大事记里记录它的那件事：左栏 7em 是写全年份的日期（Label 档、等宽数字、带下划线），右边是标题；生长时行与行按相隔的天数拉开（见 Layout），静态时紧排。刻度底下是一条淡的年份底线，每件事一道，按日子排开，里程碑高一截，全用封面上的字色；当前这一卷在今天的位置画一道虚线。年度统计是 Label 档的一张小表（`dl`），同样左栏 7em：栏目名链到它的线索页，后面是数。周活写这一卷收录的第一个和最后一个数；API 最低标价写收录的模型里最低的输入标价，从卷首到卷末，附模型名；估值写这一卷里每家公司最近一次已完成的美元轮次（不算媒体报道、老股转让、尚未完成和非美元的轮次），按金额取前三家。没有数据的栏目不写。空卷（11 月 30 日刚开卷、还没收录）如实写：简介“这一圈刚刚开始。”、一行“这一卷还没有收录的事。”，刻度只有底线和今天的虚线，不放链接。键盘焦点框换成封面字色。
-- **Border:** 无。
-- **大事记扉页:** 同一套封面色，按卷循环。大事记扉页的照片另有 800w 的小图，用 `srcset` 按显示宽度挑，懒加载。扉页上的卷名、起止行、简介和件数是大事记里仍保留入场动画（`reveal`）的地方，照片进入视野时从 1.08 倍缓缓收回。
+按 `/` 打开快速搜索，在大事记中直接聚焦本页筛选框。对话框宽度上限 630px，最大高度 84dvh。输入框下有朱红细线，状态文字说明加载、匹配数或失败原因。最多预览六项，每项都能进入事件或直达原文。预览失败时仍可提交到大事记。
 
-### Inputs / Fields
-- **Style:** 搜索框与筛选同高（36px），二号纸底，方角，无描边，左侧 15px 搜索图标，右侧一个 `/` 键帽提示。
-- **Focus:** 整个框下沉为三号纸，图标变深；不加发光或描边。
-- **搜索规则（大事记）:** 比对前两边都转小写，并去掉空格、连字符、点等（“gpt4”找得到 GPT-4，“2023.03”找得到那个月）；范围除了标题、摘要、编者按、类别、线索，还有日期、来源域名、“待核实”与“日期说明”的文字。按 `/` 聚焦，Esc 清空。
-- **跳到… 选单（大事记窄屏）:** 1023px 以下代替标尺，二号纸底、方角、无描边、高 36px、Label 档；每卷一项，再加“最新”。选一卷跳到它的扉页（这一卷被筛掉时跳到它之后最近的一件），选“最新”跳到最后一件；键盘焦点是 2px 墨绿实线。
-- **日期框（刊头）:** 墨绿刊头上的日期选择，高 44px，`green-2` 底，方角，无描边，等宽数字；悬停下沉为 `green-3`；键盘焦点是 2px 金色实线。右边紧挨一个 44px 见方的清除 ×，两者不折行分开。
+先识别独立的年月日，再处理型号中的标点。完整日期按当日精确匹配，月份和日期可省略前导零。上下方向键移动预览链接的焦点，Tab 进入该条原文。只有唯一命中或明确选择了某一条时，回车才直达事件。多条命中时，底部按钮显示总数，回车查看全部结果。大事记在搜索时收起各卷封面。
 
-### Navigation
-- 吸顶，纸色底，高 60px。左边是年轮小标与“AI 纪年 Munin”；右边是栏目链接（16px，`ink-2`），悬停浮出胶囊浅底，当前页下方一颗 4px 墨绿圆点；再右是“第 N 天”（二号纸方块、等宽数字）、语言切换、主题切换。窄屏依次隐藏英文名、天数，压缩链接内距；英文版在 480px 以下把链接收小到 14.5px。触屏和 720px 以下，年轮小标、语言切换、主题切换用 `::after` 伪元素把可点区域扩到 44px 上下：只往外侧和上下扩，扩到相邻控件之前为止，互相不盖住（年轮小标往左多扩进页边距）。栏目链接直接加到 44px 高，再垫一层方形的 `::before` 透明点击区，免得胶囊圆角把四个角裁掉（`::after` 已用来画当前页圆点）。排版不动。
+### 故事节点与完整时间线
 
-### 年轮 (Spiral)
-招牌组件。全部事件排在一条向外生长的螺旋上：一圈一个 AI 年，第 0 天在内圈 12 点方向，顺时针向外，虚线是这一年还没走完的部分。普通事件是 `ink-4` 小珠子，里程碑是大一号的墨绿珠子（刊头里是金色）。线索模式下，属于这条线的珠子点亮，其余变淡；一根墨绿的线（1.25px、0.9 不透明度、圆头圆角）把它们按时间串起来。这根线搭在年轮上：平时贴着螺旋的轨道走（每 2 天一个点，每颗珠子那天必取），走到这条线的珠子前后约 10 天时平滑地弯向珠子所在的径向位置、正好穿过它，再回到轨道上，所以线把珠子串起来，顺着读就是先后；同一天排成一串的几颗，线从这一串中间穿过。它从不拉直线横穿各圈，也不在挨得很近的几颗之间来回折。回放画珠子时线先隐去。线索索引卡片上的迷你年轮只点亮这条线的珠子（墨绿，其余是 `ink-5`，轨道 0.22 不透明度），不画线：每条线索都跨好几年，沿环画出来都是一整条螺旋，彼此分不出来。指向今天的指针、悬停圆环、中心的天数和事件预览都只用墨色与强调色。点开珠子弹出浮动详情卡；窄屏改为底部抽屉。详情卡里日期有考据或尚待核实时，下面用小字写明，前面是“日期说明”或“待核实”小标签（三号纸底、3px 圆角，与事件条目同一种写法）。一分钟回放的播放条是一条方角的二号纸，播放键是方角的深褐墨块（触屏放大到 44px），放在年轮正下方（回放时年轮下面让出 60px），不盖住底部的月份；回放暂停、往下读接管年轮时，播放条连同这 60px 一起收起，回到上面、画回暂停的那一帧时再出现。键盘：年轮拿到焦点、还没指向任何一件时，第一下方向键落在最近收录的那件（今天这头），再往回逐件看。刊头年轮下面的读图说明平时是一句怎么读；只有年轮用键盘拿到焦点（`:focus-visible`）时才换成按键用法，用鼠标点珠子、点回放时不换；回放时只留回放的按键。读屏上年轮的 `aria-describedby` 指向按键用法，回放时改指回放的按键。
+`src/data/stories.yaml` 第一篇用作首页。每篇从同一条线索中选择三个按日期递增的事件。通过编号取日期与来源，发布者链接直达选定的原文。“从这里漫游”带着事件、线索和原段落进入漫游。两个入口最小高度均为 42px，悬停时加下划线。
 
-刊头的年轮在外圈月份标注半径之外挂一条最近收录标注：金色等宽数字的日期，下面是最近收录那件事的标题（UI 档、500），沿着那件事所在的角度朝年轮外打开，悬停或聚焦时联动高亮对应的珠子。年轮在生长、回放，或指针指向别的日子时，标注淡出收起。容器不到 440px 时放不下，1023px 以下改为年轮正下方一行小字（金色日期 + 标题，单行省略）。
+`StoryRibbon.astro` 在桌面横向连接三段，在手机逐段竖排。主线与副线共享交点。末段之后的“查看完整时间线”带事件总数，墨底纸色字，最小高度 45px，悬停时背景换为本篇线索的文字色。下方列出其余问题。
 
-**读图示意（`guide`）:** 关于页“怎么读年轮”的那张图是年轮的一个变体，给 `Spiral` 传 `guide`（一条线索的 slug，现在是 agents）。它画出这条线索的线，设 `data-guide`，轨道退到 0.16 不透明度，让那根墨绿线分得出来；图上加 1–5 号编号：起点、今天、一颗里程碑、一颗往年今日的珠子、这条线索上的一颗珠子。编号是墨色实心圆、纸色数字（600、等宽数字，2px 纸色描边垫底），一根 1px、0.55 不透明度的墨色细线连到它指的珠子或轨道上的那一点。编号自动摆放：每个编号在锚点周围试 16 个方向，取离所有珠子、已放好的编号和中心最远的那个；锚点本身也挑最不挤、彼此相隔够远的珠子，日期和数据变了也不会盖住要指的东西。正文里在说到这五样东西的地方各放一个同号的编号键（`.ab-key`：1.5em 的墨色圆、纸色 Label 档数字，`aria-hidden`），图的 `aria-label` 用文字写明 1 到 5 各指什么。不交互、不带尖端标注。编号只属于这张示意图，不拿去给区块或标题编号。
+完整时间线先显示线索名称与件数，下方列出故事的问题。三个导读节点在年轮图和事件列表中用同色圆环标明，点击列表中的“导读”序号可回到原段落。“返回故事”始终指向出发时的 `#moment-<id>`，经过换线、翻页、图表和语言切换后仍保留。返回后用额外的圆环和线索色段标题提示阅读位置。
 
-### 年轮生长 (Grow)
-首页刊头的签名交互：往下读，同一张年轮从第 0 天重新长到今天。读线就是卷封面里的里程碑行（见 Cards）。生长时行分三级亮度：还没读到的整行 0.78 不透明度（四种封面色上都不低于 4.5:1）；读过的 0.9，日期左边 14px 挂一颗 6px 金色小珠子，0.6 不透明度；正在读的那行 1，珠子全实；不透明度过渡 0.4s。行里的日期在生长时不再另外减淡（静态时日期是 0.85）：赭褐封面上整行 0.9 再乘日期的 0.85，对比度会掉到 4.5:1 以下。正在读的日期不染金：赭褐封面上金字只有 3.53:1，所以“正在读”靠珠子和亮度来表示，年轮上则靠光圈（见下）。中文的里程碑标题和刊头导语只在空格和标点处换行（`word-break: keep-all`，实在放不下再 `overflow-wrap: anywhere`），不在词中间断开；卷简介是一整段长句，用 `keep-all` 会排得参差，它照中文书的习惯逐字换行，用 `text-wrap: pretty` 避免末行只剩一两个字。
+### 事件与查证
 
-滚动驱动年轮时，年轮是往一个看得见的形状里长，而不是从一张空钟面开始：到今天为止的整条轨道先画成很淡的底影（墨色，不透明度 0.14），还没走到的珠子留在 0.16，还没到的“第N年”标记留在 0.3。一分钟回放不画底影，那是从无到有的一场演示。年轮中心写天数，下面那行说明（“ChatGPT 之后”，英文 “since ChatGPT”）在生长时换成当时的日期；容器不到 360px 时这一行收起，只留天数。
+“查看原文”直接打开第一条来源。有多条来源时才显示“全部来源”和数量。同一域名的链接按顺序编号。“当年回响”包含原话、说话人、日期和原文。日期考据、编者按、视频按数据提供，待核实提示紧跟摘要。
 
-生长时，读线最近经过的那件里程碑（卷封面里“正在读”的那一行）也在年轮上标出来：它的珠子套上悬停用的那个圆环，但不画指针，描边换成强调色（刊头里是金色）、2px，半径是珠子半径加 7；读到下一件时圆环滑过去（圆心过渡 0.35s）。这时中心那行写的是这件事的日期，而不是插值出来的当天；天数仍跟着滚动走。年轮容器不到 360px 时（手机上生长中的年轮带只有 220px），中心只留天数、放不下日期，正在读的那件靠光圈和卷封面里最亮的那一行对应。生长中鼠标悬停到别的珠子上，照常显示悬停；移开后光圈回到正在读的那件。生长结束（读线回到第一条之前或过了“今天”）时，光圈清掉。
+展开资料的按钮同步 `aria-expanded` 与 `aria-controls`，一次只打开一项。内容在原位置向下展开，最宽 620px。更换事件后收起资料，并同步标题、摘要、日期和来源。只换线索时保留当前事件。
 
-读线在第一条之前或已经过了“今天”时，年轮回到今天，交还给访客；往下读以后，往年今日收起（并设为 `inert`），回到页首才出现；读图说明在宽屏上留在年轮下面（生长时正用得上），窄屏上它不在吸顶的年轮带里，跟着收起。第一屏只有一个往下的出口，就是主操作下面那行“往下读”；生长段开头另有一个“跳过这一段，往下看 ↓”的小字链接，落到线索区的标题。回放进行中往下读：回放暂停（按钮显示“继续回放”），回到顶上时年轮画回暂停的那一帧。触屏和 720px 以下，每行里程碑上下各多 8px，够 44px 高，行与行挨着、不重叠。减少动态效果或没有脚本时不生长：年轮停在今天，卷封面是一份紧排的静态列表；宽屏上它从 42% 轴线起笔、铺到右边距，像年鉴的统计页。
+### 彩线、同日记录与时间尺
 
-### 往年今日 / 你的那一天 (Day)
-年轮和读图说明下面、居中的一块，不是卡片，直接排在墨绿上；矮的桌面窗口里它挪到左栏“往下读”下面，靠左对齐（见 Layout）。平时：小字标签“往年今日，某月某日” → 往年这一天的事（一行一件，前面是小字等宽年份）→ “把指针转到你的那一天”与日期框。选了日期：标签变成“你的那一天” → 日期框与清除 × → 一句说明（那天是第几天、第几年）→ 前后几天的事，按日期先后排列。两种状态的结果在文档里各在各的位置，用 `hidden` 切换而不是 CSS `order`，键盘和读屏的顺序与画面一致；在年轮下面时，选了日期读图说明让开，整块留在一屏里。日期框要靠脚本计算，没有脚本时只显示往年今日。
+彩线和线名都能换线。当前线束最后绘制，使用完整不透明度。其余线束不透明度为 0.49，悬停时加深。曲线配有 20px 透明点击路径，线名按钮最小高度 42px，选中时加粗并显示 2px 底线和 `aria-pressed`。
 
-### 事件条目 (Event Row)
-大事记与线索页共用的基本单元：左边 92px 是大号日子（Lead 档、等宽数字；大事记里放大到 `--fs-h3`，靠轴线右对齐），下面是写全的日期“2023.03.14 · 第 104 天”（Label 档、`ink-3`、`<time datetime>`；分享出去的 `#e123` 落地时、月份标题滚走以后，也看得出是哪年哪月；日期待定的写“日期待定”），再下是类别；右边是标题、摘要、编者按与元信息。线索页用紧凑模式，左栏只写全日期，锚点是 `#t-e123`（大事记里是 `#e123`），落到锚点时上方让出导航栏加 96px。标题层级由参数定：大事记里在月份的 h3 下面，是 h4；线索页直接在 h2 下面，是 h3。里程碑的日子变成墨绿，后面跟一颗珠子。编者按用 500 字重，左侧一条 2px 墨绿竖条，和摘要区分开。线索链接用浅色下划线。同一个域名有几个来源时，域名后面加序号（“news.qq.com 1”“news.qq.com 2”），`title` 里是完整网址。“日期说明”和“待核实”是同一种小标签：三号纸底、3px 圆角、内距 2px 8px、`ink-2` 字，后面跟 `ink-3` 的说明。触屏和 720px 以下，线索、视频、来源链接上下各多 11px（约 44px 高），元信息的行与行之间不留缝，点击区不重叠。
+日期完整时可打开同日记录。只有月份的事件标明“日期待定”，停用日期按钮，隐藏图表标记入口。沿一条线前后翻阅时显示相隔天数，遇到首尾给出换线入口。分享地址保留 `event` 和 `thread`，例如 `/explore/?event=102&thread=open`。
 
-条目没有入场动画：快速滚动、拖标尺、锚点跳转时，落到哪里都是已经排好的字，不会露出一片空白的纸。
+时间尺高 68px，按日期定位，同日和过近的点略微错开。普通事件、里程碑、当前事件的圆点半径分别为 2.3、3.6、6.5px。当前点加竖线并突出所在年份。悬停或拖动预览日期与事件，松开定位。左右方向键逐件浏览，标尺聚焦时 Home 和 End 跳到首尾。
 
-### 线索页 (Thread Page)
-一条线索一页，排在 42% 轴线上：左栏是这条线的年轮，右栏从轴线起笔，依次是页名（Display 档）、副题（`--fs-h3`、500）、一行 `ink-3` 的元信息、正文（最宽 36em）、这条线的图表（有的话，见“图表”）、“这条线上的 N 件事”（紧凑的事件条目）和上一条 / 下一条。
-- **年轮在前:** 文档里年轮排在正文前面，键盘和读屏先遇到它，不必走完整张列表。1100px 以上它在左栏吸顶在导航栏下，占一屏高、靠轴线右对齐，宽 min(100%, 一屏 − 导航栏 − 96px)，下面一行靠右的 `ink-3` 小字说明怎么读；1099px 以下改成一栏，由脚本把年轮挪到页头和正文之间，最宽 520px、居中。中心写件数，下面是“这条线”。
-- **读屏:** 年轮的 `aria-label` 写明是哪一条线（“年轮图：‘从对话框到同事’这条线的 33 件事，按时间排在年轮上，一根线把它们串起来”），`aria-describedby` 指向一句只给读屏的按键用法（方向键逐件看，Enter 展开详情，Esc 收起）。
-- **联动:** 悬停下面的条目，年轮上对应的珠子套上悬停圆环；往下读时，经过屏幕中间的那一条也在年轮上标出来。
-- **中文标题:** 页名、副题和“这条线上的 N 件事”只在空格和标点处换行（`word-break: keep-all`，实在放不下再 `overflow-wrap: anywhere`）。
+只在确认翻页且新标题被遮挡时调整滚动位置，让标题与摘要回到导航下方。换线和拖动预览时保持原位。从线名按钮用方向键翻页后，焦点留在当前线名上。
 
-### 图表与数据页 (Chart & Data)
-数据页（`/data/`）与线索页里的数据图（周活、标价、估值、NVIDIA 数据中心营收、METR 自主任务时长、上下文窗口）和能力线图共用一个外框：标题（Lead 档、500）后面跟 `ink-3` 的单位，同一行最右边是控件；下面一行图例（Label 档、`ink-2`），然后是图，宽窄两版 SVG 在 600px 处切换。悬停提示是一块深褐墨底、纸色字的方块，不加阴影。数据页沿用 42% 轴线：左栏靠轴线右对齐显示大号数字摘要、变化跨度与对应线索链接，右栏排完整交互图，末尾附开放数据 JSON 表。
-- **图例:** 每个符号照搬图里的标记：`line` 深褐墨实线带圆点；`line-muted` `ink-4` 实线带方点；`line-faint` `ink-4` 虚线带空心方点；`dash` 虚线；`thick` 圆头粗线；`hollow` 空心圆；`dot-muted` `ink-4` 小实心圆点；`diamond` 深褐墨描边的空心菱形；`accent` 墨绿线。
-- **线与点:** 主线是深褐墨 2px、实心圆点；第二条是 `ink-4` 实线、方点；第三条（标价图里的 Anthropic Haiku）是 `ink-4` 1.5px 虚线（5 4）、空心方点，图例同样画成虚线。估值图里空心表示据报道或洽谈中（洽谈中的那一段线画成点状虚线）；其他公司是小一号的 `ink-4` 实心点（`dot-muted`）；员工老股转让不是一轮融资，画成空心菱形（`diamond`）。标价图里的空心圆是不成线的其他模型。
-- **一笔强调:** 每张图的强调色只给一处。标价图上是旗舰对旗舰（GPT-4 → GPT-5），同一档位相比，不拿旗舰去比小模型：两个点各套一个墨绿圆圈（半径 8），说明（`accent-ink`、Label 档、500）写在第一个点上方的空白里；不画连接两点的长弧线，它会被读成又一条数据线。
-- **标签:** 末端标签总写公司名（“Anthropic 9650 亿美元”“OpenAI …（洽谈中）”）。金额中文写“9650 亿美元”，英文写“$965B”，不混写成“$9650 亿”。标签用纸色描边垫底，压在线上也读得清。
-- **数据表与来源:** 图下面一个可展开的 `details`，摘要写“数据表与来源（N）”（英文 “Data and sources (N)”），UI 档、`ink-2`，悬停变深褐墨，前面是 + / −。表格是 Label 档、等宽数字，行按日期排。来源一栏写网址的域名，链到原页，后面括号里是 `ink-3` 的补充说明。每条数据的来源都必须是网址，补充说明写进 `sourceNote`（校验脚本会提醒）；暂时没有网址的照原文写，并注明“未附链接”。
-- **注:** 图下一段 `ink-3`、Label 档的说明，最宽 54ch。
+### 图表日期标记
 
-### 页脚 (Colophon)
-全站同一块墨绿的版权页（布局见 Layout）。订阅是这一块的主角：`h2`“订阅更新”用 Display 档；下面一行是加粗的“RSS”、完整的订阅地址和墨绿面上的“复制”按钮（见 Buttons“复制”）；再下一行是阅读器提示（“把地址粘到 Feedly、Inoreader 或 NetNewsWire 这类阅读器里……”，`text-wrap: balance`，封面白 78% 混墨绿），后面跟文字链接“什么是 RSS”到关于页 `#subscribe-h`；另一种语言的订阅也在那里。页脚的链接悬停变金，焦点框是金色。图片来源只列本页用到的，两栏 13px 小字，前面一行“本页图片来源”和到关于页全部来源的链接。触屏和 720px 以下，页脚里的链接上下各扩到 44px，不改行距。
+从漫游进入 `/data/` 时，仅在日期落入横轴范围的图表上画朱红色虚线与圆点。虚线宽 1.4，虚实间隔为 4 和 3，顶端圆点半径为 4，均以 SVG 坐标计。图旁文字列出日期与事件名，点击回到原线索。页首可清除标记。
 
-### 线索目录 (Threads Index)
-年鉴的目录：一条线索一行，行间 4px，悬停或键盘焦点在行里时整行垫二号纸，标题变 `accent-ink`，迷你年轮转 -12° 放大 1.04（减少动态效果时不转）。标题是 `h2`（Title 档），链接只包标题文字，用 `::after` 铺满整行，整行可点；键盘焦点框（2px 墨绿、向内 2px）画在这层铺满的伪元素上，也就是整行。迷你年轮只点亮这条线的珠子，`aria-hidden`，读屏只念标题。标题下是副题（Body 档）、一行 `ink-3` 等宽元信息“N 件事，YYYY.MM — YYYY.MM”，带图表的线索（标价、周活、估值）后面挂一枚 3px 小标签写明图表名；最后一行是 `ink-3` 的“最近一件”加这条线最新那件事的标题（Label 档、`ink-2`）。
+### 焦点、动效与静态阅读
 
-### 关于页 (About)
-按轴线排的说明书（布局见 Layout），各节依次是：怎么读年轮、收录与核实、年轮与能力线、订阅、开放数据、图片来源、更新记录。
-- **怎么读年轮:** 旁注里是读图示意（见“年轮”），正文里的编号键与图上的编号一一对应。
-- **收录与核实:** 讲“待核实”“日期说明”时就地放一枚真的 3px 小标签（`.ab-tag`，与事件条目同一写法），不用引号代替。“发现错误？”这一句只在 `src/config.ts` 的 `SITE.issues` 有值时出现，没有提 issue 的地方就不写。
-- **订阅:** 两种语言的订阅地址各一行（名字、地址、纸面上的“复制”按钮），下面一行 `ink-3` 小字说明在浏览器里直接打开地址也能看到一页说明。
-- **开放数据:** 先说许可（CC BY 4.0，图片各有许可），再是数据文件表（文件名链接、内容说明）、Lead 档 `h3`“引用格式”下一块二号纸底的引用示例和一行引用单件事的写法，最后是 `events.json` 的字段表（`dl`，左栏 9.5em 字段名，560px 以下改成上下排）。表格和地址列表的行用 1px `--rule` 线分开，这是表的行线，不是区块分隔。
-- **图片来源:** 密排两栏 13px 小字（560px 以下一栏），链接 `ink-2`、`ink-5` 下划线。
-- **更新记录:** 附录，`h2` 降到 Title 档（`--fs-h3`）。
+常规键盘焦点框宽 2px，外移 3px。图形之外保留可聚焦的线名按钮。时间尺用 `role="slider"` 和 `aria-valuetext` 读出日期与事件。换线与翻阅结果由状态区播报。对话框打开时暂停页面的方向键操作。
 
-### 分享卡与订阅页 (OG / RSS)
-- **分享卡:** `/og/` 与 `/en/og/` 是两张 1200×630 的渲染页：灰骨色纸，左边书名、标语和一行“2022.11.30 至今，N 件大事……”，右边一张到今天为止的年轮。`npm run og`（`scripts/og.mjs`，Playwright 可选，不在依赖里）把构建好的这两页截成 `public/og.png` 与 `public/og-en.png`；`Base.astro` 按页面语言选 `og:image`。
-- **订阅页:** `public/rss.xsl` 让浏览器里直接打开的 `rss.xml` 显示成一页说明：站内的纸、墨与强调色，跟随系统的浅色 / 深色（深色里强调色换烫金），一句这是什么、一块二号纸底的“怎么订阅”加完整地址，然后是最近的条目（等宽点号日期“YYYY.MM.DD”、3px 类别小标签、标题、摘要），条目之间是列表的 1px 行线。两种语言的 feed 都带 `xml-stylesheet` 处理指令和 `atom:link rel="self"`。
+悬停过渡为 180ms。换线时当前曲线用 280ms 淡入，相邻事件用 230ms 从下方 4px 处淡入。系统要求减少动态效果时跳过这两段动画，并将 CSS 过渡缩至近乎即时。大事记的卷首视频进入视口后才开始加载，离开时暂停。开启减少动态效果时保留海报和手动播放入口。
+
+只有未指定事件编号的漫游地址使用默认起点。带编号时，即使交互脚本下载失败，也要显示该事件的摘要、待核实提示、原文和对应档案。无效编号显示搜索入口。浏览器完全禁用脚本时，保留故事、原文和完整大事记的静态阅读路径。
+
+### 双语分享图
+
+`src/pages/og.astro` 复用标志、展示字体和首页的 SVG 彩线。`/og/` 与 `/en/og/` 固定为浅色纸面，画布 1200 × 630px。`npm run build && npm run og` 在本地等字体载入后，分别截取为 `public/og.png` 和 `public/og-en.png`。再次构建即可将图片带入发布目录。
 
 ## Do's and Don'ts
 
-### Do:
-- **Do** 用纸色深浅（`paper` → `paper-2` → `paper-3`）和整块封面色区分层级与区块。
-- **Do** 有旁注的区块（大事记、线索、刊头的收束、下一卷），标题和正文从 42% 轴线起笔，把日期、第几天、类别做成靠轴线右对齐的旁注；内容本身铺满整宽的区块（能力线图），标题从左边距起笔，和下面的内容对齐。
-- **Do** 所有数字用等宽数字（`.num`）。
-- **Do** 给扉页和区块开头的入场元素加 `reveal`：上浮 16px 淡入，同批错开 80ms；脚本没运行或要求减少动态效果时直接显示。事件条目不加：快速滚动和跳转时不能露出空白的纸。
-- **Do** 吸顶在筛选栏下面的东西（标尺、月份标题）从量出来的 `--filters-h` 算偏移，不写死筛选栏的高度。
-- **Do** 让筛选上的计数跟着当前组合走；组合起来是 0 件的筛选只变淡、不禁用；没有结果时写明是哪几个条件冲突，并给出逐个去掉的办法。
-- **Do** 让滚动驱动的效果在减少动态效果或没有脚本时直接给出结果：年轮停在今天，卷封面是紧排的静态列表。读者自己点“一分钟回放”时，回放照常播放：这是读者主动要的动画。
-- **Do** 状态切换和换版时让文档顺序等于画面顺序：用 `hidden` 切换各在其位的两块内容，或由脚本把节点挪到新位置，不靠 CSS `order` 重排。
-- **Do** 触屏上的小控件用伪元素把可点区域扩到 44px 上下，排版不变；只往外侧扩，扩到相邻控件之前为止，不互相盖住。
-- **Do** 新的一卷按墨绿、牛血红、赭黄、藏青的顺序循环取封面色；放在墨绿刊头里时，第一卷换 `green-3`，第三卷换 `umber`。
-- **Do** 写文案和画图形时只用两套比喻：年轮管时间，珠子和线管事件与线索。
-- **Do** 图表的每条数据都附可以点开的来源网址，表格里写它的域名；补充说明写进 `sourceNote`，用 `ink-3` 放在括号里。
+### Do
 
-### Don't:
-- **Don't** 在标题上方放小标签，不给标题、区块编 01 / 02 这类号。关于页读图示意上的 1–5 号指的是图上的位置，属于图本身，只在那张示意图和它的正文里用。
-- **Don't** 用细线分隔区块（页脚各行之间也不画线）；图表的坐标轴、刻度和数据线属于图本身，数据表、地址列表的 1px 行线属于表本身，都不算分隔线。
-- **Don't** 用渐变、毛玻璃或常驻阴影（浮动详情卡除外）。
-- **Don't** 给按钮、筛选、卡片加圆角或描边。
-- **Don't** 引入第二种字体，也不另造七档以外的字号；不小于 13px。
-- **Don't** 在首页放照片；照片只用在大事记每卷扉页，来自开放许可图库。
-- **Don't** 引入星图之类的新意象。
-- **Don't** 用直线把线索的珠子连起来横穿各圈；线顺着年轮的轨道从一颗珠子走到下一颗。
+- **Do** 从读者能提出的问题写起，用有日期的具体事件解释变化。
+- **Do** 将发布者和原文入口放在对应解释旁边，让查证只需一次点击。
+- **Do** 同时提供彩线和线名，给当前线索保留粗体、底线和可读状态。
+- **Do** 用中英文长标题、窄屏、深色模式和键盘顺序检查阅读路径。
+
+### Don't
+
+- **Don't** 把编者判断写进事实摘要，或把待核实提示藏进折叠区。
+- **Don't** 在换线时跳走当前事件，或把超出图表范围的日期挤到坐标轴边缘。
+- **Don't** 给故事的三个段落分别套上浮动卡片，避免切断彩线与日期的对应关系。
+- **Don't** 在文案或模板里写死事件总数、周年数或当前年份。

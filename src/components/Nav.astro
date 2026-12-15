@@ -1,70 +1,64 @@
 ---
+import Icon from './Icon.astro';
 import { SITE } from '../config';
 import { BUILD_DAY } from '../lib/data';
 import { basePath, i18n, localePath } from '../i18n';
 
-interface Props {
-  current: string;
-}
+interface Props { current: string }
 const { current } = Astro.props;
 const { lang, t, href } = i18n(Astro.url);
 const links = [
-  { key: 'chronicle', href: href('/chronicle/'), label: t({ zh: '大事记', en: 'Timeline' }) },
-  { key: 'threads', href: href('/threads/'), label: t({ zh: '线索', en: 'Threads' }) },
-  { key: 'data', href: href('/data/'), label: t({ zh: '数据', en: 'Data' }) },
-  { key: 'about', href: href('/about/'), label: t({ zh: '关于', en: 'About' }) },
+  { key: 'home', path: '/', label: t({ zh: '故事', en: 'Stories' }) },
+  { key: 'explore', path: '/explore/', label: t({ zh: '漫游', en: 'Explore' }) },
+  { key: 'chronicle', path: '/chronicle/', label: t({ zh: '大事记', en: 'Archive' }) },
+  { key: 'threads', path: '/threads/', label: t({ zh: '线索', en: 'Threads' }) },
+  { key: 'data', path: '/data/', label: t({ zh: '数据', en: 'Data' }) },
 ];
-// 切换到另一种语言的同一页（锚点由脚本带上）
 const other = lang === 'zh' ? 'en' : 'zh';
-const switchHref = localePath(other, basePath(Astro.url.pathname));
+const alternate = localePath(other, basePath(Astro.url.pathname));
+const switchHref = alternate === '/404/' ? '/404.html' : alternate;
+const search = t({ zh: '搜索', en: 'Search' });
 ---
-
 <header class="nav">
-  <div class="wrap">
+  <div class="nav-inner">
     <a class="brand" href={href('/')} aria-label={t({ zh: `${SITE.name} ${SITE.nameEn} 首页`, en: `${SITE.nameEn} home` })}>
-      <svg viewBox="-12 -12 24 24" aria-hidden="true">
-        <path
-          d="M0 -3.2A3.2 3.2 0 0 1 3.4 0A3.6 3.6 0 0 1 0 3.9A4.3 4.3 0 0 1 -4.6 0A5 5 0 0 1 0 -5.3A5.6 5.6 0 0 1 6 0A6.3 6.3 0 0 1 0 6.6A7 7 0 0 1 -7.4 0A7.7 7.7 0 0 1 0 -8A8.4 8.4 0 0 1 8.8 0A9 9 0 0 1 0 9.4A9.6 9.6 0 0 1 -9.9 0"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.2"
-          stroke-linecap="round"></path>
-        <circle cx="-9.9" cy="0" r="1.9" fill="var(--accent)"></circle>
+      <svg viewBox="0 0 44 36" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+        {[0, 1, 2, 3, 4].map((i) => (
+          <path d={`M1 ${30-i*3.2}C10 ${30-i*3.2} 7 ${3+i*3.2} 15 ${3+i*3.2}S20 ${32-i*3.2} 28 ${32-i*3.2}S34 ${5+i*3.2} 43 ${5+i*3.2}`} />
+        ))}
       </svg>
-      {
-        lang === 'zh' ? (
-          <>
-            <span>{SITE.name}</span>
-            <span class="brand-en" lang="en">{SITE.nameEn}</span>
-          </>
-        ) : (
-          <>
-            <span>{SITE.nameEn}</span>
-            <span class="brand-en" lang="zh-CN">{SITE.name}</span>
-          </>
-        )
-      }
+      <b lang="en">{SITE.nameEn}</b>
+      {lang === 'zh' && <span>{SITE.name}</span>}
     </a>
     <nav class="nav-links" aria-label={t({ zh: '主导航', en: 'Main' })}>
-      {
-        links.map((l) => (
-          <a href={l.href} aria-current={current === l.key ? 'page' : undefined}>
-            {l.label}
-          </a>
-        ))
-      }
+      {links.map((l) => <a href={href(l.path)} data-nav={l.key} aria-current={current === l.key ? 'page' : undefined}>{l.label}</a>)}
     </nav>
-    <span class="nav-day" title={t({ zh: '自 ChatGPT 发布（2022-11-30）以来的天数', en: 'Days since ChatGPT launched (2022-11-30)' })}>
-      {t({ zh: '第', en: 'Day' })} <b data-today-count>{BUILD_DAY}</b>{lang === 'zh' && ' 天'}
-    </span>
-    <a class="lang-switch" href={switchHref} hreflang={other === 'zh' ? 'zh-CN' : 'en'} lang={other === 'zh' ? 'zh-CN' : 'en'} data-lang-switch>
-      {other === 'zh' ? '中文' : 'EN'}
-    </a>
-    <button class="theme-toggle" type="button" data-theme-toggle aria-label={t({ zh: '切换深浅色', en: 'Toggle dark mode' })}>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-        <circle cx="12" cy="12" r="8.5"></circle>
-        <path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"></path>
-      </svg>
-    </button>
+    <div class="nav-actions">
+      <a href={href('/chronicle/#search')} data-search-open aria-label={search} title={`${search} ( / )`}>
+        <Icon name="search" size={20} /><span>{search}</span>
+      </a>
+      <a class="lang-switch" href={switchHref} hreflang={other === 'zh' ? 'zh-CN' : 'en'} lang={other === 'zh' ? 'zh-CN' : 'en'} data-lang-switch>
+        {other === 'zh' ? '中' : 'EN'}
+      </a>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label={t({ zh: '切换深浅色', en: 'Toggle dark mode' })}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <circle cx="12" cy="12" r="8.5"></circle>
+          <path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"></path>
+        </svg>
+      </button>
+    </div>
+    <span hidden data-today-count>{BUILD_DAY}</span>
   </div>
 </header>
+<dialog class="quick-find" data-search-dialog aria-label={t({ zh: '搜索大事记', en: 'Search the archive' })}>
+  <form action={href('/chronicle/')} method="get" role="search">
+    <div class="quick-field">
+      <Icon name="search" size={21} />
+      <input name="q" type="search" placeholder={t({ zh: '搜事件、公司、日期或编号', en: 'Event, company, date or ID' })} aria-label={search} autocomplete="off" />
+      <button type="button" data-close aria-label={t({ zh: '关闭', en: 'Close' })}><Icon name="close" size={20} /></button>
+    </div>
+    <p role="status" data-search-count></p>
+    <ul data-search-results></ul>
+    <button type="submit"><span data-search-submit>{t({ zh: '在大事记中查看', en: 'Search the archive' })}</span><Icon name="arrow" /></button>
+  </form>
+</dialog>
