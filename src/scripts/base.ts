@@ -1,5 +1,6 @@
 // 全站基础脚本：天数计数器、入场动画、深浅色切换、语言切换保留状态、订阅地址复制、轻量埋点。
 import { todayDay } from '../lib/dates';
+import { docLang } from '../i18n';
 import { initQuickFind } from './quick-find';
 import { initAnalytics } from './analytics';
 
@@ -69,28 +70,72 @@ export function initBase() {
   }
 
   // 复制地址（页脚、关于页与单条事件共用）：按钮带 data-copy，支持相对路径自动补全为当前域名；
-  // 旁边的 role=status 或全站共享的 data-copy-live 念出“已复制”；剪贴板不可用时退回选中目标文本
+  // 旁边的 role=status 或全站共享的 data-copy-live 念出“已复制”。事件列表只在失败时插入一个手动复制区。
   const sharedStatus = document.querySelector<HTMLElement>('[data-copy-live]');
+  const zh = docLang() === 'zh';
+  let manual: HTMLElement | undefined;
+  function offerLink(button: HTMLButtonElement, url: string) {
+    const box = document.createElement('div');
+    box.className = 'ev-copy-manual';
+    const label = document.createElement('label');
+    label.textContent = zh ? '请手动复制链接' : 'Copy this link manually';
+    label.htmlFor = 'ev-copy-url';
+    const field = document.createElement('input');
+    field.id = label.htmlFor;
+    field.readOnly = true;
+    field.value = url;
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.textContent = zh ? '关闭' : 'Close';
+    const dismiss = () => {
+      box.remove();
+      manual = undefined;
+      if (sharedStatus) sharedStatus.textContent = '';
+      button.focus();
+    };
+    close.addEventListener('click', dismiss);
+    box.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape') dismiss();
+    });
+    field.addEventListener('click', () => field.select());
+    box.append(label, field, close);
+    button.parentElement!.after(box);
+    manual = box;
+    box.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    field.focus({ preventScroll: true });
+    field.select();
+    if (sharedStatus) sharedStatus.textContent = zh ? '链接已选中，请手动复制。' : 'Link selected. Copy it manually.';
+  }
+  let lastRequest = 0;
   document.querySelectorAll<HTMLButtonElement>('button[data-copy]').forEach((copyBtn) => {
     const label = copyBtn.textContent?.trim() ?? '';
     const status = copyBtn.parentElement?.querySelector<HTMLElement>('[role="status"]') ?? sharedStatus;
     let timer = 0;
     copyBtn.addEventListener('click', async () => {
+      const request = ++lastRequest;
+      if (manual && sharedStatus) sharedStatus.textContent = '';
+      manual?.remove();
+      manual = undefined;
+      clearTimeout(timer);
+      copyBtn.textContent = label;
+      if (status) status.textContent = '';
       const raw = copyBtn.dataset.copy ?? '';
       const text = raw.startsWith('/') ? new URL(raw, location.origin).href : raw;
       try {
         await navigator.clipboard.writeText(text);
+        if (request !== lastRequest) return;
         const done = copyBtn.dataset.done ?? label;
         copyBtn.textContent = done;
         if (status) status.textContent = done;
-        clearTimeout(timer);
         timer = window.setTimeout(() => {
           copyBtn.textContent = label;
-          if (status) status.textContent = '';
+          if (status && status.textContent === done) status.textContent = '';
         }, 2000);
       } catch {
+        if (request !== lastRequest || !copyBtn.getClientRects().length) return;
         const target = copyBtn.dataset.copyTarget ? document.getElementById(copyBtn.dataset.copyTarget) : null;
         if (target) getSelection()?.selectAllChildren(target);
+        else if (copyBtn.classList.contains('ev-copy')) offerLink(copyBtn, text);
       }
     });
   });

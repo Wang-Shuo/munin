@@ -82,7 +82,7 @@ const search = t({ zh: '搜索', en: 'Search' });
   <form action={href('/chronicle/')} method="get" role="search">
     <div class="quick-field">
       <Icon name="search" size={21} />
-      <input name="q" type="search" placeholder={t({ zh: '搜事件、公司、日期或编号', en: 'Event, date or ID' })} aria-label={search} autocomplete="off" />
+      <input name="q" type="search" placeholder={t({ zh: '事件、公司、日期或编号', en: 'Event, date or ID' })} aria-label={search} enterkeyhint="search" autocomplete="off" />
       <button type="button" data-close aria-label={t({ zh: '关闭', en: 'Close' })}><Icon name="close" size={20} /></button>
     </div>
     <div class="quick-suggest" data-suggestions>

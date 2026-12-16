@@ -2,6 +2,9 @@
 // 图表外框：标题、图例、两种尺寸的 SVG、悬停提示、数据表与注释。
 import { i18n } from '../i18n';
 import { SITE } from '../config';
+import { hostOf } from '../lib/data';
+import { publisherName } from '../lib/source-labels';
+import Icon from './Icon.astro';
 
 interface Props {
   title: string;
@@ -9,8 +12,13 @@ interface Props {
   note?: string;
   /** wideOnly：只在宽图上出现的标记，窄屏上图例也不列 */
   legend?: { label: string; kind: 'line' | 'line-muted' | 'line-faint' | 'hollow' | 'square' | 'accent' | 'dash' | 'thick' | 'dot-muted' | 'diamond'; wideOnly?: boolean }[];
-  /** 站内记录提供 label，外部来源显示主机名；还没有网址的照原文写，并注明“未附链接” */
-  table: { head: string[]; rows: (string | number | { href: string; label?: string; note?: string })[][] };
+  /** 站内记录提供 label，外部来源优先显示机构名。没有网址的照原文写，并注明“未附链接”。 */
+  table: {
+    head: string[];
+    rows: (string | number | { href: string; label?: string; note?: string })[][];
+    /** 窄屏首行的内容。默认印模型或公司名、日期，其余列带字段名换行排印。 */
+    layout?: 'quarter' | 'milestones';
+  };
   /** 独立指标页默认展开原始数据表，提升 Featured Snippet / AI Overviews 可抽取性 */
   openTable?: boolean;
   /** 可选：提供导出工具条（下载带版权水印 PNG、CSV 与复制引用） */
@@ -18,6 +26,9 @@ interface Props {
 }
 const { title, unit, note, legend = [], table, openTable = false, exportSlug } = Astro.props;
 const { lang, t, href } = i18n(Astro.url);
+const milestones = table.layout === 'milestones';
+const nameColumn = table.layout === 'quarter' || milestones ? 0 : 1;
+const dateColumn = milestones ? -1 : 1 - nameColumn;
 const siteBase = Astro.site ?? new URL('https://aimunin.com');
 const exportUrl = exportSlug ? new URL(href(`/data/${exportSlug}/`), siteBase).href : '';
 const embedUrl = exportSlug ? new URL(href(`/embed/${exportSlug}/`), siteBase).href : '';
@@ -30,13 +41,6 @@ const exportCite = exportSlug
     : `${SITE.name}（${SITE.nameEn}），“${title}”，${exportUrl}。`
   : '';
 const isUrl = (v: unknown) => typeof v === 'string' && /^https?:\/\//.test(v);
-const host = (u: string) => {
-  try {
-    return new URL(u).hostname.replace(/^www\./, '');
-  } catch {
-    return u;
-  }
-};
 ---
 
 <figure class="chart" data-chart>
@@ -58,12 +62,19 @@ const host = (u: string) => {
     )
   }
   <div class="chart-body">
-    <slot />
-    <div class="chart-tip" data-chart-tip hidden>
-      <b data-tip-v></b>
-      <span data-tip-l></span>
-      <span class="num" data-tip-s></span>
+    <div class="chart-probe">
+      <div class="chart-reading" role="status" aria-atomic="true">
+        <span class="chart-hint">{t({ zh: '轻点图中标记，或逐个查看', en: 'Tap a point or use the arrows' })}</span>
+        <div class="chart-tip" data-chart-tip hidden>
+          <b data-tip-v></b>
+          <span data-tip-l></span>
+          <span class="num" data-tip-s></span>
+        </div>
+      </div>
+      <button type="button" data-chart-step="-1" aria-label={t({ zh: '上一个数据点', en: 'Previous data point' })}><Icon name="back" size={17} /></button>
+      <button type="button" data-chart-step="1" aria-label={t({ zh: '下一个数据点', en: 'Next data point' })}><Icon name="arrow" size={17} /></button>
     </div>
+    <slot />
   </div>
   {
     exportSlug && (
@@ -89,38 +100,41 @@ const host = (u: string) => {
   <details class="chart-table" open={openTable || undefined}>
     <summary class="num">{t({ zh: `数据表与来源（${table.rows.length}）`, en: `Data and sources (${table.rows.length})` })}</summary>
     <div class="chart-table-scroll">
-      <table>
+      {/* 小屏下行列改用弹性布局，显式角色保留 WebKit 的表格导航。 */}
+      <table role="table" class:list={{ 'chart-milestones': milestones, 'chart-simple': table.head.length === 3 }}>
         <caption class="visually-hidden">{title}</caption>
-        <thead>
-          <tr>{table.head.map((h) => <th scope="col">{h}</th>)}</tr>
+        <thead role="rowgroup">
+          <tr role="row">{table.head.map((h) => <th scope="col" role="columnheader">{h}</th>)}</tr>
         </thead>
-        <tbody>
+        <tbody role="rowgroup">
           {
             table.rows.map((r) => (
-              <tr>
-                {r.map((c) =>
-                  typeof c === 'object' ? (
-                    <td class={c.label ? undefined : 'chart-src'}>
-                      {c.label && /^\/(?!\/)/.test(c.href) ? (
-                        <a class="link" href={c.href}>{c.label}</a>
-                      ) : isUrl(c.href) ? (
-                        <a class="link" href={c.href} target="_blank" rel="noopener" title={c.href}>{host(c.href)}</a>
+              <tr role="row">
+                {r.map((c, i) => {
+                  const source = typeof c === 'object' ? c : isUrl(c) ? { href: String(c) } : undefined;
+                  const external = source && !source.label;
+                  const name = source && publisherName(hostOf(source.href));
+                  const label = i !== dateColumn && i !== nameColumn && !external;
+                  return (
+                    <td role="cell" class:list={{ 'chart-key': i === nameColumn, 'chart-period': i === dateColumn, 'chart-src': external }}>
+                      {label && <span class="chart-field" aria-hidden="true">{table.head[i]}</span>}
+                      {!source ? c : source.label && /^\/(?!\/)/.test(source.href) ? (
+                        <a class="link" href={source.href}>{source.label}</a>
+                      ) : isUrl(source.href) ? (
+                        <a class="link" href={source.href} target="_blank" rel="noopener" title={source.href}
+                          aria-label={[name, r[nameColumn], r[dateColumn]].filter(v => v != null).join(' · ')}>
+                          {name}<Icon name="external" size={13} />
+                        </a>
                       ) : (
                         <>
-                          {c.href}
+                          {source.href}
                           <span class="chart-src-note">{t({ zh: '（未附链接）', en: ' (no link yet)' })}</span>
                         </>
                       )}
-                      {c.note && <span class="chart-src-note">{t({ zh: `（${c.note}）`, en: ` (${c.note})` })}</span>}
+                      {source?.note && <span class="chart-src-note">{t({ zh: `（${source.note}）`, en: ` (${source.note})` })}</span>}
                     </td>
-                  ) : isUrl(c) ? (
-                    <td>
-                      <a class="link" href={String(c)} target="_blank" rel="noopener">{host(String(c))}</a>
-                    </td>
-                  ) : (
-                    <td>{c}</td>
-                  ),
-                )}
+                  );
+                })}
               </tr>
             ))
           }
@@ -258,7 +272,7 @@ const host = (u: string) => {
     height: auto;
     overflow: visible;
     font-family: var(--text);
-    touch-action: pan-y;
+    touch-action: pan-y pinch-zoom;
   }
   .chart-svg--narrow {
     display: none;
@@ -397,16 +411,73 @@ const host = (u: string) => {
     font-size: 13px;
     opacity: 0.7;
   }
+  .chart-probe button, .chart-hint, .chart-field, .chart-src .link svg {
+    display: none;
+  }
+  /* 触屏将读数放到图外。密集或重合的点可用箭头逐个查看。 */
+  @media (max-width: 760px), (pointer: coarse) {
+    .chart-probe {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 44px 44px;
+      align-items: center;
+      min-height: 56px;
+      margin: 8px 0 2px;
+      border-block: 1px solid var(--rule);
+      font: 400 13px/1.45 var(--sans, var(--text));
+      font-variant-numeric: tabular-nums;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .chart:not([data-ready]) .chart-probe { visibility: hidden }
+    @media (scripting: none) { .chart:not([data-ready]) .chart-probe { display: none } }
+    .chart-probe button {
+      display: grid;
+      place-items: center;
+      height: 44px;
+      color: var(--ink);
+      touch-action: manipulation;
+    }
+    .chart-probe button:active { background: var(--paper-2) }
+    .chart-hint { display: block; padding-right: 6px; color: var(--ink-3) }
+    .chart-reading:has(.chart-tip:not([hidden])) .chart-hint { display: none }
+    .chart-probe .chart-tip {
+      position: static;
+      min-width: 0;
+      padding: 5px 0;
+      transform: none;
+      background: none;
+      color: var(--ink);
+      white-space: normal;
+      overflow-wrap: anywhere;
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 2px 10px;
+    }
+    .chart-probe .chart-tip b { font: 600 17px/1.25 var(--sans, var(--text)); color: var(--accent-ink) }
+    .chart-probe .chart-tip .num { opacity: 1; color: var(--ink-3) }
+    .chart-tip [data-tip-l]:has(+ [data-tip-s]:not(:empty)) { order: 1; flex-basis: 100% }
+    .chart-tip [data-tip-s]:empty { display: none }
+    .c-hover-ring { stroke: var(--accent-ink); stroke-width: 2 }
+    /* 英文里程碑与窄屏的长模型名需要第三行，翻读时图形不随文案上下跳。 */
+    .chart-body:lang(en):has(.cap-svg) .chart-probe { min-height: 74px }
+    @media (max-width: 374px) {
+      .chart:has([data-group-btn="p50"], .cap-svg) .chart-probe { min-height: 74px }
+      .chart-body:lang(en):has(.cap-svg) .chart-tip b { font-size: 14px }
+    }
+  }
   .chart-table {
     margin-top: 14px;
   }
   .chart-table summary {
+    display: block;
     cursor: pointer;
+    min-height: 44px;
     padding: 10px 0;
     font-size: var(--fs-ui);
     color: var(--ink-2);
     list-style: none;
   }
+  .chart-table summary::-webkit-details-marker { display: none }
   .chart-src-note {
     color: var(--ink-3);
   }
@@ -442,6 +513,88 @@ const host = (u: string) => {
   .chart-table th {
     font: 500 13px var(--text);
     color: var(--ink-3);
+  }
+  /* 窄屏仍用同一份表格。首行是条目和日期，下一行让数值和来源按内容自动换行。 */
+  @media (max-width: 760px), (pointer: coarse) and (max-width: 970px) {
+    .chart-table table:not(.chart-simple), .chart-table table:not(.chart-simple) tbody { display: block }
+    .chart-table table { font: 400 14px/1.55 var(--sans, var(--text)); font-variant-numeric: tabular-nums }
+    .chart-table table:not(.chart-simple) thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      clip-path: inset(50%);
+      overflow: hidden;
+    }
+    .chart-table table:not(.chart-simple) tbody tr {
+      --date-width: 6.4rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      padding: 13px 0 4px;
+      border-top: 1px solid var(--rule);
+    }
+    .chart-table td {
+      min-width: 0;
+      max-width: 100%;
+      border: 0;
+      padding: 3px 16px 3px 0;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      font-weight: 500;
+    }
+    .chart-table .chart-key {
+      order: -1;
+      flex: 0 0 calc(100% - var(--date-width));
+      padding: 0 8px 0 0;
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .chart-table .chart-period {
+      flex: 0 0 var(--date-width);
+      font-size: inherit;
+      padding: 0;
+      color: var(--ink-3);
+      text-align: right;
+      font-weight: 400;
+    }
+    /* 周活表只有三列，保留逐行对照的能力，不重复写字段名。 */
+    .chart-table .chart-simple { table-layout: fixed }
+    .chart-simple th, .chart-simple td { border-bottom: 1px solid var(--rule-2); white-space: normal; padding: 4px 0 }
+    .chart-simple th:first-child { width: 23% }
+    .chart-simple th:last-child { width: 46%; text-align: right }
+    .chart-simple .chart-period { text-align: left; font-size: 13px }
+    .chart-simple .chart-key { font-size: 14px }
+    .chart-simple .chart-src { text-align: right }
+    .chart-field {
+      display: inline;
+      color: var(--ink-3);
+      font-size: 12px;
+      font-weight: 400;
+      margin-right: 6px;
+    }
+    .chart-table .chart-src { margin-left: auto; padding: 0; font-size: 13px; font-weight: 400 }
+    .chart-table .link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-height: 44px;
+      max-width: 100%;
+      color: var(--accent-ink);
+      text-decoration: none;
+      outline-offset: -2px;
+    }
+    .chart-src .link svg { display: block; flex: none }
+    .chart-table .chart-src:has(.chart-src-note) {
+      display: flex;
+      column-gap: 4px;
+      flex-wrap: wrap;
+      align-items: center;
+      flex-basis: 100%;
+      margin-bottom: 5px;
+    }
+    .chart-table .chart-src-note { flex: 1 1 120px; font-size: 12px }
+    .chart-table .chart-milestones td { flex-basis: 100%; padding: 0 }
+    .chart-milestones td:last-child { padding-bottom: 10px }
   }
   .chart-note {
     max-width: 54ch;

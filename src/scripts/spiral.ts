@@ -115,6 +115,7 @@ export class Spiral {
   private card: HTMLElement | null;
   private threadTitles: Record<string, string>;
   private playState: { raf: number; t: number; last: number; paused: boolean; plan: PlayPlan } | null = null;
+  private dragging: number | null = null;
   private pickState: PickState | null = null;
   private listeners: Record<string, ((s: Spiral) => void)[]> = {};
 
@@ -399,13 +400,17 @@ export class Spiral {
     this.root.addEventListener('keydown', (e) => {
       if (this.playState) {
         // 往下读接管年轮时，回放的按键先不起作用（回到上面再用）
-        if (this.scrubbing) return;
+        if (this.scrubbing || e.altKey || e.ctrlKey || e.metaKey) return;
         const s = this.playState;
+        const slider = (e.target as Element).hasAttribute('data-player-bar');
         if (e.key === 'Escape') this.stop();
-        else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft' || (slider && (e.key === 'ArrowUp' || e.key === 'ArrowDown'))) {
           e.preventDefault();
-          this.seek(s.t / s.plan.total + (e.key === 'ArrowRight' ? 0.05 : -0.05));
-        } else if (e.key === ' ' && e.target === this.root) {
+          this.seek(s.t / s.plan.total + (e.key === 'ArrowRight' || e.key === 'ArrowUp' ? 0.05 : -0.05));
+        } else if (slider && (e.key === 'Home' || e.key === 'End')) {
+          e.preventDefault();
+          this.seek(e.key === 'Home' ? 0 : 1);
+        } else if (e.key === ' ' && (e.target === this.root || slider)) {
           e.preventDefault();
           this.play();
         }
@@ -468,36 +473,41 @@ export class Spiral {
     player.querySelector('[data-player-stop]')!.addEventListener('click', () => this.stop());
     const seekTo = (e: PointerEvent) => {
       const r = bar.getBoundingClientRect();
-      this.seek((e.clientX - r.left) / r.width);
+      if (r.width) this.seek((e.clientX - r.left) / r.width);
     };
     bar.addEventListener('pointerdown', (e) => {
-      seekTo(e);
+      if (!e.isPrimary || e.button !== 0 || this.dragging !== null) return;
+      this.dragging = e.pointerId;
+      this.schedulePlayback();
       bar.setPointerCapture(e.pointerId);
+      seekTo(e);
     });
     bar.addEventListener('pointermove', (e) => {
-      if (bar.hasPointerCapture(e.pointerId)) seekTo(e);
+      if (this.dragging === e.pointerId) seekTo(e);
     });
-    bar.addEventListener('keydown', (e) => {
-      const s = this.playState;
-      if (!s) return;
-      if (e.key === 'ArrowRight') this.seek(s.t / s.plan.total + 0.05);
-      else if (e.key === 'ArrowLeft') this.seek(s.t / s.plan.total - 0.05);
-      else return;
-      e.preventDefault();
+    bar.addEventListener('lostpointercapture', (e) => {
+      if (this.dragging !== e.pointerId) return;
+      this.dragging = null;
+      this.schedulePlayback();
     });
-    this.onProgress = (k) => {
+    // 键盘交给年轮统一处理，避免同一次按键在滑杆与年轮上各前进一次。
+    this.onProgress = (k, label) => {
+      const percent = String(Math.round(k * 100));
       fill.style.width = `${(k * 100).toFixed(2)}%`;
-      bar.setAttribute('aria-valuenow', String(Math.round(k * 100)));
+      if (bar.getAttribute('aria-valuenow') !== percent) bar.setAttribute('aria-valuenow', percent);
+      const description = `${percent}% · ${label}`;
+      if (bar.getAttribute('aria-valuetext') !== description) bar.setAttribute('aria-valuetext', description);
     };
     this.on('play', () => {
       player.hidden = false;
       toggle.setAttribute('aria-label', this.playing ? t({ zh: '暂停', en: 'Pause' }) : t({ zh: '继续', en: 'Resume' }));
     });
     this.on('stop', () => {
+      if (player.contains(document.activeElement)) this.root.focus({ preventScroll: true });
       player.hidden = true;
     });
   }
-  private onProgress: (k: number) => void = () => {};
+  private onProgress: (k: number, label: string) => void = () => {};
 
   // ---------- 详情卡 ----------
   select(i: number) {
@@ -711,6 +721,10 @@ export class Spiral {
     for (const g of this.eraMarkEls) g.classList.toggle('is-future', Number(g.dataset.start) > D);
     this.track.setAttribute('d', trackPath(this.geo, 0, Math.max(0.5, D)));
     this.countEl.textContent = String(Math.round(D));
+    // 回拖进度条、向上滚动时，只收回晚于当前日的珠子，避免整圈闪烁。
+    while (this.seenUpTo >= 0 && this.data[this.seenUpTo].d > D) {
+      this.beadEls[this.seenUpTo--].classList.remove('seen');
+    }
     while (this.seenUpTo + 1 < this.data.length && this.data[this.seenUpTo + 1].d <= D) {
       this.seenUpTo++;
       this.beadEls[this.seenUpTo].classList.add('seen');
@@ -754,16 +768,43 @@ export class Spiral {
     return !!this.playState && !this.playState.paused;
   }
 
+  // 自动播放、暂停定位和逐年阅读结束后，共用同一帧的日期、事件与进度。
+  private renderPlayback() {
+    const s = this.playState;
+    if (!s) return;
+    const { day, dwell } = s.plan.at(s.t);
+    const event = dwell >= 0 ? this.data[dwell] : null;
+    const date = event?.dt || isoDot(day);
+    this.renderDay(day);
+    this.kickerEl.textContent = date;
+    this.showCenter(event);
+    this.onProgress(s.t / s.plan.total, event ? `${date} · ${event.t}` : date);
+  }
+
+  private tickPlayback = (now: number) => {
+    const s = this.playState;
+    if (!s || s.paused || this.dragging !== null) return;
+    s.t = Math.min(s.plan.total, s.t + Math.max(0, Math.min(64, now - s.last)));
+    s.last = now;
+    this.renderPlayback();
+    if (s.t >= s.plan.total) return this.stop();
+    s.raf = requestAnimationFrame(this.tickPlayback);
+  };
+
+  // 拖动时让进度停在指尖，松手后沿用拖动前的播放状态。暂停不空跑动画帧。
+  private schedulePlayback() {
+    const s = this.playState;
+    if (!s) return;
+    cancelAnimationFrame(s.raf);
+    s.last = performance.now();
+    if (!s.paused && this.dragging === null) s.raf = requestAnimationFrame(this.tickPlayback);
+  }
+
   play() {
+    if (this.scrubbing) return;
     if (this.playState) {
-      if (this.scrubbing) return;
       this.playState.paused = !this.playState.paused;
-      this.playState.last = performance.now();
-      // 暂停期间往下读过（年轮已被交还为“今天”）：接着放之前，先把生长的状态重新铺好
-      if (!this.playState.paused && !this.root.classList.contains('is-drawing')) {
-        this.resetGrowth();
-        this.seenUpTo = -1;
-      }
+      this.schedulePlayback();
       this.root.classList.toggle('is-paused', this.playState.paused);
       this.emit('play');
       return;
@@ -780,26 +821,8 @@ export class Spiral {
     this.resetGrowth();
     this.root.classList.add('is-playing');
     this.playState = { raf: 0, t: 0, last: performance.now(), paused: false, plan };
-    const step = (now: number) => {
-      const s = this.playState;
-      if (!s) return;
-      if (!s.paused) {
-        s.t += Math.min(64, now - s.last);
-        const { day, dwell } = s.plan.at(s.t);
-        this.renderDay(day);
-        if (dwell >= 0) {
-          this.showCenter(this.data[dwell]);
-        } else {
-          this.showCenter(null);
-          this.kickerEl.textContent = isoDot(day);
-        }
-        this.onProgress(Math.min(1, s.t / s.plan.total));
-        if (s.t >= s.plan.total) return this.stop();
-      }
-      s.last = now;
-      s.raf = requestAnimationFrame(step);
-    };
-    this.playState.raf = requestAnimationFrame(step);
+    this.renderPlayback();
+    this.schedulePlayback();
     this.emit('play');
   }
 
@@ -818,12 +841,7 @@ export class Spiral {
       this.root.classList.remove('is-scrubbing');
       if (this.playState) {
         // 回放还暂停着：画回暂停的那一帧，和进度条对得上；点“继续回放”就从这里接着长
-        const { day, dwell } = this.playState.plan.at(this.playState.t);
-        this.resetGrowth();
-        this.renderDay(day);
-        this.kickerEl.textContent = isoDot(day);
-        // 暂停在某个里程碑上：中心也画回那件事
-        this.showCenter(dwell >= 0 ? this.data[dwell] : null);
+        this.renderPlayback();
       } else this.finishGrowth();
       this.emit('scrub-end');
       return;
@@ -832,6 +850,7 @@ export class Spiral {
       this.emit('scrub-start');
       if (this.playState && !this.playState.paused) {
         this.playState.paused = true;
+        this.schedulePlayback();
         this.root.classList.add('is-paused');
         this.emit('play');
       }
@@ -848,12 +867,6 @@ export class Spiral {
       this.markIdx = -1;
       this.resetGrowth();
       this.root.classList.add('is-scrubbing');
-    } else if (D < this.scrubDay) {
-      // 往回滚：把还没到日子的珠子收回去
-      while (this.seenUpTo >= 0 && this.data[this.seenUpTo].d > D) {
-        this.beadEls[this.seenUpTo].classList.remove('seen');
-        this.seenUpTo--;
-      }
     }
     this.scrubDay = Math.max(0, D);
     this.renderDay(this.scrubDay);
@@ -887,18 +900,18 @@ export class Spiral {
 
   seek(fraction: number) {
     const s = this.playState;
-    if (!s) return;
+    if (!s || this.scrubbing) return;
     s.t = Math.max(0, Math.min(1, fraction)) * s.plan.total;
-    this.seenUpTo = -1;
-    this.beadEls.forEach((b) => b.classList.remove('seen'));
+    this.renderPlayback();
   }
 
   stop() {
     if (!this.playState) return;
     cancelAnimationFrame(this.playState.raf);
     this.playState = null;
+    this.dragging = null;
     this.root.classList.remove('is-playing', 'is-paused');
-    this.onProgress(0);
+    this.onProgress(0, isoDot(0));
     this.showCenter(null);
     this.finishGrowth();
     this.emit('stop');

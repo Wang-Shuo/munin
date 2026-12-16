@@ -66,6 +66,7 @@ const moreLabel = t({ zh: '更多故事', en: 'More stories' });
         <div class="byline">
           <a href={href(`/threads/${slug}/`)}>{thread.title}</a>
           <span>{period(story)}</span>
+          <a class="read-story" href="#moments-h">{t({ zh: '读三个时刻', en: 'Read story' })}<Icon name="arrow" size={15} /></a>
         </div>
         <h1>
           {lang === 'zh' ? <>{title[0].slice(0, headingBreak)}<br />{title[0].slice(headingBreak)}</> : title[0]}<em>{title[1]}</em>{title[2]}
@@ -100,7 +101,7 @@ const moreLabel = t({ zh: '更多故事', en: 'More stories' });
     </header>
     <section class="episode" aria-labelledby="moments-h">
       <header class="section-title">
-        <h2 id="moments-h">{t({ zh: '三个时刻', en: 'Three moments' })}</h2>
+        <h2 id="moments-h" tabindex="-1">{t({ zh: '三个时刻', en: 'Three moments' })}</h2>
         <a class="all-link" href={href(`/threads/${slug}/#t-events-h`)}>
           <span>{t({ zh: '完整时间线', en: 'Full timeline' })}<span class="timeline-count">{t({ zh: ` · ${thread.events.length} 件事`, en: ` · ${thread.events.length} events` })}</span></span><Icon name="arrow" size={17} />
         </a>
@@ -168,6 +169,19 @@ const moreLabel = t({ zh: '更多故事', en: 'More stories' });
 
 
 <script>
+  import { basePath } from '../i18n';
+
+  // 只有另一篇故事也提供封面快照。去漫游或档案时不启动翻篇过渡。
+  window.addEventListener('pageswap', ({ activation, viewTransition }) => {
+    const url = activation?.entry.url;
+    if (!viewTransition || !url) return;
+    const path = basePath(new URL(url).pathname);
+    if (path !== '/' && !path.startsWith('/stories/')) {
+      viewTransition.skipTransition();
+      void viewTransition.ready.catch(() => {});
+    }
+  });
+
   const cover = document.querySelector<HTMLElement>('.cover-plate')!;
   const turn = document.querySelector<HTMLElement>('.turn');
   const follow = (rel: 'prev' | 'next') => turn?.querySelector<HTMLAnchorElement>(`[rel="${rel}"]`)?.click();

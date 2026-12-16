@@ -83,6 +83,7 @@ const views = SIZES.map((s) => {
     { label: t({ zh: '公司总营收', en: 'Total revenue' }), kind: 'line-muted' },
   ]}
   table={{
+    layout: 'quarter',
     head: t({ zh: ['财季', '截止日', '数据中心', '总营收', '占比', '来源'], en: ['Quarter', 'Period end', 'Data Center', 'Total', 'Share', 'Source'] }),
     rows: pts.map((p) => [
       p.quarter,

@@ -12,8 +12,8 @@ import '../styles/explore.css';
 const { lang, t, href } = i18n(Astro.url);
 const { events, threads } = getData(lang);
 const archive: Archive = {
-  stories: Object.fromEntries(getStories(lang).flatMap((story) => story.moments.map(({ event }) => [
-    `${story.slug}.${event.id}`, { url: href(`${story.path}#moment-${event.id}`), question: story.title.join('') },
+  stories: Object.fromEntries(getStories(lang).flatMap((story) => story.moments.map(({ event, url }) => [
+    `${story.slug}.${event.id}`, { url: href(`${story.path}#moment-${event.id}`), question: story.title.join(''), source: url },
   ]))),
   titles: { all: t({ zh: '大事记', en: 'Archive' }), ...Object.fromEntries(threads.map((s) => [s.slug, s.title])) },
   events: events.map(({ id, date, day, title, summary, threads, core, note, verify, dateNote, sources, video, echo }) => ({
@@ -54,7 +54,7 @@ const description = t({
         <p class="warning" hidden={!event.verify}><b>{t({ zh: '待核实', en: 'Unverified' })}</b> <span>{event.verify}</span></p>
         <div class="evidence">
           <a data-original href={event.sources[0]} target="_blank" rel="noopener"><Icon name="paper" />{t({ zh: '查看原文', en: 'Original' })}<Icon name="external" size={12} /></a>
-          <button aria-controls="sources" aria-expanded="false" hidden={event.sources.length < 2}>
+          <button data-sources aria-controls="sources" aria-expanded="false" hidden={event.sources.length < 2}>
             {t({ zh: '全部来源', en: 'Sources' })} <span>{event.sources.length}</span><Icon name="down" size={13} />
           </button>
           <button aria-controls="echo" aria-expanded="false" hidden={!event.echo}><Icon name="quote" />{t({ zh: '当年回响', en: 'In their words' })}<Icon name="down" size={13} /></button>
@@ -62,16 +62,31 @@ const description = t({
             <span>{t({ zh: '编者按', en: 'Editor’s note' })}</span><Icon name="down" size={13} />
           </button>
           <a data-video href={event.video?.url} target="_blank" rel="noopener" hidden={!event.video}><Icon name="video" />{t({ zh: '视频', en: 'Video' })}<Icon name="external" size={12} /></a>
+          <button type="button" data-extras aria-haspopup="dialog" aria-controls="reading-sheet" hidden>
+            <span>{t({ zh: '相关资料', en: 'More' })}</span><Icon name="down" size={13} />
+          </button>
         </div>
-        <div class="proof" hidden id="sources"></div>
-        <div class="proof" hidden id="notes">
-          <p data-date-note><b>{t({ zh: '日期考据', en: 'Date note' })}</b> <span></span></p>
-          <p data-note><b>{t({ zh: '编者按', en: 'Editor’s note' })}</b> <span></span></p>
+        <div class="inline-proof">
+          <div class="proof" hidden id="sources"></div>
+          <div class="proof" hidden id="notes">
+            <p data-date-note><b>{t({ zh: '日期考据', en: 'Date note' })}</b> <span></span></p>
+            <p data-note><b>{t({ zh: '编者按', en: 'Editor’s note' })}</b> <span></span></p>
+          </div>
+          <div class="proof" hidden id="echo">
+            <h3>{t({ zh: '当年回响', en: 'In their words' })}</h3>
+            <blockquote></blockquote>
+            <p><span></span> <a target="_blank" rel="noopener" data-original>{t({ zh: '查看原文', en: 'Original' })}<Icon name="external" size={13} /></a></p>
+          </div>
         </div>
-        <div class="proof" hidden id="echo">
-          <blockquote></blockquote>
-          <p><span></span> <a target="_blank" rel="noopener" data-original>{t({ zh: '查看原文', en: 'Original' })}<Icon name="external" size={13} /></a></p>
-        </div>
+        <dialog data-sheet id="reading-sheet" aria-labelledby="reading-title" aria-describedby="reading-event">
+          <header>
+            <div><h2 id="reading-title"></h2><p id="reading-event"></p></div>
+            <form method="dialog"><button type="submit" autofocus aria-label={t({ zh: '关闭', en: 'Close' })}><Icon name="close" size={21} /></button></form>
+          </header>
+          <div class="sheet-content">
+            <a class="clip-link" hidden target="_blank" rel="noopener" data-original><Icon name="video" size={18} /><span></span><Icon name="external" size={15} /></a>
+          </div>
+        </dialog>
       </header>
       <section class="journey" aria-label={title}>
         <div class="fabric">
@@ -136,7 +151,7 @@ const description = t({
         </div>
       </section>
       <div class="visually-hidden" role="status" data-reading-status></div>
-      <dialog id="thread-index" aria-labelledby="index-title" aria-describedby="index-range">
+      <dialog id="thread-index" data-sheet aria-labelledby="index-title" aria-describedby="index-range">
         <header>
           <div><h2 id="index-title"></h2><p id="index-range"></p></div>
           <button type="button" data-index-close aria-label={t({ zh: '关闭目录', en: 'Close index' })}><Icon name="close" size={21} /></button>
@@ -159,7 +174,7 @@ const description = t({
           </a>
         </li>
       </template>
-      <dialog class="quick-find same-day" aria-labelledby="day-title">
+      <dialog class="quick-find same-day" data-sheet aria-labelledby="day-title">
         <form method="dialog">
           <div class="quick-field"><h2 id="day-title"></h2><button aria-label={t({ zh: '关闭', en: 'Close' })}><Icon name="close" size={20} /></button></div>
           <p>{t({ zh: '同日记录不分先后。', en: 'Events on the same date are unordered.' })}</p>
@@ -181,7 +196,8 @@ const description = t({
   <script is:inline>
     // 静态托管不读取查询参数。即使交互脚本下载失败，也只展示链接指向的记录。
     (() => {
-      const id = new URLSearchParams(location.search).get('event');
+      const params = new URLSearchParams(location.search);
+      const id = params.get('event');
       const fallback = document.querySelector('[data-explore-fallback]');
       if (id === null) {
         fallback.replaceWith(document.getElementById('explore-view').content);
@@ -203,7 +219,9 @@ const description = t({
           fallback.querySelector('.warning').hidden = false;
         }
         const original = fallback.querySelector('[data-original]');
-        original.href = event.sources[0];
+        const origin = params.get('story') ?? '';
+        const cited = origin.endsWith('.' + event.id) && data.archive.stories[origin]?.source;
+        original.href = event.sources.includes(cited) ? cited : event.sources[0];
         original.hidden = false;
         link.href += '#e' + event.id;
         link.textContent = zh ? '在大事记中查看' : 'View in archive';

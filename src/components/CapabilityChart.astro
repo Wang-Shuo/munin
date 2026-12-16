@@ -59,7 +59,8 @@ const views = VIEWS.map((v) => {
         x: r1(x(ms.event.day)),
         y: cy(i),
         v: ms.label,
-        l: `${r.c.verb} · ${roleName(ms.role)} · ${ms.event.title}`,
+        // 手机上首行已有节点短标题，下一行保留能力与阶段，避免重复整条事件名。
+        l: [r.c.verb, roleName(ms.role), ...(v.labels ? [ms.event.title] : [])].join(' · '),
         s: dotDate(ms.event.date),
       })),
     ),
@@ -80,6 +81,7 @@ const views = VIEWS.map((v) => {
     { label: t({ zh: '普及之后', en: 'After going mainstream' }), kind: 'thick' },
   ]}
   table={{
+    layout: 'milestones',
     head: t({ zh: ['能力', '出现', '突破', '普及', '出现到普及'], en: ['Capability', 'First', 'Breakthrough', 'Mainstream', 'First to mainstream'] }),
     rows: rows.map((r) => [
       r.c.verb,

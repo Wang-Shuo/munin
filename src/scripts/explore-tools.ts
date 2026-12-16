@@ -65,7 +65,7 @@ export function bindReadingTools(
   dialog.querySelector('[data-current-entry]')!.addEventListener('click', locate);
   dialog.querySelector('[data-index-close]')!.addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', (ev) => {
-    if (ev.target === dialog || (ev.target as Element).closest('.index-jump')) dialog.close();
+    if ((ev.target as Element).closest('.index-jump')) dialog.close();
   });
   list.addEventListener('keydown', (ev) => {
     if (ev.metaKey || ev.ctrlKey || ev.altKey || ev.shiftKey) return;

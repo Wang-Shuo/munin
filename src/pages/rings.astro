@@ -365,8 +365,8 @@ const homeJsonLd = buildGraph(siteBase, lang, [
           {/* 键盘的用法只在年轮拿到焦点时出现 */}
           <span class="hint-keys" id="ring-keys">{t({ zh: '方向键逐件看，PageUp / PageDown 跳一年，Enter 展开，Esc 收起。', en: 'Arrow keys step through events, PageUp / PageDown jump a year, Enter opens, Esc closes.' })}</span>
           {/* 回放时只有这几个键有用 */}
-          <span class="hint-play" id="ring-play">{t({ zh: '方向键快退或快进，空格暂停，Esc 结束。', en: 'Use ← and → to skip, Space to pause and Esc to stop.' })}</span>
-          <span class="hint-touch">{t({ zh: '拖动进度条，回到任意时刻。', en: 'Drag the timeline to revisit a moment.' })}</span>
+          <span class="hint-play" id="ring-play">{t({ zh: '左右键每次移动 5%，空格暂停或继续，Esc 结束。', en: '← and → move 5%. Space pauses or resumes. Esc ends the replay.' })}</span>
+          <span class="hint-touch">{t({ zh: '轻点或拖动进度条，暂停时也能选日期。', en: 'Tap or drag to explore, even when paused.' })}</span>
         </p>
         {/* 桌面将日期区移到导语下方，手机保留在年轮下方。 */}
         <form class="mast-day" data-day>
@@ -1571,6 +1571,92 @@ const homeJsonLd = buildGraph(siteBase, lang, [
   @media (max-width: 360px) {
     .hint-base { column-gap: 10px }
     :lang(en) .hint-base span:last-child { width: 100% }
+  }
+
+  /* 竖屏的圆心只放日期和天数。里程碑借用播放器下方的提示区，长标题不挤在圆心里。 */
+  @media (max-width: 1023px) and (orientation: portrait) {
+    .mast-visual.is-replaying .mast-ring :global(.sp-center-default) {
+      display: flex;
+      opacity: 1;
+      transform: none;
+    }
+    .mast-visual.is-replaying .mast-ring :global(.sp-caption) { order: -1; color: var(--gold) }
+    .mast-visual.is-replaying .mast-ring :global(.sp-center-event) {
+      position: absolute;
+      top: calc(100% + 72px);
+      width: min(392px, 100vw - 2 * var(--gutter));
+    }
+    .mast-visual.is-replaying .mast-ring :global(.sp-center-event[hidden]) { transition: none }
+    .mast-visual.is-replaying .mast-ring :global(.sp-ev-date),
+    .mast-visual.is-replaying .mast-ring :global(.sp-ev-meta) { display: none }
+    .mast-visual.is-replaying .mast-ring :global(.sp-ev-title) {
+      margin: 0;
+      color: var(--gold);
+      font: 600 16px/1.35 var(--display-face);
+      word-break: normal;
+    }
+    .mast-visual.is-replaying:has(.sp-center-event:not([hidden])) .visual-hint > span { display: none !important }
+  }
+  /* 短屏竖持时，将两个入口完整留在导航下方，回放控制条也能直接触及。 */
+  @media (max-height: 760px) and (orientation: portrait) {
+    .mast-ring :global(.spiral) { scroll-margin-bottom: calc(56svh - var(--nav-h) - 116px) }
+  }
+
+  /* 横屏把读数和播放器移到年轮右边。滑杆按内容栏取宽，不受圆图直径限制。 */
+  @media (min-width: 480px) and (max-width: 1023px) and (max-height: 520px) and (orientation: landscape) {
+    .mast-inner {
+      --dial: min(34vw, 100svh - var(--nav-h) - 54px, 320px);
+      --gap-ring: clamp(16px, 4vw, 42px);
+      --controls: min(392px, 100vw - 2 * var(--gutter) - var(--dial) - var(--gap-ring));
+    }
+    .mast-ring :global(.spiral), .mast.is-scrubbing .mast-inner::before { width: var(--dial) }
+    /* 回放居中时把圆图停在导航下方，留出 12px，避免上一个按钮露出半截。 */
+    .mast-ring :global(.spiral) {
+      scroll-margin-bottom: calc(100svh - var(--dial) - var(--nav-h) - 12px);
+    }
+    .mast-visual.is-replaying .mast-ring :global(.spiral) {
+      margin: 0 auto 0 calc((100% - var(--dial) - var(--controls) - var(--gap-ring)) / 2);
+    }
+    .mast-visual.is-replaying .mast-ring :global(.sp-center),
+    .mast-visual.is-replaying .mast-ring :global(.player) {
+      left: calc(100% + var(--gap-ring));
+      width: var(--controls);
+      transform: none;
+    }
+    .mast-visual.is-replaying .mast-ring :global(.player) { top: calc(50% + 14px) }
+    .mast-visual.is-replaying .mast-ring :global(.sp-center) {
+      top: auto;
+      bottom: calc(50% - 2px);
+      text-align: left;
+      align-items: end;
+    }
+    .mast-visual.is-replaying .mast-ring :global(.sp-center > div) {
+      width: 100%;
+    }
+    .mast-visual.is-replaying .mast-ring :global(.sp-center-event) { align-items: start }
+    .mast-visual.is-replaying .mast-ring :global(.sp-center-default) {
+      flex-flow: row wrap;
+      align-items: baseline;
+      column-gap: 8px;
+    }
+    .mast-visual.is-replaying .mast-ring :global(.sp-center .sp-caption),
+    .mast-visual.is-replaying .mast-ring :global(.sp-ev-date) {
+      order: -1;
+      width: 100%;
+      font: 500 14px/1.3 var(--sans);
+      font-variant-numeric: tabular-nums;
+      color: var(--gold);
+      margin: 0 0 6px;
+    }
+    .mast-visual.is-replaying .mast-ring :global(.sp-count) { font-size: 32px; margin: 0 }
+    .mast-visual.is-replaying .mast-ring :global(.sp-unit) { font: 400 14px var(--sans) }
+    .mast-visual.is-replaying .mast-ring :global(.sp-ev-title) {
+      font: 600 clamp(18px, 2.6vw, 24px)/1.3 var(--display-face);
+      -webkit-line-clamp: 3;
+      word-break: normal;
+      text-wrap: pretty;
+      margin: 0;
+    }
   }
 
   /* 大字号的标题里，全角逗号、句号会留出半个字的空洞：标题一律做标点挤压。

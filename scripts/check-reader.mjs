@@ -17,6 +17,15 @@ async function checkStories(page, prefix, activate) {
     assert.ok(await page.locator('.cover-plate img').evaluate(img => img.naturalWidth > 0));
   };
   await page.goto(prefix + '/');
+  if (await page.locator('.read-story').isVisible()) {
+    await activate('.read-story');
+    await page.waitForURL('**/#moments-h');
+    await page.waitForFunction(() => {
+      const title = document.querySelector('.moment h3').getBoundingClientRect();
+      return title.top >= document.querySelector('.nav').getBoundingClientRect().bottom && title.bottom < innerHeight;
+    });
+    await page.goBack();
+  }
   for (const story of stories) {
     await checkPage(story, prefix);
     await activate('a[rel=next]');
@@ -47,6 +56,7 @@ async function checkInterval(page, prefix, activate) {
     assert.deepEqual(ids, interval.map(e => e.id));
   }
   const trigger = page.locator('.interval-open').first();
+  assert.match(await trigger.getAttribute('aria-label'), /\d{4}\.\d{2}\.\d{2} — \d{4}\.\d{2}\.\d{2}/);
   const origin = await trigger.evaluate(button => button.closest('.moment').id);
   await activate(trigger);
   const dialog = page.locator('dialog[open]');
@@ -210,8 +220,97 @@ async function checkSearch(page, prefix) {
   await page.keyboard.press('Shift+Tab');
   await page.keyboard.press('ArrowDown');
   const selected = await hits.nth(1).locator('a:focus').getAttribute('href');
+  const top = await page.locator('[data-search-results]').evaluate(el => el.scrollTop);
   await page.keyboard.press('Enter');
   await page.waitForURL(url => url.pathname + url.search === selected);
+  assert.ok(!page.url().includes('DeepSeek'));
+  const restored = page.locator('[data-last-read]:focus');
+  await page.goBack();
+  await restored.waitFor();
+  assert.equal(await input.inputValue(), 'DeepSeek');
+  assert.equal(await restored.getAttribute('href'), selected);
+  assert.equal(await page.locator('[data-search-results]').evaluate(el => el.scrollTop), top);
+  // 反复前进、后退仍能回到刚才的搜索，主动关闭才清除。
+  await page.goForward();
+  await page.locator('[data-return]').click();
+  await restored.waitFor();
+  assert.equal(await restored.getAttribute('href'), selected);
+  await page.keyboard.press('Escape');
+  await page.locator('[data-search-open]').click();
+  assert.equal(await input.inputValue(), '');
+  await page.keyboard.press('Escape');
+}
+
+async function checkArchiveReturn(page, prefix, activate) {
+  await page.goto(prefix + '/chronicle/?q=2025.01.20');
+  await activate('#e103 a[href="#e43"]');
+  await page.locator('#e43.is-target').waitFor();
+  await page.goBack();
+  await page.locator('#e103 .ev-chain-link:focus').waitFor();
+  assert.equal(await page.locator('[data-f-q]').inputValue(), '2025.01.20');
+  assert.equal(await page.locator('.ev[data-id]:not([hidden])').count(), 3);
+  await page.waitForFunction(() => document.querySelector('[data-pos-pill]').textContent.startsWith('2025.01'));
+  await page.goForward();
+  await page.locator('#e43.is-target').waitFor();
+  assert.equal(await page.locator('[data-f-q]').inputValue(), '');
+  for (const [path, id] of [['/chronicle/#e102', 'e102'], ['/threads/reasoning/#t-e102', 't-e102']]) {
+    await page.goto(prefix + path);
+    await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }));
+    const copy = page.locator('#' + id + ' .ev-copy');
+    await activate(copy);
+    const field = page.locator('#ev-copy-url:focus');
+    assert.equal(await field.inputValue(), new URL(prefix + '/chronicle/#e102', page.url()).href);
+    assert.match(await page.locator('[data-copy-live]').textContent(), /手动复制|manually/);
+    assert.ok(await field.evaluate(el => !el.selectionStart && el.selectionEnd === el.value.length));
+    await activate('.ev-copy-manual button');
+    assert.ok(await copy.evaluate(el => el === document.activeElement));
+  }
+}
+
+async function checkMobileCharts(page, activate) {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto('/data/');
+  const tables = page.locator('.dt-sec .chart-table');
+  assert.equal(await tables.count(), 6);
+  for (const table of await tables.all()) {
+    await activate(table.locator('summary'));
+    assert.ok(await table.locator('.chart-table-scroll').evaluate(el =>
+      el.scrollWidth <= el.clientWidth && [...el.querySelectorAll('.chart-src a')].every(link => {
+        const r = link.getBoundingClientRect();
+        return r.left >= 0 && r.right <= innerWidth && r.height >= 44;
+      })));
+    await activate(table.locator('summary'));
+  }
+  const chart = page.locator('.dt-sec [data-chart]').first();
+  const tip = chart.locator('[data-chart-tip]');
+  const step = chart.locator('[data-chart-step="1"]');
+  await activate(step);
+  const first = await tip.innerText();
+  await activate(step);
+  assert.notEqual(await tip.innerText(), first);
+  await step.press('Escape');
+  assert.ok(await tip.isHidden());
+
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.goto('/rings/');
+  await activate('[data-play]');
+  await activate('[data-player-toggle]');
+  const bar = page.locator('[data-player-bar]');
+  const size = await bar.boundingBox();
+  assert.ok(size.width >= 160 && size.height >= 44);
+  await bar.tap({ position: { x: size.width * 0.75, y: size.height / 2 } });
+  const progress = async () => Number(await bar.getAttribute('aria-valuenow'));
+  const paused = await progress();
+  assert.ok(Math.abs(paused - 75) <= 1);
+  assert.equal(await page.locator('[data-player-toggle]').getAttribute('aria-label'), '继续');
+  assert.ok(await page.locator('.sp-bead.seen').count() > 0);
+  const date = await page.locator('.spiral--hero .sp-caption').innerText();
+  assert.ok((await bar.getAttribute('aria-valuetext')).includes(date));
+  await bar.press('ArrowRight');
+  assert.equal(await progress(), paused + 5);
+  await bar.press('ArrowLeft');
+  assert.equal(await progress(), paused);
+  await page.setViewportSize({ width: 375, height: 667 });
 }
 
 async function checkFallbacks(page, prefix) {
@@ -257,6 +356,7 @@ try {
     await checkStories(page, prefix, activate);
     await checkInterval(page, prefix, activate);
     await checkFilters(page, prefix, activate);
+    await checkArchiveReturn(page, prefix, activate);
     await checkDirectory(page, prefix, activate);
 
     await page.goto('/');
@@ -275,6 +375,7 @@ try {
     assert.match(await find('.neighbor:first-child').innerText(), /MiniMax-01/);
     await activate('.same');
     assert.ok(await find('.same-day [data-event="104"]').isVisible());
+    if (mobile) assert.ok(await find('.same-day').evaluate(el => Math.abs(innerHeight - el.getBoundingClientRect().bottom) < 1));
     await page.keyboard.press('Escape');
     await activate('[data-compare]');
     await find('[data-marked-date]').waitFor();
@@ -301,7 +402,10 @@ try {
     if (mobile) {
       await page.setViewportSize({ width: 375, height: 667 });
       await page.goto('/explore/?event=102&thread=reasoning');
-      await activate('[aria-controls=echo]');
+      await activate('[data-extras]');
+      assert.ok(await find('#reading-sheet #echo blockquote').isVisible());
+      assert.ok(await find('#reading-sheet .clip-link').isVisible());
+      await page.keyboard.press('Escape');
       await page.evaluate(() => window.scrollTo(0, 295));
       await ruler.tap({ position });
       assert.match(await find('h1').innerText(), /AlphaProof/);
@@ -312,7 +416,14 @@ try {
 
     // 从指定段落漫游，经过换线、翻页、图表、语言切换后仍能返回同一段。
     await page.goto('/');
+    const cited = await find('#moment-102 [data-original]').getAttribute('href');
     await activate('#moment-102 .verify-links a:last-child');
+    await find('.explore[data-ready]').waitFor();
+    assert.equal(await find('.evidence [data-original]').getAttribute('href'), cited);
+    if (mobile) assert.ok(await find('.evidence').evaluate(el => el.offsetHeight <= 45));
+    await activate('[data-sources]');
+    assert.equal(await find('#sources a:has(small)').getAttribute('href'), cited);
+    await page.keyboard.press('Escape');
     await activate('button[data-line=open]');
     await activate('.neighbor:last-child');
     await activate('[data-compare]');
@@ -343,6 +454,7 @@ try {
     }
 
     if (mobile) {
+      await checkMobileCharts(page, activate);
       for (const prefix of ['', '/en']) {
         await page.goto(prefix + '/rings/');
         await page.evaluate(() => document.fonts.ready);

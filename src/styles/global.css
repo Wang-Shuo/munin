@@ -921,10 +921,9 @@ blockquote {
   }
 }
 
-/* 回放控制条（只在首页大年轮里出现） */
-/* 播放条在年轮正下方（回放时年轮下面让出 60px），不盖住年轮底部的 5 月、6 月 */
+/* 年轮下方为回放留出独立空间，不挡住月份标签。 */
 .spiral.is-playing {
-  margin-bottom: 60px;
+  margin-bottom: 68px;
 }
 .player {
   position: absolute;
@@ -934,22 +933,22 @@ blockquote {
   display: flex;
   align-items: center;
   gap: 14px;
-  width: min(380px, 84%);
-  padding: 7px 16px 7px 7px;
-  border-radius: 0;
+  width: min(392px, 100vw - 2 * var(--gutter));
+  padding: 4px;
+  border-radius: 4px;
   background: var(--paper-2);
+  font-family: var(--sans);
 }
 .player[hidden] {
   display: none;
 }
 .player-btn {
-  width: 28px;
-  height: 28px;
+  width: 44px;
+  height: 44px;
   flex: none;
   display: grid;
   place-items: center;
-  /* 方角：圆形只属于珠子 */
-  border-radius: 0;
+  border-radius: 3px;
   background: var(--ink);
   color: var(--paper);
 }
@@ -968,7 +967,7 @@ blockquote {
 .player-bar {
   position: relative;
   flex: 1;
-  height: 20px;
+  height: 44px;
   cursor: pointer;
   touch-action: none;
 }
@@ -977,42 +976,51 @@ blockquote {
   content: '';
   position: absolute;
   left: 0;
-  top: 9px;
-  height: 2px;
+  top: calc(50% - 1.5px);
+  height: 3px;
   border-radius: 2px;
 }
 .player-bar::before {
   right: 0;
-  background: var(--rule);
+  background: rgb(241 240 237 / .3);
 }
 .player-bar i {
   width: 0;
   background: var(--accent);
 }
-.player-close {
-  font: 400 var(--fs-small) var(--text);
-  color: var(--ink-3);
+.player-bar i::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translate(50%, -50%);
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--paper-2);
 }
-/* 触屏：播放、结束和进度条都放大到 44px 上下 */
-@media (hover: none) {
-  .player {
-    padding-block: 4px;
+.player-bar:is(:active, :focus-visible) i::after {
+  box-shadow: 0 0 0 2px var(--paper-2), 0 0 0 3px var(--accent);
+}
+.player-close {
+  font: 500 14px var(--sans);
+  color: var(--ink-2);
+  min-width: 44px;
+  min-height: 44px;
+}
+/* 暂停定位时日期和数字一起更新，短屏也能看清所选日。 */
+.spiral.is-paused .sp-center > div {
+  transition: none;
+}
+@container (max-width: 360px) {
+  .spiral.is-playing:not(.is-scrubbing) .sp-caption {
+    display: block;
+    font: 500 12px/1.35 var(--sans);
+    font-variant-numeric: tabular-nums;
+    color: var(--accent);
   }
-  .player-btn {
-    width: 44px;
-    height: 44px;
-  }
-  .player-bar {
-    height: 44px;
-  }
-  .player-bar::before,
-  .player-bar i {
-    top: 21px;
-  }
-  .player-close {
-    min-height: 44px;
-    padding: 0 6px;
-  }
+  .spiral.is-playing .sp-count { font-size: 9cqi }
 }
 .player-close:hover {
   color: var(--ink);

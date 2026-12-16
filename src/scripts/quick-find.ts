@@ -3,6 +3,20 @@ import type { RawEvent } from '../lib/data';
 import { dotDate } from '../lib/dates';
 import { normSearch, parseSearchQuery } from '../lib/search-query';
 
+interface SearchPosition { query: string; top: number; selected?: string }
+const arrivalKey = 'munin:search-arrival';
+
+// 只传递一次性的站内到达标记，不把查询词、选中项或来路拼进分享地址。
+export function fromSearchResult() {
+  try {
+    const value = sessionStorage.getItem(arrivalKey);
+    if (!value) return false;
+    sessionStorage.removeItem(arrivalKey);
+    const { target, time } = JSON.parse(value);
+    return document.referrer.startsWith(location.origin + '/') && target === location.href && Date.now() - time < 30000;
+  } catch { return false; }
+}
+
 // 沿用大事记的双语索引。只在第一次搜索时获取，失败时仍能提交页面上的 GET 表单。
 export function initQuickFind() {
   const dialog = document.querySelector<HTMLDialogElement>('[data-search-dialog]');
@@ -16,6 +30,16 @@ export function initQuickFind() {
   const defaultLabel = submit.textContent;
   const lang = docLang();
   const zh = lang === 'zh';
+  const viewport = window.visualViewport;
+  function fitKeyboard() {
+    if (!viewport || !dialog?.open) return;
+    dialog.style.setProperty('--search-height', viewport.height + 'px');
+    dialog.style.setProperty('--search-top', viewport.offsetTop + 'px');
+  }
+  dialog.addEventListener('close', () => {
+    viewport?.removeEventListener('resize', fitKeyboard);
+    viewport?.removeEventListener('scroll', fitKeyboard);
+  });
   let entries: { event: RawEvent; index: string; title: string }[] | undefined;
   const load = async <T>(file: string): Promise<T> => {
     const res = await fetch(localePath(lang, '/data/' + file));
@@ -47,6 +71,7 @@ export function initQuickFind() {
       date.dateTime = event.date;
       date.textContent = dotDate(event.date);
       const link = document.createElement('a');
+      link.dataset.result = String(event.id);
       link.href = localePath(lang, `/explore/?event=${event.id}`);
       const title = document.createElement('span');
       title.textContent = event.title;
@@ -70,25 +95,73 @@ export function initQuickFind() {
     results.scrollTop = 0;
   }
 
-  async function show() {
+  async function show(saved?: SearchPosition) {
+    q.value = saved?.query ?? '';
+    // 读者返回时先聚焦结果，避免软键盘弹起盖住刚才那一条。
+    q.disabled = !!saved;
     dialog!.showModal();
-    results.scrollTop = 0;
-    q.focus();
-    q.select();
-    if (entries) return;
-    status.textContent = zh ? '正在读取档案…' : 'Loading archive…';
-    try {
-      const [events, index] = await Promise.all([
-        load<RawEvent[]>('events.json'),
-        load<Record<string, string>>('search-index.json'),
-      ]);
-      entries = events.reverse().map((event) => ({ event, index: index[event.id] ?? normSearch(event.title), title: normSearch(event.title) }));
-      update();
-    } catch {
-      status.textContent = zh ? '暂时无法预览，请在大事记中搜索。' : 'Preview unavailable. Search the archive below.';
+    fitKeyboard();
+    viewport?.addEventListener('resize', fitKeyboard);
+    viewport?.addEventListener('scroll', fitKeyboard);
+    q.disabled = false;
+    if (!saved) q.focus({ preventScroll: true });
+    update();
+    if (!entries) {
+      status.textContent = zh ? '正在读取档案…' : 'Loading archive…';
+      try {
+        const [events, index] = await Promise.all([
+          load<RawEvent[]>('events.json'),
+          load<Record<string, string>>('search-index.json'),
+        ]);
+        entries = events.reverse().map((event) => ({ event, index: index[event.id] ?? normSearch(event.title), title: normSearch(event.title) }));
+        update();
+      } catch {
+        status.textContent = zh ? '暂时无法预览，请在大事记中搜索。' : 'Preview unavailable. Search the archive below.';
+      }
+    }
+    if (saved && dialog!.open && q.value === saved.query) {
+      results.scrollTop = saved.top;
+      const selected = [...results.querySelectorAll<HTMLAnchorElement>('[data-result]')].find(a => a.dataset.result === saved.selected);
+      if (selected) {
+        selected.dataset.lastRead = '';
+        selected.focus({ preventScroll: true });
+        const box = selected.getBoundingClientRect(), list = results.getBoundingClientRect();
+        if (box.top < list.top || box.bottom > list.bottom) selected.scrollIntoView({ block: 'nearest' });
+      } else submit.closest('button')!.focus({ preventScroll: true });
     }
   }
 
+  // 跳出时保存到出发页。反复前进、后退仍能找回，只有主动关闭才清除。
+  function remember(link?: HTMLAnchorElement) {
+    const quickFind: SearchPosition = { query: q.value, top: results.scrollTop, selected: link?.dataset.result };
+    history.replaceState({ ...history.state, quickFind }, '');
+    if (link) {
+      try { sessionStorage.setItem(arrivalKey, JSON.stringify({ target: link.href, time: Date.now() })); } catch {}
+    }
+    dialog!.close();
+  }
+  function dismiss() {
+    const { quickFind, ...rest } = history.state ?? {};
+    if (quickFind) history.replaceState(rest, '');
+    dialog!.close();
+  }
+  function restore() {
+    const saved = history.state?.quickFind;
+    if (saved && !dialog!.open) void show(saved);
+    else if (!saved && dialog!.open) dialog!.close();
+  }
+  window.addEventListener('pageshow', restore);
+  window.addEventListener('popstate', restore);
+  dialog.addEventListener('cancel', dismiss);
+  const form = dialog.querySelector('form')!;
+  form.addEventListener('submit', ev => {
+    const dest = new URL(form.action);
+    dest.searchParams.set('q', q.value);
+    if (dest.href !== location.href) return remember();
+    ev.preventDefault();
+    dismiss();
+    document.querySelector<HTMLElement>('[data-f-q]')?.focus();
+  });
   open.addEventListener('click', (ev) => {
     if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
     ev.preventDefault();
@@ -105,7 +178,7 @@ export function initQuickFind() {
     if (ev.isComposing || ev.ctrlKey || ev.metaKey || ev.altKey || ev.shiftKey) return;
     if (ev.key === 'Escape') {
       ev.preventDefault();
-      dialog!.close();
+      dismiss();
       return;
     }
     const links = [...results.querySelectorAll<HTMLAnchorElement>('li > a:first-child')];
@@ -123,7 +196,16 @@ export function initQuickFind() {
     (links[next] ?? q).focus();
   });
   dialog.addEventListener('click', (ev) => {
-    if (ev.target === dialog || (ev.target as Element).closest('[data-close],a')) dialog.close();
+    const target = ev.target as Element;
+    if (target === dialog || target.closest('[data-close]')) return dismiss();
+    const link = target.closest<HTMLAnchorElement>('a[data-result]');
+    if (!link || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+    if (link.href !== location.href) return remember(link);
+    // 再次选择已在阅读的事件，浏览器不会新增历史条目。
+    ev.preventDefault();
+    dismiss();
+    document.querySelector<HTMLElement>('.explore h1')?.focus();
+    document.querySelector('.explore')?.scrollIntoView({ block: 'start' });
   });
   document.addEventListener('keydown', (ev) => {
     if (ev.key !== '/' || ev.ctrlKey || ev.altKey || ev.metaKey || ev.isComposing || document.querySelector('dialog[open]')) return;

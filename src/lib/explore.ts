@@ -5,7 +5,7 @@ import { strands } from './ribbons';
 export interface Archive {
   events: Pick<ChronicleEvent, 'id' | 'title' | 'date' | 'day' | 'core' | 'threads' | 'summary' | 'sources' | 'echo' | 'video' | 'verify' | 'dateNote' | 'note'>[];
   titles: Record<string, string>;
-  stories: Record<string, { url: string; question: string }>;
+  stories: Record<string, { url: string; question: string; source: string }>;
 }
 
 export const startId = 102;

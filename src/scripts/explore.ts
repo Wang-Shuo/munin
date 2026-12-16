@@ -3,6 +3,9 @@ import { dayOf, dotDate } from '../lib/dates';
 import { type Archive, type Reading, explore, gapText, startId, titleSize } from '../lib/explore';
 import { color, ink } from '../lib/ribbons';
 import { bindReadingTools } from './explore-tools';
+import { bindEvidence } from './evidence';
+import { bindSheet } from './sheet';
+import { fromSearchResult } from './quick-find';
 
 const svgNS = 'http://www.w3.org/2000/svg';
 
@@ -25,7 +28,9 @@ export function initExplore() {
   const slider = get('.ruler');
   const popup = get<HTMLDialogElement>('.same-day');
   const originalTitle = data.dataset.baseTitle ?? document.title;
-  const buttons = [...page.querySelectorAll<HTMLButtonElement>('.evidence [aria-controls]')];
+  bindSheet(popup);
+  bindSheet(get<HTMLDialogElement>('#thread-index'));
+  const evidence = bindEvidence(page, new Set(Object.values(archive.stories).map(s => s.source)));
   const pick = (id: number, slug?: string | null) => explore(archive, id, slug);
   const fromAddress = () => {
     const query = new URLSearchParams(location.search);
@@ -44,61 +49,6 @@ export function initExplore() {
   let positions: number[] = [];
   const refreshTools = bindReadingTools(page, () => current, urlFor);
 
-  function togglePanel(control?: HTMLButtonElement) {
-    for (const button of buttons) {
-      const panel = get('#' + button.getAttribute('aria-controls'));
-      const open = button === control && panel.hidden;
-      button.setAttribute('aria-expanded', String(open));
-      panel.hidden = !open;
-    }
-  }
-
-  function showEvidence({ event }: Reading) {
-    const { sources, echo, video, note, dateNote, verify } = event;
-    togglePanel();
-    get('.warning').hidden = !verify;
-    get('.warning span').textContent = verify ?? '';
-    link('.evidence [data-original]').href = sources[0];
-    get('[aria-controls="sources"]').hidden = sources.length < 2;
-    get('[aria-controls="sources"] span').textContent = String(sources.length);
-    const hosts = sources.map((url) => new URL(url).hostname.replace(/^www\./, ''));
-    get('#sources').replaceChildren(...sources.map((url, i) => {
-      const a = document.createElement('a');
-      a.href = url;
-      a.target = '_blank';
-      a.rel = 'noopener';
-      a.dataset.original = '';
-      a.title = url;
-      const host = document.createElement('b');
-      const sameHost = hosts.filter((h) => h === hosts[i]);
-      const number = hosts.slice(0, i + 1).filter((h) => h === hosts[i]).length;
-      host.textContent = sameHost.length > 1 ? `${hosts[i]} ${number}` : hosts[i];
-      const action = document.createElement('span');
-      action.append(zh ? '打开原文' : 'View source', get('.evidence [data-original] svg:last-child').cloneNode(true));
-      a.append(host, action);
-      return a;
-    }));
-    get('[aria-controls="echo"]').hidden = !echo;
-    if (echo) {
-      get('#echo blockquote').textContent = '“' + echo.quote + '”';
-      get('#echo span').textContent = `${echo.who} · ${dotDate(echo.date)}`;
-      link('#echo a').href = echo.source;
-    }
-    get('[aria-controls="notes"]').hidden = !note && !dateNote;
-    get('[aria-controls="notes"] span').textContent = dateNote
-      ? (zh ? '日期考据' : 'Date note') : (zh ? '编者按' : 'Editor’s note');
-    get('[data-note]').hidden = !note;
-    get('[data-note] span').textContent = note ?? '';
-    get('[data-date-note]').hidden = !dateNote;
-    get('[data-date-note] span').textContent = dateNote ?? '';
-    const clip = link('[data-video]');
-    clip.hidden = !video;
-    if (video) {
-      clip.href = video.url;
-      clip.title = video.label ?? video.title;
-    }
-  }
-
   function showEvent(reading: Reading) {
     const { event, sameDay } = reading;
     const title = get('h1');
@@ -113,7 +63,9 @@ export function initExplore() {
       term.textContent = text;
       return term;
     }));
-    showEvidence(reading);
+    // 直接从导读进入时，首选原文与刚才阅读的段落一致。
+    const cited = story && origin.endsWith('.' + event.id) ? story.source : undefined;
+    evidence.update(event, cited);
     const time = get<HTMLTimeElement>('.when time');
     time.textContent = dotDate(event.date);
     time.dateTime = event.date;
@@ -226,6 +178,7 @@ export function initExplore() {
     tip.hidden = true;
     if (popup.open) popup.close();
     if (changed) showEvent(current);
+    updateBack();
     showThreads(current);
     if (restoreLine) get('.line-switch[aria-pressed=true]').focus({ preventScroll: true });
     get('[data-reading-status]').textContent = [current.event.title, current.title, current.previous?.title, current.next?.title].filter(Boolean).join(' · ');
@@ -239,7 +192,8 @@ export function initExplore() {
     const next = pick(id, slug);
     const changed = next.event.id !== current.event.id;
     if (!changed && next.slug === current.slug) return;
-    history.pushState({ explore: true }, '', urlFor(next.event.id, next.slug));
+    const depth = history.state?.searchDepth;
+    history.pushState({ explore: true, searchDepth: depth ? depth + 1 : undefined }, '', urlFor(next.event.id, next.slug));
     render(next);
     // 确认翻页才调整视口。换线、预览和浏览器后退均保留原有阅读位置。
     if (changed) {
@@ -254,6 +208,15 @@ export function initExplore() {
     else location.reload();
   });
   const back = link('[data-return]');
+  if (fromSearchResult() && !story && history.length > 1) {
+    history.replaceState({ ...history.state, searchDepth: 1 }, '');
+  }
+  function updateBack() {
+    if (story) return;
+    const search = history.state?.searchDepth;
+    get('[data-return] span').textContent = search ? (zh ? '返回搜索' : 'Results') : (zh ? '返回' : 'Back');
+    back.setAttribute('aria-label', search ? (zh ? '返回搜索结果' : 'Back to search results') : (zh ? '返回' : 'Back'));
+  }
   if (story) {
     back.href = story.url;
     back.title = story.question;
@@ -263,12 +226,16 @@ export function initExplore() {
   }
   back.addEventListener('click', (ev) => {
     if (story || ev.ctrlKey || ev.metaKey || ev.altKey || ev.shiftKey) return;
+    if (history.state?.searchDepth && history.state.searchDepth < history.length) {
+      ev.preventDefault();
+      history.go(-history.state.searchDepth);
+      return;
+    }
     if (history.state?.explore || (document.referrer.startsWith(location.origin + '/') && history.length > 1)) {
       ev.preventDefault();
       history.back();
     }
   });
-  for (const button of buttons) button.addEventListener('click', () => togglePanel(button));
   const shuffle = get('[data-shuffle]');
   shuffle.hidden = false;
   shuffle.addEventListener('click', () => {
@@ -333,12 +300,12 @@ export function initExplore() {
   get('.when').addEventListener('click', openDay);
   get('.same').addEventListener('click', openDay);
   popup.addEventListener('click', (ev) => {
-    if (ev.target === popup || (ev.target as Element).closest('[data-event]')) popup.close();
+    if ((ev.target as Element).closest('[data-event]')) popup.close();
   });
   document.addEventListener('keydown', (ev) => {
     if (ev.defaultPrevented || ev.metaKey || ev.ctrlKey || ev.altKey || document.querySelector('dialog[open]')) return;
     if ((ev.target as HTMLElement).closest('input, select, textarea, [contenteditable]')) return;
-    if (ev.key === 'Escape') return togglePanel();
+    if (ev.key === 'Escape') return evidence.collapse();
     const { items, next, previous } = current;
     let entry = ev.key === 'ArrowLeft' ? previous : ev.key === 'ArrowRight' ? next : null;
     if (ev.target === slider && ev.key === 'Home') entry = items[0];

@@ -40,16 +40,19 @@ export function initChronicle() {
   const maxDay = Math.max(total, lastDay);
 
   // ---------- 筛选与排序 ----------
-  const params = new URLSearchParams(location.search);
-  const rawThread = params.get('thread');
-  const state = {
-    core: params.get('core') === '1',
-    video: params.get('video') === '1',
-    cat: chips.find((chip) => chip.dataset.cat === params.get('cat'))?.dataset.cat ?? null,
-    thread: rawThread && Object.hasOwn(threadTitles, rawThread) ? rawThread : null,
-    q: params.get('q') ?? '',
-    desc: params.get('sort') === 'desc',
-  };
+  function filtersFromUrl() {
+    const params = new URLSearchParams(location.search);
+    const rawThread = params.get('thread');
+    return {
+      core: params.get('core') === '1',
+      video: params.get('video') === '1',
+      cat: chips.find((chip) => chip.dataset.cat === params.get('cat'))?.dataset.cat ?? null,
+      thread: rawThread && Object.hasOwn(threadTitles, rawThread) ? rawThread : null,
+      q: params.get('q') ?? '',
+      desc: params.get('sort') === 'desc',
+    };
+  }
+  const state = filtersFromUrl();
   q.value = state.q;
 
   let domDesc = false;
@@ -204,7 +207,9 @@ export function initChronicle() {
       let hash = location.hash;
       const hm = hash.match(/^#e(\d+)$/);
       if (hm && document.getElementById(`e${hm[1]}`)?.hidden) hash = '';
-      history.replaceState(null, '', `${location.pathname}${qs ? '?' + qs : ''}${hash}`);
+      const data = { ...history.state };
+      delete data.archiveOrigin;
+      history.replaceState(data, '', `${location.pathname}${qs ? '?' + qs : ''}${hash}`);
     }
     onScroll();
   }
@@ -436,12 +441,13 @@ export function initChronicle() {
       railYears.forEach((s) => s.classList.toggle('is-current', s.dataset.year === year?.dataset.year));
       // 页脚进入视野后不再弹出位置提示：页脚变矮以后，提示会压在页脚的图片来源上
       const footTop = document.querySelector('footer')?.getBoundingClientRect().top ?? Infinity;
-      if (pill && scrollY > 300 && footTop > innerHeight) {
-        pill.textContent = label;
-        pill.classList.add('on');
-        clearTimeout(pillTimer);
-        pillTimer = window.setTimeout(() => pill.classList.remove('on'), 1100);
-      }
+      if (!pill) return;
+      // 从完整年表返回短结果时，不能让上一条的月份在页脚上残留。
+      pill.textContent = label;
+      clearTimeout(pillTimer);
+      const show = scrollY > 300 && footTop > innerHeight;
+      pill.classList.toggle('on', show);
+      if (show) pillTimer = window.setTimeout(() => pill.classList.remove('on'), 1100);
     });
   }
   addEventListener('scroll', onScroll, { passive: true });
@@ -576,13 +582,32 @@ export function initChronicle() {
     });
   }
 
+  // 前序 / 后续可能在当前筛选以外。把出发位置留给「后退」，分享链接仍只含筛选与锚点。
+  document.addEventListener('click', (event) => {
+    if (event.defaultPrevented || event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const link = (event.target as Element).closest<HTMLAnchorElement>('.ev-chain-link[href^="#e"]');
+    const row = link?.closest<HTMLElement>('.ev');
+    if (!link || !row || link.hash === location.hash) return;
+    const archiveOrigin = { id: row.id, top: row.getBoundingClientRect().top, target: link.hash };
+    history.replaceState({ ...history.state, archiveOrigin }, '');
+  });
+
   // ---------- 锚点：#e123 ----------
-  function highlightHash() {
-    if (location.hash === '#search') return q.focus();
-    const m = location.hash.match(/^#e(\d+)$/);
-    if (!m) return;
-    const row = document.getElementById(`e${m[1]}`);
+  function highlightHash(restore = false) {
+    const origin = restore && history.state?.archiveOrigin;
+    if (!origin && location.hash === '#search') return q.focus();
+    const id = origin?.id ?? location.hash.match(/^#(e\d+)$/)?.[1];
+    if (!id) return;
+    const row = document.getElementById(id);
     if (!row) return;
+    // 切换语言后，当前行的正文可能没有原查询词。等双语索引确认再决定是否清除筛选。
+    if (row.hidden && !searchIndex && searchLoading && parseSearchQuery(state.q).needsIndex) {
+      const url = location.href;
+      void searchLoading.then(() => {
+        if (location.href === url) highlightHash(restore);
+      });
+      return;
+    }
     if (row.hidden) {
       resetFilters();
       state.q = '';
@@ -590,13 +615,32 @@ export function initChronicle() {
       apply();
     }
     requestAnimationFrame(() => {
-      scrollToRow(row, 'auto');
+      if (origin) {
+        // 按条目的相对位置还原，不依赖延迟排版的其他月份曾经有多高。
+        const link = [...row.querySelectorAll<HTMLAnchorElement>('.ev-chain-link')].find(a => a.hash === origin.target);
+        link?.focus({ preventScroll: true });
+        scrollBy({ top: row.getBoundingClientRect().top - origin.top, behavior: 'instant' });
+        link?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+      } else scrollToRow(row, 'auto');
       row.classList.remove('is-target');
       void row.offsetWidth;
       row.classList.add('is-target');
     });
   }
-  addEventListener('hashchange', highlightHash);
+  // 同页的历史导航可能同时触发这两个事件。等浏览器恢复表单和滚动后再统一处理。
+  let navigationFrame = 0;
+  function onNavigate() {
+    clearTimeout(qTimer);
+    cancelAnimationFrame(navigationFrame);
+    navigationFrame = requestAnimationFrame(() => {
+      Object.assign(state, filtersFromUrl());
+      q.value = state.q;
+      apply(false);
+      highlightHash(true);
+    });
+  }
+  addEventListener('popstate', onNavigate);
+  addEventListener('hashchange', onNavigate);
 
   apply(false);
   highlightHash();

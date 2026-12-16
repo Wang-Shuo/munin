@@ -37,7 +37,8 @@
   padding-block: 10px;
   margin-block: -10px;
 }
-.byline a::before { content: ''; width: 29px; height: 2px; background: var(--strand) }
+.byline a:first-child::before { content: ''; width: 29px; height: 2px; background: var(--strand); flex: none }
+.byline .read-story { display: none }
 .byline span { border-inline-start: 1px solid var(--rule); line-height: 1; padding-left: 16px; white-space: nowrap }
 .byline:lang(en), .byline a:lang(en) { letter-spacing: .01em }
 .byline a:hover, .verify-links a:hover, .moment-date:hover { text-decoration: underline; text-underline-offset: 4px }
@@ -191,9 +192,23 @@
   .turn-page { width: 40px; height: 40px }
   .folio { gap: 8px; font-size: 13px }
   .browse { font-size: 13px; margin-left: 8px; gap: 5px }
-  .byline { font-size: 12.5px; gap: 12px }
+  .byline { container-type: inline-size; font-size: 12.5px; gap: 12px }
   .byline a { gap: 8px }
-  .byline a::before { width: 23px }
+  .byline a:first-child::before { width: 23px }
+  .byline .read-story {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 4px;
+    margin-left: auto;
+    min-height: 44px;
+    margin-block: -12px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-2);
+    letter-spacing: 0;
+  }
+  .read-story svg { transform: rotate(90deg); color: var(--story-ink) }
   .byline span { padding-left: 12px }
   .episode { padding-top: 15px; border-top: 1px solid var(--rule) }
   .section-title { margin-bottom: 15px }
@@ -230,6 +245,17 @@
   .opening h1, .opening h1:lang(en) { font-size: 7.2vw }
   .cover-plate { grid-area: 1 / 2; width: 100% }
   .turn { grid-column: 1/-1; justify-content: start }
+}
+/* 520–760px 的封面仍分两栏，用文字栏的实际宽度为长线索名让位。 */
+@container (max-width: 405px) {
+  .byline:lang(en) span { display: none }
+}
+@container (max-width: 328px) {
+  .byline span { display: none }
+  .byline a:first-child::before { width: 14px }
+}
+@container (max-width: 300px) {
+  .byline:lang(en) a:first-child::before { display: none }
 }
 @media (max-width: 360px) {
   .turn { gap: 9px }

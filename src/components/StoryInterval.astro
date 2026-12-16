@@ -17,8 +17,9 @@ const id = `interval-${from.id}`;
 const label = to ? t({ zh: '这期间', en: 'In between' }) : t({ zh: '后来', en: 'Afterwards' });
 const quantity = t({ zh: `${items.length} 件事`, en: `${items.length} event${items.length > 1 ? 's' : ''}` });
 const span = (to ?? items.at(-1)!).day - from.day;
+const range = `${dotDate(from.date)} — ${dotDate((to ?? items.at(-1)!).date)}`;
 ---
-<button type="button" class="interval-open" aria-controls={id} aria-haspopup="dialog" hidden>
+<button type="button" class="interval-open" aria-controls={id} aria-haspopup="dialog" aria-label={`${label} · ${quantity} · ${range}`} hidden>
   <span class="interval-track" aria-hidden="true">
     {items.map((item) => <i style={`left:${100 * (item.day - from.day) / (span || 1)}%`}></i>)}
   </span>
@@ -26,11 +27,11 @@ const span = (to ?? items.at(-1)!).day - from.day;
     <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 8h12M8 2v12"/></svg>
   </span>
 </button>
-<dialog class="interval" id={id} aria-labelledby={id + '-h'}>
+<dialog class="interval" data-sheet id={id} aria-labelledby={id + '-h'} aria-describedby={id + '-range'}>
   <header>
     <div>
       <h3 id={id + '-h'}>{label} · {quantity}</h3>
-      <p>{title} · {dotDate(from.date)} — {dotDate((to ?? items.at(-1)!).date)}</p>
+      <p id={id + '-range'}>{title} · {range}</p>
     </div>
     <form method="dialog">
       <button type="submit" aria-label={t({zh: '关闭', en:'Close'})} autofocus><Icon name="close" size={21} /></button>
@@ -55,13 +56,18 @@ const span = (to ?? items.at(-1)!).day - from.day;
 </dialog>
 
 <script>
+  import { bindSheet } from '../scripts/sheet';
   document.querySelectorAll<HTMLButtonElement>('.interval-open').forEach((trigger) => {
     const dialog = document.getElementById(trigger.getAttribute('aria-controls')!) as HTMLDialogElement;
     if (!dialog?.showModal) return;
+    bindSheet(dialog);
     trigger.hidden = false;
-    trigger.addEventListener('click', () => dialog.showModal());
+    trigger.addEventListener('click', () => {
+      dialog.showModal();
+      dialog.querySelector('ol')!.scrollTop = 0;
+    });
     dialog.addEventListener('click', (event) => {
-      if (event.target === dialog || (event.target as Element).closest('a')) dialog.close();
+      if ((event.target as Element).closest('a:not([target])')) dialog.close();
     });
   });
 </script>
