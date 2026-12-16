@@ -10,6 +10,8 @@ interface Props {
   title: string;
   unit?: string;
   note?: string;
+  /** 独立传播时和图表一起保留的口径说明。 */
+  citationNote?: string;
   /** wideOnly：只在宽图上出现的标记，窄屏上图例也不列 */
   legend?: { label: string; kind: 'line' | 'line-muted' | 'line-faint' | 'hollow' | 'square' | 'accent' | 'dash' | 'thick' | 'dot-muted' | 'diamond'; wideOnly?: boolean }[];
   /** 站内记录提供 label，外部来源优先显示机构名。没有网址的照原文写，并注明“未附链接”。 */
@@ -24,7 +26,7 @@ interface Props {
   /** 可选：提供导出工具条（下载带版权水印 PNG、CSV 与复制引用） */
   exportSlug?: string;
 }
-const { title, unit, note, legend = [], table, openTable = false, exportSlug } = Astro.props;
+const { title, unit, note, citationNote, legend = [], table, openTable = false, exportSlug } = Astro.props;
 const { lang, t, href } = i18n(Astro.url);
 const milestones = table.layout === 'milestones';
 const nameColumn = table.layout === 'quarter' || milestones ? 0 : 1;
@@ -37,13 +39,13 @@ const embedCode = exportSlug
   : '';
 const exportCite = exportSlug
   ? lang === 'en'
-    ? `${SITE.nameEn} (${SITE.name}), “${title},” ${exportUrl}.`
-    : `${SITE.name}（${SITE.nameEn}），“${title}”，${exportUrl}。`
+    ? `${SITE.nameEn} (${SITE.name}), “${title}.” ${citationNote ? citationNote + ' ' : ''}${exportUrl}`
+    : `${SITE.name}（${SITE.nameEn}），《${title}》。${citationNote ?? ''}${exportUrl}`
   : '';
 const isUrl = (v: unknown) => typeof v === 'string' && /^https?:\/\//.test(v);
 ---
 
-<figure class="chart" data-chart data-export-slug={exportSlug} data-export-title={exportSlug && title} data-export-unit={exportSlug && unit}>
+<figure class="chart" data-chart data-export-slug={exportSlug} data-export-title={exportSlug && title} data-export-unit={exportSlug && unit} data-export-note={exportSlug && citationNote}>
   <figcaption class="chart-head">
     <span class="chart-meta">
       <span class="chart-title">{title}</span>
@@ -96,10 +98,10 @@ const isUrl = (v: unknown) => typeof v === 'string' && /^https?:\/\//.test(v);
         <a class="chart-act" href={href('/data/metrics.json')}>
           JSON
         </a>
-        <button type="button" class="chart-act" data-copy={exportCite} data-copy-url={exportUrl} data-done={t({ zh: '已复制引用', en: 'Citation copied' })}>
+        <button type="button" class="chart-act" data-copy-kind="citation" data-copy={exportCite} data-copy-url={exportUrl} data-done={t({ zh: '已复制引用', en: 'Citation copied' })}>
           {t({ zh: '复制引用', en: 'Copy citation' })}
         </button>
-        <button type="button" class="chart-act" data-copy={embedCode} data-copy-url={embedUrl} data-done={t({ zh: '已复制嵌入码', en: 'Embed copied' })}>
+        <button type="button" class="chart-act" data-copy-kind="embed" data-copy={embedCode} data-copy-url={embedUrl} data-done={t({ zh: '已复制嵌入码', en: 'Embed copied' })}>
           {t({ zh: '嵌入图表', en: 'Copy embed' })}
         </button>
       </div>

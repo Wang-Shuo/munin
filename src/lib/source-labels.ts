@@ -2,6 +2,35 @@ import type { Lang } from '../i18n';
 
 // 优先用文章本身的短标题。固定在 URL 上，来源顺序变化时仍能对应原文。
 const articles: Record<string, [string, string]> = {
+  'openai.com/index/navier-stokes-solution': ['OpenAI 研究说明与用量统计', 'OpenAI research and token counts'],
+  'arxiv.org/abs/2610.08144': ['对 Lean 验证的质疑 · 预印本', 'Preprint on the Lean verification gap'],
+  'anthropic.com/news/risk-report-updates': ['Anthropic 风险报告更新', 'Anthropic risk report update'],
+  'anthropic.com/dec-2026-aird-risk-update': ['自动化研发风险评估', 'Automated R&D risk assessment'],
+  'deepmind.google/discover/blog/ai-solves-imo-problems-at-silver-medal-level': ['DeepMind 2024 年奥数解题过程', 'DeepMind on its 2024 Olympiad solutions'],
+  'deepmind.google/blog/advanced-version-of-gemini-with-deep-think-officially-achieves-gold-medal-standard-at-the-international-mathematical-olympiad': ['DeepMind 2025 年奥数成绩与评分', 'DeepMind on its 2025 Olympiad results'],
+  'openai.com/index/introducing-openai-o1-preview': ['o1-preview 发布公告', 'o1-preview announcement'],
+  'openai.com/index/introducing-gpt-5': ['GPT-5 发布公告', 'GPT-5 announcement'],
+  'openai.com/index/chatgpt-plugins': ['ChatGPT 插件公告', 'ChatGPT plugins announcement'],
+  'anthropic.com/news/3-5-models-and-computer-use': ['Claude 电脑操作演示与说明', 'Claude computer use demo'],
+  'anthropic.com/news/claude-3-7-sonnet': ['Claude Code 研究预览公告', 'Claude Code research preview'],
+  'openai.com/index/chatgpt-can-now-see-hear-and-speak': ['ChatGPT 看图与语音公告', 'ChatGPT voice and vision announcement'],
+  'deepmind.google/discover/blog/rt-2-new-model-translates-vision-and-language-into-action': ['DeepMind 介绍 RT-2', 'DeepMind on RT-2'],
+  'openai.com/index/gpt-4-research': ['GPT-4 研究与定价说明', 'GPT-4 research and pricing'],
+  'openai.com/index/gpt-4o-mini-advancing-cost-efficient-intelligence': ['GPT-4o mini 发布与定价', 'GPT-4o mini launch pricing'],
+  'europarl.europa.eu/news/en/press-room/20240308IPR19015/artificial-intelligence-act-meps-adopt-landmark-law': ['欧洲议会表决结果', 'European Parliament vote'],
+  'static-content.springer.com/esm/art%3A10.1038%2Fs41586-025-09422-z/MediaObjects/41586_2025_9422_MOESM1_ESM.pdf': ['R1 论文附表 4 · 计算费估算（PDF）', 'R1 supplement, Table 4 · Compute costs (PDF)'],
+  'youtube.com/watch?v=Sq1QZB5baNw': ['Figure 01 现场演示', 'Figure 01 demo'],
+  'mashable.com/article/figure-01-open-ai': ['Mashable 演示报道', 'Mashable on the demo'],
+  'techcrunch.com/2025/01/27/deepseek-displaces-chatgpt-as-the-app-stores-top-app': ['美国 App Store 免费榜报道', 'US App Store free chart report'],
+  'openai.com/index/hello-gpt-4o': ['GPT-4o 发布公告', 'GPT-4o announcement'],
+  'techcrunch.com/2024/07/30/openai-releases-chatgpts-super-realistic-voice-feature': ['7 月语音试用报道', 'July voice trial report'],
+  'x.com/OpenAI/status/1838642444365369814': ['OpenAI 语音开放公告', 'OpenAI voice rollout post'],
+  'techcrunch.com/2024/09/24/openai-rolls-out-advanced-voice-mode-with-more-voices-and-a-new-look': ['9 月语音开放报道', 'September voice rollout report'],
+  'digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai': ['欧委会适用时间表', 'EU application timeline'],
+  'digital-strategy.ec.europa.eu/en/news/first-rules-artificial-intelligence-act-are-now-applicable': ['欧委会首批规则说明', 'EU notice on the first rules'],
+  'anthropic.com/news/anthropic-prices-initial-public-offering': ['Anthropic 上市定价公告', 'Anthropic IPO pricing'],
+  'anthropic.com/news/ipo-close': ['Anthropic 交割公告', 'Anthropic IPO closing'],
+  'technode.com/2026/12/11/deepseek-reportedly-targets-250-billion-valuation-in-ipo-planned-for-mid-2027': ['TechNode 转述路透社报道', 'TechNode citing Reuters'],
   'deepseek.com/en/news/deepseek-r1': ['R1 官网发布稿', 'R1 release announcement'],
   'api-docs.deepseek.com/news/news250120': ['R1 开发者公告', 'R1 developer announcement'],
   'deepseek.com/en/news/deepseek-v3': ['V3 官网发布稿', 'V3 release announcement'],
@@ -49,7 +78,7 @@ const descriptions: Record<string, [string, string]> = {
 
 // 表格里留给来源的空间很小，优先显示机构名。新域名仍能直接查证。
 const names: Record<string, string> = {
-  'theverge.com': 'The Verge', 'axios.com': 'Axios', 'cnbc.com': 'CNBC', 'techcrunch.com': 'TechCrunch',
+  'technode.com': 'TechNode', 'mashable.com': 'Mashable', 'reuters.com': 'Reuters', 'theverge.com': 'The Verge', 'axios.com': 'Axios', 'cnbc.com': 'CNBC', 'techcrunch.com': 'TechCrunch',
   'openai.com': 'OpenAI', 'developers.openai.com': 'OpenAI', 'anthropic.com': 'Anthropic',
   'deepseek.com': 'DeepSeek', 'api-docs.deepseek.com': 'DeepSeek', 'x.ai': 'xAI',
   'support.claude.com': 'Claude', 'platform.claude.com': 'Claude', 'blog.google': 'Google',
@@ -63,9 +92,46 @@ export function sourceLabels(sources: string[], lang: Lang) {
   const labels = sources.map(source => {
     const url = new URL(source);
     const host = url.hostname.replace(/^www\./, '');
-    const pair = articles[host + url.pathname.replace(/\/$/, '')] ?? descriptions[host];
-    return pair?.[lang === 'zh' ? 0 : 1] ?? publisherName(host);
+    const key = host + url.pathname.replace(/\/$/, '');
+    const pair = articles[key + url.search] ?? articles[key] ?? descriptions[host];
+    if (pair) return pair[lang === 'zh' ? 0 : 1];
+    const kind = sourceKind(source, lang);
+    return kind === '来源' || kind === 'Source' ? publisherName(host) : publisherName(host) + ' · ' + kind;
   });
   return labels.map((label, i) => labels.indexOf(label) === labels.lastIndexOf(label)
     ? label : label + ' ' + labels.slice(0, i + 1).filter(t => t === label).length);
+}
+
+// 只描述点开后会读到的材料。未知网址用中性的“来源”，不替文章判断可信度。
+const press = new Set([
+  'aljazeera.com', 'apnews.com', 'axios.com', 'bbc.com', 'bloomberg.com', 'news.bloomberglaw.com',
+  'chinadaily.com.cn', 'cn.chinadaily.com.cn', 'cls.cn', 'cnbc.com', 'euronews.com', 'finance.people.com.cn',
+  'finance.sina.com.cn', 'forbes.com', 'fortune.com', 'jjckb.xinhuanet.com', 'm.bjnews.com.cn', 'm.thepaper.cn',
+  'mashable.com', 'nbd.com.cn', 'news.cn', 'news.pedaily.cn', 'news.qq.com', 'npr.org', 'nytimes.com',
+  'pandaily.com', 'reuters.com', 'stcn.com', 'techcrunch.com', 'technode.com', 'theguardian.com', 'thepaper.cn',
+  'theverge.com', 'tmtpost.com', 'washingtonpost.com', 'xinhuanet.com', 'yicai.com', 'yicaiglobal.com',
+]);
+
+export function sourceKind(source: string, lang: Lang): string {
+  const url = new URL(source);
+  const host = url.hostname.replace(/^www\./, '');
+  const zh = lang === 'zh';
+  if (press.has(host) || (host === 'nature.com' && url.pathname.startsWith('/articles/d')))
+    return zh ? '报道' : 'Report';
+  if (url.pathname.endsWith('.pdf')) return 'PDF';
+  if (host === 'arxiv.org') return zh ? '预印本' : 'Preprint';
+  if (host === 'nature.com' && url.pathname.startsWith('/articles/s')) return zh ? '论文' : 'Paper';
+  if (host === 'youtube.com' || host === 'youtu.be') return zh ? '视频' : 'Video';
+  if (host === 'github.com') return zh ? '代码' : 'Code';
+  if (host === 'x.com') return zh ? '帖子' : 'Post';
+  if (host === 'eur-lex.europa.eu') return zh ? '法规' : 'Law';
+  if (host === 'huggingface.co') return zh ? '模型' : 'Model';
+  if (/^(docs|help|support|platform|developers)\./.test(host)) return zh ? '文档' : 'Docs';
+  if ((host === 'deepseek.com' && url.pathname.includes('/news/')) ||
+      host === 'nvidianews.nvidia.com' || host === 'prnewswire.com' ||
+      (['anthropic.com', 'api-docs.deepseek.com', 'europarl.europa.eu', 'digital-strategy.ec.europa.eu'].includes(host)
+        && url.pathname.includes('/news/')) ||
+      (host === 'openai.com' && /^\/index\/(introducing-|hello-gpt-4o|new-models-|chatgpt-plugins|chatgpt-can-now-|gpt-4o-mini-|gpt-4-research)/.test(url.pathname)))
+    return zh ? '公告' : 'Release';
+  return zh ? '来源' : 'Source';
 }

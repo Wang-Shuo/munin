@@ -65,7 +65,7 @@ const jsonLd = buildGraph(siteBase, lang, [
         <dl class="enp-facts">
           <div><dt>{t({ zh: '件收录事件', en: 'events recorded' })}</dt><dd class="num">{view.events.length}</dd></div>
           {view.core.length > 0 && <div><dt>{t({ zh: '个里程碑', en: 'milestones' })}</dt><dd class="num">{view.core.length}</dd></div>}
-          <div><dt>{t({ zh: '个一手来源', en: 'primary sources' })}</dt><dd class="num">{view.sourceCount}</dd></div>
+          <div><dt>{t({ zh: '个来源页面', en: 'source pages' })}</dt><dd class="num">{view.sourceCount}</dd></div>
         </dl>
         <p class="enp-span num">{dotDate(view.firstDate)} — {dotDate(view.lastUpdated)}</p>
       </div>
@@ -91,7 +91,7 @@ const jsonLd = buildGraph(siteBase, lang, [
             {linkedDatasets.map((d) => (
               <a class="enp-pill" href={href(`/data/${d.slug}/`)}>
                 <span>{d.shortLabel}</span>
-                <span class="num">{d.stat} →</span>
+                <span class="num">{t({ zh: '查看图表 →', en: 'View chart →' })}</span>
               </a>
             ))}
             {linkedThreads.map((th) => (

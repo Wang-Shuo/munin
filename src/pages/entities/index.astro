@@ -30,7 +30,7 @@ const pageTitle = t({
   en: `AI Companies & Models Timelines (2022–${lastYear}): ${views.length} Tracked Entities · ${SITE.nameEn}`,
 });
 const pageDesc = t({
-  zh: `按公司与模型家族查阅 2022–${lastYear} 年 AI 完整时间线：OpenAI、Anthropic、Google DeepMind、NVIDIA、DeepSeek、Meta、xAI、Qwen、豆包与 AI 编程工具，全部附一手来源。`,
+  zh: `按公司与模型家族查阅 2022–${lastYear} 年 AI 完整时间线：OpenAI、Anthropic、Google DeepMind、NVIDIA、DeepSeek、Meta、xAI、Qwen、豆包与 AI 编程工具，全部附来源。`,
   en: `Browse sourced AI timelines by company and model family (2022–${lastYear}): OpenAI, Anthropic, Google DeepMind, Nvidia, DeepSeek, Meta Llama, xAI, Microsoft, Qwen, and coding agents.`,
 });
 
@@ -73,8 +73,8 @@ const jsonLd = buildGraph(siteBase, lang, [
       <h1>{t({ zh: '按公司与模型读历史', en: 'Timelines by company & model' })}</h1>
       <p class="ent-lede">
         {t({
-          zh: `同一份一手核验档案，按 ${views.length} 个核心机构与模型家族切开，顺着单一主角完整读懂它的版本演进、融资与转折点。`,
-          en: `The same primary-sourced archive sliced across ${views.length} key labs, chipmakers, and model ecosystems—follow any single player from first launch to today.`,
+          zh: `选一家机构或一个模型家族，看看它从哪里起步，后来发布了什么，又经历了哪些转折。`,
+          en: `Pick a company or model family to follow its releases, financing and turning points over time.`,
         })}
       </p>
     </div>

@@ -4,7 +4,7 @@ import ChartDate from './ChartDate.astro';
 import ChartFrame from './ChartFrame.astro';
 import { getData } from '../lib/data';
 import { dayOf, dotDate } from '../lib/dates';
-import { linePath, log, logDecadeScale, linear, r1, SIZES, yearRange } from '../lib/chart';
+import { linePath, log, logDecadeScale, linear, priceTier, r1, SIZES, yearRange } from '../lib/chart';
 import { i18n } from '../i18n';
 
 interface Props {
@@ -102,7 +102,7 @@ const views = SIZES.map((s) => {
         y: d.py,
         v: `$${d.p[g.k]}`,
         l: `${d.p.model} · ${g.k === 'input' ? t({ zh: '输入', en: 'input' }) : t({ zh: '输出', en: 'output' })}`,
-        s: dotDate(d.p.date),
+        s: d.p.tierLimit ? `${dotDate(d.p.date)} · ${priceTier(d.p.tierLimit, lang)}` : dotDate(d.p.date),
         g: g.k,
       })),
     ),
@@ -114,6 +114,7 @@ const views = SIZES.map((s) => {
   title={t({ zh: '一百万 token 的标价', en: 'List price per million tokens' })}
   unit={t({ zh: '美元 · 对数轴', en: 'USD · log scale' })}
   note={t({ zh: `${metrics.prices.note}对数轴上每一格是十倍。`, en: `${metrics.prices.note} Each gridline on the log scale is a factor of ten.` })}
+  citationNote={t({ zh: '标准起步价。Haiku 5.5 限单次输入不超过 10 万 token，Grok 4.7 限 20 万。', en: 'Base rates apply up to 100K input tokens per request for Haiku 5.5 and 200K for Grok 4.7.' })}
   openTable={openTable}
   exportSlug={exportSlug}
   legend={[

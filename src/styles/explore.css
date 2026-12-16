@@ -204,6 +204,28 @@
   font-size: 13px;
   pointer-events: none;
 }
+.event-chain:not([hidden]) {
+  display: flex;
+  gap: 0 28px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--rule);
+  padding-block: 3px 7px;
+}
+.outline .event-chain a {
+  justify-content: start;
+  gap: 12px;
+  color: var(--ink-2);
+  line-height: 1.55;
+  min-height: 44px;
+  text-wrap: pretty;
+  padding-block: 6px;
+}
+.event-chain time { flex: none; font-variant-numeric: tabular-nums; color: var(--route-ink) }
+.event-chain a:hover span { text-decoration: underline; text-underline-offset: .22em }
+@media (max-width: 760px) {
+  .event-chain { flex-direction: column }
+  .outline .event-chain a { display: grid; grid-template-columns: 8.8em 1fr; gap: 8px }
+}
 .references { margin-top: 6px; flex-wrap: wrap }
 .same-day h2 { font-family: var(--display-face); font-size: 23px }
 .same-day .quick-field { justify-content: space-between }

@@ -5,7 +5,7 @@ import { DATASETS, getDatasetView } from '../lib/datasets';
 import { milestoneSlugOf } from '../lib/milestones';
 import { toIsoDate } from '../lib/schema';
 
-// 面向 AI 检索与深度研究的完整一手事实摘要（llms-full.txt），包含六组完整数据表、全部核心里程碑与十三条线索导语。
+// 面向 AI 检索与深度研究的事件与数据摘要（llms-full.txt），包含六组完整数据表、全部核心里程碑与十三条线索导语。
 export const GET: APIRoute = ({ site }) => {
   const base = (site ?? new URL('https://aimunin.com')).href.replace(/\/$/, '');
   const en = getData('en');
@@ -26,8 +26,8 @@ export const GET: APIRoute = ({ site }) => {
 
 - URL: ${base}/en/data/${d.slug}/
 - CSV: ${base}/en/data/${d.slug}.csv
-- Latest value: ${v.stat} (${v.sub})
-- Updated: ${v.lastUpdated}
+- Selected figure: ${v.stat} (${v.sub})
+- ${d.metricKey === 'horizon' ? 'Benchmark updated' : 'Data through'}: ${v.lastUpdated}
 
 ${v.tldr.map((x) => `- ${x}`).join('\n')}
 
@@ -39,7 +39,7 @@ ${mdTable(v.csvHead, v.csvRows)}`;
     .map((e) => {
       const slug = milestoneSlugOf(e.id);
       const url = slug ? `${base}/en/events/${slug}/` : `${base}/en/chronicle/#e${e.id}`;
-      return `- **${e.date}** — **${e.title}** (${url}): ${e.summary}${e.note ? ` Note: ${e.note}` : ''} [Source: ${e.sources[0]}]`;
+      return `- **${e.date}** — **${e.title}** (${url}): ${e.summary}${e.note ? ` Note: ${e.note}` : ''}${e.verify ? ` Unverified: ${e.verify}` : ''}${e.dateNote ? ` Date note: ${e.dateNote}` : ''} [Sources: ${e.sources.join(', ')}]`;
     })
     .join('\n');
 
@@ -49,7 +49,7 @@ ${mdTable(v.csvHead, v.csvRows)}`;
 
   const body = `# ${SITE.nameEn} (${SITE.name}) — Full Sourced AI Reference
 
-> Continuously updated primary-sourced archive of artificial intelligence since ChatGPT launched on November 30, 2022.
+> Continuously updated sourced archive of artificial intelligence since ChatGPT launched on November 30, 2022.
 > Canonical site: ${base}/en/ | Chinese reference edition: ${base}/ | License: CC BY 4.0 | Last updated: ${lastUpdated}
 
 ---

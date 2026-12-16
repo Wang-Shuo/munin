@@ -40,15 +40,15 @@ export const ENTITIES: EntityDef[] = [
     zh: {
       name: 'OpenAI 与 ChatGPT',
       shortName: 'OpenAI',
-      dek: '从 ChatGPT 发布、GPT-4、o1 推理、GPT-5 到 GPT-6 与 12 亿周活',
-      intro: '自 2022 年 11 月 30 日发布 ChatGPT 起，OpenAI 成为生成式 AI 浪潮的原点。本页按时间整理 OpenAI 的模型发布、产品演进、董事会风波、估值融资与监管诉讼，每条附一手来源。',
+      dek: '从 ChatGPT 发布、GPT-4、o1 推理、GPT-5 到 GPT-6 与超过 12 亿的周活用户',
+      intro: '自 2022 年 11 月 30 日发布 ChatGPT 起，OpenAI 成为生成式 AI 浪潮的原点。本页按时间整理 OpenAI 的模型发布、产品演进、董事会风波、估值融资与监管诉讼，每条附来源。',
       seoTitle: 'OpenAI 与 ChatGPT 发展时间线（2022–2026）：GPT 版本与里程碑',
       keywords: ['OpenAI 时间线', 'ChatGPT 发展史', 'GPT 模型发布历史', 'OpenAI 估值与大事记'],
     },
     en: {
       name: 'OpenAI & ChatGPT',
       shortName: 'OpenAI',
-      dek: 'From ChatGPT’s launch, GPT-4, and o1 reasoning to GPT-6 and 1.2B weekly users',
+      dek: 'From ChatGPT’s launch, GPT-4, and o1 reasoning to GPT-6 and over 1.2B weekly users',
       intro: 'Starting with ChatGPT’s launch on November 30, 2022, this timeline tracks OpenAI’s model releases (GPT-4 through GPT-6 and o1/o3), product milestones, leadership upheaval, funding valuations, and lawsuits—every entry sourced.',
       seoTitle: 'OpenAI & ChatGPT Timeline (2022–2026): GPT Release History',
       keywords: ['OpenAI timeline', 'ChatGPT version history', 'GPT release dates', 'OpenAI milestones'],
@@ -63,15 +63,15 @@ export const ENTITIES: EntityDef[] = [
     zh: {
       name: 'Anthropic 与 Claude',
       shortName: 'Anthropic',
-      dek: '从 Claude 1、MCP、Claude Code 到纳斯达克 1.5 万亿美元 IPO',
-      intro: '追踪 Anthropic 从首批 Claude 模型、Artifacts、计算机操作、开放协议 MCP 与 Claude Code，到安全博弈、版权和解与纳斯达克上市的完整一手时间线。',
+      dek: '从第一代 Claude 到纳斯达克上市，按发行价计算的完全稀释估值约 1.5 万亿美元',
+      intro: '追踪 Anthropic 从首批 Claude 模型、Artifacts、计算机操作、开放协议 MCP 与 Claude Code，到安全博弈、版权和解与纳斯达克上市的时间线。',
       seoTitle: 'Anthropic 与 Claude 版本发布时间线（2023–2026）：从 MCP 到 IPO',
       keywords: ['Anthropic 时间线', 'Claude 版本发布历史', 'Claude Code 发展史', 'Anthropic IPO'],
     },
     en: {
       name: 'Anthropic & Claude',
       shortName: 'Anthropic',
-      dek: 'From Claude 1, MCP, and Claude Code to a $1.5T Nasdaq IPO',
+      dek: 'From Claude 1 to a Nasdaq listing at a fully diluted valuation of about $1.5T',
       intro: 'A sourced chronology of Anthropic and the Claude model family—from Claude 2 and 3 through Computer Use, MCP, Claude Code, Mythos Preview, US government disputes, and its record Nasdaq IPO.',
       seoTitle: 'Anthropic & Claude Release Timeline (2023–2026): MCP to IPO',
       keywords: ['Anthropic timeline', 'Claude release history', 'Claude Code launch', 'Anthropic IPO'],
@@ -86,16 +86,16 @@ export const ENTITIES: EntityDef[] = [
     zh: {
       name: 'Google DeepMind 与 Gemini',
       shortName: 'Google DeepMind',
-      dek: '从 Bard、合并 DeepMind、Gemini 1.5 到 AlphaFold 诺奖、IMO 金牌与 Gemini 4',
-      intro: '梳理 Google 与 DeepMind 合并以来在基础模型（Gemini 1 到 4）、长上下文、AI for Science（AlphaFold 3、AlphaGenome）、Veo 视频、Genie 世界模型与搜索入口的完整脉络。',
+      dek: '从 Bard 到 Gemini 4，追踪蛋白质结构预测和达到国际奥数金牌标准的解题系统',
+      intro: '梳理 Google Brain 与 DeepMind 合并以来在基础模型（Gemini 1 到 4）、长上下文、AI for Science（AlphaFold 3、AlphaGenome）、Veo 视频、Genie 世界模型与搜索入口的完整脉络。',
       seoTitle: 'Google DeepMind 与 Gemini 发展时间线（2023–2026）：模型与科研',
       keywords: ['Google Gemini 时间线', 'DeepMind 大事记', 'Gemini 版本历史', 'AlphaFold 3'],
     },
     en: {
       name: 'Google DeepMind & Gemini',
       shortName: 'Google DeepMind',
-      dek: 'From Bard and DeepMind’s merger to Gemini 4, Nobel Prizes, IMO gold, and Genie',
-      intro: 'Every major Google and DeepMind AI milestone since 2023: the Brain-DeepMind merger, Gemini 1 through 4, million-token context, AlphaFold 3 and Nobel honors, IMO gold, Veo, and Genie world models.',
+      dek: 'From Bard to Gemini 4, protein structure prediction and the Math Olympiad gold medal standard',
+      intro: 'Every major Google and DeepMind AI milestone since 2023: the Brain-DeepMind merger, Gemini 1 through 4, million-token context, AlphaFold 3, gold-standard Olympiad results, Veo, and Genie world models.',
       seoTitle: 'Google DeepMind & Gemini Timeline (2023–2026): Release History',
       keywords: ['Google Gemini timeline', 'DeepMind milestones', 'Gemini release history', 'AlphaFold 3'],
     },
@@ -149,7 +149,7 @@ export const ENTITIES: EntityDef[] = [
   {
     slug: 'meta-llama',
     group: 'frontier',
-    match: /\b(meta|llama|segment anything|\bsam\b|yann lecun|scale ai|superintelligence lab)\b/i,
+    match: /\b(meta|llama|segment anything|yann lecun|scale ai|superintelligence lab)\b/i,
     datasets: ['model-context-windows'],
     threads: ['open', 'people', 'embodied'],
     zh: {
@@ -429,8 +429,8 @@ export function getEntityView(slug: string, lang: Lang): EntityView {
   const seoTitle = `${copy.seoTitle} · ${brand}`;
   const seoDescription = truncateDesc(
     zh
-      ? `${copy.name}完整大事记时间线：收录 ${events.length} 件附一手来源的关键事件（${core.length} 个里程碑，${sourceCount} 个来源页）。${copy.dek}。`
-      : `Complete ${copy.name} timeline: ${events.length} primary-sourced events (${core.length} milestones, ${sourceCount} sources). ${copy.dek}.`,
+      ? `${copy.name}完整大事记时间线：收录 ${events.length} 件附来源的关键事件（${core.length} 个里程碑，${sourceCount} 个来源页）。${copy.dek}。`
+      : `Complete ${copy.name} timeline: ${events.length} sourced events (${core.length} milestones, ${sourceCount} sources). ${copy.dek}.`,
     zh ? 85 : 155,
     lang,
   );

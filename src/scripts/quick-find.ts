@@ -1,3 +1,4 @@
+import { sourceKind } from '../lib/source-labels';
 import { docLang, localePath } from '../i18n';
 import type { RawEvent } from '../lib/data';
 import { dotDate } from '../lib/dates';
@@ -110,7 +111,7 @@ export function initQuickFind() {
       source.rel = 'noopener';
       source.title = source.hostname.replace(/^www\./, '');
       source.dataset.original = '';
-      source.textContent = zh ? '原文' : 'Source';
+      source.textContent = sourceKind(source.href, lang);
       source.setAttribute('aria-label', `${source.textContent} · ${event.title}`);
       item.append(link, source);
       return item;

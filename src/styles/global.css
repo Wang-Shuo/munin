@@ -1270,3 +1270,36 @@ blockquote {
   overflow-y: auto;
   z-index: 60;
 }
+
+/* 链接、引用和嵌入码共用的手动复制区 */
+.ev-copy-manual {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  margin-block: 6px 12px;
+  padding: 0 12px 12px;
+  max-width: 480px;
+  background: var(--paper-2);
+  color: var(--ink-2);
+  font: 500 14px/1.5 var(--sans);
+  scroll-margin-top: var(--filters-h, 0px);
+  scroll-margin-bottom: calc(60px + env(safe-area-inset-bottom));
+}
+.ev-copy-manual button {
+  grid-area: 1 / 2;
+  min-width: 44px;
+  min-height: 44px;
+  color: var(--brand-red);
+}
+.ev-copy-manual input {
+  grid-column: 1 / -1;
+  min-width: 0;
+  width: 100%;
+  padding: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  font: 400 16px/1.5 var(--sans);
+  user-select: text;
+}

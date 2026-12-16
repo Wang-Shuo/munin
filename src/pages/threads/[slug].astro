@@ -9,6 +9,7 @@ import ComputeChart from '../../components/ComputeChart.astro';
 import HorizonChart from '../../components/HorizonChart.astro';
 import ContextChart from '../../components/ContextChart.astro';
 import { SITE } from '../../config';
+import { DATASETS } from '../../lib/datasets';
 import { getData } from '../../lib/data';
 import { dotDate } from '../../lib/dates';
 import { getStories } from '../../lib/stories';
@@ -26,6 +27,16 @@ const { threads } = getData(lang);
 const i = threads.findIndex((th) => th.slug === Astro.params.slug);
 const th = threads[i];
 const story = getStories(lang).find((s) => s.slug === th.slug);
+const chartComponents = { price: PriceChart, users: UsersChart, capital: CapitalChart, compute: ComputeChart, horizon: HorizonChart, context: ContextChart };
+const chartNotes = {
+  price: t({ zh: '读一段话和写一段话，价钱相同吗？切换输入价和输出价，看看哪些模型把这两笔钱分开算。', en: 'What does it cost to read a paragraph and then write one? Switch between input and output prices to compare the two charges.' }),
+  users: t({ zh: '下载过一次，和每周回来用，是两件事。图里记录的是一周内使用过 ChatGPT 的人数。', en: 'A download tells you someone installed the app. This chart counts people who used ChatGPT during a week.' }),
+  capital: t({ zh: '一家公司值多少钱，要先看数字来自哪笔交易。融资、老股转让和上市定价各有各的算法。', en: 'Where does a valuation come from? A funding round, an employee share sale and an IPO each put a price on a company in a different way.' }),
+  compute: t({ zh: '把目光转向卖芯片的公司。英伟达每个季度的收入，有多少来自数据中心？', en: 'Now look at the chip supplier. How much of Nvidia’s quarterly revenue comes from data centers?' }),
+  horizon: t({ zh: '把同一件工作交给人类专家，要花多久？用这个时间衡量任务大小，再看模型有多大把握做完。', en: 'How long would an expert need for the same job? That time gives us a way to compare the tasks a model can finish at a given success rate.' }),
+  context: t({ zh: '把整本书放进一道题，模型能一次读多少？这取决于上下文窗口。至于它会花多少计算来解题，光看窗口大小还不知道。', en: 'Could you include a whole book in one question? The context window tells you how much fits. It says little about how much computation a model will spend on the answer.' }),
+};
+const charts = DATASETS.filter(d => d.anchor === th.chart || (th.chart === 'capital' && d.anchor === 'compute'));
 const prev = threads[i - 1] ?? threads[threads.length - 1];
 const next = threads[i + 1] ?? threads[0];
 const paras = th.intro.trim().split(/\n\s*\n/);
@@ -132,22 +143,18 @@ const threadJsonLd = buildGraph(siteBase, lang, [
         {paras.map((p) => <p>{p}</p>)}
       </div>
 
-      {
-        th.chart && (
-          <section class="t-chart">
-            {th.chart === 'price' && <PriceChart />}
-            {th.chart === 'users' && <UsersChart />}
-            {th.chart === 'capital' && (
-              <div class="t-chart-stack">
-                <CapitalChart />
-                <ComputeChart />
-              </div>
-            )}
-            {th.chart === 'horizon' && <HorizonChart />}
-            {th.chart === 'context' && <ContextChart />}
+      {charts.map(({ anchor, slug }) => {
+        const Chart = chartComponents[anchor];
+        return (
+          <section class="t-chart" data-thread-chart>
+            <p>{chartNotes[anchor]}</p>
+            <Chart />
+            <a class="note link" data-chart-link href={href(`/data/${slug}/#chart`)}>
+              {t({ zh: '查看数据口径与相关事件 →', en: 'How the figures were measured and related events →' })}
+            </a>
           </section>
-        )
-      }
+        );
+      })}
 
       <section class="t-events" aria-labelledby="t-events-h">
         <div class="t-events-h">
@@ -238,9 +245,16 @@ const threadJsonLd = buildGraph(siteBase, lang, [
   .t-chart {
     margin-top: 64px;
   }
-  .t-chart-stack {
-    display: grid;
-    gap: 56px;
+  .t-chart > p {
+    margin-bottom: 22px;
+    max-width: 36em;
+    font: 500 var(--fs-ui) / 1.75 var(--serif);
+    text-wrap: pretty;
+  }
+  .t-chart > a {
+    display: inline-block;
+    margin-top: 12px;
+    padding-block: 8px;
   }
   .t-events {
     margin-top: 72px;

@@ -70,20 +70,23 @@ export function initBase() {
   }
 
   // 复制地址（页脚、关于页与单条事件共用）：按钮带 data-copy，支持相对路径自动补全为当前域名；
-  // 旁边的 role=status 或全站共享的 data-copy-live 念出“已复制”。事件列表只在失败时插入一个手动复制区。
+  // 旁边的 role=status 或全站共享的 data-copy-live 念出“已复制”。写入失败时插入手动复制区。
   const sharedStatus = document.querySelector<HTMLElement>('[data-copy-live]');
   const zh = docLang() === 'zh';
   let manual: HTMLElement | undefined;
-  function offerLink(button: HTMLButtonElement, url: string) {
+  function offerCopy(button: HTMLButtonElement, text: string) {
     const box = document.createElement('div');
     box.className = 'ev-copy-manual';
     const label = document.createElement('label');
-    label.textContent = zh ? '请手动复制链接' : 'Copy this link manually';
+    const kind = button.dataset.copyKind;
+    label.textContent = kind === 'citation' ? (zh ? '请手动复制引用' : 'Copy this citation manually')
+      : kind === 'embed' ? (zh ? '请手动复制嵌入码' : 'Copy this embed code manually')
+      : (zh ? '请手动复制链接' : 'Copy this link manually');
     label.htmlFor = 'ev-copy-url';
     const field = document.createElement('input');
     field.id = label.htmlFor;
     field.readOnly = true;
-    field.value = url;
+    field.value = text;
     const close = document.createElement('button');
     close.type = 'button';
     close.textContent = zh ? '关闭' : 'Close';
@@ -104,7 +107,7 @@ export function initBase() {
     box.scrollIntoView({ block: 'nearest', behavior: 'instant' });
     field.focus({ preventScroll: true });
     field.select();
-    if (sharedStatus) sharedStatus.textContent = zh ? '链接已选中，请手动复制。' : 'Link selected. Copy it manually.';
+    if (sharedStatus) sharedStatus.textContent = zh ? '内容已选中，请手动复制。' : 'Text selected. Copy it manually.';
   }
   let lastRequest = 0;
   document.querySelectorAll<HTMLButtonElement>('button[data-copy]').forEach((copyBtn) => {
@@ -135,7 +138,7 @@ export function initBase() {
         if (request !== lastRequest || !copyBtn.getClientRects().length) return;
         const target = copyBtn.dataset.copyTarget ? document.getElementById(copyBtn.dataset.copyTarget) : null;
         if (target) getSelection()?.selectAllChildren(target);
-        else if (copyBtn.classList.contains('ev-copy')) offerLink(copyBtn, text);
+        else offerCopy(copyBtn, text);
       }
     });
   });

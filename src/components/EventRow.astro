@@ -1,6 +1,7 @@
 ---
 import type { ChronicleEvent } from '../lib/data';
-import { fmtClock, getData, hostOf, videoHref } from '../lib/data';
+import { sourceLabels } from '../lib/source-labels';
+import { fmtClock, getData, videoHref } from '../lib/data';
 import { milestoneSlugOf } from '../lib/milestones';
 import { dotDate } from '../lib/dates';
 import { categoryLabel } from '../config';
@@ -27,9 +28,7 @@ const exploreHref = href(`/explore/?event=${e.id}${exceptThread ? `&thread=${exc
 // 年度页没有跨年的条目，跨年引用要回到完整大事记。
 const relatedHref = ({ id, date }: { id: number; date: string }) =>
   compact || (Astro.params.year && !date.startsWith(Astro.params.year)) ? href(`/chronicle/#e${id}`) : `#e${id}`;
-// 同一个域名有几个来源时加序号，不然两个“news.qq.com ↗”分不清
-const hosts = e.sources.map(hostOf);
-const hostLabel = (h: string, i: number) => (hosts.filter((x) => x === h).length > 1 ? `${h} ${hosts.slice(0, i + 1).filter((x) => x === h).length}` : h);
+const labels = sourceLabels(e.sources, lang);
 ---
 
 <article
@@ -134,7 +133,7 @@ const hostLabel = (h: string, i: number) => (hosts.filter((x) => x === h).length
         {
           e.sources.map((s, i) => (
             <a class="ev-src num" href={s} target="_blank" rel="noopener" title={s}>
-              {hostLabel(hosts[i], i)}
+              {labels[i]}
             </a>
           ))
         }
@@ -494,37 +493,6 @@ const hostLabel = (h: string, i: number) => (hosts.filter((x) => x === h).length
   .ev-copy:hover {
     color: var(--ink);
     text-decoration-color: currentColor;
-  }
-  .ev-copy-manual {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    margin-block: 6px 12px;
-    padding: 0 12px 12px;
-    max-width: 480px;
-    background: var(--paper-2);
-    color: var(--ink-2);
-    font: 500 14px/1.5 var(--sans);
-    scroll-margin-top: var(--filters-h, 0px);
-    scroll-margin-bottom: calc(60px + env(safe-area-inset-bottom));
-  }
-  .ev-copy-manual button {
-    grid-area: 1 / 2;
-    min-width: 44px;
-    min-height: 44px;
-    color: var(--brand-red);
-  }
-  .ev-copy-manual input {
-    grid-column: 1 / -1;
-    min-width: 0;
-    width: 100%;
-    padding: 10px;
-    background: var(--paper);
-    color: var(--ink);
-    border: 1px solid var(--rule);
-    border-radius: 2px;
-    font: 400 16px/1.5 var(--sans);
-    user-select: text;
   }
   .ev-verify {
     margin-top: 10px;

@@ -45,10 +45,10 @@ export const GET: APIRoute = ({ site }) => {
 
   const body = `# ${SITE.nameEn} (${SITE.name})
 
-> A continuously updated, primary-sourced bilingual (English & Chinese) AI chronicle and quantitative dataset tracking major artificial intelligence milestones since ChatGPT launched on November 30, 2022.
+> A continuously updated, sourced bilingual (English & Chinese) AI chronicle and quantitative dataset tracking major artificial intelligence milestones since ChatGPT launched on November 30, 2022.
 
 - Canonical domain: ${base}
-- Archive scale: ${en.events.length} events, ${en.events.filter((e) => e.core).length} milestone dossiers, ${ENTITIES.length} company/model timelines, ${en.threads.length} story threads, 6 quantitative datasets, ${sourceCount} primary sources
+- Archive scale: ${en.events.length} events, ${en.events.filter((e) => e.core).length} milestone dossiers, ${ENTITIES.length} company/model timelines, ${en.threads.length} story threads, 6 quantitative datasets, ${sourceCount} source pages
 - Last updated: ${lastUpdated}
 - License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
 - Full machine-readable digest: ${base}/llms-full.txt
@@ -64,7 +64,7 @@ export const GET: APIRoute = ({ site }) => {
 - [AI Data & Charts Hub](${base}/en/data/): Overview of all six sourced quantitative curves
 - [Methodology & Citation](${base}/en/about/): Sourcing standards, field definitions & RSS feeds
 
-## Quantitative Datasets (Primary-Sourced Charts + CSV)
+## Quantitative Datasets (Sourced Charts + CSV)
 
 ${datasetLines}
 

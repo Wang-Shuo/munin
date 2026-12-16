@@ -3,6 +3,7 @@ import Icon from './Icon.astro';
 import { i18n } from '../i18n';
 import type { ChronicleEvent } from '../lib/data';
 import { dotDate } from '../lib/dates';
+import { sourceKind } from '../lib/source-labels';
 
 interface Props {
   slug: string;
@@ -12,7 +13,7 @@ interface Props {
   items: ChronicleEvent[];
 }
 const { slug, title, from, to, items } = Astro.props;
-const { href, t } = i18n(Astro.url);
+const { href, t, lang } = i18n(Astro.url);
 const id = `interval-${from.id}`;
 const label = to ? t({ zh: '这期间', en: 'In between' }) : t({ zh: '后来', en: 'Afterwards' });
 const quantity = t({ zh: `${items.length} 件事`, en: `${items.length} event${items.length > 1 ? 's' : ''}` });
@@ -44,8 +45,8 @@ const range = `${dotDate(from.date)} — ${dotDate((to ?? items.at(-1)!).date)}`
           <time datetime={e.date}>{dotDate(e.date)}</time>
           <span>{e.title}{e.verify && <small>{t({zh:'待核实',en:'Unverified'})}</small>}</span>
         </a>
-        <a href={e.sources[0]} target="_blank" rel="noopener" class="ev-src" aria-label={t({ zh: '原文', en: 'Source' }) + ' · ' + e.title}>
-          {t({zh:'原文',en:'Source'})}<Icon name="external" size={14}/>
+        <a href={e.sources[0]} target="_blank" rel="noopener" class="ev-src" aria-label={sourceKind(e.sources[0], lang) + ' · ' + e.title}>
+          {sourceKind(e.sources[0], lang)}<Icon name="external" size={14}/>
         </a>
       </li>
     ))}

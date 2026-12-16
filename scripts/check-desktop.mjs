@@ -166,10 +166,12 @@ async function rings(page, last) {
   await page.locator('#grow-notes').evaluate(el => el.scrollIntoView());
   await page.evaluate(() => window.scrollBy(0, 460));
   await page.locator('.mast.is-scrubbing').waitFor();
-  await page.waitForFunction(() => /^\d{4}\.\d{2}\.\d{2}$/.test(document.querySelector('.spiral--hero .sp-caption').textContent));
-  const days = Number(await hero.locator('.sp-count').textContent());
-  assert.equal(await hero.locator('.sp-caption').textContent(),
-    new Date(Date.UTC(2022, 10, 30 + days)).toISOString().slice(0, 10).replaceAll('-', '.'));
+  // 滚动会在下一动画帧刷新圆心，等读线离开起点并在同一帧取出两个值。
+  await page.waitForFunction(() => Number(document.querySelector('.spiral--hero .sp-count').textContent) > 0);
+  const [days, caption] = await hero.evaluate(root => [
+    Number(root.querySelector('.sp-count').textContent), root.querySelector('.sp-caption').textContent,
+  ]);
+  assert.equal(caption, new Date(Date.UTC(2022, 10, 30 + days)).toISOString().slice(0, 10).replaceAll('-', '.'));
   await page.emulateMedia({ reducedMotion: 'reduce' });
 }
 

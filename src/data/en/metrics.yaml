@@ -3,44 +3,44 @@
 wau:
   title: ChatGPT weekly active users
   unit: millions
-  note: "Intervals are uneven. The August 2025 figure is OpenAI’s “will hit this week” claim; the 1 billion for July 2026 was announced on Aug 6; 1.2 billion was first cited at DevDay on 2026-09-29 and confirmed in an official post on Oct 7."
+  note: "Points follow the month described in the source. The August 2025 figure was a forecast for that week. The July 2026 figure was disclosed in August. OpenAI wrote “more than 1.2 billion” on October 7."
 prices:
   title: API list prices
   unit: USD / 1M tokens
-  note: Standard prices as shown on the source page at the time or at launch; for tiered pricing, the lowest tier.
+  note: "List prices from launch posts or pricing pages, with uncached input and the base tier for short requests. For Claude Haiku 5.5 this tier applies up to 100K input tokens per request."
   sourceNotes:
     "$0.03/$0.06 每千 token": "$0.03/$0.06 per 1K tokens"
     "openai.com/pricing 的存档": "archived openai.com/pricing"
     "openai.com/api/pricing 的存档": "archived openai.com/api/pricing"
     "缓存未命中标准价；2025-02-08 前优惠价为 $0.14/$0.28": "standard cache-miss price; $0.14/$0.28 promotional through 2025-02-08"
     "研究预览": "research preview"
-    "20 万 token 以内的起步价；更长请求按 4 / 12": "base price up to 200K tokens; longer requests 4 / 12"
-    "10 万 token 以内的请求；更长请求按 0.50 / 2.50": "requests up to 100K tokens; longer requests 0.50 / 2.50"
+    "单次输入不超过 20 万 token，超过后每百万输入 $4、输出 $12": "up to 200K input tokens per request, then $4 input and $12 output per million"
+    "单次输入不超过 10 万 token，超过后每百万输入 $0.50、输出 $2.50": "up to 100K input tokens per request, then $0.50 input and $2.50 output per million"
 valuations:
   title: Valuation milestones
   unit: USD billions
-  note: "Post-money, IPO or acquisition valuations. OpenAI’s October 2025 figure is from an employee share sale and its October 2026 figure is a pre-money valuation under negotiation; Anthropic’s November 2025 figure is as reported."
+  note: "Lines connect observations for the same company across different types of transactions. Anthropic’s IPO estimate uses the offer price. The figure under discussion for OpenAI is pre-money."
   companies:
     智谱: Zhipu AI
   sourceNotes:
     "开盘市值 528.3 亿港元": "HK$52.83 billion at the open"
-    "SpaceX 全股票收购估值": "SpaceX all-stock acquisition valuation"
-    "纳斯达克 IPO 完全稀释估值": "fully diluted Nasdaq IPO valuation"
+    "SpaceX 完成收购": "SpaceX completed the acquisition"
+    "按每股 83 美元估算，日期为挂牌日": "estimate at $83 per share, dated by listing day"
 compute:
   title: Nvidia Data Center quarterly revenue
   unit: USD billions
-  note: "Official Nvidia quarterly earnings, plotted by fiscal quarter end date (FY23 Q4 ended 2023-01-29; FY27 Q3 ended 2026-10-25). The muted line shows total quarterly revenue."
+  note: "The horizontal axis shows fiscal quarter end dates. The gray line shows Nvidia’s total revenue, which includes Data Center sales."
 horizon:
   title: Autonomous task time horizon
   unit: minutes (human-expert duration)
-  note: "From METR Time Horizon 1.1: the human-expert duration of software engineering and research tasks a model completes autonomously at a 50% or 80% success rate (not wall-clock runtime). Past 16 hours (April 2026), tasks approach v1.1 suite saturation and METR marks wide confidence intervals; METR paused routine updates to the page after September 2026."
+  note: "METR Time Horizon 1.1, plotted by model release date. Duration is measured in human-expert time. METR warns that estimates above 16 hours are unreliable with this task suite."
   sourceNotes:
     "METR-Horizon-v1.1 官方数据": "METR-Horizon-v1.1 official dataset"
-    "METR-Horizon-v1.1（超出 16 小时，置信区间较宽）": "METR-Horizon-v1.1 (above 16 hrs; wide confidence interval)"
+    "50% 时长超过 16 小时，估计不可靠": "50% estimate exceeds 16 hours and is unreliable"
 context:
   title: Model context windows
   unit: thousand tokens
-  note: "Maximum input context windows as published in launch posts or API docs (in thousands of tokens). Some 1M+ tiers launched in preview or carry higher long-context pricing."
+  note: "Window sizes come from release notes or API documentation. Some launched in preview or share capacity across input, reasoning and output."
   sourceNotes:
     "另提供 32K 有限访问版": "32K edition offered in limited access"
     "实验性支持 100 万 token": "experimental 1M-token support"

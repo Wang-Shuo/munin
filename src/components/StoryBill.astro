@@ -1,0 +1,86 @@
+---
+import Icon from './Icon.astro';
+import { i18n } from '../i18n';
+import { getData } from '../lib/data';
+
+const { lang, t, href } = i18n(Astro.url);
+const { metrics } = getData(lang);
+// 书店一天分批读入 100 万 token，分类标签合计写出 10 万 token。单价与图表共用。
+const rows = ['GPT-4 (8K)', 'GPT-4 Turbo', 'GPT-4o mini'].map(model => {
+  const rate = metrics.prices.points.find(p => p.model === model);
+  if (!rate) throw new Error(`Missing bookshop rate for ${model}`);
+  const output = rate.output / 10;
+  return { model, input: rate.input, output, total: rate.input + output };
+});
+const usd = (value: number) => '$' + value.toFixed(2);
+const billLabel = t({ zh: '书店一天的费用', en: 'One day at the bookshop' });
+---
+
+<fieldset id="story-bill">
+  <legend class="visually-hidden">{billLabel}</legend>
+  <input id="cost-input" type="radio" name="story-cost" value="input" aria-controls="bill-lines" />
+  <label for="cost-input">{t({ zh: '只读简介', en: 'Read only' })}</label>
+  <input id="cost-total" type="radio" name="story-cost" value="total" aria-controls="bill-lines" checked />
+  <label for="cost-total">{t({ zh: '加上分类结果', en: 'Include labels' })}</label>
+  <table id="bill-lines" aria-label={billLabel} aria-describedby="bill-note">
+    <thead>
+      <tr>
+        <th scope="col">{t({ zh: '模型', en: 'Model' })}</th>
+        <th scope="col">{t({ zh: '读入', en: 'Input' })}<span class="with-output">{t({ zh: ' + 写出', en: ' + output' })}</span></th>
+        <th scope="col">{t({ zh: '每天合计', en: 'Daily total' })}</th>
+      </tr>
+    </thead>
+    <tbody aria-live="polite" aria-atomic="true">
+      {rows.map(({ model, input, output, total }) => (
+        <tr>
+          <th scope="row">{model}</th>
+          <td>{'$' + input}<span class="with-output">{' + $' + output}</span></td>
+          <td data-story-cost><span class="input-only">{usd(input)}</span><span class="with-output">{usd(total)}</span></td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <p id="bill-note">{t({
+    zh: '按各模型发布时的标准价计费。简介分批发送，每次都在模型的长度限制内。',
+    en: 'Standard API prices at launch. Each batch of blurbs and labels fits within the model’s limit.',
+  })}</p>
+  <a href={href('/data/llm-api-pricing/?price=output#chart')}>
+    {t({ zh: '看看写答案的价格', en: 'Compare output prices' })}<Icon name="arrow" />
+  </a>
+</fieldset>
+
+<style>
+  fieldset {
+    padding: 0;
+    margin: 0;
+    border: 0;
+    min-width: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  input { margin: 0; accent-color: var(--story-ink); width: 16px; height: 16px; vertical-align: middle; cursor: pointer }
+  label { display: inline-block; line-height: 44px; padding-inline: 5px 18px; vertical-align: middle; cursor: pointer }
+  label:last-of-type { padding-right: 0 }
+  input:checked + label { color: var(--story-ink); font-weight: 600 }
+  input:focus-visible { outline-color: var(--story-ink) }
+  /* 读者关闭脚本时，单选键仍可用键盘切换整张账单。 */
+  #cost-input:checked ~ table .with-output,
+  #cost-total:checked ~ table .input-only { display: none }
+  table { border-collapse: collapse; width: 100%; table-layout: fixed; margin-block: 7px 13px }
+  th, td { border-block: 1px solid var(--rule); padding: 10px 0; text-align: end; font-weight: 500 }
+  th:first-child { width: 34%; text-align: start }
+  tr > :last-child { width: 27% }
+  thead th, #bill-note { font-size: 13px; color: var(--ink-3); font-weight: 400 }
+  td { color: var(--ink-2) }
+  td:last-child { font: 600 24px/1.25 var(--titles); color: var(--story-ink) }
+  a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 14px; color: var(--story-ink); font-weight: 550 }
+  a:hover { text-decoration: underline; text-underline-offset: 4px }
+  @media (max-width: 460px) {
+    fieldset { font-size: 14px }
+    thead th { font-size: 12px }
+    td:last-child { font-size: 20px }
+  }
+  @media (max-width: 360px) {
+    fieldset { font-size: 13px }
+    label { padding-right: 11px }
+  }
+</style>

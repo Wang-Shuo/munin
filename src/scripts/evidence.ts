@@ -1,7 +1,7 @@
 import { docLang } from '../i18n';
 import { dotDate } from '../lib/dates';
 import type { Reading } from '../lib/explore';
-import { sourceLabels } from '../lib/source-labels';
+import { sourceLabels, sourceKind } from '../lib/source-labels';
 import { bindSheet } from './sheet';
 
 // 宽屏在旁栏展开，手机将同一份资料移入底部对话框。切屏或换事件时放回原处。
@@ -50,7 +50,7 @@ export function bindEvidence(page: HTMLElement, storySources: Set<string>) {
   function openSheet(sources: boolean) {
     collapse();
     get('#reading-title').textContent = sources
-      ? (zh ? '原文与来源' : 'Sources') : (zh ? '相关资料' : 'More about this event');
+      ? (zh ? '查阅来源' : 'Sources') : (zh ? '相关资料' : 'More about this event');
     panels.forEach((panel, i) => {
       if (buttons[i].hidden || (buttons[i] === sourcesButton) !== sources) return;
       panel.hidden = false;
@@ -69,7 +69,7 @@ export function bindEvidence(page: HTMLElement, storySources: Set<string>) {
     if (open) {
       home.hidden = false;
       get('.inline-proof h2').textContent = button === sourcesButton
-        ? (zh ? '原文与来源' : 'Sources') : button.textContent!.trim();
+        ? (zh ? '查阅来源' : 'Sources') : button.textContent!.trim();
       panels[i].hidden = false;
       panels[i].scrollTop = 0;
       button.setAttribute('aria-expanded', 'true');
@@ -86,7 +86,9 @@ export function bindEvidence(page: HTMLElement, storySources: Set<string>) {
     const first = cited && sources.includes(cited) ? cited : sources[0];
     primary.href = first;
     primary.title = labels[sources.indexOf(first)];
-    primary.setAttribute('aria-label', (zh ? '查看原文 · ' : 'Original · ') + primary.title);
+    const action = sourceKind(first, docLang());
+    primary.querySelector('span')!.textContent = zh ? '查看' + action : action;
+    primary.setAttribute('aria-label', action + ' · ' + primary.title);
     sourcesButton.hidden = sources.length < 2;
     sourcesButton.querySelector('span')!.textContent = String(sources.length);
     get('#sources').replaceChildren(...sources.map((url, i) => {
@@ -112,7 +114,7 @@ export function bindEvidence(page: HTMLElement, storySources: Set<string>) {
         info.append(domain);
       }
       const action = document.createElement('span');
-      action.append(zh ? '打开原文' : 'Open', primary.querySelector('svg:last-child')!.cloneNode(true));
+      action.append(zh ? '打开' + sourceKind(url, 'zh') : 'Open', primary.querySelector('svg:last-child')!.cloneNode(true));
       a.append(info, action);
       return a;
     }));
@@ -124,7 +126,7 @@ export function bindEvidence(page: HTMLElement, storySources: Set<string>) {
     }
     get('[aria-controls=notes]').hidden = !note && !dateNote;
     get('[aria-controls=notes] span').textContent = dateNote
-      ? (zh ? '日期考据' : 'Date note') : (zh ? '编者按' : 'Editor’s note');
+      ? (zh ? '日期说明' : 'Date note') : (zh ? '编者按' : 'Editor’s note');
     get('[data-note]').hidden = !note;
     get('[data-note] span').textContent = note ?? '';
     get('[data-date-note]').hidden = !dateNote;
@@ -137,7 +139,7 @@ export function bindEvidence(page: HTMLElement, storySources: Set<string>) {
       get('.clip-link span').textContent = (zh ? '视频 · ' : 'Video · ') + watch.title;
     }
     extras.hidden = !video && !echo && !note && !dateNote;
-    const names = [echo && (zh ? '当年回响' : 'In their words'), dateNote && (zh ? '日期考据' : 'Date note'),
+    const names = [echo && (zh ? '当年回响' : 'In their words'), dateNote && (zh ? '日期说明' : 'Date note'),
       note && (zh ? '编者按' : 'Editor’s note'), video && (zh ? '视频' : 'Video')].filter(Boolean);
     extras.setAttribute('aria-label', extras.textContent!.trim() + ' · ' + names.join(zh ? '、' : ', '));
   }

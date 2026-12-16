@@ -1,5 +1,6 @@
 // 图表的尺度与刻度：只用到线性、对数两种，手写即可，不引入 d3。
 import type { Lang } from '../i18n';
+import type { Metrics } from './data';
 
 export interface Size {
   name: 'wide' | 'narrow';
@@ -51,10 +52,10 @@ export function formatHorizon(minutes: number, lang: Lang) {
 
 /** 以“亿”为单位的中文读法：157（十亿美元）→ 1570 亿；1250 → 1.25 万亿。英文版：157B、1.25T */
 export function yiFromBillions(b: number, lang: Lang = 'zh'): string {
-  if (lang === 'en') return b >= 1000 ? `${+(b / 1000).toFixed(2)}T` : `${+b.toFixed(1)}B`;
+  if (lang === 'en') return b >= 1000 ? `${+(b / 1000).toFixed(2)}T` : `${+b.toFixed(2)}B`;
   const yi = b * 10;
   if (yi >= 10000) return `${+(yi / 10000).toFixed(2)} 万亿`;
-  return `${+yi.toFixed(0)} 亿`;
+  return `${+yi.toFixed(1)} 亿`;
 }
 
 /** 从 startYear 起生成不超过 maxDay 的新年刻度年份 */
@@ -91,4 +92,38 @@ export function logDecadeScale(minVal: number, maxVal: number, floorMin = 0.05, 
   const ticks: number[] = [];
   for (let e = e0; e <= e1; e++) ticks.push(Number(Math.pow(10, e).toPrecision(1)));
   return { domainMin, domainMax, ticks };
+}
+
+/** 这些数字可能是披露的下限或预告。表格、图注和图内读数保留同一限定。 */
+export function formatWau(p: Metrics['wau']['points'][number], lang: Lang) {
+  const n = p.value;
+  const value = lang === 'zh' ? `${n / 100} 亿` : n >= 1000 ? `${n / 1000}B` : `${n}M`;
+  if (p.qualifier === 'forecast') return lang === 'zh' ? `预计 ${value}` : `${value} forecast`;
+  if (p.qualifier === 'over') return lang === 'zh' ? `超 ${value}` : `Over ${value}`;
+  return value;
+}
+
+export function priceTier(limit: number, lang: Lang) {
+  return lang === 'zh' ? `单次输入 ≤ ${limit / 10000} 万 token` : `≤ ${limit / 1000}K input tokens per request`;
+}
+
+export const METR_LIMIT_MINUTES = 16 * 60;
+
+type Valuation = Metrics['valuations']['points'][number];
+const BASIS = {
+  acquisition: { zh: '收购对价', en: 'Acquisition price' },
+  ipo: { zh: 'IPO 发行估值（完全稀释）', en: 'IPO, fully diluted' },
+  opening: { zh: '上市开盘市值', en: 'Market cap at open' },
+  pre_money: { zh: '投前，洽谈中', en: 'Pre-money, in talks' },
+  secondary: { zh: '员工老股转让', en: 'Employee share sale' },
+  unspecified: { zh: '报道估值', en: 'Reported valuation' },
+  post_money: { zh: '融资投后', en: 'Post-money' },
+};
+
+export function valuationBasis(p: Valuation) {
+  return p.basis ?? (p.pending ? 'pre_money' : p.secondary ? 'secondary' : p.reported ? 'unspecified' : 'post_money');
+}
+
+export function valuationLabel(p: Valuation, lang: Lang) {
+  return BASIS[valuationBasis(p)][lang];
 }

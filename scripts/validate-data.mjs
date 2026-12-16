@@ -73,6 +73,7 @@ const todayIso = new Date().toISOString().slice(0, 10);
 const metricsData = load('metrics.yaml');
 const enMetrics = load('en/metrics.yaml');
 const METRIC_KEYS = ['wau', 'prices', 'valuations', 'compute', 'horizon', 'context'];
+if (!isValidDate(metricsData.horizon?.asOf ?? '')) err('metrics.yaml horizon：asOf 需为基准页更新日期 YYYY-MM-DD');
 const prevMetricDate = Object.fromEntries(METRIC_KEYS.map((k) => [k, '']));
 for (const k of METRIC_KEYS) {
   for (const p of metricsData[k]?.points ?? []) {
@@ -80,12 +81,14 @@ for (const k of METRIC_KEYS) {
     if (!/^https?:\/\//.test(String(p.source ?? ''))) err(`${at}：source 必须是网址（补充说明请写在 sourceNote）`);
     if (p.sourceNote && !enMetrics[k]?.sourceNotes?.[p.sourceNote]) err(`${at}：en/metrics.yaml 的 ${k}.sourceNotes 里缺这条说明的英文：“${p.sourceNote}”`);
     if (k === 'wau') {
+      if (p.qualifier !== undefined && !['forecast', 'over'].includes(p.qualifier)) err(`${at}：qualifier 只能是 forecast / over`);
       if (!/^\d{4}-\d{2}$/.test(String(p.month ?? ''))) err(`${at}：month 需为 YYYY-MM`);
       if (typeof p.value !== 'number' || p.value <= 0) err(`${at}：value 必须是正数`);
       if (typeof p.month === 'string' && p.month < prevMetricDate[k]) warn.push(`${at}：月份早于上一条，建议按时间顺序排列`);
       prevMetricDate[k] = typeof p.month === 'string' ? p.month : prevMetricDate[k];
     }
     if (k === 'prices') {
+      if (p.tierLimit !== undefined && (!Number.isInteger(p.tierLimit) || p.tierLimit <= 0)) err(`${at}：tierLimit 需为单次输入的正整数 token 数`);
       if (!isValidDate(String(p.date ?? ''))) err(`${at}：date 需为有效的 YYYY-MM-DD`);
       if (typeof p.input !== 'number' || p.input <= 0 || typeof p.output !== 'number' || p.output <= 0) err(`${at}：input 与 output 必须是正数`);
       if (p.series !== undefined && !PRICE_SERIES.includes(p.series)) err(`${at}：series 只能是 ${PRICE_SERIES.join(' / ')}`);
@@ -93,6 +96,7 @@ for (const k of METRIC_KEYS) {
       prevMetricDate[k] = typeof p.date === 'string' ? p.date : prevMetricDate[k];
     }
     if (k === 'valuations') {
+      if (p.basis !== undefined && !['acquisition', 'ipo', 'opening'].includes(p.basis)) err(`${at}：basis 只能是 acquisition / ipo / opening`);
       if (!isValidDate(String(p.date ?? ''))) err(`${at}：date 需为有效的 YYYY-MM-DD`);
       if (typeof p.value !== 'number' || p.value <= 0) err(`${at}：value 必须是正数`);
       if (HAN.test(String(p.company ?? '')) && !enMetrics.valuations?.companies?.[p.company]) err(`${at}：en/metrics.yaml 的 valuations.companies 里缺“${p.company}”的英文名`);
@@ -108,6 +112,7 @@ for (const k of METRIC_KEYS) {
       prevMetricDate[k] = typeof p.date === 'string' ? p.date : prevMetricDate[k];
     }
     if (k === 'horizon') {
+      if (p.p80 > p.p50) err(`${at}：p80 不应超过 p50`);
       if (!isValidDate(String(p.date ?? ''))) err(`${at}：date 需为有效的 YYYY-MM-DD`);
       if (!p.model || typeof p.model !== 'string') err(`${at}：缺少 model`);
       if (typeof p.p50 !== 'number' || p.p50 <= 0 || typeof p.p80 !== 'number' || p.p80 <= 0) err(`${at}：p50 与 p80 必须是正数`);
@@ -172,7 +177,7 @@ for (const c of eras.capabilities ?? []) {
   const at = `eras.yaml 能力线“${c.verb ?? c.key}”`;
   if (!c.key || !c.verb) err(`${at}：需要 key 与 verb`);
   const roles = (c.milestones ?? []).map((m) => m.role);
-  for (const r of ['出现', '突破', '普及']) if (roles.filter((x) => x === r).length !== 1) err(`${at}：“${r}”节点必须恰好一个`);
+  for (const r of ['起点', '突破', '后续']) if (roles.filter((x) => x === r).length !== 1) err(`${at}：“${r}”节点必须恰好一个`);
   for (const m of c.milestones ?? []) {
     if (!eventIds.has(m.id)) err(`${at}：节点引用了不存在的事件 #${m.id}`);
     if (!m.label) err(`${at}：节点 #${m.id} 缺少 label`);

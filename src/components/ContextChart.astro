@@ -119,7 +119,8 @@ const views = SIZES.map((s) => {
 
 <ChartFrame
   title={metrics.context.title}
-  unit={t({ zh: '最大输入 token · 对数轴', en: 'max input tokens · log scale' })}
+  unit={t({ zh: '窗口容量（token）· 对数轴', en: 'window size in tokens · log scale' })}
+  citationNote={t({ zh: '部分窗口由输入、思考和输出共享。容量无法衡量阅读效果。', en: 'Some windows span input, reasoning and output. Size alone cannot measure comprehension.' })}
   openTable={openTable}
   exportSlug={exportSlug}
   note={t({ zh: `${metrics.context.note}对数轴上每一格是十倍。`, en: `${metrics.context.note} Each gridline on the log scale is a factor of ten.` })}
@@ -164,14 +165,14 @@ const views = SIZES.map((s) => {
           <text class="c-anno-text" x={v.s.m.l + 14} y={v.s.m.t + 16}>
             <tspan x={v.s.m.l + 14}>
               {t({
-                zh: `上限冲至 10M（${peakMult} 倍）`,
-                en: `Peak hit 10M (${peakMult.toLocaleString('en-US')}×)`,
+                zh: `最大 ${fmtCtx(peak.tokens)} · 起点的 ${peakMult} 倍`,
+                en: `Largest window ${fmtCtx(peak.tokens)} (${peakMult.toLocaleString('en-US')}×)`,
               })}
             </tspan>
             <tspan x={v.s.m.l + 14} dy="18">
               {t({
-                zh: '2026 主力旗舰收敛到 1M',
-                en: '2026 flagships converge at 1M',
+                zh: '容量不代表长文理解能力',
+                en: 'Capacity alone cannot measure comprehension',
               })}
             </tspan>
           </text>

@@ -2,19 +2,19 @@
 years:
   - no: 1
     title: The machine that talks
-    desc: ChatGPT ignites the field, GPT-4 and LLaMA arrive in turn, Chinese large models launch one after another, and regulators start to catch up. The year ends with the OpenAI board crisis.
+    desc: "Type a question and ChatGPT would write a whole paragraph back. Meta gave researchers access to LLaMA in February 2023. OpenAI released GPT-4 and Baidu unveiled Ernie Bot in March. By November, OpenAI was reporting 100 million weekly ChatGPT users."
   - no: 2
     title: Seeing, hearing, and getting cheaper
-    desc: "Sora and GPT-4o let models see, hear and speak; DeepSeek-V2 and Doubao set off a price war. In the second half, o1 begins to “think before it answers,” Claude learns to operate a computer, and MCP connects models to tools."
+    desc: "Sora could turn a description into a video. On stage, a speaker could interrupt GPT-4o mid-sentence. Processing text was getting cheaper, too. By July, developers could pay 15 cents for GPT-4o mini to read a million tokens across multiple requests."
   - no: 3
     title: Think first, then act
-    desc: "o3 and DeepSeek-R1 bring reasoning to the masses, and Nvidia suffers the biggest single-day loss of market value in US stock market history. Claude Code makes coding agents part of everyday work, AI wins Olympiad gold, and GPT-5 begins rolling out."
+    desc: "Could a model try several approaches before answering a hard question? DeepSeek released the weights for R1 so developers could test it themselves. In July, Gemini Deep Think reached the Math Olympiad gold medal standard. Meanwhile, Claude Code could edit files and run tests on a programmer’s computer."
   - no: 4
     title: From tool to coworker
-    desc: "Cowork, Dots and Duet take agents beyond code; Mythos is too powerful to release for now, and GPT-6 opens to everyone. It is also a year of IPOs and upheaval: Zhipu AI, MiniMax, SpaceX and Anthropic go public in turn — Anthropic setting an all-time IPO fundraising record even after being blacklisted by the US government — and the year closes with Jensen Huang resigning and returning as Nvidia CEO within eleven days."
+    desc: "With permission to open a folder, Cowork could sort through the files inside. Early in the year, this kind of work moved beyond the coding terminal. By autumn, Dots had its own cloud computer and could keep working after its user stepped away."
   - no: 5
     title: A new ring
-    desc: "The fifth AI year began on November 30, 2026. This volume has just opened; its theme will take shape as events unfold."
+    desc: "ChatGPT turned four on November 30, 2026. That day, two OpenAI co-founders proposed a limit on the development of superintelligence. Who gets to decide when to stop?"
 
 capabilities:
   - key: talk
@@ -29,8 +29,8 @@ capabilities:
     desc: Reads images, hears sound and speaks aloud, and generates images and video.
     milestones:
       - { id: 37, label: ChatGPT sees & hears }
-      - { id: 71, label: GPT-4o live voice }
-      - { id: 120, label: Native image gen goes viral }
+      - { id: 71, label: GPT-4o voice demo }
+      - { id: 120, label: Image generation takes off }
   - key: reason
     verb: Thinks
     desc: Reasons before answering, nearing expert level in math and coding.

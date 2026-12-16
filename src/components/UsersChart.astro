@@ -4,7 +4,7 @@ import ChartDate from './ChartDate.astro';
 import ChartFrame from './ChartFrame.astro';
 import { BUILD_DAY, getData } from '../lib/data';
 import { dayOf } from '../lib/dates';
-import { linear, linePath, niceLinearScale, r1, SIZES, yearRange } from '../lib/chart';
+import { formatWau, linear, linePath, niceLinearScale, r1, SIZES, yearRange } from '../lib/chart';
 import { i18n, monthShort } from '../i18n';
 
 interface Props {
@@ -53,7 +53,7 @@ const views = SIZES.map((s) => {
     launchX: r1(x(0)),
     gapMid: r1((x(0) + first[0]) / 2),
     gapY: r1(y(yScale.domainMax * 0.25)),
-    hover: pts.map((p, i) => ({ x: r1(xy[i][0]), y: r1(xy[i][1]), v: fmt(p.value), l: p.month.replace('-', '.'), s: '' })),
+    hover: pts.map((p, i) => ({ x: r1(xy[i][0]), y: r1(xy[i][1]), v: formatWau(p, lang), l: p.month.replace('-', '.'), s: '' })),
   };
 });
 ---
@@ -61,17 +61,18 @@ const views = SIZES.map((s) => {
 <ChartFrame
   title={metrics.wau.title}
   unit={t({ zh: '每周活跃用户', en: 'Weekly active users' })}
-  note={metrics.wau.note}
+  note={t({ zh: `空心点为预告。${metrics.wau.note}`, en: `The hollow point marks a forecast. ${metrics.wau.note}` })}
+  citationNote={t({ zh: '空心点为当周预告。连线只表示披露顺序。', en: 'The hollow point marks a forecast. Lines connect disclosures at irregular intervals.' })}
   openTable={openTable}
   exportSlug={exportSlug}
   table={{
     head: t({ zh: ['时间', '周活跃用户', '来源'], en: ['Month', 'Weekly active users', 'Source'] }),
-    rows: pts.map((p) => [p.month.replace('-', '.'), fmt(p.value), { href: p.source }]),
+    rows: pts.map((p) => [p.month.replace('-', '.'), formatWau(p, lang), { href: p.source }]),
   }}
 >
   {
     views.map((v) => (
-      <svg class={`chart-svg chart-svg--${v.s.name}`} viewBox={`0 0 ${v.s.w} ${v.s.h}`} data-points={JSON.stringify(v.hover)} role="img" aria-label={t({ zh: `ChatGPT 周活跃用户曲线：${fmtYm(firstPt.month)} ${fmt(firstPt.value)}，${fmtYm(lastPt.month)} ${fmt(lastPt.value)}`, en: `ChatGPT weekly active users: ${fmt(firstPt.value)} in ${fmtYm(firstPt.month)}, ${fmt(lastPt.value)} in ${fmtYm(lastPt.month)}` })}>
+      <svg class={`chart-svg chart-svg--${v.s.name}`} viewBox={`0 0 ${v.s.w} ${v.s.h}`} data-points={JSON.stringify(v.hover)} role="img" aria-label={t({ zh: `ChatGPT 周活跃用户曲线：${fmtYm(firstPt.month)} ${formatWau(firstPt, lang)}，${fmtYm(lastPt.month)} ${formatWau(lastPt, lang)}`, en: `ChatGPT weekly active users: ${formatWau(firstPt, lang)} in ${fmtYm(firstPt.month)}, ${formatWau(lastPt, lang)} in ${fmtYm(lastPt.month)}` })}>
         {v.ticks.map((t) => (
           <g>
             <line class="c-grid" x1={v.s.m.l} x2={v.right} y1={t.y} y2={t.y} />
@@ -99,14 +100,14 @@ const views = SIZES.map((s) => {
         </text>
         <path class="c-area c-area--accent" d={v.area} />
         <path class="c-line c-line--accent" d={v.line} />
-        {v.xy.map(([px, py]) => (
-          <circle class="c-dot c-dot--accent" cx={r1(px)} cy={r1(py)} r="4" />
+        {v.xy.map(([px, py], i) => (
+          <circle class:list={['c-dot', pts[i].qualifier === 'forecast' ? 'c-dot--hollow' : 'c-dot--accent']} cx={r1(px)} cy={r1(py)} r="4" />
         ))}
         <text class="c-label" x={r1(v.first[0])} y={r1(v.first[1]) - 14} text-anchor="middle">
-          {fmt(pts[0].value)}
+          {formatWau(firstPt, lang)}
         </text>
-        <text class="c-label c-label--strong" x={r1(v.last[0]) + 10} y={r1(v.last[1]) + 5}>
-          {fmt(pts[pts.length - 1].value)}
+        <text class="c-label c-label--strong" x={r1(v.last[0])} y={r1(v.last[1]) - 13} text-anchor="middle">
+          {formatWau(lastPt, lang)}
         </text>
         <ChartDate size={v.s} start={0} end={maxDay + 20} right={v.right} />
       </svg>

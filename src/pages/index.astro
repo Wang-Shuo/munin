@@ -2,19 +2,21 @@
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import StoryInterval from '../components/StoryInterval.astro';
+import StoryBill from '../components/StoryBill.astro';
 import { SITE, categoryLabel } from '../config';
 import { HTML_LANG, i18n } from '../i18n';
 import { getData } from '../lib/data';
 import { dotDate } from '../lib/dates';
 import { color, ink } from '../lib/ribbons';
 import { buildGraph, toIsoDate, websiteId } from '../lib/schema';
+import { sourceKind } from '../lib/source-labels';
 import { getStories } from '../lib/stories';
 import '../styles/stories.css';
 
 const { lang, t, href } = i18n(Astro.url);
 const stories = getStories(lang);
 const story = stories.find((s) => s.slug === Astro.params.slug) ?? stories[0];
-const { slug, title, intro, moments, thread } = story;
+const { slug, title, intro, moments, thread, ending } = story;
 const { events, threads, LAST_EVENT } = getData(lang);
 const year = LAST_EVENT.date.slice(0, 4);
 const home = story === stories[0];
@@ -55,8 +57,8 @@ const period = (s: typeof story) => {
   const years = s.moments.map(m => m.event.year);
   return years[0] === years[2] ? years[0] : `${years[0]} — ${years[2]}`;
 };
-const breakAt = lang === 'zh' ? title[0].indexOf('，') + 1 : 0;
-const headingBreak = breakAt || title[0].length;
+const breakAt = ([lead]: string[]) => lead.indexOf('，') + 1 || lead.length;
+const headingBreak = breakAt(title);
 const moreLabel = t({ zh: '更多故事', en: 'More stories' });
 const readLabel = t({ zh: '读三个时刻', en: 'Read story' });
 ---
@@ -110,7 +112,7 @@ const readLabel = t({ zh: '读三个时刻', en: 'Read story' });
         </a>
       </header>
       <ol class="moments">
-        {moments.map(({ event, url, publisher, heading, body }, i) => (
+        {moments.map(({ event, url, credit, publisher, heading, body }, i) => (
           <li class="moment" id={`moment-${event.id}`}>
             <a href={href(`/chronicle/#e${event.id}`)} class="moment-date" title={event.title}
               aria-label={t({zh:'在大事记中查看',en:'View in archive'}) + ' · ' + dotDate(event.date) + ' · ' + event.title}>
@@ -119,11 +121,11 @@ const readLabel = t({ zh: '读三个时刻', en: 'Read story' });
             <h3>{heading}</h3>
             <p>{body}</p>
             <div class="verify-links">
-              <a class="original" target="_blank" rel="noopener" href={url} data-original>
-                {t({ zh: `${publisher} 原文`, en: publisher })}<Icon name="external" size={14} />
+              <a class="original" target="_blank" rel="noopener" href={url} data-original title={publisher} aria-label={[credit, publisher, event.title].join(' · ')}>
+                {credit}<Icon name="external" size={14} />
               </a>
               <a href={href(`/explore/?event=${event.id}&thread=${slug}&story=${slug}.${event.id}`)} aria-label={t({ zh: `从这里漫游 · ${event.title}`, en: `Explore from here · ${event.title}` })}>
-                {t({ zh: '从这里漫游', en: 'Explore from here' })}<Icon name="arrow" size={15} />
+                <span>{lang === 'zh' ? <><span class="from-here">从这里</span>漫游</> : <>Explore<span class="from-here"> from here</span></>}</span><Icon name="arrow" size={15} />
               </a>
             </div>
             {story.intervals[i].length > 0 && (
@@ -132,6 +134,20 @@ const readLabel = t({ zh: '读三个时刻', en: 'Read story' });
           </li>
         ))}
       </ol>
+    </section>
+    <section class="story-ending" aria-labelledby="ending-h">
+      <h2 id="ending-h">{ending.heading}</h2>
+      <div class="ending-copy">
+        <p>{ending.body}</p>
+        {ending.links.length > 0 && <div class="ending-links">
+          {ending.links.map(({ url, external, label }) => (
+            <a href={external ? url : href(url)} target={external ? '_blank' : undefined} rel={external ? 'noopener' : undefined}>
+              {label}<Icon name={external ? 'external' : 'arrow'} />
+            </a>
+          ))}
+        </div>}
+      </div>
+      {slug === 'price' && <StoryBill />}
     </section>
     {stories.length > 1 && <section class="other-stories" id="stories" aria-labelledby="stories-h">
       <header class="section-title">
@@ -143,7 +159,9 @@ const readLabel = t({ zh: '读三个时刻', en: 'Read story' });
           <a href={href(s.path)} style={`--other:${ink(s.slug)}`}>
             <img class="print" src={plate(s.slug, true)} width="480" height="320" alt="" loading="lazy" />
             <span>{s.thread.title}</span>
-            <h3>{s.title.join('')}<Icon name="arrow" size={17} /></h3>
+            <h3>{lang === 'zh' ? (
+              <><span>{s.title[0].slice(0, breakAt(s.title))}</span><wbr /><span>{s.title.join('').slice(breakAt(s.title))}<Icon name="arrow" size={17} /></span></>
+            ) : <>{s.title.join('')}<Icon name="arrow" size={17} /></>}</h3>
           </a>
         ))}
       </div>
@@ -162,8 +180,8 @@ const readLabel = t({ zh: '读三个时刻', en: 'Read story' });
           <strong>{e.title}{e.verify && <small>{t({zh:'待核实',en:'Unverified'})}</small>}</strong>
           <Icon name="arrow" size={18} />
         </a>
-        <a href={e.sources[0]} data-original target="_blank" rel="noopener" aria-label={t({ zh: '原文', en: 'Source' }) + ' · ' + e.title}>
-          {t({zh:'原文',en:'Source'})}<Icon name="external" size={14}/>
+        <a href={e.sources[0]} data-original target="_blank" rel="noopener" aria-label={sourceKind(e.sources[0], lang) + ' · ' + e.title}>
+          {sourceKind(e.sources[0], lang)}<Icon name="external" size={14}/>
         </a>
       </li>)}
     </ol>

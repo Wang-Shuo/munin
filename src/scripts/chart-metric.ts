@@ -3,7 +3,7 @@ export function bindMetric(chart: HTMLElement, onChange: () => void) {
   const key = chart.querySelector<HTMLElement>('[data-metric]')?.dataset.metric;
   const buttons = [...chart.querySelectorAll<HTMLButtonElement>('[data-group-btn]')];
   if (!key || !buttons.length) return;
-  const scope = chart.closest('.dt-sec, .ds, .emb');
+  const scope = chart.closest('.dt-sec, .ds, .emb, [data-thread-chart]');
   const links = scope?.querySelectorAll<HTMLAnchorElement>('[data-chart-link]');
   const copies = [...chart.querySelectorAll<HTMLButtonElement>('[data-copy-url]')].map(button => ({
     button, url: button.dataset.copyUrl!, template: button.dataset.copy!,

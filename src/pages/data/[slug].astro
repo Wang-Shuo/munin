@@ -1,6 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
-import EventRow from '../../components/EventRow.astro';
+import { milestoneSlugOf } from '../../lib/milestones';
 import UsersChart from '../../components/UsersChart.astro';
 import PriceChart from '../../components/PriceChart.astro';
 import CapitalChart from '../../components/CapitalChart.astro';
@@ -21,6 +21,9 @@ export function getStaticPaths() {
 const { lang, t, href } = i18n(Astro.url);
 const slug = Astro.params.slug as DatasetSlug;
 const view = getDatasetView(slug, lang);
+const dateLabel = view.metricKey === 'horizon'
+  ? t({ zh: `基准页更新于 ${dotDate(view.lastUpdated)}`, en: `Benchmark updated ${dotDate(view.lastUpdated)}` })
+  : t({ zh: `数据截至 ${dotDate(view.lastUpdated)}`, en: `Data through ${dotDate(view.lastUpdated)}` });
 const { threadBySlug } = getData(lang);
 const thread = threadBySlug.get(view.threadSlug);
 
@@ -54,7 +57,7 @@ const jsonLd = buildGraph(siteBase, lang, [
     license: 'https://creativecommons.org/licenses/by/4.0/',
     isAccessibleForFree: true,
     temporalCoverage: `${view.temporalStart}/..`,
-    dateModified: view.lastUpdated,
+    ...(view.lastUpdated.length === 10 && { dateModified: view.lastUpdated }),
     keywords: view.keywords,
     variableMeasured: view.variableMeasured,
     distribution: [
@@ -100,7 +103,7 @@ const jsonLd = buildGraph(siteBase, lang, [
           ))}
         </div>
         <p class="ds-meta num">
-          {t({ zh: `${view.pointCount} 个一手来源点 · 更新至 ${dotDate(view.lastUpdated)}`, en: `${view.pointCount} sourced points · updated ${dotDate(view.lastUpdated)}` })}
+          {t({ zh: `${view.pointCount} 条记录 · ${dateLabel}`, en: `${view.pointCount} entries · ${dateLabel}` })}
         </p>
         {
           thread && (
@@ -168,7 +171,7 @@ const jsonLd = buildGraph(siteBase, lang, [
         <section class="ds-sec axis" aria-labelledby="ds-faq-h">
           <p class="side ds-side-k">{t({ zh: '常见问题', en: 'Questions' })}</p>
           <div class="ds-main">
-            <h2 class="ds-h2" id="ds-faq-h">{t({ zh: '数据说明与常见问答', en: 'Frequently asked questions' })}</h2>
+            <h2 class="ds-h2" id="ds-faq-h">{t({ zh: '读这张图时，你可能会问', en: 'Reading the chart' })}</h2>
             <dl class="ds-faq">
               {view.faqs.map((f) => (
                 <div>
@@ -186,20 +189,32 @@ const jsonLd = buildGraph(siteBase, lang, [
       view.relatedEvents.length > 0 && (
         <section class="ds-sec axis" aria-labelledby="ds-ev-h">
           <p class="side ds-side-k">
-            {t({ zh: '背后事件', en: 'Behind the curve' })}
+            {t({ zh: '相关记录', en: 'Related events' })}
             {thread && (
               <span class="ds-side-sub">
                 <a class="link" href={href(`/threads/${thread.slug}/`)}>
-                  {t({ zh: `查看全部 ${thread.events.length} 件 →`, en: `All ${thread.events.length} events →` })}
+                  {t({ zh: '继续读这条线索 →', en: 'Follow this thread →' })}
                 </a>
               </span>
             )}
           </p>
           <div class="ds-main">
-            <h2 class="ds-h2" id="ds-ev-h">{t({ zh: '推动这条曲线的关键事件', en: 'Key milestones behind this curve' })}</h2>
-            <div class="ds-events">
-              {view.relatedEvents.map((e) => <EventRow e={e} compact />)}
-            </div>
+            <h2 class="ds-h2" id="ds-ev-h">{t({ zh: '沿着数据点读下去', en: 'The stories behind these data points' })}</h2>
+            <ol class="ds-events">
+              {view.relatedEvents.map(({ event, reading, source }) => {
+                const milestone = event.core && milestoneSlugOf(event.id);
+                const path = milestone ? `/events/${milestone}/` : `/chronicle/#e${event.id}`;
+                return (
+                  <li>
+                    <time class="num" datetime={event.date}>{dotDate(event.date)}</time>
+                    <div>
+                      <h3><a href={href(path)}>{event.title} →</a></h3>
+                      <p>{reading} <a class="link" href={source} target="_blank" rel="noopener">{t({ zh: '数据出处 ↗', en: 'Data source ↗' })}</a></p>
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
           </div>
         </section>
       )
@@ -213,12 +228,12 @@ const jsonLd = buildGraph(siteBase, lang, [
         <a href={href(`/data/${prev.slug}/`)}>
           <span class="ds-pager-dir">{t({ zh: '← 上一组', en: '← Previous' })}</span>
           <span class="ds-pager-title">{prev.shortLabel}</span>
-          <span class="ds-pager-stat num">{prev.stat}</span>
+          <span class="ds-pager-stat num">{prev.stat} · {prev.sub}</span>
         </a>
         <a href={href(`/data/${next.slug}/`)} class="ds-pager-next">
           <span class="ds-pager-dir">{t({ zh: '下一组 →', en: 'Next →' })}</span>
           <span class="ds-pager-title">{next.shortLabel}</span>
-          <span class="ds-pager-stat num">{next.stat}</span>
+          <span class="ds-pager-stat num">{next.stat} · {next.sub}</span>
         </a>
       </nav>
     </section>
@@ -374,8 +389,23 @@ const jsonLd = buildGraph(siteBase, lang, [
   }
   .ds-events {
     max-width: 46em;
+    list-style: none;
+    padding: 0;
+    margin: 0;
   }
-  .ds-events :global(.ev-body) { min-width: 0 }
+  .ds-events li {
+    display: grid;
+    grid-template-columns: 7em minmax(0, 1fr);
+    gap: 5px 16px;
+    align-items: baseline;
+    padding-block: 18px;
+    border-top: 1px solid var(--rule);
+  }
+  .ds-events h3 { font: 500 var(--fs-lead) / 1.45 var(--serif) }
+  .ds-events h3 a:hover { color: var(--accent-ink) }
+  .ds-events time { font-size: var(--fs-small); color: var(--ink-3) }
+  .ds-events p { margin-top: 6px; color: var(--ink-2); line-height: 1.7 }
+  .ds-events p a { margin-inline-start: 6px; white-space: nowrap; font-size: var(--fs-small) }
   .ds-pager {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -404,6 +434,8 @@ const jsonLd = buildGraph(siteBase, lang, [
     font: 500 var(--fs-h3) / 1.35 var(--serif);
   }
   .ds-pager-stat {
+    line-height: 1.6;
+    text-wrap: pretty;
     font-size: var(--fs-small);
     color: var(--ink-2);
   }
@@ -437,6 +469,7 @@ const jsonLd = buildGraph(siteBase, lang, [
     }
   }
   @media (max-width: 600px) {
+    .ds-events li { grid-template-columns: 1fr }
     .ds-pager {
       grid-template-columns: 1fr;
     }

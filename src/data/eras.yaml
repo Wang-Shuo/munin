@@ -4,51 +4,51 @@
 #   每年 11 月 30 日会自动长出新的一圈；还没写主题的年份会先显示“第 N 年”。
 #
 # capabilities：四条叠加的能力线。每条三个节点，id 指向 events.yaml 里的事件（日期与标题都从事件读取）：
-#   出现 = 第一次以产品形态面向公众；突破 = 能力或可用性的质变；普及 = 进入大规模使用。
+#   每条线由编辑选择起点、突破和后续三个具体时刻。后续节点的含义各不相同。
 
 years:
   - no: 1
     title: 会说话的机器
-    desc: ChatGPT 引爆，GPT-4 与 LLaMA 先后登场，国内大模型接连发布，监管开始追赶。这一年以 OpenAI 董事会风波收尾。
+    desc: "在对话框里提一个问题，ChatGPT 就能写出一整段回答。2023 年 2 月，Meta 向研究者开放 LLaMA。3 月，OpenAI 发布 GPT-4，百度也发布了文心一言。到 11 月，OpenAI 公布，已有 1 亿人每周使用 ChatGPT。"
   - no: 2
     title: 看见、听见，也变便宜
-    desc: Sora、GPT-4o 让模型能看、能听、能说；DeepSeek-V2 与豆包掀起价格战。下半年，o1 开始“先想再答”，Claude 学会操作电脑，MCP 把模型和工具接了起来。
+    desc: "给一段文字，Sora 能生成一段视频。在 GPT-4o 的演示里，人还可以打断正在说话的 AI。文字处理的价格也降了。7 月，开发者只要花 15 美分，就能让 GPT-4o mini 分批读入合计 100 万个 token。"
   - no: 3
     title: 先想，再动手
-    desc: o3 与 DeepSeek-R1 把推理推向大众，英伟达经历美股史上最大的单日市值损失。Claude Code 让编程 Agent 走进日常，AI 拿到奥数金牌，GPT-5 开始分批开放。
+    desc: "做一道难题，模型能不能先试几种解法？DeepSeek 开放了 R1 的权重，开发者可以自己检验。到了 7 月，Gemini Deep Think 达到国际奥数金牌标准。与此同时，Claude Code 已经能在程序员的电脑上改代码、跑测试。"
   - no: 4
     title: 从工具到同事
-    desc: Cowork、Dots、Duet 让 Agent 走出代码；Mythos 强到暂不公开，GPT-6 面向所有人。这也是上市与震荡之年：智谱、MiniMax、SpaceX 与 Anthropic 相继上市，Anthropic 被美国政府封杀后仍创下史上最大 IPO 募资纪录；年底黄仁勋在十一天内辞职又复职。
+    desc: "打开一个工作文件夹，授权 Cowork 整理里面的资料。年初，这样的任务已经走出了程序员的终端。到了秋天，Dots 有了自己的云端电脑，用户离开屏幕后，它还能接着做事。"
   - no: 5
     title: 新的一圈
-    desc: 第五个 AI 年从 2026 年 11 月 30 日开始。这一卷刚刚翻开，主题随后续收录的事件再定。
+    desc: "2026 年 11 月 30 日，ChatGPT 满四岁。当天，OpenAI 的两位创始人提议给超级智能的发展设一道上限。一个新问题摆在眼前：谁来决定模型什么时候该停下来？"
 
 capabilities:
   - key: talk
     verb: 会说
     desc: 用自然语言对话、写作与回答问题。
     milestones:
-      - { role: 出现, id: 1, label: ChatGPT }
+      - { role: 起点, id: 1, label: ChatGPT }
       - { role: 突破, id: 10, label: GPT-4 }
-      - { role: 普及, id: 46, label: 周活 1 亿 }
+      - { role: 后续, id: 46, label: 周活 1 亿 }
   - key: sense
     verb: 会看会听
     desc: 读图、听声、开口说话，也能生成图像与视频。
     milestones:
-      - { role: 出现, id: 37, label: ChatGPT 能看能听 }
-      - { role: 突破, id: 71, label: GPT-4o 实时语音 }
-      - { role: 普及, id: 120, label: 原生生图刷屏 }
+      - { role: 起点, id: 37, label: ChatGPT 能看能听 }
+      - { role: 突破, id: 71, label: GPT-4o 语音演示 }
+      - { role: 后续, id: 120, label: 原生生图走红 }
   - key: reason
     verb: 会想
     desc: 回答之前先推理，在数学与编程上逼近专家。
     milestones:
-      - { role: 出现, id: 86, label: o1-preview }
+      - { role: 起点, id: 86, label: o1-preview }
       - { role: 突破, id: 102, label: DeepSeek-R1 开源 }
-      - { role: 普及, id: 158, label: GPT-5 分批开放 }
+      - { role: 后续, id: 158, label: GPT-5 分批开放 }
   - key: act
     verb: 会做
     desc: 调用工具、操作电脑，独立完成多步任务。
     milestones:
-      - { role: 出现, id: 17, label: ChatGPT 插件 }
+      - { role: 起点, id: 17, label: ChatGPT 插件 }
       - { role: 突破, id: 114, label: Claude Code }
-      - { role: 普及, id: 179, label: 年化收入 10 亿美元 }
+      - { role: 后续, id: 179, label: 年化收入 10 亿美元 }

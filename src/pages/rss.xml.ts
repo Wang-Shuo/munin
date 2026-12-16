@@ -16,7 +16,13 @@ export const GET: APIRoute = ({ site, url }) => {
     .map((e) => {
       const link = new URL(localePath(lang, `/chronicle/#e${e.id}`), base).href;
       const date = new Date(`${e.date.length === 7 ? e.date + '-01' : e.date}T12:00:00+08:00`).toUTCString();
-      const body = [e.summary, e.note].filter(Boolean).join('\n\n');
+      const zh = lang === 'zh';
+      const body = [
+        e.summary,
+        e.verify && (zh ? '【待核实】' : 'Unverified · ') + e.verify,
+        e.dateNote && (zh ? '【日期说明】' : 'Date note · ') + e.dateNote,
+        e.note && (zh ? '【编者按】' : 'Editor’s note · ') + e.note,
+      ].filter(Boolean).join('\n\n');
       return `    <item>
       <title>${esc(`${e.core ? (lang === 'en' ? '[Milestone] ' : '【里程碑】') : ''}${e.title}`)}</title>
       <link>${esc(link)}</link>

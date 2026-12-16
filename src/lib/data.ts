@@ -81,7 +81,7 @@ export interface Era {
 }
 
 export interface CapabilityMilestone {
-  role: '出现' | '突破' | '普及';
+  role: '起点' | '突破' | '后续';
   label: string;
   event: ChronicleEvent;
 }
@@ -115,19 +115,19 @@ export interface ThreadWithEvents extends Thread {
 }
 
 export interface Metrics {
-  wau: { title: string; unit: string; note: string; points: { month: string; value: number; source: string }[] };
+  wau: { title: string; unit: string; note: string; points: { month: string; value: number; qualifier?: 'over' | 'forecast'; source: string }[] };
   prices: {
     title: string;
     unit: string;
     note: string;
     /** source 是网址；sourceNote 是这条来源的补充说明（哪一档价格、存档等）；series 决定在标价图里连成哪条线 */
-    points: { date: string; model: string; input: number; output: number; source: string; sourceNote?: string; vendor: string; series?: 'flagship' | 'opus' | 'haiku' }[];
+    points: { date: string; model: string; input: number; output: number; tierLimit?: number; source: string; sourceNote?: string; vendor: string; series?: 'flagship' | 'opus' | 'haiku' }[];
   };
   valuations: {
     title: string;
     unit: string;
     note: string;
-    points: { date: string; company: string; value: number; pending?: boolean; reported?: boolean; secondary?: boolean; currency?: string; source: string; sourceNote?: string }[];
+    points: { date: string; company: string; value: number; basis?: 'acquisition' | 'ipo' | 'opening'; pending?: boolean; reported?: boolean; secondary?: boolean; currency?: string; source: string; sourceNote?: string }[];
   };
   compute: {
     title: string;
@@ -136,6 +136,7 @@ export interface Metrics {
     points: { quarter: string; date: string; datacenter: number; total: number; source: string; sourceNote?: string }[];
   };
   horizon: {
+    asOf: string;
     title: string;
     unit: string;
     note: string;

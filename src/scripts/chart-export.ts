@@ -73,6 +73,7 @@ async function exportChartPng(figure: HTMLElement) {
   const label = figure.querySelector('[data-group-btn][aria-pressed="true"]')?.textContent?.trim();
   const title = [figure.dataset.exportTitle, label].filter(Boolean).join(' · ');
   const unit = figure.dataset.exportUnit;
+  const note = figure.dataset.exportNote;
   const query = key && group ? `?${key}=${group}` : '';
   const svg = figure.querySelector<SVGSVGElement>('.chart-svg--wide') ?? figure.querySelector<SVGSVGElement>('.chart-svg');
   if (!svg) return;
@@ -111,7 +112,8 @@ async function exportChartPng(figure: HTMLElement) {
   const legendFont = '13px ' + rootStyle.getPropertyValue('--sans').trim();
   ctx.font = legendFont;
   let nextX = padX;
-  let lineY = 82;
+  const noteH = note ? 22 : 0;
+  let lineY = 82 + noteH;
   const keys = [...figure.querySelectorAll<HTMLElement>('[data-legend]')].map(item => {
     const text = item.textContent!.trim();
     const width = ctx.measureText(text).width + 26;
@@ -123,7 +125,7 @@ async function exportChartPng(figure: HTMLElement) {
     nextX += width + 22;
     return marker;
   });
-  const headH = keys.length ? lineY + 16 : 68;
+  const headH = keys.length ? lineY + 16 : 68 + noteH;
   const footH = 44;
   const totalW = svgW + padX * 2;
   const totalH = svgH + headH + footH;
@@ -159,6 +161,11 @@ async function exportChartPng(figure: HTMLElement) {
       ctx.fillText(unit, padX, 48);
     }
 
+    if (note) {
+      ctx.fillStyle = ink;
+      ctx.font = legendFont;
+      ctx.fillText(note, padX, 68, svgW);
+    }
     ctx.font = legendFont;
     ctx.fillStyle = ink;
     ctx.textBaseline = 'middle';
@@ -181,8 +188,8 @@ async function exportChartPng(figure: HTMLElement) {
     const lang = docLang();
     const credit =
       lang === 'en'
-        ? `Source: Munin (aimunin.com/en/data/${slug}/${query}) · Primary sources verified · CC BY 4.0`
-        : `来源：AI 纪年 Munin（aimunin.com/data/${slug}/${query}）· 一手来源核验 · CC BY 4.0`;
+        ? `Source: Munin (aimunin.com/en/data/${slug}/${query}) · CC BY 4.0`
+        : `来源：AI 纪年 Munin（aimunin.com/data/${slug}/${query}）· CC BY 4.0`;
     ctx.fillStyle = ink3;
     ctx.font = `400 12px ${serif}`;
     ctx.textBaseline = 'middle';

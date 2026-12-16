@@ -1,7 +1,5 @@
 ---
-// 四条能力线：会说、会看会听、会想、会做。它们不是接力，而是一层层叠上去的。
-// 每条线三段：出现→突破（虚线，雏形）、突破→普及（细实线）、普及之后（粗线）。竖线标出每卷的起点。
-// 窄屏放不下全部标注，只标“普及”节点，其余靠点按提示与数据表。
+// 每条线选三个具体时刻，读图时保留事件名。窄屏只显示后续节点，其余见点按提示与表格。
 import ChartFrame from './ChartFrame.astro';
 import { BUILD_DAY, getData } from '../lib/data';
 import { dotDate } from '../lib/dates';
@@ -21,9 +19,9 @@ const VIEWS = [
 
 const rows = capabilities.map((c) => {
   const pick = (role: string) => c.milestones.find((m) => m.role === role)!;
-  const a = pick('出现');
+  const a = pick('起点');
   const b = pick('突破');
-  const m = pick('普及');
+  const m = pick('后续');
   return { c, a, b, m, days: m.event.day - a.event.day };
 });
 
@@ -70,19 +68,19 @@ const views = VIEWS.map((v) => {
 
 <ChartFrame
   title={t({ zh: '四条能力线', en: 'Four lines of capability' })}
-  unit={t({ zh: '出现 → 突破 → 普及', en: 'First → Breakthrough → Mainstream' })}
+  unit={t({ zh: '起点 → 突破 → 后续', en: 'Start → Breakthrough → Follow-up' })}
   note={t({
-    zh: '节点由编者选定：出现＝第一次以产品形态面向公众；突破＝能力或可用性的质变；普及＝进入大规模使用。',
-    en: 'Milestones chosen by the editor. First = reaches the public as a product for the first time; Breakthrough = a step change in capability or usability; Mainstream = in use at scale.',
+    zh: '每条线选了三个时刻。表中的天数是首尾两个事件的间隔。用户数、产品开放与收入衡量的各有不同，不能据此比较普及速度。',
+    en: 'Each line follows three events chosen by the editor. The table counts days from the first to the last. User numbers, product rollouts and revenue measure different things, so these intervals cannot tell us which capability spread fastest.',
   })}
   legend={[
-    { label: t({ zh: '雏形（出现 → 突破）', en: 'Early form (First → Breakthrough)' }), kind: 'dash' },
-    { label: t({ zh: '突破 → 普及', en: 'Breakthrough → Mainstream' }), kind: 'line' },
-    { label: t({ zh: '普及之后', en: 'After going mainstream' }), kind: 'thick' },
+    { label: t({ zh: '起点至突破', en: 'Up to the breakthrough' }), kind: 'dash' },
+    { label: t({ zh: '突破至后续', en: 'Up to the follow-up' }), kind: 'line' },
+    { label: t({ zh: '延续至今', en: 'Through today' }), kind: 'thick' },
   ]}
   table={{
     layout: 'milestones',
-    head: t({ zh: ['能力', '出现', '突破', '普及', '出现到普及'], en: ['Capability', 'First', 'Breakthrough', 'Mainstream', 'First to mainstream'] }),
+    head: t({ zh: ['能力', '起点', '突破', '后续', '首尾间隔'], en: ['Capability', 'Start', 'Breakthrough', 'Follow-up', 'Days between first and last'] }),
     rows: rows.map((r) => [
       r.c.verb,
       ...[r.a, r.b, r.m].map((ms) => ({
@@ -95,7 +93,7 @@ const views = VIEWS.map((v) => {
 >
   {
     views.map((vw) => (
-      <svg class={`chart-svg chart-svg--${vw.v.name} cap-svg`} viewBox={`0 0 ${vw.v.w} ${vw.h}`} data-points={JSON.stringify(vw.hover)} role="group" aria-label={t({ zh: '四条能力线：会说、会看会听、会想、会做从出现、突破到普及的时间', en: 'Four lines of capability: when talking, seeing and hearing, thinking and acting each first appeared, broke through and went mainstream' })}>
+      <svg class={`chart-svg chart-svg--${vw.v.name} cap-svg`} viewBox={`0 0 ${vw.v.w} ${vw.h}`} data-points={JSON.stringify(vw.hover)} role="group" aria-label={t({ zh: '会说、会看会听、会想、会做，每条线按日期连接三个事件', en: 'Three events in time for each capability, from talking to acting' })}>
         {vw.eras.map((e, i) => (
           <g>
             {i > 0 && <line class="c-grid cap-era-line" x1={e.x0} x2={e.x0} y1={vw.v.top - 18} y2={vw.h - vw.v.bottom} />}
@@ -108,11 +106,8 @@ const views = VIEWS.map((v) => {
         {vw.rows.map((r) => (
           <g class="cap-row">
             <line class="c-grid" x1={vw.v.l} x2={vw.v.w - vw.v.r} y1={r.y} y2={r.y} />
-            <text class="cap-verb" x={0} y={r.y - 4}>
+            <text class="cap-verb" x={0} y={r.y}>
               {r.c.verb}
-            </text>
-            <text class="cap-days" x={0} y={r.y + 14}>
-              {t({ zh: `${r.days} 天普及`, en: `${r.days} days` })}
             </text>
             <line class="cap-proto" x1={r.xa} x2={r.xb} y1={r.y} y2={r.y} />
             <line class="cap-grow" x1={r.xb} x2={r.xm} y1={r.y} y2={r.y} />
@@ -168,11 +163,6 @@ const views = VIEWS.map((v) => {
   }
   .chart-svg--narrow .cap-verb {
     font-size: 15px;
-  }
-  .cap-days {
-    fill: var(--ink-3);
-    font-size: 13px;
-    dominant-baseline: middle;
   }
   .cap-proto {
     stroke: var(--ink-4);

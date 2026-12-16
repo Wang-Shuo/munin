@@ -21,7 +21,7 @@ const pts = [...metrics.compute.points].map((p) => ({ ...p, day: dayOf(p.date) }
 const first = pts[0];
 const last = pts[pts.length - 1];
 const breakout = pts.find((p) => p.quarter === 'FY24 Q2');
-const ratio = Math.round(last.datacenter / first.datacenter);
+const ratio = Number((last.datacenter / first.datacenter).toFixed(1));
 const firstShare = Math.round((first.datacenter / first.total) * 100);
 const lastShare = Math.round((last.datacenter / last.total) * 100);
 const d0 = dayOf('2023-01-01');
@@ -76,6 +76,7 @@ const views = SIZES.map((s) => {
   title={metrics.compute.title}
   unit={t({ zh: '美元 · 季度', en: 'USD · quarterly' })}
   note={metrics.compute.note}
+  citationNote={t({ zh: '按财季截止日排列，数据中心业务已计入公司总营收。', en: 'Dates mark quarter ends. Nvidia’s total revenue includes Data Center sales.' })}
   openTable={openTable}
   exportSlug={exportSlug}
   legend={[
@@ -134,8 +135,8 @@ const views = SIZES.map((s) => {
         {v.wide && (
           <text class="c-anno-text" x={v.s.m.l + 18} y={v.s.m.t + 26}>
             {t({
-              zh: `约 ${ratio} 倍；占总营收 ${firstShare}% → ${lastShare}%`,
-              en: `~${ratio}× in under 4 years; ${firstShare}% → ${lastShare}% of revenue`,
+              zh: `约为起点的 ${ratio} 倍 · 占总营收 ${firstShare}% → ${lastShare}%`,
+              en: `~${ratio}× the starting figure · ${firstShare}% → ${lastShare}% of revenue`,
             })}
           </text>
         )}

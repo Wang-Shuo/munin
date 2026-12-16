@@ -10,16 +10,15 @@ import ContextChart from '../../components/ContextChart.astro';
 import { SITE } from '../../config';
 import { getData } from '../../lib/data';
 import { dayOf, dotDate } from '../../lib/dates';
-import { formatHorizon, horizonRecords, yiFromBillions, linear, linePath } from '../../lib/chart';
+import { formatHorizon, formatWau, horizonRecords, priceTier, yiFromBillions, linear, linePath } from '../../lib/chart';
 import { HTML_LANG, i18n, monthShort } from '../../i18n';
-import { breadcrumbNode, buildGraph, orgId, toIsoDate, websiteId } from '../../lib/schema';
+import { breadcrumbNode, buildGraph, orgId, websiteId } from '../../lib/schema';
 
 const { lang, t, href } = i18n(Astro.url);
 const { events, threads, threadBySlug, metrics, LAST_EVENT } = getData(lang);
 const chartDates = Object.fromEntries(events.filter((e) => !e.approx).map((e) => [e.id, [e.day, e.title]]));
 
 const moneyLabel = (b: number) => t({ zh: `${yiFromBillions(b, 'zh')}美元`, en: `$${yiFromBillions(b, 'en')}` });
-const wauText = (v: number) => t({ zh: `${v / 100} 亿`, en: v >= 1000 ? `${v / 1000}B` : `${v}M` });
 const usdPrice = (v: number) => `$${v < 1 ? v.toFixed(2) : v}`;
 const fmtDur = (min: number) => formatHorizon(min, lang);
 const fmtCtx = (k: number) => (k >= 1000 ? `${Number((k / 1000).toFixed(1))}M` : `${k}K`);
@@ -33,13 +32,13 @@ const pricePts = [...metrics.prices.points].sort((a, b) => dayOf(a.date) - dayOf
 const flagPts = pricePts.filter((p) => p.series === 'flagship');
 const valPts = [...metrics.valuations.points].filter((p) => p.currency !== 'HKD').sort((a, b) => dayOf(a.date) - dayOf(b.date));
 const confirmed = valPts.filter((p) => !p.pending && !p.reported && !p.secondary);
-const topDoneVal = confirmed.reduce((m, p) => (p.value > m.value ? p : m));
+const ipo = confirmed.find(p => p.company === 'Anthropic' && p.basis === 'ipo')!;
 const latestPend = valPts.filter((p) => p.pending).pop();
 
 const compPts = [...metrics.compute.points].sort((a, b) => dayOf(a.date) - dayOf(b.date));
 const compFirst = compPts[0];
 const compLast = compPts[compPts.length - 1];
-const compRatio = Math.round(compLast.datacenter / compFirst.datacenter);
+const compRatio = Number((compLast.datacenter / compFirst.datacenter).toFixed(1));
 
 const horPts = [...metrics.horizon.points].sort((a, b) => dayOf(a.date) - dayOf(b.date));
 const horFirst = horPts[0];
@@ -70,7 +69,7 @@ const monthLabel = (m: string) => {
   const [year, month] = m.split('-').map(Number);
   return lang === 'zh' ? `${year} 年 ${month} 月` : `${monthShort('en', month)} ${year}`;
 };
-const ratio = Number((wauLast.value / wauFirst.value).toFixed(1));
+
 const share = Math.round(100 * compLast.datacenter / compLast.total);
 const latestYear = ctxPts[ctxPts.length - 1].date.slice(0, 4);
 const recent = ctxPts.filter((p) => p.date.startsWith(latestYear));
@@ -78,29 +77,36 @@ const million = recent.filter((p) => p.tokens === 1000).length;
 
 function priceReading(field: 'input' | 'output') {
   const low = pricePts.reduce((a, b) => a[field] <= b[field] ? a : b);
+  const tier = low.tierLimit ? ` · ${priceTier(low.tierLimit, lang)}` : '';
   const series = flagPts.map((p) => p[field]);
   const [first, min, last] = [series[0], Math.min(...series), series[series.length - 1]].map(usdPrice);
   return {
     stat: usdPrice(low[field]),
-    caption: field === 'input' ? t({ zh: '每百万输入 token', en: 'per million input tokens' })
-                               : t({ zh: '每百万输出 token', en: 'per million output tokens' }),
+    caption: (field === 'input' ? t({ zh: '每百万输入 token', en: 'per million input tokens' })
+                               : t({ zh: '每百万输出 token', en: 'per million output tokens' })) + tier,
     sub: t({
-      zh: `${low.model} 在这组模型中最便宜。OpenAI 旗舰系列的标价从 ${first} 一度降到 ${min}，最近一款为 ${last}。`,
-      en: `${low.model} has the lowest price in this sample. OpenAI’s flagship series started at ${first}, reached a low of ${min} and most recently listed at ${last}.`,
+      zh: `${low.model} 在这组数据中起步价最低。只看 OpenAI 旗舰，标价从 ${first} 一度降到 ${min}，最近一款为 ${last}。`,
+      en: `${low.model} has the lowest base rate here. OpenAI’s flagship series started at ${first}, reached a low of ${min} and most recently listed at ${last}.`,
     }),
   };
 }
 
 function horizonReading(field: 'p50' | 'p80') {
   const peak = horizons[field].at(-1)!;
-  const rate = field === 'p50' ? '50%' : '80%';
   return {
     stat: fmtDur(peak[field]),
-    caption: t({ zh: `成功率 ${rate} · 人类专家耗时`, en: `Expert time at ${rate} success` }),
-    sub: t({
-      zh: `在 METR 测试中，专家需要这么久才能做完的任务，${peak.model} 的成功率约为 ${rate}。同一门槛下，${horFirst.model} 对应 ${fmtDur(horFirst[field])}。`,
-      en: `On METR’s benchmark, ${peak.model} completed tasks of this length with ${rate} success. For ${horFirst.model}, the figure was ${fmtDur(horFirst[field])}.`,
-    }),
+    caption: field === 'p50'
+      ? t({ zh: '50% 成功率 · 超过 16 小时，估计不可靠', en: '50% success · unreliable estimate above 16 hours' })
+      : t({ zh: '80% 成功率 · 人类专家耗时', en: 'Expert time at 80% success' }),
+    sub: field === 'p50'
+      ? t({
+          zh: `METR 用专家耗时衡量任务长度。${peak.model} 的估计值超出这套测试的可靠范围。把成功率提高到 80%，对应的任务长度约为 ${fmtDur(peak.p80)}。`,
+          en: `METR measures tasks in human-expert time. The estimate for ${peak.model} exceeds the reliable range. At 80% success the horizon is about ${fmtDur(peak.p80)}.`,
+        })
+      : t({
+          zh: `专家要用这么久才能做完的任务，${peak.model} 预计每五次能完成四次。相同门槛下，${horFirst.model} 对应 ${fmtDur(horFirst[field])}。`,
+          en: `${peak.model} is expected to complete four out of five tasks of this length. At the same threshold, ${horFirst.model} reached ${fmtDur(horFirst[field])}.`,
+        }),
   };
 }
 
@@ -109,11 +115,11 @@ const sections = [
     id: 'users', slug: 'chatgpt-users', Chart: UsersChart,
     toc: t({ zh: 'ChatGPT 周活', en: 'Weekly users' }),
     heading: t({ zh: '每周有多少人用 ChatGPT？', en: 'How many people use ChatGPT each week?' }),
-    stat: wauText(wauLast.value),
+    stat: formatWau(wauLast, lang),
     caption: t({ zh: `${monthLabel(wauLast.month)} · 周活跃用户`, en: `Weekly users in ${monthLabel(wauLast.month)}` }),
     sub: t({
-      zh: `${monthLabel(wauFirst.month)}，OpenAI 公布的周活为 ${wauText(wauFirst.value)}。到 ${monthLabel(wauLast.month)}，这个数字是当时的 ${ratio} 倍。`,
-      en: `OpenAI reported ${wauText(wauFirst.value)} weekly users in ${monthLabel(wauFirst.month)}. By ${monthLabel(wauLast.month)}, that figure was ${ratio} times as high.`,
+      zh: `${monthLabel(wauFirst.month)}，OpenAI 公布的周活为 ${formatWau(wauFirst, lang)}。图上每个点对应一次公开披露。连线之间没有逐月统计，2025 年 8 月的 7 亿是预告。`,
+      en: `OpenAI reported ${formatWau(wauFirst, lang)} weekly users in ${monthLabel(wauFirst.month)}. Dots mark disclosures at irregular intervals. The August 2025 figure was a forecast.`,
     }),
     preview: sample(wauPts.map(p => [p.month, p.value]), metrics.wau.title),
     thread: threadOf('users'),
@@ -131,14 +137,14 @@ const sections = [
     id: 'capital', slug: 'ai-valuations', Chart: CapitalChart,
     toc: t({ zh: '公司估值', en: 'Valuations' }),
     heading: t({ zh: 'AI 公司的估值有多高？', en: 'How much are AI companies worth?' }),
-    stat: moneyLabel(topDoneVal.value),
-    caption: `${topDoneVal.company} · ${dotDate(topDoneVal.date)}`,
+    stat: t({ zh: `约 ${moneyLabel(ipo.value)}`, en: `~${moneyLabel(ipo.value)}` }),
+    caption: `${ipo.company} IPO · ${dotDate(ipo.date)}`,
     sub: t({
-      zh: `这是已确认的美元交易中最高的估值，不计老股转让。${latestPend ? `${latestPend.company} 的 ${moneyLabel(latestPend.value)} 则是洽谈时的投前估值。` : ''}`,
-      en: `The highest confirmed valuation in the USD series, excluding secondary sales.${latestPend ? ` ${latestPend.company}’s ${moneyLabel(latestPend.value)} figure was a pre-money valuation under discussion.` : ''}`,
+      zh: `这是按每股 83 美元发行价计算的完全稀释估值。${latestPend ? `${latestPend.company} 的 ${moneyLabel(latestPend.value)} 是洽谈中的投前估值。两者口径不同。` : ''}`,
+      en: `This fully diluted estimate uses the $83 offer price.${latestPend ? ` ${latestPend.company}’s ${moneyLabel(latestPend.value)} figure is a pre-money valuation discussed in negotiations.` : ''}`,
     }),
-    preview: sample(confirmed.filter(p => p.company === topDoneVal.company).map(p => [p.date, p.value]),
-      t({ zh: `${topDoneVal.company} 已完成交易的估值`, en: `${topDoneVal.company} closed valuations` })),
+    preview: sample(confirmed.filter(p => p.company === ipo.company).map(p => [p.date, p.value]),
+      t({ zh: `${ipo.company} 已完成交易的估值`, en: `${ipo.company} closed valuations` })),
     thread: threadOf('capital'),
   },
   {
@@ -146,7 +152,7 @@ const sections = [
     toc: t({ zh: '英伟达营收', en: 'Nvidia revenue' }),
     heading: t({ zh: '英伟达的营收，有多少来自数据中心？', en: 'How much revenue does Nvidia get from data centers?' }),
     stat: moneyLabel(compLast.datacenter),
-    caption: t({ zh: `${compLast.quarter} · 数据中心季度营收`, en: `${compLast.quarter} · Data Center revenue` }),
+    caption: t({ zh: `${compLast.quarter} · 截至 ${dotDate(compLast.date)}`, en: `${compLast.quarter} · ended ${dotDate(compLast.date)}` }),
     sub: t({
       zh: `数据中心贡献了英伟达当季营收的 ${share}%。这项业务在 ${compFirst.quarter} 的营收为 ${moneyLabel(compFirst.datacenter)}，到 ${compLast.quarter} 已是当时的约 ${compRatio} 倍。`,
       en: `Data centers accounted for ${share}% of Nvidia’s revenue that quarter. The division brought in about ${compRatio} times the ${moneyLabel(compFirst.datacenter)} it earned in ${compFirst.quarter}.`,
@@ -160,19 +166,19 @@ const sections = [
     heading: t({ zh: 'AI 能独立完成多长的任务？', en: 'How long a task can AI handle on its own?' }),
     ...horizonReading('p50'), alternate: horizonReading('p80'),
     altPreview: sample(horizons.p80.map(p => [p.date, p.p80]),
-      t({ zh: '80% 成功率下的前沿纪录', en: 'Frontier at 80% success' }), true),
+      t({ zh: '80% 成功率下的任务长度估计', en: 'Estimated task length at 80% success' }), true),
     preview: sample(horizons.p50.map(p => [p.date, p.p50]),
-      t({ zh: '50% 成功率下的前沿纪录', en: 'Frontier at 50% success' }), true),
+      t({ zh: '50% 成功率下的任务长度估计', en: 'Estimated task length at 50% success' }), true),
     thread: threadOf('agents'),
   },
   {
     id: 'context', slug: 'model-context-windows', Chart: ContextChart,
     toc: t({ zh: '上下文窗口', en: 'Context size' }),
-    heading: t({ zh: '模型一次能读多少内容？', en: 'How much can a model read at once?' }),
+    heading: t({ zh: '一个窗口能装下多少内容？', en: 'How much fits in one context window?' }),
     stat: fmtCtx(ctxPeak.tokens),
     caption: t({ zh: 'token · 收录的最大上下文窗口', en: 'tokens · largest window in the sample' }),
     sub: t({
-      zh: `从 ${ctxFirst.model} 的 ${fmtCtx(ctxFirst.tokens)} 到 ${ctxPeak.model} 的 ${fmtCtx(ctxPeak.tokens)}，窗口大小因模型而异。${latestYear} 年收录的 ${recent.length} 条记录中，有 ${million} 条为 1M。`,
+      zh: `从 ${ctxFirst.model} 的 ${fmtCtx(ctxFirst.tokens)} 到 ${ctxPeak.model} 的 ${fmtCtx(ctxPeak.tokens)}，窗口容量只说明装得下多少。${latestYear} 年收录的 ${recent.length} 条记录中，有 ${million} 条为 1M。`,
       en: `The series starts at ${fmtCtx(ctxFirst.tokens)} for ${ctxFirst.model} and peaks at ${fmtCtx(ctxPeak.tokens)} for ${ctxPeak.model}. In ${latestYear}, ${million} of ${recent.length} entries had a 1M window.`,
     }),
     preview: sample(ctxPts.filter(p => p.series === 'openai').map(p => [p.date, p.tokens]),
@@ -184,7 +190,7 @@ const sections = [
 const files = [
   {
     file: 'metrics.json',
-    zh: `六组曲线的全部数据点（共 ${totalPoints} 条，每条附原始来源）`,
+    zh: `六组曲线的全部数据点（共 ${totalPoints} 条，每条附出处）`,
     en: `All ${totalPoints} sourced points across the six curves`,
   },
   {
@@ -207,7 +213,7 @@ const dataTitle = t({
   en: `AI Statistics & Charts (2022–${lastYear}): Users, Pricing & Data · ${SITE.nameEn}`,
 });
 const dataDesc = t({
-  zh: `六组附一手来源的 AI 量化曲线（共 ${totalPoints} 点）：ChatGPT 周活、API 标价、公司估值、NVIDIA 营收、METR 自主时长与上下文窗口，开放 JSON。`,
+  zh: `六组可逐条查证的 AI 数据（共 ${totalPoints} 点）：ChatGPT 周活、API 标价、公司估值、NVIDIA 营收、METR 自主时长与上下文窗口，开放 JSON。`,
   en: `Six sourced AI charts (${totalPoints} points, 2022–${lastYear}): ChatGPT users, LLM API pricing, AI valuations, Nvidia revenue, METR horizon & context windows.`,
 });
 const latestMetricDate = [
@@ -218,7 +224,6 @@ const latestMetricDate = [
   ...horPts.map((p) => p.date),
   ...ctxPts.map((p) => p.date),
 ]
-  .map(toIsoDate)
   .reduce((a, b) => (b > a ? b : a), SITE.epoch);
 const dataJsonLd = buildGraph(siteBase, lang, [
   breadcrumbNode([

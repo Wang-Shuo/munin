@@ -1,10 +1,9 @@
 // 六组核心量化指标的元数据、摘要事实（TL;DR）、FAQ 与 CSV 导出定义。
-// 全部数值由 src/data/metrics.yaml 与 src/data/events.yaml 动态派生，确保单一数据源与零额外维护成本。
-import { getData, hostOf, type ChronicleEvent } from './data';
+// 图表读数、相关事件和下载文件共用 metrics.yaml 与 events.yaml。
+import { getData, type ChronicleEvent } from './data';
 import { dayOf, dotDate } from './dates';
-import { formatHorizon, horizonRecords, yiFromBillions } from './chart';
+import { formatHorizon, formatWau, horizonRecords, priceTier, valuationBasis, valuationLabel, yiFromBillions } from './chart';
 import { type Lang } from '../i18n';
-import { toIsoDate } from './schema';
 
 export type DatasetSlug =
   | 'chatgpt-users'
@@ -55,7 +54,7 @@ export interface DatasetView extends DatasetMeta {
   tldr: string[];
   alternate?: Pick<DatasetView, 'stat' | 'sub' | 'tldr'>;
   faqs: DatasetFaq[];
-  relatedEvents: ChronicleEvent[];
+  relatedEvents: { event: ChronicleEvent; reading: string; source: string }[];
   csvHead: string[];
   csvRows: (string | number)[][];
 }
@@ -71,103 +70,78 @@ export function toCsv(head: string[], rows: (string | number)[][]): string {
 
 export function getDatasetView(slug: DatasetSlug, lang: Lang): DatasetView {
   const meta = DATASET_BY_SLUG.get(slug)!;
-  const { metrics, threadBySlug } = getData(lang);
+  const { metrics, eventById } = getData(lang);
   const zh = lang === 'zh';
   const moneyLabel = (b: number) => (zh ? `${yiFromBillions(b, 'zh')}美元` : `$${yiFromBillions(b, 'en')}`);
-  const wauText = (v: number) => (zh ? `${+(v / 100).toFixed(1)} 亿` : v >= 1000 ? `${+(v / 1000).toFixed(1)}B` : `${v}M`);
   const usdPrice = (v: number) => `$${v < 1 ? v.toFixed(2) : v}`;
   const fmtDur = (min: number) => formatHorizon(min, lang);
   const fmtCtx = (k: number) => (k >= 1000 ? `${Number((k / 1000).toFixed(1))}M` : `${k}K`);
 
-  const thread = threadBySlug.get(meta.threadSlug);
-  const pickRelated = (filterFn?: (e: ChronicleEvent) => boolean): ChronicleEvent[] => {
-    const pool = (thread?.events ?? []).filter((e) => (filterFn ? filterFn(e) : true));
-    const core = pool.filter((e) => e.core);
-    const chosen = new Map<number, ChronicleEvent>();
-    for (const e of core) chosen.set(e.id, e);
-    for (const e of [...pool].reverse()) {
-      if (chosen.size >= 8) break;
-      chosen.set(e.id, e);
-    }
-    return [...chosen.values()].sort((a, b) => a.day - b.day).slice(0, 8);
-  };
+  // 精选能对应具体数据点的报道，避免把同一主题下的其他大事误写成变化原因。
+  function related<P extends { source: string }>(
+    points: P[], key: (p: P) => string, reading: (p: P) => string, picks: [number, string][],
+  ) {
+    return picks.map(([id, observation]) => {
+      const event = eventById.get(id);
+      const point = points.find(p => key(p) === observation);
+      if (!event || !point) throw new Error(`${slug}: missing event #${id} or data point ${observation}`);
+      return { event, reading: reading(point), source: point.source };
+    });
+  }
 
   if (slug === 'chatgpt-users') {
     const pts = [...metrics.wau.points].sort((a, b) => dayOf(a.month) - dayOf(b.month));
     const first = pts[0];
     const last = pts[pts.length - 1];
-    const billionPt = pts.find((p) => p.value >= 1000);
-    const mult = +(last.value / first.value).toFixed(1);
     const lastYear = last.month.slice(0, 4);
+    const stat = formatWau(last, lang);
     return {
       ...meta,
-      heading: zh ? 'ChatGPT 周活跃用户增长数据' : 'ChatGPT Weekly Active Users',
+      heading: zh ? 'ChatGPT 每周有多少用户？' : 'ChatGPT Weekly Active Users',
       shortLabel: zh ? 'ChatGPT 周活' : 'ChatGPT weekly users',
       seoTitle: zh
         ? `ChatGPT 周活跃用户增长数据与曲线（2023–${lastYear}）· AI 纪年`
         : `ChatGPT Weekly Active Users (2023–${lastYear}): Chart & Data · Munin`,
       seoDescription: zh
-        ? `附一手来源的 ChatGPT 周活跃用户（WAU）历史数据：从 ${first.month} 的 ${wauText(first.value)} 增长至 ${last.month} 的 ${wauText(last.value)}（增长 ${mult} 倍），提供交互图表与 CSV/JSON 下载。`
-        : `Sourced ChatGPT weekly active users (WAU) history from ${wauText(first.value)} (${first.month}) to ${wauText(last.value)} (${last.month})—a ${mult}× rise—with chart, primary sources, and CSV.`,
+        ? `从 ${dotDate(first.month)} 的 ${formatWau(first, lang)} 到 ${dotDate(last.month)} 的 ${stat}，对照 OpenAI 披露与媒体报道，查阅每个周活数据点的出处。`
+        : `ChatGPT weekly users from ${formatWau(first, lang)} in ${first.month} to ${stat.toLowerCase()} in ${last.month}, with OpenAI disclosures and reporting for each point.`,
       lede: zh
-        ? `追踪 OpenAI 官方公布与主流媒体确认的 ChatGPT 每周活跃用户（WAU）里程碑，全部 ${pts.length} 个数据点均附原始来源。`
-        : `Every official OpenAI disclosure and verified media milestone for ChatGPT weekly active users (WAU), with primary source links for all ${pts.length} data points.`,
-      stat: wauText(last.value),
-      sub: zh
-        ? `${first.month.replace('-', '.')} ${wauText(first.value)} → ${last.month.replace('-', '.')} ${wauText(last.value)}（${mult} 倍）`
-        : `${wauText(first.value)} (${first.month.replace('-', '.')}) → ${wauText(last.value)} (${last.month.replace('-', '.')}), ${mult}×`,
+        ? '发布五天，ChatGPT 就有了 100 万用户。但每周有多少人用它？这张图的第一个周活数字，来自近一年后 OpenAI 的开发者大会。'
+        : 'A million people tried ChatGPT in its first five days. How many used it in a week? The first weekly count on this chart came at OpenAI’s developer conference nearly a year later.',
+      stat,
+      sub: zh ? `${dotDate(last.month)} · 每周使用 ChatGPT 的人数` : `Weekly ChatGPT users in ${dotDate(last.month)}`,
       pointCount: pts.length,
-      lastUpdated: toIsoDate(last.month),
-      temporalStart: toIsoDate(first.month),
+      lastUpdated: last.month,
+      temporalStart: first.month,
       keywords: zh
         ? ['ChatGPT 周活跃用户', 'ChatGPT 用户数', 'ChatGPT WAU 历史数据', 'OpenAI 用户增长曲线']
         : ['ChatGPT weekly active users', 'ChatGPT WAU history', 'ChatGPT user growth chart', 'OpenAI active users 2026'],
       variableMeasured: zh ? 'ChatGPT 每周活跃用户数（百万）' : 'ChatGPT Weekly Active Users (millions)',
       tldr: zh
         ? [
-            `最新规模：截至 ${last.month}，ChatGPT 周活跃用户达到 ${wauText(last.value)}（来源：${hostOf(last.source)}）。`,
-            `增长跨度：自 ${first.month} 首次公布 ${wauText(first.value)} 周活以来，累计增长约 ${mult} 倍。`,
-            ...(billionPt ? [`十亿关口：${billionPt.month} 突破 ${wauText(billionPt.value)} 周活跃用户（来源：${hostOf(billionPt.source)}）。`] : []),
-            `数据口径：仅收录有公开一手出处的时间点，共 ${pts.length} 条记录，不做插值估算。`,
+            `${dotDate(first.month)}，OpenAI 在首届 DevDay 上公布，已有 ${formatWau(first, lang)} 人每周使用 ChatGPT。`,
+            '2025 年 8 月的 7 亿是 OpenAI 对当周的预期。读图时要把它和已经达到的人数分开。',
+            '2026 年 8 月，OpenAI 发言人告诉 The Verge，周活在 7 月已达 10 亿。图上的点记在 7 月。',
           ]
         : [
-            `Latest figure: ChatGPT reached ${wauText(last.value)} weekly active users as of ${last.month} (source: ${hostOf(last.source)}).`,
-            `Growth multiple: up ${mult}× from the first official disclosure of ${wauText(first.value)} in ${first.month}.`,
-            ...(billionPt ? [`Billion-user milestone: crossed ${wauText(billionPt.value)} WAU in ${billionPt.month} (source: ${hostOf(billionPt.source)}).`] : []),
-            `Methodology: all ${pts.length} points cite primary announcements or verified reporting, with no interpolated estimates.`,
+            `At its first DevDay (${dotDate(first.month)}), OpenAI said ${formatWau(first, lang)} people used ChatGPT each week.`,
+            'OpenAI expected to reach 700M that week in August 2025. This point is a forecast.',
+            'In August 2026 an OpenAI spokesperson told The Verge weekly users had reached 1B in July. The chart places that point in July.',
           ],
       faqs: zh
         ? [
-            {
-              q: `ChatGPT 目前有多少周活跃用户？`,
-              a: `根据 ${hostOf(last.source)} 公布的数据，截至 ${last.month}，ChatGPT 周活跃用户（WAU）达到 ${wauText(last.value)}。`,
-            },
-            ...(billionPt
-              ? [
-                  {
-                    q: `ChatGPT 是什么时候突破 10 亿周活跃用户的？`,
-                    a: `ChatGPT 在 ${billionPt.month} 达到 ${wauText(billionPt.value)} 周活跃用户，随后在 ${last.month} 进一步增长至 ${wauText(last.value)}。`,
-                  },
-                ]
-              : []),
+            { q: '一周内用了十次，会算几次？', a: '周活统计一周内使用过产品的人数，同一用户使用十次也只计一次。它和注册人数、访问次数、付费订阅数都不同。' },
+            { q: '为什么不能从连线读出每个月的用户数？', a: '只有圆点对应公开披露。相邻两点有时相隔数月，期间可能有起伏。表中区分了当周预告和已披露的数字，“超”表示来源只给出了下限。' },
           ]
         : [
-            {
-              q: `How many weekly active users does ChatGPT have?`,
-              a: `As of ${last.month}, ChatGPT reached ${wauText(last.value)} weekly active users, confirmed via ${hostOf(last.source)}.`,
-            },
-            ...(billionPt
-              ? [
-                  {
-                    q: `When did ChatGPT reach 1 billion weekly active users?`,
-                    a: `ChatGPT passed ${wauText(billionPt.value)} weekly active users in ${billionPt.month} before climbing to ${wauText(last.value)} in ${last.month}.`,
-                  },
-                ]
-              : []),
+            { q: 'If I use ChatGPT ten times in a week, how often do I count?', a: 'Once. Weekly active users count people who used the product during a week. Registrations, visits and paid subscriptions measure different things.' },
+            { q: 'Can I read a user count off the line for every month?', a: 'Only the dots correspond to disclosures. Months can pass between them. The table flags forecasts and uses “over” for a lower bound.' },
           ],
-      relatedEvents: pickRelated(),
-      csvHead: zh ? ['月份', '周活跃用户（百万）', '来源'] : ['month', 'weekly_active_users_millions', 'source'],
-      csvRows: pts.map((p) => [p.month, p.value, p.source]),
+      relatedEvents: related(pts, p => p.month,
+        p => zh ? `${dotDate(p.month)} 周活 ${formatWau(p, lang)}` : `${formatWau(p, lang)} weekly users in ${dotDate(p.month)}`,
+        [[46, '2023-11'], [94, '2024-12'], [228, '2026-07']]),
+      csvHead: zh ? ['月份', '周活跃用户（百万）', '来源', '限定'] : ['month', 'weekly_active_users_millions', 'source', 'qualifier'],
+      csvRows: pts.map(p => [p.month, p.value, p.source, p.qualifier ?? '']),
     };
   }
 
@@ -175,92 +149,70 @@ export function getDatasetView(slug: DatasetSlug, lang: Lang): DatasetView {
     const pts = [...metrics.prices.points].sort((a, b) => dayOf(a.date) - dayOf(b.date));
     const first = pts[0];
     const last = pts[pts.length - 1];
-    const lowest = pts.reduce((m, p) => (p.input < m.input ? p : m), pts[0]);
-    const flagPts = pts.filter((p) => p.series === 'flagship');
-    const cheapestOutput = pts.reduce((a, b) => a.output <= b.output ? a : b);
-    const minOutput = flagPts.reduce((a, b) => a.output <= b.output ? a : b);
-    const flagFirst = flagPts[0];
-    const flagMin = flagPts.reduce((m, p) => (p.input < m.input ? p : m), flagPts[0]);
-    const flagLast = flagPts[flagPts.length - 1];
+    const flags = pts.filter(p => p.series === 'flagship');
+    const reading = (field: 'input' | 'output') => {
+      const low = pts.reduce((a, b) => a[field] <= b[field] ? a : b);
+      const min = flags.reduce((a, b) => a[field] <= b[field] ? a : b);
+      const [start, end] = [flags[0], flags[flags.length - 1]];
+      const price = (p: typeof low) => usdPrice(p[field]);
+      const type = field === 'input' ? (zh ? '输入' : 'input') : (zh ? '输出' : 'output');
+      const tier = low.tierLimit ? ` · ${priceTier(low.tierLimit, lang)}` : '';
+      const condition = low.tierLimit
+        ? zh ? `每次输入不超过 ${low.tierLimit / 10000} 万 token 时` : `With at most ${low.tierLimit / 1000}K input tokens per request`
+        : zh ? '按标准起步价' : 'At the base rate';
+      return {
+        stat: price(low),
+        sub: zh ? `${low.model} · 每百万${type} token${tier}` : `${low.model} · per million ${type} tokens${tier}`,
+        tldr: zh
+          ? [
+              `同看 OpenAI 旗舰，每百万${type} token 从 ${start.model} 的 ${price(start)} 降到 ${min.model} 的 ${price(min)}，到 ${end.model} 又回到 ${price(end)}。`,
+              `样本中${type}价最低的是 ${low.model}。它属于轻量模型，和旗舰模型的价差不能直接当作同类模型的降幅。`,
+              `${condition}，${low.model} 分多次累计读入 100 万 token 要 ${usdPrice(low.input)}。输出另计，每百万 token 为 ${usdPrice(low.output)}。`,
+            ]
+          : [
+              `Among OpenAI flagships, the price per million ${type} tokens fell from ${price(start)} for ${start.model} to ${price(min)} for ${min.model}, then rose to ${price(end)} for ${end.model}.`,
+              `${low.model} has the lowest ${type} price in this sample. It is a lightweight model, so a comparison with a flagship mixes different tiers.`,
+              `${condition}, a million input tokens across multiple ${low.model} requests cost ${usdPrice(low.input)} in total. Output costs another ${usdPrice(low.output)} per million tokens.`,
+            ],
+      };
+    };
     const lastYear = last.date.slice(0, 4);
     return {
       ...meta,
-      heading: zh ? '大模型 API 标价历史曲线' : 'LLM API Pricing History',
+      heading: zh ? '大模型 API 的价格怎么变了？' : 'LLM API Pricing History',
       shortLabel: zh ? 'API 标价' : 'LLM API pricing',
       seoTitle: zh
         ? `大模型 API 标价历史与趋势曲线（2023–${lastYear}）· AI 纪年`
         : `LLM API Pricing History (2023–${lastYear}): Token Cost Chart · Munin`,
       seoDescription: zh
-        ? `记录 ${pts.length} 个主流大模型每百万 token 的 API 输入/输出标价：从 GPT-4（$30）降至 ${lowest.model}（${usdPrice(lowest.input)}），以及旗舰模型先降后升曲线，附官网来源与 CSV。`
-        : `Sourced LLM API pricing history across ${pts.length} models (2023–${lastYear}): from GPT-4 ($30/1M) down to ${lowest.model} (${usdPrice(lowest.input)}) and flagship rebounds, with CSV.`,
+        ? `对照 ${pts.length} 条模型 API 标价，分开查看每百万 token 的输入价、输出价和长请求分档条件，附定价来源与 CSV。`
+        : `Compare ${pts.length} API list prices for input and output per million tokens, with long-request thresholds, vendor pricing sources and CSV.`,
       lede: zh
-        ? `按发布时间追踪 OpenAI、Anthropic、DeepSeek、xAI 与 Google 等主要大模型的每百万 token 输入与输出标准标价，所有价格均附官方定价页或存档链接。`
-        : `Published standard input and output API list prices per million tokens across OpenAI, Anthropic, DeepSeek, xAI, and Google—every point linked to official pricing docs or archives.`,
-      stat: usdPrice(lowest.input),
-      sub: zh
-        ? `每百万输入 token 的最低价 · ${lowest.model}`
-        : `Lowest price per million input tokens · ${lowest.model}`,
-      alternate: {
-        stat: usdPrice(cheapestOutput.output),
-        sub: zh
-          ? `每百万输出 token 的最低价 · ${cheapestOutput.model}`
-          : `Lowest price per million output tokens · ${cheapestOutput.model}`,
-        tldr: zh
-          ? [
-              `在收录的 ${pts.length} 款模型中，${cheapestOutput.model} 的输出价最低，每百万输出 token 为 ${usdPrice(cheapestOutput.output)}。`,
-              `按每百万输出 token 计算，OpenAI 旗舰从 ${flagFirst.model} 的 ${usdPrice(flagFirst.output)} 降至 ${minOutput.model} 的 ${usdPrice(minOutput.output)}，最新的 ${flagLast.model} 为 ${usdPrice(flagLast.output)}。`,
-              `最近收录的 ${last.model}（${dotDate(last.date)}）每百万输出 token 为 ${usdPrice(last.output)}，输入为 ${usdPrice(last.input)}。`,
-            ]
-          : [
-              `${cheapestOutput.model} has the lowest output price among the ${pts.length} models, at ${usdPrice(cheapestOutput.output)} per million output tokens.`,
-              `Per million output tokens, OpenAI’s flagships fell from ${usdPrice(flagFirst.output)} for ${flagFirst.model} to ${usdPrice(minOutput.output)} for ${minOutput.model}. The latest, ${flagLast.model}, costs ${usdPrice(flagLast.output)}.`,
-              `The latest entry, ${last.model} (${dotDate(last.date)}), costs ${usdPrice(last.output)} per million output tokens and ${usdPrice(last.input)} per million input tokens.`,
-            ],
-      },
+        ? '同样是读完一百万 token，分五次发给模型，输入费用可能是分十次发的五倍。先看单次请求有多长，再看输入和输出各花多少。'
+        : 'Reading a million tokens in five requests can cost five times as much as reading them in ten. Check the length of each request, then price input and output separately.',
+      ...reading('input'),
+      alternate: reading('output'),
       pointCount: pts.length,
-      lastUpdated: toIsoDate(last.date),
-      temporalStart: toIsoDate(first.date),
+      lastUpdated: last.date,
+      temporalStart: first.date,
       keywords: zh
         ? ['大模型 API 价格', 'LLM token 价格趋势', 'GPT-4 到 GPT-6 定价', 'Claude API 价格', 'DeepSeek API 价格']
         : ['LLM API pricing history', 'AI token cost trend', 'OpenAI API pricing chart', 'Claude API pricing', 'GPT-4 to GPT-6 price'],
       variableMeasured: zh ? '每百万 token API 输入与输出标价（美元）' : 'LLM API input and output list price per 1M tokens (USD)',
-      tldr: zh
-        ? [
-            `最低输入标价：${lowest.model}（${dotDate(lowest.date)}）降至 ${usdPrice(lowest.input)} / 百万输入 token（输出 ${usdPrice(lowest.output)}）。`,
-            `旗舰价格反转：OpenAI 旗舰从 ${flagFirst.model} 的 ${usdPrice(flagFirst.input)}/${usdPrice(flagFirst.output)} 降至 ${flagMin.model} 的 ${usdPrice(flagMin.input)}/${usdPrice(flagMin.output)}，随后经 GPT-6 Astra 升至 $10/$50 并回落至 ${flagLast.model} 的 ${usdPrice(flagLast.input)}/${usdPrice(flagLast.output)}。`,
-            `最新收录：${last.model}（${dotDate(last.date)}）标价 ${usdPrice(last.input)} / ${usdPrice(last.output)} 美元。`,
-            `共收录 ${pts.length} 个主流模型节点，支持输入/输出切换与 CSV 开放下载。`,
-          ]
-        : [
-            `Lowest recorded input price: ${lowest.model} (${dotDate(lowest.date)}) at ${usdPrice(lowest.input)} input / ${usdPrice(lowest.output)} output per 1M tokens.`,
-            `Flagship U-curve: OpenAI’s flagship fell from ${usdPrice(flagFirst.input)}/${usdPrice(flagFirst.output)} (${flagFirst.model}) to ${usdPrice(flagMin.input)}/${usdPrice(flagMin.output)} (${flagMin.model}), before rising to $10/$50 and settling at ${usdPrice(flagLast.input)}/${usdPrice(flagLast.output)} (${flagLast.model}).`,
-            `Most recent entry: ${last.model} (${dotDate(last.date)}) at ${usdPrice(last.input)} input / ${usdPrice(last.output)} output.`,
-            `All ${pts.length} entries link directly to vendor pricing docs or Wayback archives, downloadable as CSV and JSON.`,
-          ],
       faqs: zh
         ? [
-            {
-              q: `2023 年以来大模型 API 价格降了多少？`,
-              a: `按标准输入标价计算，从 2023 年 3 月 GPT-4 的 $30/百万 token 降至 ${dotDate(lowest.date)} ${lowest.model} 的 ${usdPrice(lowest.input)}/百万 token，小模型档位降幅达 300 倍；而同档位旗舰模型先降 24 倍至 GPT-5（$1.25），后随推理与能力升级回升至 $8–$10 区间。`,
-            },
-            {
-              q: `图中标价使用的是哪一档计费口径？`,
-              a: `全部采用官方发布页或 API 文档公布的标准未缓存（cache miss）起步档价格；分档计价模型取最低一档并在来源注中标明条件。`,
-            },
+            { q: '同样输入一百万 token，为什么分五次更贵？', a: '以 Claude Haiku 5.5 为例。分 10 次、每次 10 万 token，输入共 $0.10。分 5 次、每次 20 万，就进入长请求档，输入共 $0.50。这里按标准未缓存输入计价，另计输出。' },
+            { q: '怎样估算一次实际调用的费用？', a: '先按单次输入长度确定价格档。把输入和输出 token 数分别除以一百万，乘上各自的标价再相加。表格记录发布时或所引定价页的标准价，缓存、批处理与促销可能改变账单。' },
           ]
         : [
-            {
-              q: `How much have LLM API prices dropped since 2023?`,
-              a: `Input list prices fell 300× from GPT-4’s $30/1M tokens (Mar 2023) to ${lowest.model}’s ${usdPrice(lowest.input)}/1M (${dotDate(lowest.date)}). Flagship-to-flagship pricing fell 24× to GPT-5 ($1.25) before rebounding to $8–$10 for newer frontier models.`,
-            },
-            {
-              q: `What pricing tier does this chart track?`,
-              a: `Every point records standard, non-cached list prices from official documentation or archived pricing pages; tiered-context models use the base tier with tier notes documented in the table.`,
-            },
+            { q: 'Why can the same million input tokens cost five times as much?', a: 'With Claude Haiku 5.5, ten requests of 100K tokens cost $0.10 in total. Five requests of 200K each enter the longer tier and cost $0.50. Both examples use uncached input and exclude output charges.' },
+            { q: 'How do I estimate a single API bill?', a: 'Select the tier for your request length. Divide input and output tokens by a million, multiply each by its own rate, then add the charges. The table uses launch or published list prices. Caching, batches and discounts may change your bill.' },
           ],
-      relatedEvents: pickRelated(),
-      csvHead: zh ? ['日期', '厂商', '模型', '输入（美元/百万token）', '输出（美元/百万token）', '备注', '来源'] : ['date', 'vendor', 'model', 'input_usd_per_1m', 'output_usd_per_1m', 'note', 'source'],
-      csvRows: pts.map((p) => [p.date, p.vendor, p.model, p.input, p.output, p.sourceNote ?? '', p.source]),
+      relatedEvents: related(pts, p => p.model,
+        p => zh ? `每百万 token · 输入 ${usdPrice(p.input)}，输出 ${usdPrice(p.output)}` : `Per million tokens · ${usdPrice(p.input)} input, ${usdPrice(p.output)} output`,
+        [[10, 'GPT-4 (8K)'], [80, 'GPT-4o mini'], [158, 'GPT-5']]),
+      csvHead: zh ? ['日期', '厂商', '模型', '输入（美元/百万token）', '输出（美元/百万token）', '备注', '来源', '起步档单次输入上限（token）'] : ['date', 'vendor', 'model', 'input_usd_per_1m', 'output_usd_per_1m', 'note', 'source', 'base_tier_max_input_tokens'],
+      csvRows: pts.map(p => [p.date, p.vendor, p.model, p.input, p.output, p.sourceNote ?? '', p.source, p.tierLimit ?? '']),
     };
   }
 
@@ -269,73 +221,57 @@ export function getDatasetView(slug: DatasetSlug, lang: Lang): DatasetView {
     const usdPts = pts.filter((p) => p.currency !== 'HKD');
     const first = pts[0];
     const last = pts[pts.length - 1];
-    const topDone = usdPts.filter((p) => !p.pending && !p.reported && !p.secondary).reduce((m, p) => (p.value > m.value ? p : m), usdPts[0]);
-    const latestPend = usdPts.filter((p) => p.pending).pop();
-    const oaPts = usdPts.filter((p) => p.company === 'OpenAI');
-    const anPts = usdPts.filter((p) => p.company === 'Anthropic');
+    const ipo = usdPts.find(p => p.basis === 'ipo' && p.company === 'Anthropic')!;
+    const pending = usdPts.filter(p => p.company === 'OpenAI' && p.pending).at(-1)!;
+    const funded = usdPts.filter(p => p.company === 'OpenAI' && valuationBasis(p) === 'post_money').at(-1)!;
+    const deal = usdPts.filter(p => p.company === 'Cursor' && p.basis === 'acquisition').at(-1)!;
     const lastYear = last.date.slice(0, 4);
     return {
       ...meta,
-      heading: zh ? 'AI 头部公司估值里程碑' : 'OpenAI, Anthropic & AI Company Valuations',
+      heading: zh ? 'AI 公司的估值怎么算？' : 'OpenAI, Anthropic & AI Company Valuations',
       shortLabel: zh ? '公司估值' : 'AI valuations',
       seoTitle: zh
         ? `OpenAI、Anthropic 与 AI 公司估值历史（2024–${lastYear}）· AI 纪年`
         : `OpenAI & Anthropic Valuation History (2024–${lastYear}) · Munin`,
       seoDescription: zh
-        ? `附一手融资公告与 IPO 来源的 AI 公司估值历史：Anthropic 从 615 亿涨至 1.5 万亿美元 IPO，OpenAI 从 1570 亿至 8520 亿并洽谈 1.25 万亿，附图表与 CSV。`
-        : `Sourced valuation history of OpenAI, Anthropic (through its $1.5T Nasdaq IPO), Cursor ($60B deal), Perplexity & Zhipu AI—interactive chart, primary links & CSV.`,
+        ? '对照 OpenAI、Anthropic、Cursor 等公司的融资投后估值、老股转让、收购价与上市估值。逐条标明来源、币种和交易口径。'
+        : 'Compare AI funding rounds, employee share sales, acquisitions and IPO valuations for OpenAI, Anthropic, Cursor and others. Each entry includes its source, currency and basis.',
       lede: zh
-        ? `记录 OpenAI、Anthropic、Cursor、Perplexity 与智谱等头部 AI 公司的融资投后、老股转让、并购与 IPO 估值节点，区分已完成轮次与媒体报道/洽谈中口径。`
-        : `Post-money funding rounds, secondary tender valuations, M&A deals, and IPO milestones for OpenAI, Anthropic, Cursor, Perplexity, and Zhipu AI—clearly separating closed rounds from pending talks.`,
-      stat: moneyLabel(topDone.value),
-      sub: latestPend
-        ? zh
-          ? `${topDone.company} 已完成；${latestPend.company} 洽谈 ${moneyLabel(latestPend.value)}`
-          : `${topDone.company} closed; ${latestPend.company} in talks at ${moneyLabel(latestPend.value)}`
-        : `${topDone.company} (${dotDate(topDone.date)})`,
+        ? '融资时，投资人给整家公司估了多少钱？上市时，股票又按什么价格发行？连线把同一家公司的交易串在一起，读每个点时，还要看这笔交易怎么定价。'
+        : 'A funding round puts a value on the company. An IPO sets a price per share. Follow a company’s line and check what each transaction actually priced.',
+      stat: zh ? `约 ${moneyLabel(ipo.value)}` : `~${moneyLabel(ipo.value)}`,
+      sub: zh ? `${ipo.company} · IPO 发行价对应的完全稀释估值` : `${ipo.company} · fully diluted value at the IPO offer price`,
       pointCount: pts.length,
-      lastUpdated: toIsoDate(last.date),
-      temporalStart: toIsoDate(first.date),
+      lastUpdated: last.date,
+      temporalStart: first.date,
       keywords: zh
-        ? ['OpenAI 估值历史', 'Anthropic 估值 IPO', 'AI 公司估值排行', 'Cursor 估值收购']
+        ? ['OpenAI 估值历史', 'Anthropic 估值 IPO', 'AI 公司估值口径', 'Cursor 估值收购']
         : ['OpenAI valuation history', 'Anthropic valuation history', 'Anthropic IPO valuation', 'AI company valuations chart'],
-      variableMeasured: zh ? 'AI 公司投后/上市/并购估值（十亿美元）' : 'AI company post-money, IPO, or M&A valuation (USD billions)',
+      variableMeasured: zh ? '交易估值或市值（十亿美元，智谱为十亿港元）' : 'Valuation or market cap (USD billions, HKD billions for Zhipu AI)',
       tldr: zh
         ? [
-            `最高已完成估值：${topDone.company} 于 ${dotDate(topDone.date)} 达到 ${moneyLabel(topDone.value)}（${topDone.sourceNote ?? '已完成'}）。`,
-            `Anthropic 曲线：从 ${dotDate(anPts[0].date)} 的 ${moneyLabel(anPts[0].value)} 跃升至 ${dotDate(anPts[anPts.length - 1].date)} 的 ${moneyLabel(anPts[anPts.length - 1].value)}。`,
-            `OpenAI 曲线：从 ${dotDate(oaPts[0].date)} 的 ${moneyLabel(oaPts[0].value)} 升至 2026 年 3 月已完成的 8520 亿美元${latestPend ? `，并于 ${dotDate(latestPend.date)} 以 ${moneyLabel(latestPend.value)} 洽谈新一轮` : ''}。`,
-            `共收录 ${pts.length} 条估值里程碑，每条均标注口径（已完成 / 老股 / 报道 / 洽谈）与原始出处。`,
+            `${dotDate(funded.date)}，OpenAI 完成融资，投后估值 ${moneyLabel(funded.value)}。${dotDate(pending.date)} 媒体报道的 ${moneyLabel(pending.value)} 是洽谈中的投前估值。`,
+            `${dotDate(deal.date)}，SpaceX 完成对 Cursor 的收购。${moneyLabel(deal.value)} 是交易对价，与融资额含义不同。`,
+            `${dotDate(ipo.date)}，Anthropic 在纳斯达克挂牌。TechCrunch 以每股 83 美元发行价计算，完全稀释估值约 ${moneyLabel(ipo.value)}。`,
           ]
         : [
-            `Highest closed valuation: ${topDone.company} at ${moneyLabel(topDone.value)} on ${dotDate(topDone.date)}${topDone.sourceNote ? ` (${topDone.sourceNote})` : ''}.`,
-            `Anthropic trajectory: climbed from ${moneyLabel(anPts[0].value)} (${dotDate(anPts[0].date)}) to ${moneyLabel(anPts[anPts.length - 1].value)} (${dotDate(anPts[anPts.length - 1].date)}).`,
-            `OpenAI trajectory: rose from ${moneyLabel(oaPts[0].value)} (${dotDate(oaPts[0].date)}) to $852B closed in March 2026${latestPend ? `, with talks at ${moneyLabel(latestPend.value)} reported in ${latestPend.date.slice(0, 7)}` : ''}.`,
-            `All ${pts.length} milestones distinguish closed primary rounds from secondary sales, reported figures, and pending talks.`,
+            `OpenAI closed a round at ${moneyLabel(funded.value)} post-money on ${dotDate(funded.date)}. The ${moneyLabel(pending.value)} reported on ${dotDate(pending.date)} was a pre-money figure under discussion.`,
+            `SpaceX completed its purchase of Cursor on ${dotDate(deal.date)}. The ${moneyLabel(deal.value)} figure is the acquisition price.`,
+            `Anthropic listed on Nasdaq on ${dotDate(ipo.date)}. At the $83 offer price, TechCrunch put its fully diluted value at about ${moneyLabel(ipo.value)}.`,
           ],
       faqs: zh
         ? [
-            {
-              q: `Anthropic 上市时的估值是多少？`,
-              a: `根据 Anthropic 官方定价公告，Anthropic 于 2026 年 11 月 19 日在纳斯达克上市，完全稀释估值约 1.5 万亿美元。`,
-            },
-            {
-              q: `OpenAI 的最新估值是多少？`,
-              a: `OpenAI 最近一次已完成的融资为 2026 年 3 月 31 日的 8520 亿美元投后估值；2026 年 10 月据 CNBC 报道正以 1.25 万亿美元投前估值洽谈新一轮融资。`,
-            },
+            { q: '投前和投后，差的是什么？', a: '假设一家公司投前估值 90 亿美元，新发行股份融到 10 亿，投后估值就是 100 亿。若员工把手里的股份转卖给别人，钱由卖方收到，公司没有因此融到新钱。' },
+            { q: '为什么不把上市估值和开盘市值排在一起？', a: 'Anthropic 这条用发行价，并计入可能转换成普通股的权益。智谱这条用交易开始时的价格，金额以港元计。两者的价格时点、股本口径和货币都不同，智谱仅列在表中。' },
           ]
         : [
-            {
-              q: `What was Anthropic’s IPO valuation?`,
-              a: `Anthropic priced its Nasdaq IPO on November 19, 2026, at a roughly $1.5 trillion fully diluted valuation, up from $61.5 billion in March 2025.`,
-            },
-            {
-              q: `What is OpenAI’s latest valuation?`,
-              a: `OpenAI’s latest closed round valued the company at $852 billion post-money on March 31, 2026; in October 2026, CNBC reported talks for a new round at a $1.25 trillion pre-money valuation.`,
-            },
+            { q: 'How do pre-money and post-money valuations differ?', a: 'A company valued at $9B before issuing $1B of new shares is worth $10B post-money. When an employee resells existing shares, the seller receives the cash and the company raises no new capital.' },
+            { q: 'Why keep opening market cap separate from an IPO estimate?', a: 'Anthropic’s estimate uses its offer price and includes potential shares on a fully diluted basis. Zhipu AI’s figure uses the opening market price in Hong Kong dollars. The pricing time, share count and currency differ, so Zhipu appears only in the table.' },
           ],
-      relatedEvents: pickRelated((e) => /估值|融资|上市|收购|valuation|funding|ipo|acquir/i.test(`${e.title} ${e.summary}`)),
-      csvHead: zh ? ['日期', '公司', '估值', '货币', '口径状态', '备注', '来源'] : ['date', 'company', 'valuation_billions', 'currency', 'status', 'note', 'source'],
+      relatedEvents: related(pts, p => p.date,
+        p => `${valuationLabel(p, lang)} · ${p.basis === 'ipo' ? (zh ? '约 ' : '~') : ''}${moneyLabel(p.value)}`,
+        [[117, '2025-03-03'], [213, '2026-05-28'], [309, '2026-11-19']]),
+      csvHead: zh ? ['日期', '公司', '估值（十亿）', '货币', '口径状态', '备注', '来源', '交易口径'] : ['date', 'company', 'valuation_billions', 'currency', 'status', 'note', 'source', 'basis'],
       csvRows: pts.map((p) => [
         p.date,
         p.company,
@@ -344,6 +280,7 @@ export function getDatasetView(slug: DatasetSlug, lang: Lang): DatasetView {
         p.pending ? 'pending' : p.secondary ? 'secondary' : p.reported ? 'reported' : 'closed',
         p.sourceNote ?? '',
         p.source,
+        valuationBasis(p),
       ]),
     };
   }
@@ -356,63 +293,49 @@ export function getDatasetView(slug: DatasetSlug, lang: Lang): DatasetView {
     const share = Math.round((last.datacenter / last.total) * 100);
     return {
       ...meta,
-      heading: zh ? 'NVIDIA 数据中心季度营收曲线' : 'Nvidia Data Center Quarterly Revenue',
-      shortLabel: zh ? 'NVIDIA 算力营收' : 'Nvidia revenue',
+      heading: zh ? 'NVIDIA 数据中心季度营收' : 'Nvidia Data Center Quarterly Revenue',
+      shortLabel: zh ? 'NVIDIA 数据中心营收' : 'Nvidia revenue',
       seoTitle: zh
         ? `NVIDIA 数据中心季度营收历史与图表（${first.quarter}–${last.quarter}）· AI 纪年`
         : `Nvidia Data Center Quarterly Revenue (${first.quarter}–${last.quarter}) · Munin`,
       seoDescription: zh
-        ? `整理自 NVIDIA 官方财报的连续 ${pts.length} 个财季数据中心营收：从 ${first.quarter} 的 ${moneyLabel(first.datacenter)} 飙升至 ${last.quarter} 的 ${moneyLabel(last.datacenter)}（约 ${ratio} 倍），附总营收对照与 CSV。`
-        : `Official Nvidia quarterly Data Center vs. total revenue across ${pts.length} quarters (${first.quarter}–${last.quarter}): up ${ratio}× from ${moneyLabel(first.datacenter)} to ${moneyLabel(last.datacenter)}, with CSV.`,
+        ? `对照 NVIDIA 连续 ${pts.length} 个财季的数据中心营收和总营收。${last.quarter} 数据中心营收为 ${moneyLabel(last.datacenter)}，占当季总营收约 ${share}%。`
+        : `Nvidia Data Center and total revenue for ${pts.length} fiscal quarters. Data Center sales reached ${moneyLabel(last.datacenter)} in ${last.quarter}, about ${share}% of revenue.`,
       lede: zh
-        ? `连续追踪 NVIDIA 官方财报公布的 ${pts.length} 个财季数据中心营收与公司总营收，直观呈现生成式 AI 算力基础设施支出的真实规模。`
-        : `Official Nvidia earnings figures for Data Center and total quarterly revenue across ${pts.length} consecutive fiscal quarters, showing the real scale of AI compute spend.`,
+        ? `ChatGPT 发布当季，NVIDIA 每收入 10 美元，约 6 美元来自数据中心业务。到 ${last.quarter}，这个数字已经超过 9 美元。`
+        : `In the quarter ChatGPT launched, roughly $6 of every $10 Nvidia earned in sales came from its Data Center business. By ${last.quarter}, that share was over $9.`,
       stat: moneyLabel(last.datacenter),
-      sub: zh
-        ? `${first.quarter} ${moneyLabel(first.datacenter)} → ${last.quarter}（约 ${ratio} 倍，占总营收 ${share}%）`
-        : `${moneyLabel(first.datacenter)} (${first.quarter}) → ${last.quarter} (~${ratio}×, ${share}% of total)`,
+      sub: zh ? `${last.quarter} · 数据中心营收占当季总营收 ${share}%` : `${last.quarter} · Data Center accounted for ${share}% of sales`,
       pointCount: pts.length,
-      lastUpdated: toIsoDate(last.date),
-      temporalStart: toIsoDate(first.date),
+      lastUpdated: last.date,
+      temporalStart: first.date,
       keywords: zh
         ? ['NVIDIA 数据中心营收', '英伟达季度财报数据', 'AI 算力支出趋势', '英伟达历史营收图表']
         : ['Nvidia Data Center revenue history', 'Nvidia quarterly revenue chart', 'Nvidia AI revenue FY23 to FY27', 'AI compute spending data'],
       variableMeasured: zh ? 'NVIDIA 季度数据中心营收与总营收（十亿美元）' : 'Nvidia quarterly Data Center and total revenue (USD billions)',
       tldr: zh
         ? [
-            `最新财季（${last.quarter}，截至 ${dotDate(last.date)}）：数据中心营收 ${moneyLabel(last.datacenter)}，占总营收 ${moneyLabel(last.total)} 的 ${share}%。`,
-            `累计增幅：相比 ChatGPT 发布后首个完整财季 ${first.quarter}（${moneyLabel(first.datacenter)}），单季数据中心营收扩张约 ${ratio} 倍。`,
-            `突破千亿单季：${last.quarter} 数据中心单季首次突破 1000 亿美元大关。`,
-            `全部 ${pts.length} 个财季均直接链接至 nvidianews.nvidia.com 官方财报新闻稿。`,
+            `${first.quarter} 截至 ${dotDate(first.date)}。这个财季里，NVIDIA 数据中心营收为 ${moneyLabel(first.datacenter)}，公司总营收为 ${moneyLabel(first.total)}。`,
+            `到 ${dotDate(last.date)} 结束的 ${last.quarter}，数据中心营收是起点的约 ${ratio} 倍，公司总营收达到 ${moneyLabel(last.total)}。`,
+            '灰线代表公司总营收，已包含数据中心业务。两条线之间的差额是其余业务的营收。',
           ]
         : [
-            `Latest quarter (${last.quarter}, ended ${dotDate(last.date)}): Data Center revenue hit ${moneyLabel(last.datacenter)}—${share}% of Nvidia’s ${moneyLabel(last.total)} total revenue.`,
-            `Expansion since ChatGPT: quarterly Data Center revenue grew ${ratio}× from ${moneyLabel(first.datacenter)} in ${first.quarter}.`,
-            `$100B quarterly milestone: Data Center revenue crossed $100B in a single quarter in ${last.quarter}.`,
-            `Every one of the ${pts.length} quarters links directly to Nvidia’s official earnings release on nvidianews.nvidia.com.`,
+            `In ${first.quarter}, ended ${dotDate(first.date)}, Nvidia reported ${moneyLabel(first.datacenter)} in Data Center sales out of ${moneyLabel(first.total)} in total revenue.`,
+            `By ${last.quarter}, ended ${dotDate(last.date)}, Data Center sales were about ${ratio} times the starting figure. Total revenue reached ${moneyLabel(last.total)}.`,
+            'The gray line includes Data Center sales. The gap between the two lines represents revenue from Nvidia’s other businesses.',
           ],
       faqs: zh
         ? [
-            {
-              q: `NVIDIA 最新一个季度的数据中心营收是多少？`,
-              a: `根据 NVIDIA 官方财报，${last.quarter}（截至 ${dotDate(last.date)}）数据中心营收为 ${moneyLabel(last.datacenter)}，总营收为 ${moneyLabel(last.total)}，数据中心占比约 ${share}%。`,
-            },
-            {
-              q: `从 2023 年至今英伟达数据中心营收增长了多少倍？`,
-              a: `从 ${first.quarter} 的 ${moneyLabel(first.datacenter)} 增长至 ${last.quarter} 的 ${moneyLabel(last.datacenter)}，单季营收增长了约 ${ratio} 倍。`,
-            },
+            { q: '为什么 2026 年的财报写着 FY27？', a: 'NVIDIA 按财年结束的年份命名。2027 财年的第三季度在 2026 年 10 月 25 日结束。横轴用财季截止日，相关事件则记在财报公布当天。' },
+            { q: '能用这张图估算全球 AI 算力支出吗？', a: '数据中心业务包括计算和网络产品，客户还会把它们用于其他工作。全球 AI 支出涉及更多供应商、电力和机房等成本。图中数字只覆盖 NVIDIA 财报列出的销售收入。' },
           ]
         : [
-            {
-              q: `What is Nvidia’s latest quarterly Data Center revenue?`,
-              a: `In ${last.quarter} (ended ${dotDate(last.date)}), Nvidia reported ${moneyLabel(last.datacenter)} in Data Center revenue out of ${moneyLabel(last.total)} total revenue (${share}% share).`,
-            },
-            {
-              q: `How much has Nvidia Data Center revenue grown since ChatGPT launched?`,
-              a: `Quarterly Data Center revenue expanded ${ratio}×, from ${moneyLabel(first.datacenter)} in ${first.quarter} to ${moneyLabel(last.datacenter)} in ${last.quarter}.`,
-            },
+            { q: 'Why does a quarter in 2026 carry an FY27 label?', a: 'Nvidia names fiscal years for the year in which they end. Its third quarter of fiscal 2027 ended on October 25, 2026. The chart uses quarter ends. The timeline records when results were announced.' },
+            { q: 'Can this chart tell me how much the world spends on AI compute?', a: 'Nvidia sells computing and networking products for multiple workloads. Global AI spending also covers other suppliers, electricity and facilities. This series measures only the sales Nvidia reports.' },
           ],
-      relatedEvents: pickRelated((e) => /英伟达|nvidia|blackwell|rubin|芯片|h20|h200|stargate/i.test(`${e.title} ${e.summary}`)),
+      relatedEvents: related(pts, p => p.quarter,
+        p => zh ? `${p.quarter} · 数据中心营收 ${moneyLabel(p.datacenter)}` : `${p.quarter} · ${moneyLabel(p.datacenter)} in Data Center sales`,
+        [[34, 'FY24 Q2'], [308, 'FY27 Q3']]),
       csvHead: zh ? ['财季', '截止日期', '数据中心营收（十亿美元）', '总营收（十亿美元）', '数据中心占比%', '来源'] : ['fiscal_quarter', 'quarter_end_date', 'datacenter_usd_billions', 'total_usd_billions', 'datacenter_share_pct', 'source'],
       csvRows: pts.map((p) => [p.quarter, p.date, p.datacenter, p.total, Number(((p.datacenter / p.total) * 100).toFixed(1)), p.source]),
     };
@@ -423,88 +346,70 @@ export function getDatasetView(slug: DatasetSlug, lang: Lang): DatasetView {
     const first = pts[0];
     const last = pts[pts.length - 1];
     const peak = horizonRecords(pts, 'p50').at(-1)!;
-    const mult = Math.round(peak.p50 / first.p50);
     const peak80 = horizonRecords(pts, 'p80').at(-1)!;
-    const mult80 = Math.round(peak80.p80 / first.p80);
     const lastYear = last.date.slice(0, 4);
     return {
       ...meta,
-      heading: zh ? 'METR AI 自主任务时长基准曲线' : 'METR AI Autonomous Task Time Horizon',
+      heading: zh ? 'METR 怎样衡量 AI 能独立完成多长的任务？' : 'METR AI Autonomous Task Time Horizon',
       shortLabel: zh ? '自主任务时长' : 'METR time horizon',
       seoTitle: zh
         ? `METR AI 自主任务时长基准数据与曲线（2023–${lastYear}）· AI 纪年`
         : `METR AI Autonomous Task Time Horizon (2023–${lastYear}) · Munin`,
       seoDescription: zh
-        ? `基于 METR Time Horizon v1.1 官方基准的 ${pts.length} 个前沿模型自主任务时长：50% 成功率从 ${first.model} 的 ${fmtDur(first.p50)} 跃升至 ${peak.model} 的 ${fmtDur(peak.p50)}（约 ${mult} 倍），附 50%/80% 切换图与 CSV。`
-        : `METR Time Horizon v1.1 benchmark chart across ${pts.length} frontier models (2023–${lastYear}): 50% autonomous horizon grew ${mult}× from ${fmtDur(first.p50)} (${first.model}) to ${fmtDur(peak.p50)} (${peak.model}).`,
+        ? `比较 ${pts.length} 款模型在 METR Time Horizon 1.1 基准中达到 50% 或 80% 成功率时的任务长度。时长按人类专家耗时计，超过 16 小时的估计不可靠。`
+        : `Compare ${pts.length} models at 50% and 80% success on METR Time Horizon 1.1. Task length is measured in human-expert time. Estimates above 16 hours are unreliable.`,
       lede: zh
-        ? `收录 METR Time Horizon 1.1 官方基准下的 ${pts.length} 个主流模型测评结果，衡量模型在软件工程与研究任务上以 50% 与 80% 成功率独立完成时对应的人类专家耗时。`
-        : `Official METR Time Horizon v1.1 evaluations across ${pts.length} frontier models, measuring the human-expert task length each model can complete autonomously at 50% and 80% reliability.`,
+        ? '一位工程师要花三小时修好的问题，交给模型独立完成，有多大把握？METR 用专家完成任务所需的时间表示任务长度，再估算模型在这类任务上的成功率。'
+        : 'If an engineer needs three hours to fix a problem, how likely is a model to solve it on its own? METR measures task length in human-expert time and estimates success at each length.',
       stat: fmtDur(peak.p50),
-      sub: zh
-        ? `50% 成功率，${first.model} ${fmtDur(first.p50)} → ${peak.model}（约 ${mult} 倍）`
-        : `50% horizon · ${first.model} ${fmtDur(first.p50)} → ${peak.model} (~${mult}×)`,
+      sub: zh ? '50% 成功率 · 超过 16 小时，估计不可靠' : '50% success · unreliable estimate above 16 hours',
       alternate: {
         stat: fmtDur(peak80.p80),
-        sub: zh
-          ? `80% 成功率，${first.model} ${fmtDur(first.p80)} → ${peak80.model}（约 ${mult80} 倍）`
-          : `80% horizon · ${first.model} ${fmtDur(first.p80)} → ${peak80.model} (~${mult80}×)`,
+        sub: zh ? `80% 成功率 · ${peak80.model} · 人类专家耗时` : `80% success · ${peak80.model} · human-expert time`,
         tldr: zh
           ? [
-              `在 80% 成功率下，${peak80.model}（${dotDate(peak80.date)}）的任务时长最长，达到 ${fmtDur(peak80.p80)}。同一模型在 50% 成功率下为 ${fmtDur(peak80.p50)}。`,
-              `在相同门槛下，${first.model} 的任务时长为 ${fmtDur(first.p80)}。${peak80.model} 的纪录约为它的 ${mult80} 倍。`,
-              'METR 以人类专家完成同一任务所需的时间来衡量任务长度。图表下方列出两种成功率的原始数据和来源。',
+              `把成功率门槛提到 80%，${peak80.model} 对应的任务长度约为 ${fmtDur(peak80.p80)}。这相当于在同类任务中预计每五次能完成四次。`,
+              `在同样的 80% 门槛下，${first.model} 对应的任务长度为 ${fmtDur(first.p80)}。`,
+              '提高成功率要求，满足条件的任务通常更短。两条曲线用的是同一套测试。',
             ]
           : [
-              `${peak80.model} (${dotDate(peak80.date)}) holds the longest 80% horizon at ${fmtDur(peak80.p80)}. Its 50% horizon is ${fmtDur(peak80.p50)}.`,
-              `At the same 80% threshold, ${first.model} reached ${fmtDur(first.p80)}, about 1/${mult80} of the record.`,
-              'METR measures task length by the time a human expert needs. The table below the chart lists both thresholds and links to sources.',
+              `At 80% success, ${peak80.model} has a horizon of about ${fmtDur(peak80.p80)}. That implies roughly four successes in five on similar tasks of that length.`,
+              `At the same threshold, ${first.model} has a horizon of ${fmtDur(first.p80)}.`,
+              'A higher success requirement usually shortens the horizon. Both curves use the same benchmark.',
             ],
       },
       pointCount: pts.length,
-      lastUpdated: toIsoDate(last.date),
-      temporalStart: toIsoDate(first.date),
+      lastUpdated: metrics.horizon.asOf,
+      temporalStart: first.date,
       keywords: zh
         ? ['METR 自主任务时长', 'AI Agent 能力曲线', 'METR Time Horizon 数据', 'AI 自主工作时长基准']
         : ['METR time horizon chart', 'AI autonomous task length benchmark', 'METR v1.1 data', 'AI agent capability scaling'],
       variableMeasured: zh ? 'METR 50% 与 80% 成功率自主任务时长（分钟，人类专家耗时）' : 'METR 50% and 80% autonomous task time horizon (human-expert minutes)',
       tldr: zh
         ? [
-            `前沿纪录：${peak.model}（${dotDate(peak.date)}）在 50% 成功率下达到 ${fmtDur(peak.p50)}（80% 成功率为 ${fmtDur(peak.p80)}）。`,
-            `指数级跃迁：相比 2023 年 3 月 ${first.model} 的 ${fmtDur(first.p50)}，前沿自主任务时长扩大约 ${mult} 倍。`,
-            `多厂商接力：OpenAI（o1/o3/GPT-5）、Anthropic（Claude 3.5/3.7/Opus 4.6/Mythos）与 Google（Gemini 3 Pro）轮番刷新前沿。`,
-            `数据直接取自 METR 官方基准（metr.org/time-horizons），支持 50% / 80% 成功率切换查看。`,
+            `一项任务如果专家大约要用 ${fmtDur(first.p50)}，${first.model} 在测试中就有约一半机会独立完成它。`,
+            `${peak.model} 的估计值为 ${fmtDur(peak.p50)}。METR 明确提醒，当前任务集对超过 16 小时的估计不可靠，无法据此精确计算提升倍数。`,
+            `把成功率要求提高到 80%，同一模型对应的任务长度约为 ${fmtDur(peak.p80)}。`,
           ]
         : [
-            `Frontier mark: ${peak.model} (${dotDate(peak.date)}) reached a 50% horizon of ${fmtDur(peak.p50)} (${fmtDur(peak.p80)} at 80% reliability).`,
-            `Exponential scaling: roughly ${mult}× longer autonomous tasks than ${first.model}’s ${fmtDur(first.p50)} in March 2023.`,
-            `Multi-lab frontier: OpenAI (o1/o3/GPT-5), Anthropic (Claude 3.5/3.7/Opus 4.6/Mythos), and Google (Gemini 3 Pro) traded the lead.`,
-            `All ${pts.length} evaluations come directly from metr.org/time-horizons with 50% and 80% toggle support.`,
+            `At 50% success, ${first.model} has an even chance of solving tasks that take a human expert about ${fmtDur(first.p50)}.`,
+            `METR estimates ${fmtDur(peak.p50)} for ${peak.model}. It cautions that estimates above 16 hours are unreliable on this task suite, so a precise growth multiple would be misleading.`,
+            `Raise the threshold to 80% and the same model’s horizon is about ${fmtDur(peak.p80)}.`,
           ],
       faqs: zh
         ? [
-            {
-              q: `METR 自主任务时长（Time Horizon）衡量的是什么？`,
-              a: `它衡量的不是模型跑了多久，而是模型在软件工程与科研任务上以 50%（或 80%）成功率独立完成时，同等任务对应的人类专家平均完成耗时。`,
-            },
-            {
-              q: `目前 METR 基准上自主任务时长最长的模型是什么？`,
-              a: `在本站收录的 METR v1.1 数据中，${peak.model}（${dotDate(peak.date)}）以 50% 成功率 ${fmtDur(peak.p50)}、80% 成功率 ${fmtDur(peak.p80)} 位居首位。`,
-            },
+            { q: '能据此安排模型连续工作三小时吗？', a: '图中的小时数指专家完成同等任务的用时。模型实际可能更快，也可能失败。测试以软件工程和研究任务为主，换成其他工作，成功率还要单独验证。' },
+            { q: '为什么图上的最后一个点比基准更新日期早？', a: `横轴按模型发布日排列，最后一款模型发布于 ${dotDate(last.date)}。METR 于 ${dotDate(metrics.horizon.asOf)} 更新了基准页面，并已停止常规更新。` },
           ]
         : [
-            {
-              q: `What does the METR Time Horizon benchmark measure?`,
-              a: `It measures the length of software engineering and research tasks—expressed in human-expert completion time, not model runtime—that an AI model can finish autonomously at 50% or 80% success.`,
-            },
-            {
-              q: `Which model holds the longest METR autonomous task horizon?`,
-              a: `In METR v1.1 data tracked here, ${peak.model} (${dotDate(peak.date)}) leads with a 50% horizon of ${fmtDur(peak.p50)} and an 80% horizon of ${fmtDur(peak.p80)}.`,
-            },
+            { q: 'Can I leave a model to work for three hours?', a: 'The hours refer to how long an expert needs. A model may finish sooner or fail. The tests focus on software engineering and research, so other kinds of work require their own checks.' },
+            { q: 'Why does the last point predate the benchmark update?', a: `The x-axis uses model release dates. The last model here launched on ${dotDate(last.date)}. METR last updated the benchmark page on ${dotDate(metrics.horizon.asOf)} and no longer maintains it actively.` },
           ],
-      relatedEvents: pickRelated(),
-      csvHead: zh ? ['发布日期', '厂商', '模型', '50%时长（分钟）', '80%时长（分钟）', '当时前沿', '来源'] : ['date', 'vendor', 'model', 'p50_minutes', 'p80_minutes', 'sota', 'source'],
-      csvRows: pts.map((p) => [p.date, p.vendor, p.model, p.p50, p.p80, p.sota ? 'true' : 'false', p.source]),
+      relatedEvents: related(pts, p => p.model,
+        p => zh ? `80% 成功率 · 专家耗时 ${fmtDur(p.p80)}` : `80% success · ${fmtDur(p.p80)} of expert time`,
+        [[10, 'GPT-4'], [86, 'o1-preview'], [203, 'Claude Mythos Preview']]),
+      csvHead: zh ? ['发布日期', '厂商', '模型', '50%时长（分钟）', '80%时长（分钟）', '当时前沿', '来源', '测量说明'] : ['date', 'vendor', 'model', 'p50_minutes', 'p80_minutes', 'sota', 'source', 'measurement_note'],
+      csvRows: pts.map(p => [p.date, p.vendor, p.model, p.p50, p.p80, String(!!p.sota), p.source, p.sourceNote ?? '']),
     };
   }
 
@@ -516,63 +421,49 @@ export function getDatasetView(slug: DatasetSlug, lang: Lang): DatasetView {
   const lastYear = last.date.slice(0, 4);
   return {
     ...meta,
-    heading: zh ? '大模型上下文窗口演进史' : 'LLM Context Window Size History',
+    heading: zh ? '模型一次能装下多少内容？' : 'LLM Context Window Size History',
     shortLabel: zh ? '上下文窗口' : 'Context windows',
     seoTitle: zh
       ? `大模型上下文窗口大小演进史（2023–${lastYear}）· AI 纪年`
       : `LLM Context Window Size History (2023–${lastYear}): 4K to 10M · Munin`,
     seoDescription: zh
-      ? `追踪 ${pts.length} 个代表性大模型上下文窗口演变：从 ${first.model} 的 ${fmtCtx(first.tokens)} 到 ${peak.model} 的 ${fmtCtx(peak.tokens)} 峰值，以及 ${lastYear} 年主流旗舰收敛于 1M token，附官方来源与 CSV。`
-      : `Sourced LLM context window history across ${pts.length} models (2023–${lastYear}): from ${fmtCtx(first.tokens)} (${first.model}) to ${fmtCtx(peak.tokens)} (${peak.model}) and the 1M flagship standard.`,
+      ? `对照 ${pts.length} 条模型窗口规格，从 ${first.model} 的 ${fmtCtx(first.tokens)} 到 ${peak.model} 的 ${fmtCtx(peak.tokens)}。区分容量、预览限制和可用输入长度。`
+      : `Explore ${pts.length} published windows from ${fmtCtx(first.tokens)} for ${first.model} to ${fmtCtx(peak.tokens)} for ${peak.model}, with preview and shared-capacity notes.`,
     lede: zh
-      ? `记录自 2023 年 3 月以来 OpenAI、Anthropic、Google、Meta、DeepSeek、MiniMax、xAI 与阿里千问等主要模型的官方最大输入上下文窗口演进。`
-      : `Official maximum input context windows from March 2023 onward across OpenAI, Anthropic, Google, Meta, DeepSeek, MiniMax, xAI, and Alibaba Qwen—every figure linked to vendor docs.`,
-    stat: '1M',
-    sub: zh
-      ? `${fmtCtx(first.tokens)} 起步，峰值 ${fmtCtx(peak.tokens)}（${peak.model}），${lastYear} 旗舰收敛于此`
-      : `${fmtCtx(first.tokens)} start, ${fmtCtx(peak.tokens)} peak (${peak.model}); ${lastYear} flagships converge at 1M`,
+      ? '把一整本书交给模型，先要看窗口能不能装下。再问它书中两处细节是否矛盾，考验的就是它能否找出线索、把它们联系起来。这张图只回答第一个问题。'
+      : 'Can a model fit an entire book in one request? Can it spot a contradiction between two chapters? Window size helps answer the first question. The second needs a reading test.',
+    stat: fmtCtx(peak.tokens),
+    sub: zh ? `${peak.model} · 收录的最大窗口，单位为 token` : `${peak.model} · largest window in this sample, in tokens`,
     pointCount: pts.length,
-    lastUpdated: toIsoDate(last.date),
-    temporalStart: toIsoDate(first.date),
+    lastUpdated: last.date,
+    temporalStart: first.date,
     keywords: zh
       ? ['大模型上下文窗口', 'LLM context window 历史', '百万 token 模型对比', '长上下文模型演进']
       : ['LLM context window history', 'AI context length chart', '1M token context window models', 'Llama 4 Scout 10M context'],
-    variableMeasured: zh ? '大模型最大输入上下文窗口（千 token）' : 'LLM maximum input context window (thousands of tokens)',
+    variableMeasured: zh ? '模型公布的上下文窗口（千 token）' : 'Published model context window (thousands of tokens)',
     tldr: zh
       ? [
-          `起点与峰值：从 ${dotDate(first.date)} ${first.model} 的 ${fmtCtx(first.tokens)} 起步，${dotDate(peak.date)} ${peak.model} 达到 ${fmtCtx(peak.tokens)} token 峰值（扩大 ${Math.round(peak.tokens / first.tokens)} 倍）。`,
-          `百万级收敛：${lastYear} 年 OpenAI（GPT-5.4）、Anthropic（Claude Sonnet 4.6 / Opus 5.5）、DeepSeek-V4、Qwen4-Max 与 Gemini 4 Neon 普遍收敛于 1M token 标准窗口。`,
-          `最早百万窗口：2024 年 2 月 Gemini 1.5 Pro 率先将实验性上下文窗口推至 1M token，同年 5 月扩展至 2M。`,
-          `全部 ${pts.length} 个模型均附官方发布页或 API 文档链接，支持 CSV 与 JSON 下载。`,
+          '2023 年 11 月，GPT-4 Turbo 把窗口扩到 128K。到 2024 年 2 月，Gemini 1.5 Pro 已开始实验性支持 1M。',
+          `${dotDate(peak.date)}，Meta 公布 ${peak.model} 的 ${fmtCtx(peak.tokens)} 窗口。这是本表收录的最大值。`,
+          '窗口大小没有沿时间单向增长。2026 年收录的 Grok 4.7 是 500K，Gemini 4 Neon 是 1M。',
         ]
       : [
-          `From 4K to 10M: grew ${Math.round(peak.tokens / first.tokens)}× from ${first.model}’s ${fmtCtx(first.tokens)} (${dotDate(first.date)}) to ${peak.model}’s ${fmtCtx(peak.tokens)} peak (${dotDate(peak.date)}).`,
-          `Convergence at 1M: by ${lastYear}, flagship models across OpenAI (GPT-5.4), Anthropic (Opus 5.5), DeepSeek-V4, Qwen4-Max, and Gemini 4 Neon converged around 1M tokens.`,
-          `First million-token leap: Gemini 1.5 Pro introduced a 1M-token window in Feb 2024 and expanded to 2M in May 2024.`,
-          `All ${pts.length} model entries cite primary announcements or API documentation, downloadable as CSV and JSON.`,
+          'GPT-4 Turbo offered 128K in November 2023. By February 2024, Gemini 1.5 Pro was testing a 1M window.',
+          `On ${dotDate(peak.date)}, Meta announced ${fmtCtx(peak.tokens)} for ${peak.model}, the largest window in this sample.`,
+          'Later releases can have smaller windows. In 2026 the sample includes Grok 4.7 at 500K and Gemini 4 Neon at 1M.',
         ],
     faqs: zh
       ? [
-          {
-            q: `目前公开记录的最大 LLM 上下文窗口是多少？`,
-            a: `在本站收录的官方数据中，Meta 于 ${dotDate(peak.date)} 发布的开放权重模型 ${peak.model} 公布了 ${fmtCtx(peak.tokens)}（1000 万）token 的输入上下文窗口；而 ${lastYear} 年各家闭源与开源旗舰普遍收敛于 1M（100 万）token。`,
-          },
-          {
-            q: `上下文窗口从 4K 涨到 1M 用了多久？`,
-            a: `从 2023 年 3 月 gpt-3.5-turbo 的 4K 到 2024 年 2 月 Gemini 1.5 Pro 首次实验性支持 1M 仅用了不到一年；到 2026 年初 1M 窗口成为各大前沿厂商的通用标配。`,
-          },
+          { q: '1M token 能放下一百万个汉字吗？', a: '1M 指一百万个 token。模型把文字切成片段，每个片段算一个 token。语言、符号和分词方式都会影响长度，估算前最好用目标模型的分词器数一遍。' },
+          { q: '为什么输入还没到上限就装不下了？', a: '系统指令、历史消息和工具返回内容都会占用窗口。以 Gemini 4 Neon 为例，输入、思考和输出还共享同一个窗口。提交长文时要给回答留出空间。' },
         ]
       : [
-          {
-            q: `What is the largest announced LLM context window?`,
-            a: `Among official releases tracked here, Meta’s open-weights ${peak.model} (${dotDate(peak.date)}) supports up to ${fmtCtx(peak.tokens)} (10 million) input tokens, while ${lastYear} frontier flagships generally converge on 1M tokens.`,
-          },
-          {
-            q: `How quickly did LLM context windows grow from 4K to 1M tokens?`,
-            a: `Context windows expanded from 4K (gpt-3.5-turbo, Mar 2023) to 1M (Gemini 1.5 Pro, Feb 2024) in under a year, and 1M became the cross-vendor flagship standard by early 2026.`,
-          },
+          { q: 'Does 1M tokens mean a million words?', a: 'A token is a piece of text. The count depends on language, punctuation and the model’s tokenizer. For an accurate estimate, count the document with the tokenizer for your model.' },
+          { q: 'Why can a request fail below the advertised limit?', a: 'Instructions, earlier messages and tool results also occupy space. Gemini 4 Neon shares one window across input, thinking and output, so leave room for the response.' },
         ],
-    relatedEvents: pickRelated(),
+    relatedEvents: related(pts, p => p.model,
+      p => `${p.model} · ${fmtCtx(p.tokens)} ${zh ? 'token' : 'tokens'}${p.sourceNote ? ` · ${p.sourceNote}` : ''}`,
+      [[46, 'GPT-4 Turbo'], [60, 'Gemini 1.5 Pro'], [124, 'Llama 4 Scout']]),
     csvHead: zh ? ['日期', '厂商', '模型', '最大上下文（千token）', '备注', '来源'] : ['date', 'vendor', 'model', 'context_window_k_tokens', 'note', 'source'],
     csvRows: pts.map((p) => [p.date, p.vendor, p.model, p.tokens, p.sourceNote ?? '', p.source]),
   };

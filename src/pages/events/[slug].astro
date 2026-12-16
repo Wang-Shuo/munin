@@ -1,7 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { SITE } from '../../config';
-import { fmtClock, getData, hostOf, videoHref } from '../../lib/data';
+import { sourceLabels } from '../../lib/source-labels';
+import { fmtClock, getData, videoHref } from '../../lib/data';
 import { getMilestoneSlugs, getMilestoneView, milestoneSlugOf } from '../../lib/milestones';
 import { dotDate } from '../../lib/dates';
 import { HTML_LANG, i18n } from '../../i18n';
@@ -15,6 +16,7 @@ const { lang, t, href } = i18n(Astro.url);
 const slug = Astro.params.slug!;
 const view = getMilestoneView(slug, lang);
 const { event: e } = view;
+const labels = sourceLabels(e.sources, lang);
 const { threadBySlug } = getData(lang);
 const threads = e.threads.map((s) => threadBySlug.get(s)).filter((x): x is NonNullable<typeof x> => !!x);
 
@@ -112,14 +114,15 @@ const citeText =
         </nav>
         <h1>{e.title}</h1>
         <p class="ms-summary">{e.summary}</p>
-        {e.note && <p class="ms-note">{e.note}</p>}
+        {e.verify && <p class="ms-note"><b>{t({ zh: '待核实', en: 'Unverified' })}</b> · {e.verify}</p>}
+        {e.note && <p class="ms-note"><b>{t({ zh: '编者按', en: 'Editor’s note' })}</b> · {e.note}</p>}
       </div>
     </header>
 
     <section class="ms-sec axis" aria-labelledby="ms-fact-h">
       <p class="side ms-k">{t({ zh: '档案卡片', en: 'Fact record' })}</p>
       <div class="ms-main">
-        <h2 class="visually-hidden" id="ms-fact-h">{t({ zh: '核心事实与来源', en: 'Core facts and primary sources' })}</h2>
+        <h2 class="visually-hidden" id="ms-fact-h">{t({ zh: '核心事实与来源', en: 'Facts and sources' })}</h2>
         <dl class="ms-card">
           <div>
             <dt>{t({ zh: '发生日期', en: 'Date' })}</dt>
@@ -134,24 +137,24 @@ const citeText =
             <dd>{view.category}</dd>
           </div>
           <div>
-            <dt>{t({ zh: '一手原始来源', en: 'Primary sources' })}</dt>
+            <dt>{t({ zh: '查阅来源', en: 'Sources' })}</dt>
             <dd class="ms-srcs">
-              {e.sources.map((src) => (
+              {e.sources.map((src, i) => (
                 <a class="ev-src num" href={src} target="_blank" rel="noopener" title={src}>
-                  {hostOf(src)}
+                  {labels[i]}
                 </a>
               ))}
             </dd>
           </div>
           {e.dateNote && (
             <div>
-              <dt>{t({ zh: '日期考据', en: 'Date note' })}</dt>
+              <dt>{t({ zh: '日期说明', en: 'Date note' })}</dt>
               <dd>{e.dateNote}</dd>
             </div>
           )}
         </dl>
         <div class="ms-actions">
-          <button type="button" class="ms-act" data-copy={citeText} data-done={t({ zh: '已复制引用', en: 'Citation copied' })}>
+          <button type="button" class="ms-act" data-copy-kind="citation" data-copy={citeText} data-done={t({ zh: '已复制引用', en: 'Citation copied' })}>
             {t({ zh: '复制引用格式', en: 'Copy citation' })}
           </button>
           <a class="ms-act" href={href(`/chronicle/#e${e.id}`)}>
@@ -183,9 +186,9 @@ const citeText =
     {
       e.video && (
         <section class="ms-sec axis" aria-labelledby="ms-vid-h">
-          <p class="side ms-k">{t({ zh: '现场视频', en: 'Primary video' })}</p>
+          <p class="side ms-k">{t({ zh: '相关视频', en: 'Related video' })}</p>
           <div class="ms-main">
-            <h2 class="visually-hidden" id="ms-vid-h">{t({ zh: '原始影像记录', en: 'Original video record' })}</h2>
+            <h2 class="visually-hidden" id="ms-vid-h">{t({ zh: '视频资料', en: 'Video' })}</h2>
             <a class="ms-video" href={videoHref(e.video)} target="_blank" rel="noopener">
               <span class="ms-video-title">{e.video.title}</span>
               <span class="ms-video-meta num">
@@ -201,7 +204,7 @@ const citeText =
     {
       (e.prev || e.next.length > 0) && (
         <section class="ms-sec axis" aria-labelledby="ms-chain-h">
-          <p class="side ms-k">{t({ zh: '前因与后续', en: 'Causal chain' })}</p>
+          <p class="side ms-k">{t({ zh: '前序与后续', en: 'Earlier and later events' })}</p>
           <div class="ms-main">
             <h2 class="ms-h2" id="ms-chain-h">{t({ zh: '事件演进链条', en: 'Earlier & later developments' })}</h2>
             <ul class="ms-rel-list">
@@ -249,7 +252,7 @@ const citeText =
               {view.datasets.map((ds) => (
                 <a class="ms-pill" href={href(`/data/${ds.slug}/`)}>
                   <span>{ds.shortLabel}</span>
-                  <span class="num">{ds.stat} →</span>
+                  <span class="num">{t({ zh: '查看图表 →', en: 'View chart →' })}</span>
                 </a>
               ))}
             </div>

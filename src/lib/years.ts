@@ -1,6 +1,6 @@
 // 自然年归档页数据派生（自动筛选事件数 >= 10 的自然年，如 2023–2026，避免极薄年度页）。
-import { getData, type ChronicleEvent } from './data';
-import { yiFromBillions } from './chart';
+import { getData, type ChronicleEvent, type Metrics } from './data';
+import { formatWau, priceTier, valuationBasis, yiFromBillions } from './chart';
 import { type Lang, localePath } from '../i18n';
 import { toIsoDate, truncateDesc } from './schema';
 
@@ -45,10 +45,60 @@ export interface YearView {
   bindingIndex: number;
 }
 
+// 自然年与年卷各用自己的起止日。价格只比较区间内发布的样本，估值只比较美元融资投后。
+export function periodStats(metrics: Metrics, lang: Lang, includes: (date: string) => boolean): YearStat[] {
+  const zh = lang === 'zh';
+  const href = (p: string) => localePath(lang, p);
+  const money = (b: number) => zh ? `${yiFromBillions(b, lang)}美元` : `$${yiFromBillions(b, lang)}`;
+  const stats: YearStat[] = [];
+  const users = metrics.wau.points.filter(p => includes(p.month) && p.qualifier !== 'forecast');
+  if (users.length) {
+    const first = formatWau(users[0], lang);
+    const last = formatWau(users.at(-1)!, lang);
+    stats.push({
+      label: zh ? 'ChatGPT 周活' : 'Weekly ChatGPT users',
+      value: first === last ? first : `${first} → ${last}`,
+      href: href('/data/chatgpt-users/'),
+    });
+  }
+
+  const prices = metrics.prices.points.filter(p => includes(p.date));
+  if (prices.length) {
+    const low = prices.reduce((m, p) => p.input < m.input ? p : m);
+    const price = '$' + (low.input < 1 ? low.input.toFixed(2) : low.input);
+    const tier = low.tierLimit ? ` · ${priceTier(low.tierLimit, lang)}` : '';
+    stats.push({
+      label: zh ? '新发布样本最低输入价' : 'Lowest input price among new releases sampled',
+      value: `${price} / ${zh ? '百万 token' : 'million tokens'} · ${low.model}${tier}`,
+      href: href('/data/llm-api-pricing/'),
+    });
+  }
+
+  const rounds = metrics.valuations.points.filter(p => includes(p.date) && !p.currency && valuationBasis(p) === 'post_money');
+  if (rounds.length) {
+    const top = rounds.reduce((m, p) => p.value > m.value ? p : m);
+    stats.push({
+      label: zh ? '最高投后估值' : 'Top post-money valuation',
+      value: `${top.company} · ${money(top.value)}`,
+      href: href('/data/ai-valuations/'),
+    });
+  }
+
+  const quarters = metrics.compute.points.filter(p => includes(p.date));
+  if (quarters.length) {
+    const peak = quarters.reduce((m, p) => p.datacenter > m.datacenter ? p : m);
+    stats.push({
+      label: zh ? '英伟达数据中心单季最高营收' : 'Peak Nvidia Data Center quarter',
+      value: `${money(peak.datacenter)} · ${peak.quarter}`,
+      href: href('/data/nvidia-datacenter-revenue/'),
+    });
+  }
+  return stats;
+}
+
 export function getYearView(year: number, lang: Lang): YearView {
   const { events: allEvents, metrics } = getData(lang);
   const zh = lang === 'zh';
-  const href = (p: string) => localePath(lang, p);
   const events = allEvents.filter((e) => e.year === year);
   const core = events.filter((e) => e.core);
   const sourceCount = new Set(events.flatMap((e) => e.sources)).size;
@@ -63,53 +113,7 @@ export function getYearView(year: number, lang: Lang): YearView {
     else months.push({ key, y: e.year, m: e.month, events: [e] });
   }
 
-  // 当年量化指标快照（全部由 metrics.yaml 按自然年切片自动算出）
-  const stats: YearStat[] = [];
-  const inYear = (d: string) => Number(d.slice(0, 4)) === year;
-  const wauText = (v: number) => (zh ? `${+(v / 100).toFixed(1)} 亿` : v >= 1000 ? `${+(v / 1000).toFixed(1)}B` : `${v}M`);
-  const usdPrice = (v: number) => `$${v < 1 ? v.toFixed(2) : v}`;
-  const moneyLabel = (b: number) => (zh ? `${yiFromBillions(b, 'zh')}美元` : `$${yiFromBillions(b, 'en')}`);
-
-  const wauY = metrics.wau.points.filter((p) => inYear(p.month));
-  if (wauY.length) {
-    const a = wauY[0].value;
-    const z = wauY[wauY.length - 1].value;
-    stats.push({
-      label: zh ? 'ChatGPT 周活' : 'ChatGPT weekly users',
-      value: a === z ? wauText(z) : `${wauText(a)} → ${wauText(z)}`,
-      href: href('/data/chatgpt-users/'),
-    });
-  }
-
-  const pricesY = metrics.prices.points.filter((p) => inYear(p.date));
-  if (pricesY.length) {
-    const low = pricesY.reduce((m, p) => (p.input < m.input ? p : m), pricesY[0]);
-    stats.push({
-      label: zh ? '当年最低 API 标价' : 'Lowest API price',
-      value: `${usdPrice(low.input)} (${low.model})`,
-      href: href('/data/llm-api-pricing/'),
-    });
-  }
-
-  const valsY = metrics.valuations.points.filter((p) => inYear(p.date) && p.currency !== 'HKD' && !p.pending && !p.reported && !p.secondary);
-  if (valsY.length) {
-    const top = valsY.reduce((m, p) => (p.value > m.value ? p : m), valsY[0]);
-    stats.push({
-      label: zh ? '当年最高已完成估值' : 'Top closed valuation',
-      value: `${top.company} ${moneyLabel(top.value)}`,
-      href: href('/data/ai-valuations/'),
-    });
-  }
-
-  const compY = metrics.compute.points.filter((p) => inYear(p.date));
-  if (compY.length) {
-    const peak = compY.reduce((m, p) => (p.datacenter > m.datacenter ? p : m), compY[0]);
-    stats.push({
-      label: zh ? 'NVIDIA 单季数据中心营收' : 'Peak Nvidia DC quarter',
-      value: `${moneyLabel(peak.datacenter)} (${peak.quarter})`,
-      href: href('/data/nvidia-datacenter-revenue/'),
-    });
-  }
+  const stats = periodStats(metrics, lang, d => Number(d.slice(0, 4)) === year);
 
   const sampleNames = core
     .slice(0, 3)
@@ -117,12 +121,12 @@ export function getYearView(year: number, lang: Lang): YearView {
     .join(zh ? '、' : ', ');
 
   const seoTitle = zh
-    ? `${year} 年 AI 大事记与时间线：${events.length} 件附来源里程碑 · AI 纪年`
-    : `${year} AI Timeline: ${events.length} Sourced Milestones & Key Data · Munin`;
+    ? `${year} 年 AI 大事记与时间线：${events.length} 件附来源事件 · AI 纪年`
+    : `${year} AI Timeline: ${events.length} Sourced Events & Key Data · Munin`;
   const seoDescription = truncateDesc(
     zh
-      ? `${year} 年全球人工智能完整时间线：收录 ${events.length} 件 AI 大事（${core.length} 个里程碑，${sourceCount} 个一手来源），涵盖${sampleNames}等节点。`
-      : `Complete ${year} AI timeline: ${events.length} sourced events and ${core.length} milestones—including ${sampleNames}—with ${sourceCount} primary sources & charts.`,
+      ? `${year} 年全球人工智能完整时间线：收录 ${events.length} 件 AI 大事（${core.length} 个里程碑，${sourceCount} 个来源页面），涵盖${sampleNames}等节点。`
+      : `Complete ${year} AI timeline: ${events.length} sourced events and ${core.length} milestones—including ${sampleNames}—with ${sourceCount} source pages & charts.`,
     zh ? 85 : 155,
     lang,
   );
@@ -140,8 +144,8 @@ export function getYearView(year: number, lang: Lang): YearView {
     seoDescription,
     heading: zh ? `${year} 年 AI 大事记` : `${year} in AI`,
     lede: zh
-      ? `${year} 年全年共收录 ${events.length} 件 AI 大事，其中 ${core.length} 个里程碑，引用 ${sourceCount} 个一手原始来源，按月份顺序排列。`
-      : `${events.length} sourced AI events across ${year}, including ${core.length} milestones backed by ${sourceCount} primary source pages, in chronological order.`,
+      ? `按自然年（1 月至 12 月）统计，${year} 年收录 ${events.length} 件 AI 大事，其中 ${core.length} 个里程碑，引用 ${sourceCount} 个来源页面，按月份顺序排列。`
+      : `From January to December ${year}, the archive lists ${events.length} events, including ${core.length} milestones, with links to ${sourceCount} source pages.`,
     bindingIndex: Math.max(0, year - 2023) % 4,
   };
 }

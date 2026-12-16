@@ -3,8 +3,9 @@ import type { Lang } from '../i18n';
 import { strands } from './ribbons';
 
 export interface Archive {
-  events: Pick<ChronicleEvent, 'id' | 'title' | 'date' | 'day' | 'core' | 'threads' | 'summary' | 'sources' | 'echo' | 'video' | 'verify' | 'dateNote' | 'note'>[];
+  events: Pick<ChronicleEvent, 'id' | 'title' | 'date' | 'day' | 'core' | 'threads' | 'summary' | 'sources' | 'follows' | 'echo' | 'video' | 'verify' | 'dateNote' | 'note'>[];
   titles: Record<string, string>;
+  endingSources: string[];
   stories: Record<string, { url: string; question: string; source: string }>;
 }
 

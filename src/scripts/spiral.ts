@@ -1,3 +1,4 @@
+import { sourceLabels } from '../lib/source-labels';
 // 年轮的浏览器端控制器：悬停 / 键盘浏览、线索与年份高亮、开场生长动画、一分钟回放。
 import { anniversaryOffset, dotDate, isoOfDay, todayDay } from '../lib/dates';
 import { makeGeo, polar, R0, trackPath, type Geo } from '../lib/spiral';
@@ -64,14 +65,6 @@ const clock = (t: number) => {
   const sec = String(t % 60).padStart(2, '0');
   return h ? `${h}:${String(m).padStart(2, '0')}:${sec}` : `${m}:${sec}`;
 };
-const host = (u: string) => {
-  try {
-    return new URL(u).hostname.replace(/^www\./, '');
-  } catch {
-    return u;
-  }
-};
-
 const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
@@ -657,12 +650,8 @@ export class Spiral {
       link(href, `▶ ${v.t ? clock(v.t) + ' ' : ''}${v.label ?? t({ zh: '视频', en: 'Video' })}`, 'sp-card-video', true, v.title);
     }
     const sources = d?.sources ?? [];
-    const hosts = sources.map(host);
-    sources.forEach((src, idx) => {
-      const h = hosts[idx];
-      const label = hosts.filter((x) => x === h).length > 1 ? `${h} ${hosts.slice(0, idx + 1).filter((x) => x === h).length}` : h;
-      link(src, label, 'sp-card-src num', true, src);
-    });
+    const labels = sourceLabels(sources, lang);
+    sources.forEach((src, idx) => link(src, labels[idx], 'sp-card-src num', true, src));
     card.querySelector<HTMLAnchorElement>('.sp-card-more')!.href = localePath(lang, `/chronicle/#e${b.id}`);
     const locate = card.querySelector<HTMLAnchorElement>('[data-sp-locate]');
     if (locate) locate.href = `#t-e${b.id}`;

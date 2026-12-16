@@ -4,7 +4,7 @@ import ChartDate from './ChartDate.astro';
 import ChartFrame from './ChartFrame.astro';
 import { getData } from '../lib/data';
 import { dayOf, dotDate } from '../lib/dates';
-import { linePath, linear, niceLinearScale, r1, SIZES, yearRange, yiFromBillions as yiOf } from '../lib/chart';
+import { linePath, linear, niceLinearScale, r1, SIZES, valuationLabel, yearRange, yiFromBillions as yiOf } from '../lib/chart';
 import { i18n } from '../i18n';
 
 interface Props {
@@ -17,7 +17,11 @@ const { metrics } = getData(lang);
 const yiFromBillions = (b: number) => yiOf(b, lang);
 // 金额：中文写“9650 亿美元”，英文写“$965B”（不写成“$9650 亿”）
 const money = (b: number) => t({ zh: `${yiOf(b, 'zh')}美元`, en: `$${yiOf(b, 'en')}` });
-const anTimes = (last: number, first: number) => Math.round(last / first);
+const amount = (point: (typeof metrics.valuations.points)[number]) => {
+  if (point.currency === 'HKD') return t({ zh: `${yiOf(point.value, 'zh')}港元`, en: `HK$${yiOf(point.value, 'en')}` });
+  const price = money(point.value);
+  return point.basis === 'ipo' ? t({ zh: `约 ${price}`, en: `~${price}` }) : price;
+};
 
 // 数据表按日期排
 const all = metrics.valuations.points.map((p) => ({ ...p, day: dayOf(p.date) })).sort((a, b) => a.day - b.day);
@@ -27,9 +31,7 @@ const an = usdPts.filter((p) => p.company === 'Anthropic');
 const others = usdPts.filter((p) => !['OpenAI', 'Anthropic'].includes(p.company));
 const d0 = dayOf('2024-07-01');
 const d1 = Math.max(...usdPts.map((p) => p.day)) + 20;
-const anFirst = an[0];
 const anLast = an[an.length - 1];
-const anMonths = anFirst && anLast ? Math.ceil((anLast.day - anFirst.day) / 30.44) : 0;
 const yScale = niceLinearScale(Math.max(...usdPts.map((p) => p.value)));
 const yearList = yearRange(2025, d1, dayOf);
 
@@ -54,8 +56,8 @@ const views = SIZES.map((s) => {
     hover: usdPts.map((p) => ({
       x: xy(p)[0],
       y: xy(p)[1],
-      v: money(p.value),
-      l: `${p.company}${p.pending ? t({ zh: '（洽谈中，投前）', en: ' (in talks, pre-money)' }) : p.reported ? t({ zh: '（据报道）', en: ' (reported)' }) : p.secondary ? t({ zh: '（老股转让）', en: ' (share sale)' }) : ''}`,
+      v: amount(p),
+      l: `${p.company} · ${valuationLabel(p, lang)}`,
       s: dotDate(p.date),
     })),
   };
@@ -64,7 +66,8 @@ const views = SIZES.map((s) => {
 
 <ChartFrame
   title={metrics.valuations.title}
-  unit={t({ zh: '美元 · 多为投后', en: 'USD · mostly post-money' })}
+  unit={t({ zh: '美元 · 多种交易口径', en: 'USD · mixed transaction types' })}
+  citationNote={t({ zh: 'IPO 按发行价估算。洽谈中的投前估值和融资投后估值口径不同。', en: 'IPO values use the offer price. Figures in talks are pre-money. Funding rounds are post-money.' })}
   openTable={openTable}
   exportSlug={exportSlug}
   note={t({
@@ -83,16 +86,8 @@ const views = SIZES.map((s) => {
     rows: all.map((p) => [
       dotDate(p.date),
       p.company,
-      p.currency === 'HKD' ? t({ zh: `${yiFromBillions(p.value)}港元`, en: `HK$${yiFromBillions(p.value)}` }) : money(p.value),
-      p.pending
-        ? t({ zh: '洽谈中，投前', en: 'In talks, pre-money' })
-        : p.reported
-          ? t({ zh: '据报道', en: 'Reported' })
-          : p.secondary
-            ? t({ zh: '员工老股转让', en: 'Employee share sale' })
-            : p.currency === 'HKD'
-              ? t({ zh: 'IPO 开盘市值', en: 'Market value at IPO open' })
-              : t({ zh: '投后', en: 'Post-money' }),
+      amount(p),
+      valuationLabel(p, lang),
       { href: p.source, note: p.sourceNote },
     ]),
   }}
@@ -128,7 +123,7 @@ const views = SIZES.map((s) => {
           v.otherDots.map((d, k) => (
             // 第一个在零线下方偏左，其余在点的上方错开，避开年份刻度；“据报道”由空心点和图例说明
             <text class="c-label" x={d.c[0] + (k === 1 ? 6 : -6)} y={d.c[1] + (k === 0 ? 14 : -10)} text-anchor={k === 1 ? 'start' : 'end'}>
-              {`${d.p.company} ${t({ zh: yiOf(d.p.value, 'zh'), en: `$${yiOf(d.p.value, 'en')}` })}`}
+              {`${d.p.company}${d.p.basis === 'acquisition' ? t({ zh: ' 收购', en: ' sale' }) : ''} ${t({ zh: yiOf(d.p.value, 'zh'), en: `$${yiOf(d.p.value, 'en')}` })}`}
             </text>
           ))}
         {v.anDots.map((d) => (
@@ -145,13 +140,13 @@ const views = SIZES.map((s) => {
         {/* 末端标签总写公司名；Anthropic IPO 已到最右上角，宽图放右侧、窄图放左上方 */}
         {v.anDots.length > 1 && (
           <text class="c-label c-label--strong" x={v.anDots[v.anDots.length - 1].c[0] + (v.wide ? 10 : -8)} y={v.anDots[v.anDots.length - 1].c[1] + (v.wide ? 0 : -12)} text-anchor={v.wide ? 'start' : 'end'}>
-            Anthropic {money(anLast.value)}
+            Anthropic IPO {amount(anLast)}
           </text>
         )}
         {v.oaDots.map((d, i) =>
           i === v.oaDots.length - 1 ? (
             <text class="c-label" x={d.c[0] - 12} y={d.c[1] - 2} text-anchor="end">
-              {`OpenAI ${money(d.p.value)}${d.p.pending ? t({ zh: '（洽谈中）', en: ' (in talks)' }) : ''}`}
+              {`OpenAI ${money(d.p.value)}${d.p.pending ? t({ zh: '（投前，洽谈中）', en: ' (pre-money, in talks)' }) : ''}`}
             </text>
           ) : v.wide ? (
             // 最后一个已完成的点紧挨着 Anthropic 的末端：标签放到左上，不压在那颗方点上
@@ -163,8 +158,8 @@ const views = SIZES.map((s) => {
         {v.wide && v.anDots.length > 1 && (
           <text class="c-anno-text" x={v.anDots[1].c[0] + 14} y={v.anDots[1].c[1] + 4}>
             {t({
-              zh: `Anthropic：不到 ${anMonths} 个月，涨到约 ${anTimes(anLast.value, anFirst.value)} 倍`,
-              en: `Anthropic: about ${anTimes(anLast.value, anFirst.value)}× in under ${anMonths} months`,
+              zh: `Anthropic · 融资投后估值`,
+              en: `Anthropic · post-money`,
             })}
           </text>
         )}

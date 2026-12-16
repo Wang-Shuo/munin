@@ -1,3 +1,4 @@
+import { sourceKind } from '../lib/source-labels';
 import { docLang, localePath } from '../i18n';
 import { dayOf, dotDate } from '../lib/dates';
 import { type Archive, type Reading, explore, gapText, startId, titleSize } from '../lib/explore';
@@ -30,7 +31,7 @@ export function initExplore() {
   const originalTitle = data.dataset.baseTitle ?? document.title;
   bindSheet(popup);
   bindSheet(get<HTMLDialogElement>('#thread-index'));
-  const evidence = bindEvidence(page, new Set(Object.values(archive.stories).map(s => s.source)));
+  const evidence = bindEvidence(page, new Set([...archive.endingSources, ...Object.values(archive.stories).map(s => s.source)]));
   const pick = (id: number, slug?: string | null) => explore(archive, id, slug);
   const fromAddress = () => {
     const query = new URLSearchParams(location.search);
@@ -77,6 +78,27 @@ export function initExplore() {
     get('.same').hidden = sameDay.length < 2;
     get('.same span').textContent = zh ? `同日 ${sameDay.length} 件` : `${sameDay.length} events`;
     link('[data-archive]').href = href(`/chronicle/#e${event.id}`);
+  }
+
+  // 线索左右两侧是按日期相邻的事件。标尺下只列出编辑明确串起的前后进展。
+  function showChain({ event, slug }: Reading) {
+    const chain = get('.event-chain');
+    const related = archive.events.filter(e => e.id === event.follows || e.follows === event.id);
+    chain.hidden = !related.length;
+    chain.replaceChildren(...related.map(entry => {
+      const a = document.createElement('a');
+      a.href = urlFor(entry.id, pick(entry.id, slug).slug);
+      a.dataset.event = String(entry.id);
+      const time = document.createElement('time');
+      time.dateTime = entry.date;
+      const earlier = event.follows === entry.id;
+      const label = earlier ? (zh ? '前序' : 'Earlier') : (zh ? '后续' : 'Later');
+      time.textContent = label + ' · ' + dotDate(entry.date);
+      const name = document.createElement('span');
+      name.textContent = entry.title;
+      a.append(time, name);
+      return a;
+    }));
   }
 
   function showThreads({ event, slug, routes, ribbons, title, previous, next, items, index }: Reading) {
@@ -182,6 +204,7 @@ export function initExplore() {
     if (changed) showEvent(current);
     updateBack();
     showThreads(current);
+    showChain(current);
     if (restoreLine) get('.line-switch[aria-pressed=true]').focus({ preventScroll: true });
     get('[data-reading-status]').textContent = [current.event.title, current.title, current.previous?.title, current.next?.title].filter(Boolean).join(' · ');
     if (!initial && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -300,8 +323,9 @@ export function initExplore() {
       source.rel = 'noopener';
       source.dataset.original = '';
       source.title = source.href;
-      source.setAttribute('aria-label', (zh ? '原文' : 'Source') + ' · ' + entry.title);
-      source.append(zh ? '原文' : 'Source', get('.evidence [data-original] svg:last-child').cloneNode(true));
+      const kind = sourceKind(source.href, lang);
+      source.setAttribute('aria-label', kind + ' · ' + entry.title);
+      source.append(kind, get('.evidence [data-original] svg:last-child').cloneNode(true));
       li.append(a, source);
       return li;
     }));

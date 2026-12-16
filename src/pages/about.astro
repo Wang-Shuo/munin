@@ -59,8 +59,8 @@ const fields: [string, string, string][] = [
   ['threads', '所属线索的 slug，对应 threads.json', 'Slugs of the threads it belongs to, as in threads.json'],
   ['title, summary', '标题与摘要', 'Title and summary'],
   ['note', '编者按', 'Editor’s note'],
-  ['dateNote', '日期说明：来源之间日期有出入时，写明各自的说法', 'Date note: where sources disagree on the date, what each says'],
-  ['verify', '待核实的原因；没有这一项的条目没有待核实的问题', 'Why the entry is unverified; absent when nothing is outstanding'],
+  ['dateNote', '日期说明，解释来源日期差异、分批开放等情况', 'Why this date was chosen, including differing sources or a phased rollout'],
+  ['verify', '已知争议和仍需核实的内容', 'What remains in dispute or unverified'],
   ['video', '视频：title、url、t（推荐起始秒数）、label（这一段拍的是什么）', 'Video: title, url, t (suggested start, in seconds), label (what the clip shows)'],
   ['echo', '当年回响：与本条事件对照的一手历史原话（date、who、quote、source），只列原文与出处，不作评判', 'Echo: a primary-source historical quote juxtaposed with the entry (date, who, quote, source), presented without editorial judgment'],
   ['follows, prev, next', '同一事件链的前后关联：follows 为前序事件 id，构建时自动生成双向的 prev 与 next（id、date、title）', 'Causal links along a multi-part story: follows is the earlier event’s id; prev and next (id, date, title) are derived automatically on build'],
@@ -106,9 +106,9 @@ const aboutJsonLd = buildGraph(site, lang, [
       <p class="ab-lede">
         {
           lang === 'zh' ? (
-            <>ChatGPT 于 2022 年 11 月 30 日发布，今天是发布后的第 <b data-today-count>{BUILD_DAY}</b> 天。这里按日期记下这些天里 AI 的大事，每一条都附原始来源，并且会继续记下去。</>
+            <>从 2022 年 11 月 30 日 ChatGPT 发布到今天，已经过去 <b data-today-count>{BUILD_DAY}</b> 天。这里按日期记录 AI 领域发生的事。每件事都附上出处，方便你回到当时，看看人们说了什么、做到了什么。</>
           ) : (
-            <>ChatGPT launched on November 30, 2022; today is day <b data-today-count>{BUILD_DAY}</b> since. This site records the major events in AI across those days, in date order, each with its original sources, and it will keep recording.</>
+            <>It’s been <b data-today-count>{BUILD_DAY}</b> days since ChatGPT launched on November 30, 2022. Munin records events in AI as they happen. Every entry links to sources so you can see what people said and did at the time.</>
           )
         }
       </p>
@@ -134,15 +134,15 @@ const aboutJsonLd = buildGraph(site, lang, [
     <div class="ab-main prose">
       {lang === 'zh' ? (
         <>
-          <p><a class="link" href={href('/')}>首页</a>从一个问题讲起，用三个时刻串成一个故事。每段都附原文。点「从这里漫游」可以接着读前后的事，点「返回故事」就能回到出发的那一段。</p>
-          <p>在<a class="link" href={href('/explore/')}>漫游页</a>，几条线在同一件事上相交。以 DeepSeek-R1 为例，沿「推理范式」能读到 o3 和 Kimi k1.5，换到「开源的接力」则能读到 MiniMax-01 和万相 2.1。点线条或线名切换，点两侧标题或用左右方向键前后翻阅。下方的时间尺可以拖动。</p>
-          <p>想查某一天，按 <kbd>/</kbd> 搜索。输入 <a class="link" href={href('/chronicle/?q=2025.1.20')}>2025.1.20</a> 或「2025 年 1 月 20 日」都可以。找到多条时，回车查看全部，或用上下方向键选中一条再回车。</p>
+          <p><a class="link" href={href('/')}>首页</a>用三个时刻回答一个问题。每段都能查到出处，篇末回到开头的疑问。比如，在<a class="link" href={href('/stories/price/#story-bill')}>书店的账单</a>上，可以把写出分类结果的钱也算进去。</p>
+          <p>点「从这里漫游」，可以沿一条线往前或往后读。以<a class="link" href={href('/explore/?event=102&thread=reasoning&story=reasoning.102')}>DeepSeek-R1</a> 为例，向后翻是同日发布的 Kimi k1.5。想知道 R1 后来怎么样了？点时间尺下方的「后续」，可以读到几个月后论文披露的后训练计算费估算。点「返回故事」可以回到原段落。</p>
+          <p>按 <kbd>/</kbd> 搜索型号、日期或事件编号。试试 <a class="link" href={href('/chronicle/?q=2025.1.20')}>2025.1.20</a>、「2025 年 1 月 20 日」或 <a class="link" href={href('/chronicle/#e102')}>#e102</a>。有多条结果时，回车查看全部，也可以用上下方向键选中一条再回车。</p>
         </>
       ) : (
         <>
-          <p>Each <a class="link" href={href('/')}>story</a> answers one question through three moments. Read the original source or choose “Explore from here” to see what came before and after. “Back to story” takes you to the paragraph you left.</p>
-          <p>In <a class="link" href={href('/explore/')}>Explore</a>, several threads can meet at one event. At DeepSeek-R1, the reasoning thread leads to o3 and Kimi k1.5. Switch to the open-source thread and the neighbors become MiniMax-01 and Wan 2.1. Select a line or its name, follow the titles on either side, use the arrow keys or drag along the timeline.</p>
-          <p>Press <kbd>/</kbd> to search for a date like <a class="link" href={href('/chronicle/?q=2025.1.20')}>2025.1.20</a> or 2025-01-20. For multiple matches, press Enter to see them all or use the up and down arrows to choose one first.</p>
+          <p>Each <a class="link" href={href('/')}>story</a> asks a question, visits three moments with sources and returns to the question at the end. On the <a class="link" href={href('/stories/price/#story-bill')}>bookshop bill</a>, for example, you can add the cost of writing the labels.</p>
+          <p>Choose “Explore from here” to follow a thread. On the reasoning thread, the next entry after <a class="link" href={href('/explore/?event=102&thread=reasoning&story=reasoning.102')}>DeepSeek-R1</a> is Kimi k1.5, released the same day. To stay with R1, follow “Later” below the timeline to see the costs disclosed in its paper months later. “Back to story” returns to the paragraph you left.</p>
+          <p>Press <kbd>/</kbd> to search for a model, a date like <a class="link" href={href('/chronicle/?q=2025.1.20')}>2025.1.20</a> or an entry number like <a class="link" href={href('/chronicle/#e102')}>#e102</a>. Press Enter to see all matches, or use the arrow keys to choose one first.</p>
         </>
       )}
     </div>
@@ -197,18 +197,18 @@ const aboutJsonLd = buildGraph(site, lang, [
       {
         lang === 'zh' ? (
           <div class="prose">
-            <p>目前收录 {events.length} 件事，引用 {sourceCount} 个来源页面。每条事件的日期都对照过原始来源。</p>
-            <p>大事记里有两种小标签。{verifyCount > 0 ? `日期、数字或来源尚待确认的 ${verifyCount} 条，标上` : '日期、数字或来源尚待确认的条目会标上'}<span class="ab-tag">待核实</span>并写明原因；来源之间日期有出入的 {dateNoteCount} 条，标上<span class="ab-tag">日期说明</span>，写清各自的说法，比如官网公布与实际开放差了一天。</p>
+            <p>这里收录了 {events.length} 件事，引用 {sourceCount} 个来源页面。同一个网址只数一次。能找到发布公告、研究论文、法规或演示时，我们优先链接这些材料。引用报道时，注明媒体。涉及转述的消息，尽量交代消息最初来自哪里。</p>
+            <p><span class="ab-tag">待核实</span> 表示关键事实仍有疑问。例如，<a class="link" href={href('/chronicle/#e272')}>一项数学证明</a>中，代码验证的命题和论文写下来的是否一致？<span class="ab-tag">日期说明</span> 则解释为什么选这一天。{dateNoteCount} 条记录说明了时间差异，例如产品的演示、试用与正式开放可能相隔几个月。</p>
             <p>{videoCount} 条事件附了视频（多为官方频道，也有新闻机构与播客），部分带有推荐起始时间点，点击会直接跳到那一刻。视频托管在 YouTube，部分地区可能无法访问。</p>
-            <p>竖线引出的编者按由本站撰写，用来交代背景或说明为什么重要；所有事实均来自所附来源，与客观摘要分开呈现。另有 {echoCount} 条事件附有<span class="ab-tag">当年回响</span>，摘录当事人早先或同时期的公开原话并附一手出处，不打对错标签，留给读者自行对照；跨月、跨年的连续事件则标出“前序”与“后续”双向跳转。</p>
+            <p>摘要记事实，竖线旁的编者按补充背景和解读。{echoCount} 条事件附有<span class="ab-tag">当年回响</span>，保留当事人的公开原话和出处，方便与后来的事对照。涉及同一件事的连续进展，可以通过「前序」和「后续」来回读。</p>
             {SITE.issues && <p>发现错误或漏收的大事？<a class="link" href={SITE.issues} target="_blank" rel="noopener">在 GitHub 上提一个 issue</a>，附上来源链接。</p>}
           </div>
         ) : (
           <div class="prose">
-            <p>The timeline holds {events.length} events, citing {sourceCount} source pages. Every event’s date has been checked against its original sources.</p>
-            <p>Two small tags appear in the timeline. {verifyCount === 1 ? 'The 1 entry whose date, figures or sources are still being confirmed is' : verifyCount > 1 ? `The ${verifyCount} entries whose date, figures or sources are still being confirmed are` : 'Entries whose date, figures or sources are still being confirmed are'} tagged <span class="ab-tag">Unverified</span> with the reason given; the {dateNoteCount} where sources disagree on the date are tagged <span class="ab-tag">Date note</span> with what each says, for instance when an announcement and the actual rollout are a day apart.</p>
+            <p>The archive cites {sourceCount} source pages across {events.length} events. Each URL counts once. We prefer announcements, research papers, legal texts and demonstrations when available. When we cite reporting, we name the outlet and trace the claim back to its origin where possible.</p>
+            <p>The <span class="ab-tag">Unverified</span> tag on {verifyCount} entries explains what remains uncertain, such as whether the code in <a class="link" href={href('/chronicle/#e272')}>a mathematical proof</a> establishes the same claim as the paper. A <span class="ab-tag">Date note</span> on {dateNoteCount} entries explains why we chose that date. A demo, a limited trial and a wider release can fall months apart.</p>
             <p>{videoCount} events come with a video (mostly from official channels, along with news organizations and podcasts), some with a suggested start time that jumps straight to the moment. The videos are hosted on YouTube, which may be unavailable in some regions.</p>
-            <p>The editor’s notes set off by a vertical rule are written by this site to provide context or explain why an event matters; every fact rests on the cited sources and is kept separate from the plain summary. Another {echoCount} entries carry an <span class="ab-tag">Echo</span> — a verbatim historical quote from a primary source, presented without a hit-or-miss verdict — while multi-chapter stories link directly to their earlier and later entries.</p>
+            <p>Summaries record the facts. The editor’s notes beside a vertical rule add context and interpretation. An <span class="ab-tag">Echo</span> on {echoCount} entries pairs a public quote with its source so you can compare it with what happened later. Follow “Earlier” and “Later” to trace the same story over time.</p>
             <p>This English edition is translated from the Chinese original, which remains the reference text.</p>
             {SITE.issues && <p>Found a mistake, or a major event that’s missing? <a class="link" href={SITE.issues} target="_blank" rel="noopener">Open an issue on GitHub</a> with a link to the source.</p>}
           </div>
@@ -236,12 +236,12 @@ const aboutJsonLd = buildGraph(site, lang, [
         lang === 'zh' ? (
           <div class="prose">
             <p>网站按年轮分期：每一圈是一个“AI 年”，从 11 月 30 日到下一个 11 月 29 日。分期只表示时间，不代表那一年只发生了一种事；每一圈的标题是编者对这一年的概括。每到 11 月 30 日，年轮会自动长出新的一圈。</p>
-            <p>能力另用四条线来看：会说、会看会听、会想、会做。它们不是接力，而是叠加，新能力出现以后，旧能力并没有退场。每条线标出三个节点：第一次以产品形态面向公众（出现）、能力或可用性的质变（突破）、进入大规模使用（普及）。节点由编者选定。</p>
+            <p>会说、会看会听、会想、会做，四条能力线可以一起读。每条线由编辑选出一个起点、一次突破和一件后续事件。有的后续记录用户数，有的记录分批开放或年化收入。表中的天数只计算首尾两个节点相隔多久。</p>
           </div>
         ) : (
           <div class="prose">
             <p>The site is divided by rings: each turn is one “AI year,” from November 30 to the following November 29. The division marks time only; it doesn’t mean only one kind of thing happened that year. Each ring’s title is the editor’s summary of the year. Every November 30, the rings grow a new turn on their own.</p>
-            <p>Capabilities are tracked separately along four lines: talks, sees and hears, thinks, acts. They are not a relay but a stack: when a new capability appears, the old ones don’t leave. Each line marks three points, chosen by the editor: when it first reached the public as a product (First), a step change in capability or usability (Breakthrough), and use at scale (Mainstream).</p>
+            <p>The four lines trace talking, seeing and hearing, thinking and acting. For each, the editor chose a starting point, a breakthrough and a follow-up. The last event may record a user count, a rollout or annualized revenue. Days in the table measure the interval between the first and last events on that line.</p>
           </div>
         )
       }
@@ -374,6 +374,7 @@ const aboutJsonLd = buildGraph(site, lang, [
       {
         lang === 'zh' ? (
           <ul class="ab-log">
+            <li class="reveal"><span class="num">2026.12.16</span>新增欧盟《人工智能法》故事、书店账单和两届国际奥数对读。漫游可以追踪同一件事的后续。图表补充测量条件和相关记录。</li>
             <li class="reveal"><span class="num">2026.12.14</span>首页新增三篇故事。漫游页可以在同一件事上切换线索、查看同日记录，也能把日期带到数据图上。年轮回放保留在页脚。</li>
             <li class="reveal"><span class="num">2026.12.03</span>更名与数据卷升级：英文名改为 Munin（取自北欧神话中象征记忆的渡鸦），中文名仍为 AI 纪年；新增 NVIDIA 数据中心季度营收、METR 自主任务时长与模型上下文窗口三条曲线（共六组），并升格为独立一级栏目“数据”（/data/）。</li>
             <li class="reveal"><span class="num">2026.12.02</span>进入第五卷，史料增补与脉络升级：补齐 11 月收官与四年前史盲区共 41 件事（总数达 314 件，时间线更新至 2026.12.01）；新增“走进物理世界”线索（共 13 条）；以不加评判的一手原话摘录“当年回响”取代原预测栏目，并为连续演进事件补上“前序 / 后续”双向跳转；大事记支持中英双语检索、正倒序切换与附视频筛选。</li>
@@ -386,6 +387,7 @@ const aboutJsonLd = buildGraph(site, lang, [
           </ul>
         ) : (
           <ul class="ab-log">
+            <li class="reveal"><span class="num">2026.12.16</span>Added a story about the EU AI Act, a bookshop bill and a comparison of two Math Olympiads. Explore now links developments in the same story. Charts include measurement conditions and selected entries.</li>
             <li class="reveal"><span class="num">2026.12.14</span>Three stories now open the site. Explore lets you switch threads at one event, see what else happened that day and mark the date on charts. Rings and replay remain in the footer.</li>
             <li class="reveal"><span class="num">2026.12.03</span>Renaming & Data section: renamed the English edition to Munin (after the raven of memory in Norse mythology; Chinese remains AI 纪年); added three new curves (Nvidia Data Center quarterly revenue, METR autonomous task time horizon, and model context windows — six curves total) and promoted Data (/en/data/) to a top-level section.</li>
             <li class="reveal"><span class="num">2026.12.02</span>Volume 5, historical additions & narrative links: added 41 events across the November finale and earlier four-year gaps (bringing the archive to 314 events through 2026.12.01); added the “Into the physical world” thread (13 threads total); replaced the standalone predictions section with judgment-free primary-source “Echo” quotes and bidirectional Earlier/Later event links; added cross-lingual search, newest-first sorting and video filtering to the timeline.</li>

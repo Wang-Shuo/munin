@@ -15,6 +15,11 @@ async function checkStories(page, prefix, activate) {
     await page.waitForURL(root + (story === stories[0] ? '/' : `/stories/${story.slug}/`));
     assert.equal((await page.locator('h1').textContent()).trim(), expected);
     assert.equal(await page.locator('.moment [data-original]').count(), story.parts.length);
+    const lang = root ? 'en' : 'zh';
+    assert.equal(await page.locator('#ending-h').textContent(), story.ending.heading[lang]);
+    assert.equal(await page.locator('.ending-copy p').textContent(), story.ending.body[lang]);
+    assert.deepEqual((await page.locator('.ending-links a').allTextContents()).map(s => s.trim()), (story.ending.links ?? []).map(l => l.label[lang]));
+    assert.equal(await page.locator('.shelf a').count(), stories.length - 1);
     assert.ok(await page.locator('.cover-plate img').evaluate(img => img.naturalWidth > 0));
   };
   await page.goto(prefix + '/');
@@ -30,6 +35,21 @@ async function checkStories(page, prefix, activate) {
   }
   for (const story of stories) {
     await checkPage(story, prefix);
+    if (story.slug === 'price') {
+      const costs = () => page.locator('[data-story-cost] span:visible').allTextContents();
+      assert.deepEqual(await costs(), ['$36.00', '$13.00', '$0.21']);
+      await page.locator('#cost-total').press('ArrowLeft');
+      assert.deepEqual(await costs(), ['$30.00', '$10.00', '$0.15']);
+      await activate('label[for=cost-total]');
+      assert.deepEqual(await costs(), ['$36.00', '$13.00', '$0.21']);
+      assert.equal(await page.locator('#story-bill a').getAttribute('href'), prefix + '/data/llm-api-pricing/?price=output#chart');
+    }
+    if (story.slug === 'rules') assert.deepEqual(await page.locator('.moment').evaluateAll(rows => rows.map(r => r.id)),
+      ['moment-64', 'moment-83', 'moment-110']);
+    if (story.slug === 'embodied') {
+      assert.match(await page.locator('#moment-280 [data-original]').getAttribute('href'), /youtube.com\/watch\?v=Sq1QZB5baNw/);
+      assert.match(await page.locator('.ending-links a').first().getAttribute('href'), /mashable.com/);
+    }
     await activate('a[rel=next]');
   }
   await checkPage(stories[0], prefix);
@@ -323,6 +343,34 @@ async function checkMobileCharts(page, activate) {
   await page.setViewportSize({ width: 375, height: 667 });
 }
 
+async function checkReadingContext(page, prefix, activate) {
+  const find = selector => page.locator(selector);
+  await page.goto(prefix + '/rings/');
+  assert.deepEqual(await find('#olympiad a').evaluateAll(links => links.map(a => a.hash)), ['#e82', '#e149']);
+  const finalColumn = await find('.chart-milestones thead tr > :last-child').textContent();
+  assert.match(finalColumn, /首尾间隔|between first and last/);
+  await activate('.curve-card[href*="ai-time-horizon"]');
+  await find('#chart [data-group=p80]').waitFor();
+  assert.match(await find('.ds-head .ds-sub:visible').innerText(), /80%/);
+  await activate('[data-group-btn=p50]');
+  assert.match(await find('.ds-head .ds-sub:visible').innerText(), /16/);
+  await page.goto(prefix + '/data/model-context-windows/');
+  const entries = find('.ds-events li');
+  assert.equal(await entries.count(), 3);
+  assert.equal(await entries.locator('p a[href^="https://"]').count(), 3);
+  assert.match(await entries.last().innerText(), /Llama 4 Scout/);
+  await page.goto(prefix + '/threads/price/');
+  await activate('[data-group-btn=output]');
+  await activate('[data-thread-chart] [data-chart-link]');
+  await find('#chart [data-group=output]').waitFor();
+  await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }));
+  const citation = find('[data-copy-kind=citation]');
+  await activate(citation);
+  assert.equal(await find('#ev-copy-url:focus').inputValue(), await citation.getAttribute('data-copy'));
+  await page.keyboard.press('Escape');
+  assert.ok(await citation.evaluate(el => el === document.activeElement));
+}
+
 async function checkFallbacks(page, prefix) {
   const archiveLink = () => page.locator('[data-archive]').evaluate(a => a.pathname + a.hash);
   await page.goto(prefix + '/explore/?event=99999');
@@ -418,7 +466,7 @@ try {
       await page.keyboard.press('Escape');
       await page.evaluate(() => window.scrollTo(0, 295));
       await ruler.tap({ position });
-      assert.match(await find('h1').innerText(), /AlphaProof/);
+      assert.equal(await find('[data-archive]').getAttribute('href'), '/chronicle/#e82');
       assert.ok(await page.evaluate(() =>
         document.querySelector('h1').getBoundingClientRect().top >= document.querySelector('.nav').getBoundingClientRect().bottom
         && document.querySelector('.event-lead').getBoundingClientRect().bottom <= innerHeight));
@@ -429,6 +477,15 @@ try {
     const cited = await find('#moment-102 [data-original]').getAttribute('href');
     await activate('#moment-102 .verify-links a:last-child');
     await find('.explore[data-ready]').waitFor();
+    assert.equal(await find('.evidence [data-original]').getAttribute('href'), cited);
+    assert.match(await find('.neighbor:last-child').innerText(), /Kimi/);
+    assert.deepEqual(await find('.event-chain a').evaluateAll(links => links.map(a => Number(a.dataset.event))), [252, 255]);
+    await find('.event-chain [data-event="255"]').press('Enter');
+    assert.equal(path(), '/explore/?event=255&thread=reasoning&story=reasoning.102');
+    assert.match(await find('h1:focus').textContent(), /R1/);
+    assert.equal(await find('[data-return]').getAttribute('href'), '/#moment-102');
+    await page.goBack();
+    await find('.event-chain [data-event="255"]').waitFor();
     assert.equal(await find('.evidence [data-original]').getAttribute('href'), cited);
     if (mobile) assert.ok(await find('.evidence').evaluate(el => el.offsetHeight <= 45));
     await activate('[data-sources]');
@@ -492,6 +549,7 @@ try {
     }
     await checkSearch(page, prefix);
     if (!mobile) await checkDesktop(page, stories);
+    await checkReadingContext(page, prefix, activate);
     await checkFallbacks(page, prefix);
     await page.goto('/#day=2024-05-13').catch((error) => {
       if (!error.message.includes('ERR_ABORTED')) throw error;

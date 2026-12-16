@@ -8,7 +8,7 @@ export const SITE = {
   tagline: '在变化中，看见脉络。',
   taglineEn: 'Explore the milestones. Follow the threads.',
   description:
-    '从 2022 年 11 月 30 日 ChatGPT 发布起，逐日记录 AI 人工智能大事记：完整时间线、专题线索与量化趋势数据，每条附原始来源，持续更新。',
+    '从 2022 年 11 月 30 日 ChatGPT 发布起，逐日记录 AI 人工智能大事记：完整时间线、专题线索与量化趋势数据，每条附来源，持续更新。',
   descriptionEn:
     'A sourced day-by-day AI timeline since ChatGPT launched on Nov 30, 2022: major milestones, story threads, and quantitative charts, updated continuously.',
   /** 纪元第 0 天 */
@@ -19,7 +19,7 @@ export const SITE = {
    *  关于页就会出现“发现错误？”那一行；留空时不显示 */
   issues: 'https://github.com/Wang-Shuo/munin/issues',
   /** 关于页最近一次实质更新日期（用于 sitemap <lastmod>） */
-  aboutUpdated: '2026-12-14',
+  aboutUpdated: '2026-12-16',
   /** 可选：Google Search Console HTML 元标签校验码（若已通过 DNS 验证则留空） */
   googleSiteVerification: '',
   /** IndexNow 公开密钥（对应 public/<key>.txt，部署后自动向 Bing / ChatGPT Search 等推送变更） */
@@ -47,7 +47,7 @@ export function categoryLabel(name: string, lang: Lang): string {
 
 /** 能力线的三个节点 */
 export const ROLES = {
-  出现: { en: 'First' },
+  起点: { en: 'Starting point' },
   突破: { en: 'Breakthrough' },
-  普及: { en: 'Mainstream' },
+  后续: { en: 'Follow-up' },
 } as const;

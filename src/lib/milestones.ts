@@ -1,6 +1,7 @@
 // 核心里程碑独立档案页（H4 灰度实验：仅对 core: true 的里程碑生成永久语义 URL，避免薄内容膨胀）。
 // 现有 36 个里程碑均固定了语义 slug；未来新增 core: true 事件自动由英文标题生成确定性 slug，零额外维护成本。
-import { getData, hostOf, type ChronicleEvent } from './data';
+import { sourceLabels } from './source-labels';
+import { getData, type ChronicleEvent } from './data';
 import { getEntitiesForEvent } from './entities';
 import { DATASETS, getDatasetView, type DatasetView } from './datasets';
 import { categoryLabel } from '../config';
@@ -141,13 +142,13 @@ export function getMilestoneView(slug: string, lang: Lang): MilestoneView {
     : `${event.title} (${event.date}) — AI Milestone Archive · ${brand}`;
   const seoDescription = truncateDesc(
     zh
-      ? `${dotDate(event.date)}（ChatGPT 发布后${dayLabel}）：${event.summary}${event.note ? ` ${event.note}` : ''} 附 ${event.sources.length} 个一手来源。`
-      : `${event.date} (${dayLabel} since ChatGPT): ${event.summary}${event.note ? ` ${event.note}` : ''} Backed by ${event.sources.length} primary source${event.sources.length === 1 ? '' : 's'}.`,
+      ? `${dotDate(event.date)}（ChatGPT 发布后${dayLabel}）：${event.summary}${event.note ? ` ${event.note}` : ''} 附 ${event.sources.length} 个来源页面。`
+      : `${event.date} (${dayLabel} since ChatGPT): ${event.summary}${event.note ? ` ${event.note}` : ''} ${event.sources.length} linked source${event.sources.length === 1 ? '' : 's'}.`,
     zh ? 85 : 155,
     lang,
   );
 
-  const primaryHost = hostOf(event.sources[0]);
+  const labels = sourceLabels(event.sources, lang);
   const faqs = zh
     ? [
         {
@@ -155,8 +156,8 @@ export function getMilestoneView(slug: string, lang: Lang): MilestoneView {
           a: `${event.title}发生于 ${event.date}（自 2022 年 11 月 30 日 ChatGPT 发布起的${dayLabel}，归属 ${event.era.name}）。${event.summary}`,
         },
         {
-          q: `关于“${event.title}”的一手原始来源是什么？`,
-          a: `本条目事实核对自 ${event.sources.map(hostOf).join('、')}（主来源：${primaryHost}）${event.dateNote ? `。日期考据：${event.dateNote}` : '。'}`,
+          q: `关于“${event.title}”的资料来自哪里？`,
+          a: `本条目引用了${labels.join('、')}${event.dateNote ? `。日期说明：${event.dateNote}` : '。'}`,
         },
       ]
     : [
@@ -165,8 +166,8 @@ export function getMilestoneView(slug: string, lang: Lang): MilestoneView {
           a: `“${event.title}” took place on ${event.date} (${dayLabel} since ChatGPT launched on Nov 30, 2022, in ${event.era.name}). ${event.summary}`,
         },
         {
-          q: `What is the primary source for “${event.title}”?`,
-          a: `This archive entry is verified against ${event.sources.map(hostOf).join(', ')} (primary source: ${primaryHost})${event.dateNote ? `. Date note: ${event.dateNote}` : '.'}`,
+          q: `Which sources cover “${event.title}”?`,
+          a: `This entry cites ${labels.join(', ')}${event.dateNote ? `. Date note: ${event.dateNote}` : '.'}`,
         },
       ];
 

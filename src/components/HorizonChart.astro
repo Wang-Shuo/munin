@@ -4,7 +4,7 @@ import ChartDate from './ChartDate.astro';
 import ChartFrame from './ChartFrame.astro';
 import { getData } from '../lib/data';
 import { dayOf, dotDate } from '../lib/dates';
-import { formatHorizon, horizonRecords, linear, linePath, log, r1, SIZES, yearRange } from '../lib/chart';
+import { METR_LIMIT_MINUTES, formatHorizon, horizonRecords, linear, linePath, log, r1, SIZES, yearRange } from '../lib/chart';
 import { i18n } from '../i18n';
 
 interface Props {
@@ -38,7 +38,7 @@ const TICKS = [
   { v: 15, zh: '15 分钟', en: '15m' },
   { v: 60, zh: '1 小时', en: '1h' },
   { v: 240, zh: '4 小时', en: '4h' },
-  { v: 960, zh: '16 小时', en: '16h' },
+  { v: METR_LIMIT_MINUTES, zh: '16 小时', en: '16h' },
 ];
 
 const PLACE_WIDE: Record<string, string> = {
@@ -81,7 +81,6 @@ const views = SIZES.map((s) => {
   const groups = (['p50', 'p80'] as Key[]).map((k) => {
     const front = horizonRecords(pts, k);
     const top = front.at(-1)!;
-    const times = Math.round(top[k] / gpt4[k]);
     const frontSet = new Set(front.map((p) => p.model));
     const xyOf = (p: (typeof pts)[number]) => [r1(x(p.day)), r1(y(p[k]))] as [number, number];
     const a = xyOf(gpt4);
@@ -91,10 +90,9 @@ const views = SIZES.map((s) => {
       line: linePath(front.map(xyOf)),
       annoRings: [a, b].map(([px, py]) => ({ x: px, y: py })),
       top,
-      annoText: t({
-        zh: `GPT-4 → ${top.name}，${fmtDur(gpt4[k])} → ${fmtDur(top[k])}（约 ${times} 倍）`,
-        en: `GPT-4 → ${top.name} · ${fmtDur(gpt4[k])} → ${fmtDur(top[k])} (~${times}×)`,
-      }),
+      annoText: top[k] > METR_LIMIT_MINUTES
+        ? t({ zh: `${top.name} · ${fmtDur(top[k])}，超出可靠测量范围`, en: `${top.name} · ${fmtDur(top[k])}, beyond the reliable range` })
+        : t({ zh: `GPT-4 → ${top.name}，${fmtDur(gpt4[k])} → ${fmtDur(top[k])}`, en: `GPT-4 → ${top.name} · ${fmtDur(gpt4[k])} → ${fmtDur(top[k])}` }),
       dots: pts.map((p) => {
         const [px, py] = xyOf(p);
         const isFront = frontSet.has(p.model);
@@ -117,7 +115,7 @@ const views = SIZES.map((s) => {
     s,
     wide,
     groups,
-    ceilY: r1(y(960)),
+    ceilY: r1(y(METR_LIMIT_MINUTES)),
     ticks: TICKS.map((tk) => ({ y: r1(y(tk.v)), label: wide ? t(tk) : tk.en })),
     years: yearList.map((yy) => ({ yy, x: r1(x(dayOf(`${yy}-01-01`))) })),
     hover: groups.flatMap((g) =>
@@ -126,7 +124,7 @@ const views = SIZES.map((s) => {
         y: d.py,
         v: fmtDur(d.p[g.k]),
         l: `${d.p.model} · ${g.k === 'p50' ? t({ zh: '50% 成功率', en: '50% success' }) : t({ zh: '80% 成功率', en: '80% success' })}`,
-        s: dotDate(d.p.date),
+        s: d.p[g.k] > METR_LIMIT_MINUTES ? t({ zh: '超过 16 小时，估计不可靠', en: 'Unreliable estimate above 16 hours' }) : dotDate(d.p.date),
         g: g.k,
       })),
     ),
@@ -138,10 +136,11 @@ const views = SIZES.map((s) => {
   title={metrics.horizon.title}
   unit={t({ zh: '人类专家耗时 · 对数轴', en: 'human-expert time · log scale' })}
   note={metrics.horizon.note}
+  citationNote={t({ zh: 'METR 以人类专家耗时衡量任务长度。超过 16 小时的估计不可靠。', en: 'METR measures tasks in human-expert time. Estimates above 16 hours are unreliable.' })}
   openTable={openTable}
   exportSlug={exportSlug}
   legend={[
-    { label: t({ zh: '前沿新高连线', en: 'Frontier record' }), kind: 'line' },
+    { label: t({ zh: '历次最高估计', en: 'Highest estimate to date' }), kind: 'line' },
     { label: t({ zh: '其他受测模型', en: 'Other evaluated models' }), kind: 'hollow' },
   ]}
   table={{
@@ -161,8 +160,8 @@ const views = SIZES.map((s) => {
         data-points={JSON.stringify(v.hover)}
         role="img"
         aria-label={t({
-          zh: 'METR AI 自主任务时长随时间变化（对数轴）',
-          en: 'METR autonomous task time horizon by model over time (log scale)',
+          zh: 'METR 自主任务时长按专家用时计，超过 16 小时的估计不可靠（对数轴）',
+          en: 'METR task horizons in expert time (log scale). Estimates above 16 hours are unreliable.',
         })}
       >
         {v.ticks.map((tk) => (
@@ -179,11 +178,9 @@ const views = SIZES.map((s) => {
           </text>
         ))}
         <line class="c-axis" x1={v.s.m.l} x2={v.s.w - v.s.m.r} y1={v.s.h - v.s.m.b} y2={v.s.h - v.s.m.b} />
-        {v.wide && (
-          <text class="c-note c-note--muted" x={v.s.m.l + 10} y={v.ceilY - 8}>
-            {t({ zh: '16 小时 · v1.1 任务集上限附近', en: '16h · near v1.1 suite ceiling' })}
-          </text>
-        )}
+        <text class="c-note" x={v.s.m.l + 6} y={v.wide ? v.ceilY - 12 : 14}>
+          {t({ zh: '超过 16 小时，估计不可靠', en: 'Estimates above 16h are unreliable' })}
+        </text>
         {v.groups.map((g) => (
           <g class={`hg hg--${g.k}`}>
             {g.annoRings.map((r) => (

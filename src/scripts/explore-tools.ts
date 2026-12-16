@@ -1,3 +1,4 @@
+import { sourceKind } from '../lib/source-labels';
 import { docLang } from '../i18n';
 import { dotDate } from '../lib/dates';
 import type { Reading } from '../lib/explore';
@@ -54,9 +55,10 @@ export function bindReadingTools(
       source.href = entry.sources[0];
       const host = source.hostname.replace(/^www\./, '');
       source.querySelector('span')!.textContent = host;
-      source.querySelector('small')!.textContent = zh ? '原文' : 'Source';
+      const kind = sourceKind(source.href, docLang());
+      source.querySelector('small')!.textContent = kind;
       source.title = source.href;
-      source.setAttribute('aria-label', `${zh ? '原文' : 'Source'} · ${host} · ${entry.title}`);
+      source.setAttribute('aria-label', `${kind} · ${host} · ${entry.title}`);
       return row;
     }));
     dialog.showModal();

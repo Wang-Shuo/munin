@@ -3,7 +3,7 @@
 wau:
   title: ChatGPT 周活跃用户
   unit: 百万
-  note: 时间间隔不均匀。2025-08 为 OpenAI“本周将达到”的说法；2026-07 的 10 亿于 8 月 6 日公布；12 亿首见于 2026-09-29 DevDay，10 月 7 日官方博文确认。
+  note: "周活按披露所指月份记录。2025 年 8 月的 7 亿是当周预告，2026 年 7 月的 10 亿在 8 月公布，10 月 7 日的官方文章写的是“超过 12 亿”。"
   points:
     - month: 2023-11
       value: 100
@@ -21,6 +21,7 @@ wau:
       value: 500
       source: https://openai.com/index/march-funding-updates/
     - month: 2025-08
+      qualifier: forecast
       value: 700
       source: https://www.cnbc.com/2025/08/04/openai-chatgpt-700-million-users.html
     - month: 2025-10
@@ -33,12 +34,13 @@ wau:
       value: 1000
       source: https://www.theverge.com/ai-artificial-intelligence/978113/chatgpt-gemini-1-billion-users
     - month: 2026-10
+      qualifier: over
       value: 1200
       source: https://openai.com/index/gpt-6-for-everyone/
 prices:
   title: API 标价
   unit: 美元 / 百万 token
-  note: 均为来源页显示的当前或发布时标准价；分档计价的模型取最低一档。
+  note: "按发布公告或定价页记录标准档价格。输入按未缓存计算，分档模型取短请求价格。Claude Haiku 5.5 这一档限单次输入不超过 10 万 token。"
   points:
     - date: 2023-03-14
       model: GPT-4 (8K)
@@ -149,10 +151,11 @@ prices:
       series: flagship
     - date: 2026-09-21
       model: Grok 4.7
+      tierLimit: 200000
       input: 2
       output: 6
       source: https://x.ai/news/grok-4-7
-      sourceNote: 20 万 token 以内的起步价；更长请求按 4 / 12
+      sourceNote: 单次输入不超过 20 万 token，超过后每百万输入 $4、输出 $12
       vendor: xAI
     - date: 2026-09-22
       model: Claude Opus 5.5
@@ -163,10 +166,11 @@ prices:
       series: opus
     - date: 2026-10-07
       model: Claude Haiku 5.5
+      tierLimit: 100000
       input: 0.1
       output: 0.5
       source: https://platform.claude.com/docs/en/about-claude/pricing
-      sourceNote: 10 万 token 以内的请求；更长请求按 0.50 / 2.50
+      sourceNote: 单次输入不超过 10 万 token，超过后每百万输入 $0.50、输出 $2.50
       vendor: Anthropic
       series: haiku
     - date: 2026-11-17
@@ -192,7 +196,7 @@ prices:
 valuations:
   title: 估值里程碑
   unit: 十亿美元
-  note: 投后或上市/并购估值；OpenAI 2025-10 为员工老股转让对应估值，2026-10 为洽谈中的投前估值；Anthropic 2025-11 为据报道的估值。
+  note: "同一家公司的点按时间相连，交易口径可能变化。Anthropic 的 IPO 按发行价估算，OpenAI 洽谈中的数字是投前估值。"
   points:
     - date: 2024-10-02
       company: OpenAI
@@ -233,6 +237,7 @@ valuations:
       company: 智谱
       value: 52.83
       currency: HKD
+      basis: opening
       source: https://www.prnewswire.com/news-releases/chinas-agi-pioneer-and-leader-zai-listed-on-hong-kong-stock-exchange-302656265.html
       sourceNote: 开盘市值 528.3 亿港元
     - date: 2026-02-12
@@ -250,8 +255,9 @@ valuations:
     - date: 2026-08-14
       company: Cursor
       value: 60
-      source: https://techcrunch.com/2026/06/16/spacex-to-acquire-cursor-for-60b-in-stock-days-after-blockbuster-ipo/
-      sourceNote: SpaceX 全股票收购估值
+      basis: acquisition
+      source: https://news.bloomberglaw.com/mergers-and-acquisitions/spacex-completes-its-60-billion-cursor-acquisition
+      sourceNote: SpaceX 完成收购
     - date: 2026-10-22
       company: OpenAI
       value: 1250
@@ -260,12 +266,13 @@ valuations:
     - date: 2026-11-19
       company: Anthropic
       value: 1500
-      source: https://www.anthropic.com/news/anthropic-prices-initial-public-offering
-      sourceNote: 纳斯达克 IPO 完全稀释估值
+      basis: ipo
+      source: https://techcrunch.com/2026/11/18/anthropic-reportedly-prices-ipo-at-83-a-share-above-projected-range/
+      sourceNote: 按每股 83 美元估算，日期为挂牌日
 compute:
   title: NVIDIA 数据中心季度营收
   unit: 十亿美元
-  note: NVIDIA 官方财报口径，按财季截止日排列（FY23 Q4 截至 2023-01-29，FY27 Q3 截至 2026-10-25）；灰色副线为公司季度总营收。
+  note: "横轴按财季截止日排列。灰线为 NVIDIA 当季总营收，其中包含数据中心业务。"
   points:
     - quarter: FY23 Q4
       date: 2023-01-29
@@ -348,9 +355,10 @@ compute:
       total: 115.8
       source: https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-third-quarter-fiscal-2027
 horizon:
+  asOf: "2026-09-08"
   title: AI 自主任务时长
   unit: 分钟（人类专家耗时）
-  note: 来源为 METR Time Horizon 1.1 官方基准：衡量模型在软件工程与研究任务上以 50% 或 80% 成功率独立完成时，对应的人类专家完成时长（并非模型运行耗时）。2026 年 4 月超过 16 小时的点已逼近 v1.1 任务集上限，METR 标示置信区间较宽，并于 2026 年 9 月后暂停该页常规更新。
+  note: "METR Time Horizon 1.1 按模型发布日期排列。时长指人类专家完成同等任务所需时间。METR 提醒，当前任务集对超过 16 小时的估计不可靠。"
   points:
     - date: 2023-03-14
       model: GPT-4
@@ -491,11 +499,11 @@ horizon:
       p80: 185.9
       sota: true
       source: https://metr.org/time-horizons/
-      sourceNote: METR-Horizon-v1.1（超出 16 小时，置信区间较宽）
+      sourceNote: 50% 时长超过 16 小时，估计不可靠
 context:
   title: 模型上下文窗口
   unit: 千 token
-  note: 均为官方发布页或 API 文档公布的最大输入上下文窗口（千 token）；部分模型百万级窗口处于预览阶段或按高档计价。
+  note: "按发布公告或 API 文档记录窗口容量。部分窗口在发布时仅供预览，或由输入、思考与输出共享。"
   points:
     - date: 2023-03-01
       model: gpt-3.5-turbo
