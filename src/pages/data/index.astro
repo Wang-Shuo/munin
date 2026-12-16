@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
 import UsersChart from '../../components/UsersChart.astro';
 import PriceChart from '../../components/PriceChart.astro';
 import CapitalChart from '../../components/CapitalChart.astro';
@@ -9,8 +10,8 @@ import ContextChart from '../../components/ContextChart.astro';
 import { SITE } from '../../config';
 import { getData } from '../../lib/data';
 import { dayOf, dotDate } from '../../lib/dates';
-import { yiFromBillions } from '../../lib/chart';
-import { HTML_LANG, i18n } from '../../i18n';
+import { yiFromBillions, linear, linePath } from '../../lib/chart';
+import { HTML_LANG, i18n, monthShort } from '../../i18n';
 import { breadcrumbNode, buildGraph, orgId, toIsoDate, websiteId } from '../../lib/schema';
 
 const { lang, t, href } = i18n(Astro.url);
@@ -21,7 +22,11 @@ const moneyLabel = (b: number) => t({ zh: `${yiFromBillions(b, 'zh')}美元`, en
 const wauText = (v: number) => t({ zh: `${v / 100} 亿`, en: v >= 1000 ? `${v / 1000}B` : `${v}M` });
 const usdPrice = (v: number) => `$${v < 1 ? v.toFixed(2) : v}`;
 const fmtDur = (min: number) => {
-  if (min < 60) return lang === 'en' ? `${Math.round(min)} min` : `${Math.round(min)} 分钟`;
+  if (min < 1) return lang === 'en' ? `${Math.round(min * 60)}s` : `${Math.round(min * 60)} 秒`;
+  if (min < 60) {
+    const value = min >= 10 ? Math.round(min) : Number(min.toFixed(1));
+    return lang === 'en' ? `${value} min` : `${value} 分钟`;
+  }
   const hrs = Number((min / 60).toFixed(1));
   return lang === 'en' ? `${hrs} hr` : `${hrs} 小时`;
 };
@@ -34,11 +39,9 @@ const wauLast = wauPts[wauPts.length - 1];
 
 const pricePts = [...metrics.prices.points].sort((a, b) => dayOf(a.date) - dayOf(b.date));
 const flagPts = pricePts.filter((p) => p.series === 'flagship');
-const flagMin = flagPts.reduce((m, p) => (p.input < m.input ? p : m), flagPts[0]);
-const lowestPrice = pricePts.reduce((m, p) => (p.input < m.input ? p : m), pricePts[0]);
-
 const valPts = [...metrics.valuations.points].filter((p) => p.currency !== 'HKD').sort((a, b) => dayOf(a.date) - dayOf(b.date));
-const topDoneVal = valPts.filter((p) => !p.pending && !p.reported && !p.secondary).reduce((m, p) => (p.value > m.value ? p : m), valPts[0]);
+const confirmed = valPts.filter((p) => !p.pending && !p.reported && !p.secondary);
+const topDoneVal = confirmed.reduce((m, p) => (p.value > m.value ? p : m));
 const latestPend = valPts.filter((p) => p.pending).pop();
 
 const compPts = [...metrics.compute.points].sort((a, b) => dayOf(a.date) - dayOf(b.date));
@@ -62,79 +65,122 @@ const threadOf = (slug: string) => {
   return th ? { title: th.title, href: href(`/threads/${th.slug}/`) } : null;
 };
 
+// 目录印出各图中的一条实际序列。日期间隔和主图的线性 / 对数尺度保持一致。
+function sample(points: [string, number][], label: string, logarithmic = false) {
+  const values = points.map(([, v]) => logarithmic ? Math.log10(v) : v);
+  const x = linear(dayOf(points[0][0]), dayOf(points[points.length - 1][0]), 2, 54);
+  const y = linear(Math.min(...values), Math.max(...values), 21, 3);
+  const path = linePath(points.map(([date], i) => [x(dayOf(date)), y(values[i])]));
+  return { path, label, lastX: x(dayOf(points[points.length - 1][0])), lastY: y(values[values.length - 1]) };
+}
+
+const monthLabel = (m: string) => {
+  const [year, month] = m.split('-').map(Number);
+  return lang === 'zh' ? `${year} 年 ${month} 月` : `${monthShort('en', month)} ${year}`;
+};
+const ratio = Number((wauLast.value / wauFirst.value).toFixed(1));
+const share = Math.round(100 * compLast.datacenter / compLast.total);
+const latestYear = ctxPts[ctxPts.length - 1].date.slice(0, 4);
+const recent = ctxPts.filter((p) => p.date.startsWith(latestYear));
+const million = recent.filter((p) => p.tokens === 1000).length;
+
+function priceReading(field: 'input' | 'output') {
+  const low = pricePts.reduce((a, b) => a[field] <= b[field] ? a : b);
+  const series = flagPts.map((p) => p[field]);
+  const [first, min, last] = [series[0], Math.min(...series), series[series.length - 1]].map(usdPrice);
+  return {
+    stat: usdPrice(low[field]),
+    caption: field === 'input' ? t({ zh: '每百万输入 token', en: 'per million input tokens' })
+                               : t({ zh: '每百万输出 token', en: 'per million output tokens' }),
+    sub: t({
+      zh: `${low.model} 在这组模型中最便宜。OpenAI 旗舰系列的标价从 ${first} 一度降到 ${min}，最近一款为 ${last}。`,
+      en: `${low.model} has the lowest price in this sample. OpenAI’s flagship series started at ${first}, reached a low of ${min} and most recently listed at ${last}.`,
+    }),
+  };
+}
+
+function horizonReading(field: 'p50' | 'p80') {
+  const rate = field === 'p50' ? '50%' : '80%';
+  return {
+    stat: fmtDur(horLast[field]),
+    caption: t({ zh: `成功率 ${rate} · 人类专家耗时`, en: `Expert time at ${rate} success` }),
+    sub: t({
+      zh: `在 METR 测试中，专家需要这么久才能做完的任务，${horLast.model} 的成功率约为 ${rate}。同一门槛下，${horFirst.model} 对应 ${fmtDur(horFirst[field])}。`,
+      en: `On METR’s benchmark, ${horLast.model} completed tasks of this length with ${rate} success. For ${horFirst.model}, the figure was ${fmtDur(horFirst[field])}.`,
+    }),
+  };
+}
+
 const sections = [
   {
-    id: 'users',
-    slug: 'chatgpt-users',
-    toc: t({ zh: '周活跃用户', en: 'Weekly users' }),
-    heading: t({ zh: '普及', en: 'Adoption' }),
+    id: 'users', slug: 'chatgpt-users', Chart: UsersChart,
+    toc: t({ zh: 'ChatGPT 周活', en: 'Weekly users' }),
+    heading: t({ zh: '每周有多少人用 ChatGPT？', en: 'How many people use ChatGPT each week?' }),
     stat: wauText(wauLast.value),
+    caption: t({ zh: `${monthLabel(wauLast.month)} · 周活跃用户`, en: `Weekly users in ${monthLabel(wauLast.month)}` }),
     sub: t({
-      zh: `${wauFirst.month.replace('-', '.')} ${wauText(wauFirst.value)} → ${wauLast.month.replace('-', '.')} ${wauText(wauLast.value)}`,
-      en: `${wauText(wauFirst.value)} (${wauFirst.month.replace('-', '.')}) → ${wauText(wauLast.value)} (${wauLast.month.replace('-', '.')})`,
+      zh: `${monthLabel(wauFirst.month)}，OpenAI 公布的周活为 ${wauText(wauFirst.value)}。到 ${monthLabel(wauLast.month)}，这个数字是当时的 ${ratio} 倍。`,
+      en: `OpenAI reported ${wauText(wauFirst.value)} weekly users in ${monthLabel(wauFirst.month)}. By ${monthLabel(wauLast.month)}, that figure was ${ratio} times as high.`,
     }),
+    preview: sample(wauPts.map(p => [p.month, p.value]), metrics.wau.title),
     thread: threadOf('users'),
   },
   {
-    id: 'price',
-    slug: 'llm-api-pricing',
-    toc: t({ zh: 'API 标价', en: 'API pricing' }),
-    heading: t({ zh: '标价', en: 'Pricing' }),
-    stat: usdPrice(lowestPrice.input),
-    sub: t({
-      zh: `最低输入（${lowestPrice.model}）；旗舰 ${usdPrice(flagPts[0].input)} → ${usdPrice(flagMin.input)} → ${usdPrice(flagPts[flagPts.length - 1].input)}`,
-      en: `Lowest input (${lowestPrice.model}); flagship ${usdPrice(flagPts[0].input)} → ${usdPrice(flagMin.input)} → ${usdPrice(flagPts[flagPts.length - 1].input)}`,
-    }),
+    id: 'price', slug: 'llm-api-pricing', Chart: PriceChart,
+    toc: t({ zh: 'API 标价', en: 'API prices' }),
+    heading: t({ zh: '用 AI 越来越便宜了吗？', en: 'Is using AI getting cheaper?' }),
+    ...priceReading('input'), alternate: priceReading('output'),
+    preview: sample(flagPts.map(p => [p.date, p.input]), t({ zh: 'OpenAI 旗舰模型输入价', en: 'OpenAI flagship input prices' }), true),
     thread: threadOf('price'),
   },
   {
-    id: 'capital',
-    slug: 'ai-valuations',
+    id: 'capital', slug: 'ai-valuations', Chart: CapitalChart,
     toc: t({ zh: '公司估值', en: 'Valuations' }),
-    heading: t({ zh: '估值', en: 'Valuations' }),
+    heading: t({ zh: 'AI 公司的估值有多高？', en: 'How much are AI companies worth?' }),
     stat: moneyLabel(topDoneVal.value),
-    sub: latestPend
-      ? t({
-          zh: `${topDoneVal.company} 已完成；${latestPend.company} 洽谈 ${moneyLabel(latestPend.value)}`,
-          en: `${topDoneVal.company} closed; ${latestPend.company} in talks at ${moneyLabel(latestPend.value)}`,
-        })
-      : `${topDoneVal.company} (${dotDate(topDoneVal.date)})`,
+    caption: `${topDoneVal.company} · ${dotDate(topDoneVal.date)}`,
+    sub: t({
+      zh: `这是已确认的美元交易中最高的估值，不计老股转让。${latestPend ? `${latestPend.company} 的 ${moneyLabel(latestPend.value)} 则是洽谈时的投前估值。` : ''}`,
+      en: `The highest confirmed valuation in the USD series, excluding secondary sales.${latestPend ? ` ${latestPend.company}’s ${moneyLabel(latestPend.value)} figure was a pre-money valuation under discussion.` : ''}`,
+    }),
+    preview: sample(confirmed.filter(p => p.company === topDoneVal.company).map(p => [p.date, p.value]),
+      t({ zh: `${topDoneVal.company} 已完成交易的估值`, en: `${topDoneVal.company} closed valuations` })),
     thread: threadOf('capital'),
   },
   {
-    id: 'compute',
-    slug: 'nvidia-datacenter-revenue',
-    toc: t({ zh: '算力营收', en: 'Compute revenue' }),
-    heading: t({ zh: '算力', en: 'Compute' }),
+    id: 'compute', slug: 'nvidia-datacenter-revenue', Chart: ComputeChart,
+    toc: t({ zh: '英伟达营收', en: 'Nvidia revenue' }),
+    heading: t({ zh: '英伟达的营收，有多少来自数据中心？', en: 'How much revenue does Nvidia get from data centers?' }),
     stat: moneyLabel(compLast.datacenter),
+    caption: t({ zh: `${compLast.quarter} · 数据中心季度营收`, en: `${compLast.quarter} · Data Center revenue` }),
     sub: t({
-      zh: `${compFirst.quarter} ${moneyLabel(compFirst.datacenter)} → ${compLast.quarter}（约 ${compRatio} 倍）`,
-      en: `${moneyLabel(compFirst.datacenter)} (${compFirst.quarter}) → ${compLast.quarter} (~${compRatio}×)`,
+      zh: `数据中心贡献了英伟达当季营收的 ${share}%。这项业务在 ${compFirst.quarter} 的营收为 ${moneyLabel(compFirst.datacenter)}，到 ${compLast.quarter} 已是当时的约 ${compRatio} 倍。`,
+      en: `Data centers accounted for ${share}% of Nvidia’s revenue that quarter. The division brought in about ${compRatio} times the ${moneyLabel(compFirst.datacenter)} it earned in ${compFirst.quarter}.`,
     }),
+    preview: sample(compPts.map(p => [p.date, p.datacenter]), metrics.compute.title),
     thread: threadOf('capital'),
   },
   {
-    id: 'horizon',
-    slug: 'ai-time-horizon',
-    toc: t({ zh: '自主任务时长', en: 'Time horizon' }),
-    heading: t({ zh: '自主时长', en: 'Time horizon' }),
-    stat: fmtDur(horLast.p50),
-    sub: t({
-      zh: `50% 成功率：${horFirst.model} ${fmtDur(horFirst.p50)} → ${horLast.model} ${fmtDur(horLast.p50)}`,
-      en: `50% horizon: ${horFirst.model} ${fmtDur(horFirst.p50)} → ${horLast.model} ${fmtDur(horLast.p50)}`,
-    }),
+    id: 'horizon', slug: 'ai-time-horizon', Chart: HorizonChart,
+    toc: t({ zh: '任务时长', en: 'Task duration' }),
+    heading: t({ zh: 'AI 能独立完成多长的任务？', en: 'How long a task can AI handle on its own?' }),
+    ...horizonReading('p50'), alternate: horizonReading('p80'),
+    preview: sample(horPts.filter(p => p.sota).map(p => [p.date, p.p50]),
+      t({ zh: '50% 成功率下的前沿纪录', en: 'Frontier at 50% success' }), true),
     thread: threadOf('agents'),
   },
   {
-    id: 'context',
-    slug: 'model-context-windows',
-    toc: t({ zh: '上下文窗口', en: 'Context window' }),
-    heading: t({ zh: '上下文', en: 'Context window' }),
-    stat: '1M',
+    id: 'context', slug: 'model-context-windows', Chart: ContextChart,
+    toc: t({ zh: '上下文窗口', en: 'Context size' }),
+    heading: t({ zh: '模型一次能读多少内容？', en: 'How much can a model read at once?' }),
+    stat: fmtCtx(ctxPeak.tokens),
+    caption: t({ zh: 'token · 收录的最大上下文窗口', en: 'tokens · largest window in the sample' }),
     sub: t({
-      zh: `${fmtCtx(ctxFirst.tokens)} 起步，峰值 ${fmtCtx(ctxPeak.tokens)}（${ctxPeak.model}），2026 旗舰收敛于此`,
-      en: `${fmtCtx(ctxFirst.tokens)} start, ${fmtCtx(ctxPeak.tokens)} peak (${ctxPeak.model}); 2026 flagships converge here`,
+      zh: `从 ${ctxFirst.model} 的 ${fmtCtx(ctxFirst.tokens)} 到 ${ctxPeak.model} 的 ${fmtCtx(ctxPeak.tokens)}，窗口大小因模型而异。${latestYear} 年收录的 ${recent.length} 条记录中，有 ${million} 条为 1M。`,
+      en: `The series starts at ${fmtCtx(ctxFirst.tokens)} for ${ctxFirst.model} and peaks at ${fmtCtx(ctxPeak.tokens)} for ${ctxPeak.model}. In ${latestYear}, ${million} of ${recent.length} entries had a 1M window.`,
     }),
+    preview: sample(ctxPts.filter(p => p.series === 'openai').map(p => [p.date, p.tokens]),
+      t({ zh: 'OpenAI 模型的上下文窗口', en: 'OpenAI context windows' }), true),
     thread: threadOf('reasoning'),
   },
 ];
@@ -147,8 +193,8 @@ const files = [
   },
   {
     file: 'events.json',
-    zh: `全部 ${events.length} 件大事：日期、第几天、年轮卷号、类别、线索、摘要、编者按、因果链与来源`,
-    en: `All ${events.length} events: date, day, volume, category, threads, summary, note, links and sources`,
+    zh: `${events.length} 件大事，含日期、年轮卷号、线索、摘要、编者按、因果链与来源`,
+    en: `${events.length} events with dates, volumes, threads, summaries, notes and sources`,
   },
   {
     file: 'threads.json',
@@ -226,314 +272,357 @@ const dataJsonLd = buildGraph(siteBase, lang, [
   description={dataDesc}
   jsonLd={dataJsonLd}
 >
-  <header class="dt-head wrap axis">
-    <div class="dt-head-main">
-      <h1>{t({ zh: '数据', en: 'Data' })}</h1>
-      <p class="dt-lede">
-        {t({
-          zh: '六条穿过时间的曲线，从不同尺度量这几年 AI 的变化。每个数据点附一手来源，图下可展开完整表格。',
-          en: 'Six curves through time, measuring AI across six dimensions. Every point links to a primary source, with full tables below each chart.',
-        })}
-      </p>
+  <div class="dt-guide">
+    <header class="dt-head">
+      <h1>{t({ zh: '六张图读 AI', en: 'AI in six charts' })}</h1>
+      <p class="dt-meta">{t({
+        zh: `${totalPoints} 个数据点，图下可逐条查阅来源。`,
+        en: `${totalPoints} data points, each with a source below the chart.`,
+      })}</p>
+      <a class="dt-download" href="#open-data">
+        {t({ zh: '下载数据', en: 'Get the data' })}<Icon name="arrow" size={17} />
+      </a>
       <div class="dt-marker" data-marked-date hidden>
         <a class="dt-date" href={href('/explore/')}></a>
-        <a class="link" href={href('/data/')}>{t({ zh: '清除标记', en: 'Clear marker' })}</a>
+        <a href={href('/data/')}>{t({ zh: '清除标记', en: 'Clear marker' })}<Icon name="close" size={14} /></a>
       </div>
-    </div>
-    <div class="side dt-head-side">
-      <p class="dt-side-meta num">
-        {t({ zh: `6 组曲线，${totalPoints} 个来源数据点`, en: `6 curves, ${totalPoints} sourced points` })}
-      </p>
-      <nav class="dt-toc" aria-label={t({ zh: '本页目录', en: 'On this page' })}>
-        {sections.map((s) => <a href={`#${s.id}`}>{s.toc}</a>)}
-        <a href="#open-data">{t({ zh: '开放数据与下载', en: 'Open data & JSON' })}</a>
-      </nav>
-    </div>
-  </header>
+    </header>
 
-  {
-    sections.map((s) => (
-      <section class="dt-sec wrap axis" id={s.id} aria-labelledby={`${s.id}-h`}>
-        <h2 id={`${s.id}-h`} class="reveal">
-          <a href={href(`/data/${s.slug}/`)}>{s.heading}</a>
-        </h2>
-        <div class="side dt-side">
-          <p class="dt-stat num">{s.stat}</p>
-          <p class="dt-sub num">{s.sub}</p>
-          <a class="dt-date" data-date-legend href={href('/explore/')} hidden></a>
-          <p class="dt-thread">
-            <a class="link" href={href(`/data/${s.slug}/`)}>
-              {t({ zh: '独立数据页 · CSV 与 PNG →', en: 'Dedicated page, CSV & PNG →' })}
+    <nav class="dt-toc" id="chart-index" aria-label={t({ zh: '图表索引', en: 'Chart index' })}>
+      {sections.map(({ id, toc, preview }) => (
+        <a href={`#${id}`}>
+          <svg viewBox="0 0 58 24" width="58" height="24" fill="none" aria-hidden="true">
+            <title>{preview.label}</title>
+            <path d={preview.path} stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" />
+            <circle cx={preview.lastX} cy={preview.lastY} r="2.6" fill="currentColor" />
+          </svg>
+          {toc}
+        </a>
+      ))}
+    </nav>
+    {
+      sections.map(({ Chart, ...s }, index) => (
+        <section class="dt-sec" id={s.id} aria-labelledby={`${s.id}-h`}>
+          <div class="dt-copy">
+            <div class="dt-kicker">
+              <span>{String(index + 1).padStart(2, '0')}</span>{s.toc}
+              <a href="#chart-index">{t({ zh: '图表索引', en: 'All charts' })}<Icon name="arrow" size={14} /></a>
+            </div>
+            <h2 id={`${s.id}-h`}><a href={href(`/data/${s.slug}/`)}>{s.heading}</a></h2>
+            <div aria-live="polite">
+              {[s, s.alternate].map((r, i) => r && (
+                <div class:list={['dt-reading', { 'dt-alt': i === 1 }]}>
+                  <p class="dt-stat">{r.stat}</p>
+                  <p class="dt-caption">{r.caption}</p>
+                  <p class="dt-sub">{r.sub}</p>
+                </div>
+              ))}
+            </div>
+            <a class="dt-date" data-date-legend href={href('/explore/')} hidden></a>
+          </div>
+          <div class="dt-main"><Chart /></div>
+          <div class="dt-links">
+            <a href={href(`/data/${s.slug}.csv`)} download={`${s.slug}.csv`}>
+              {t({ zh: '下载 CSV', en: 'Download CSV' })}<Icon name="arrow" size={15} />
             </a>
-          </p>
-          {s.thread && (
-            <p class="dt-thread">
-              {t({ zh: '相关线索：', en: 'Thread: ' })}
-              <a class="link" href={s.thread.href}>
-                {s.thread.title} →
+            <a href={href(`/data/${s.slug}/`)}>
+              {t({ zh: '图表详情与 PNG', en: 'Chart details & PNG' })}<Icon name="arrow" size={15} />
+            </a>
+            {s.thread && (
+              <a class="dt-thread" href={s.thread.href}>
+                {t({ zh: '相关线索', en: 'Thread' })} · {s.thread.title}<Icon name="arrow" size={15} />
               </a>
-            </p>
+            )}
+          </div>
+        </section>
+      ))
+    }
+    <section class="dt-sec" id="open-data" aria-labelledby="open-data-h">
+      <div class="dt-copy">
+        <div class="dt-kicker">
+          <span>JSON</span>{t({ zh: '开放数据', en: 'Open data' })}
+          <a href="#chart-index">{t({ zh: '图表索引', en: 'All charts' })}<Icon name="arrow" size={14} /></a>
+        </div>
+        <h2 id="open-data-h">{t({ zh: '下载与引用', en: 'Download and cite' })}</h2>
+        <p class="dt-sub">
+          {lang === 'zh' ? (
+            <>注明来源即可复用或商用。文件随每次构建更新，采用 <a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hans" target="_blank" rel="noopener">CC BY 4.0</a> 许可。</>
+          ) : (
+            <>Rebuilt on each update. You can reuse the data, including commercially, with attribution under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</>
           )}
-        </div>
-        <div class="dt-main reveal">
-          {s.id === 'users' && <UsersChart />}
-          {s.id === 'price' && <PriceChart />}
-          {s.id === 'capital' && <CapitalChart />}
-          {s.id === 'compute' && <ComputeChart />}
-          {s.id === 'horizon' && <HorizonChart />}
-          {s.id === 'context' && <ContextChart />}
-        </div>
-      </section>
-    ))
-  }
-
-  <section class="dt-sec wrap axis" id="open-data" aria-labelledby="open-data-h">
-    <h2 id="open-data-h" class="reveal">{t({ zh: '开放数据', en: 'Open data' })}</h2>
-    <p class="side dt-side-note">
-      {t({ zh: 'CC BY 4.0 · 每次构建同步重新生成', en: 'CC BY 4.0 · regenerated on every build' })}
-    </p>
-    <div class="dt-main dt-open">
-      <div class="prose">
-        <p>
-          {
-            lang === 'zh' ? (
-              <>
-                以上六组曲线与全部大事记原始数据均以 <a class="link" href="https://creativecommons.org/licenses/by/4.0/deed.zh-hans" target="_blank" rel="noopener">CC BY 4.0</a> 开放下载，注明来源即可复用或商用。引用格式与 <code>events.json</code> 字段说明见<a class="link" href={href('/about/#data-h')}>关于页</a>。
-              </>
-            ) : (
-              <>
-                All six curves and the underlying event archive are published as JSON under <a class="link" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. See the <a class="link" href={href('/about/#data-h')}>About page</a> for citation format and <code>events.json</code> field descriptions.
-              </>
-            )
-          }
         </p>
       </div>
-      <table class="dt-files">
-        <thead>
-          <tr>
-            <th scope="col">{t({ zh: '文件', en: 'File' })}</th>
-            <th scope="col">{t({ zh: '内容', en: 'Contents' })}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {
-            files.map((r) => (
-              <tr>
-                <th scope="row">
-                  <a class="link" href={href(`/data/${r.file}`)}>
-                    {r.file}
-                  </a>
-                </th>
-                <td>{t(r)}</td>
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
-    </div>
-  </section>
+      <div class="dt-main">
+        <ul class="dt-files">
+          {files.map((r) => (
+            <li>
+              <a href={href(`/data/${r.file}`)} download={r.file}>
+                {r.file}<Icon name="arrow" size={16} />
+              </a>
+              <span>{t(r)}</span>
+              <a class="dt-view" href={href(`/data/${r.file}`)} aria-label={t({ zh: `查看 ${r.file}`, en: `View ${r.file}` })}>{t({ zh: '查看', en: 'View' })}<Icon name="arrow" size={14} /></a>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div class="dt-links">
+        <a href={href('/about/#data-h')}>{t({ zh: '引用格式与字段说明', en: 'Citation guide and fields' })}<Icon name="arrow" /></a>
+        <a href="#chart-index">{t({ zh: '回到图表索引', en: 'Back to charts' })}<Icon name="arrow" size={15} /></a>
+      </div>
+    </section>
+  </div>
   <script is:inline type="application/json" id="chart-dates" set:html={JSON.stringify(chartDates).replace(/</g, '\\u003c')} />
   <script>
     import { markChartDate } from '../../scripts/chart-date';
     markChartDate();
+
+    // 日期标线画在数据点和文字后面，避免穿过标签。
+    document.querySelectorAll('[data-time-axis]:not([display])').forEach(marker => marker.parentElement!.prepend(marker));
+
+    // 以原图的位置为准。字体、语言或系列改变后，只平移压住点或其他文字的标签。
+    function placeLabels(svg: SVGSVGElement) {
+      const visible = (selector: string) => [...svg.querySelectorAll<SVGGraphicsElement>(selector)]
+        .filter(node => node.getClientRects().length);
+      // Chromium 的 SVGRect 只有 x/y/width/height，转换后再按四条边判交。
+      const measure = (node: SVGGraphicsElement) => DOMRect.fromRect(node.getBBox());
+      const occupied = visible('.c-dot, .c-tick, .c-note').map(measure);
+      const { width, height } = svg.viewBox.baseVal;
+      const labels = visible('.c-label, .c-anno-text').map(node => ({ node, box: measure(node) }));
+      const offsets = [[0, 0], [0, -7], [0, 7], [0, -12], [0, 12], [0, -17], [0, 17],
+        [14, 0], [-14, 0], [14, 10], [-14, -10], [0, -23], [0, 23], [0, -29], [0, 29], [20, -30], [-20, 30]];
+      for (const { node, box } of labels) {
+        const x = Math.max(2, Math.min(box.x, width - box.width - 2));
+        let position = new DOMRect(x, box.y, box.width, box.height);
+        for (const [dx, dy] of offsets) {
+          const candidate = new DOMRect(x + dx, box.y + dy, box.width, box.height);
+          if (candidate.left < 1 || candidate.right > width) continue;
+          if (candidate.top < 1 || candidate.bottom >= height) continue;
+          if (!occupied.some(r => candidate.left < r.right + 1 && candidate.right > r.left - 1
+            && candidate.top < r.bottom + 1 && candidate.bottom > r.top - 1)) {
+            position = candidate;
+            break;
+          }
+        }
+        const dx = position.x - box.x;
+        const dy = position.y - box.y;
+        if (dx || dy) node.setAttribute('transform', `translate(${dx} ${dy})`);
+        else node.removeAttribute('transform');
+        occupied.push(position);
+      }
+    }
+    const layoutCharts = () => document.querySelectorAll<SVGSVGElement>('.dt-main .chart-svg').forEach(svg => {
+      if (svg.clientWidth) placeLabels(svg);
+    });
+    document.fonts.ready.then(layoutCharts);
+    matchMedia('(max-width: 600px)').addEventListener('change', layoutCharts);
+    document.addEventListener('click', (event) => {
+      if ((event.target as Element).closest('[data-group-btn]')) requestAnimationFrame(layoutCharts);
+    });
+
+    // 锚点本身负责跳转和分享。滚动阅读时，仅更新索引里当前图表的标记。
+    const toc = document.querySelector<HTMLElement>('.dt-toc')!;
+    const links = [...toc.querySelectorAll('a')];
+    const charts = links.map(a => document.getElementById(a.hash.slice(1))!);
+    let last = -1;
+    let frame = 0;
+    function syncIndex() {
+      frame = 0;
+      const threshold = Math.max(toc.getBoundingClientRect().bottom + 8, innerHeight * .25);
+      let current = 0;
+      for (let i = 1; i < charts.length; i++) {
+        if (charts[i].getBoundingClientRect().top > threshold) break;
+        current = i;
+      }
+      if (current === last) return;
+      links[last]?.removeAttribute('aria-current');
+      links[current].setAttribute('aria-current', 'location');
+      last = current;
+    }
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(syncIndex); };
+    document.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    document.addEventListener('toggle', schedule, true);
+    syncIndex();
   </script>
 </Base>
 
 <style>
-  .side {
-    padding-right: clamp(24px, 3vw, 48px);
-    text-align: right;
+  .dt-guide {
+    --index-height: 67px;
+    --text: var(--sans);
+    max-width: var(--reader-width);
+    margin-inline: auto;
+    padding-inline: var(--reader-pad);
+    font: 400 15px/1.6 var(--sans);
+    font-variant-numeric: tabular-nums;
+    font-synthesis: weight;
   }
+  .dt-guide a:hover { color: var(--brand-red) }
   .dt-head {
-    align-items: end;
-    padding-block: clamp(56px, 10vh, 112px) clamp(40px, 5vw, 64px);
-  }
-  .dt-head-main {
-    grid-column: 2;
-    grid-row: 1;
-  }
-  .dt-head-side {
-    grid-column: 1;
-    grid-row: 1;
-  }
-  .dt-head h1 {
-    font: 500 var(--fs-display) / 0.95 var(--serif);
-    letter-spacing: -0.03em;
-    font-feature-settings: 'halt';
-  }
-  .dt-lede {
-    margin-top: 28px;
-    max-width: 32em;
-    font-size: var(--fs-lead);
-    line-height: 1.6;
-  }
-  .dt-side-meta {
-    font-size: var(--fs-ui);
-    line-height: 1.6;
-    color: var(--ink-2);
-  }
-  .dt-marker {
-    display: flex;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 10px clamp(24px, 3vw, 50px);
     align-items: baseline;
-    gap: 6px 20px;
-    flex-wrap: wrap;
-    font-size: var(--fs-ui);
+    padding: clamp(26px, 3.4vw, 50px) 0 clamp(22px, 2.25vw, 36px);
   }
-  .dt-date {
-    display: inline-block;
-    margin-top: 16px;
-    font: 500 14px/1.55 var(--sans);
-    color: var(--brand-red);
-    overflow-wrap: anywhere;
+  .dt-head h1 { font: 600 clamp(42px, 4.25vw, 68px)/1.15 var(--display-face); letter-spacing: -.033em }
+  .dt-meta, .dt-caption { color: var(--ink-3); font-size: 14px }
+  .dt-download, .dt-kicker a, .dt-links a, .dt-files a, .dt-marker a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 42px;
+    gap: 6px;
+    font-weight: 500;
   }
-  .dt-date::before {
-    content: '';
-    display: inline-block;
-    width: 7px;
-    height: 7px;
-    margin-right: 7px;
-    border-radius: 50%;
-    background: currentColor;
-    vertical-align: 2px;
-  }
-  .dt-date:hover { text-decoration: underline; text-underline-offset: 4px }
+  .dt-download { align-self: end; color: var(--brand-red); font-size: 15px }
+  .dt-download :global(svg), a[download] :global(svg) { rotate: 90deg }
+  a[href="#chart-index"] :global(svg) { rotate: -90deg }
+  .dt-download:hover, .dt-links a:hover, .dt-files a:hover, .dt-date:hover { text-decoration: underline; text-underline-offset: 4px }
+  .dt-marker { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 18px; font-size: 14px }
+  .dt-marker a:last-child { color: var(--ink-3); font-size: 13px }
+  .dt-date { display: inline-block; color: var(--brand-red); overflow-wrap: anywhere; font-size: 14px }
+  .dt-date::before { content: ''; display: inline-block; height: 7px; width: 7px; border-radius: 50%; background: currentColor; margin-right: 5px; vertical-align: 2px; flex: none }
+  .dt-copy .dt-date { margin-top: 15px }
   .dt-toc {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    margin-top: 24px;
-    font-size: var(--fs-small);
+    position: sticky;
+    top: var(--nav-h);
+    z-index: 20;
+    background: var(--paper);
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    border-top: 1px solid var(--ink-2);
+    border-bottom: 1px solid var(--rule);
+    height: var(--index-height);
   }
   .dt-toc a {
-    padding-block: 3px;
-    color: var(--ink-2);
-    transition: color 0.2s;
-  }
-  .dt-toc a:hover {
-    color: var(--accent-ink);
-  }
-  .dt-sec {
-    grid-template-rows: auto 1fr;
-    align-items: start;
-    padding-top: clamp(96px, 9vw, 144px);
-    scroll-margin-top: calc(var(--nav-h) + 24px);
-  }
-  .dt-sec > h2 {
-    grid-column: 2;
-    grid-row: 1;
-    margin-bottom: 24px;
-    font: 500 var(--fs-h2) / 1.1 var(--serif);
-    letter-spacing: -0.02em;
-    font-feature-settings: 'halt';
-  }
-  .dt-sec > .side {
-    grid-column: 1;
-    grid-row: 1 / span 2;
-    padding-top: 8px;
-  }
-  .dt-sec > .dt-main {
-    grid-column: 2;
-    grid-row: 2;
-    min-width: 0;
-  }
-  .dt-stat {
-    font: 500 var(--fs-h3) / 1.1 var(--serif);
-    letter-spacing: -0.02em;
-    color: var(--ink);
-  }
-  .dt-sub {
-    margin-top: 10px;
-    margin-left: auto;
-    max-width: 24ch;
-    font-size: var(--fs-small);
-    line-height: 1.6;
-    color: var(--ink-3);
-  }
-  .dt-thread {
-    margin-top: 16px;
-    font-size: var(--fs-small);
-    line-height: 1.6;
-    color: var(--ink-3);
-  }
-  .dt-thread a {
-    color: var(--ink-2);
-  }
-  .dt-side-note {
-    font-size: var(--fs-ui);
-    line-height: 1.7;
-    color: var(--ink-3);
-  }
-  .dt-open {
-    max-width: 46em;
-  }
-  .prose {
-    font-size: var(--fs-body);
-    line-height: 1.8;
-  }
-  .prose code {
-    font-family: inherit;
-    font-size: 0.94em;
-    padding: 1px 6px;
-    background: var(--paper-2);
-  }
-  .dt-files {
-    width: 100%;
-    margin-top: 24px;
-    border-collapse: collapse;
-    font-size: var(--fs-ui);
-  }
-  .dt-files th,
-  .dt-files td {
-    text-align: left;
-    padding: 12px 16px 12px 0;
-    border-bottom: 1px solid var(--rule);
-    vertical-align: top;
-  }
-  .dt-files thead th {
-    font: 500 var(--fs-small) / 1.4 var(--text);
-    color: var(--ink-3);
-  }
-  .dt-files tbody th {
+    display: flex;
+    position: relative;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(7px, 1vw, 16px);
+    font-size: clamp(13px, 1.08vw, 16px);
     font-weight: 500;
-    white-space: nowrap;
-  }
-  .dt-files td {
     color: var(--ink-2);
   }
+  .dt-toc a + a::before { content: ''; position: absolute; left: 0; height: 22px; width: 1px; background: var(--rule) }
+  .dt-toc svg { width: clamp(36px, 4vw, 60px); flex: none; color: var(--ink-3) }
+  .dt-toc a[aria-current], .dt-toc a:is([aria-current], :hover) svg { color: var(--brand-red) }
+  .dt-toc a[aria-current]::after { content: ''; position: absolute; inset: auto 0 -1px; height: 2px; background: currentColor }
 
-  @media (max-width: 1023px) {
-    .side {
-      text-align: left;
-      padding-right: 0;
-    }
-    .dt-head-main,
-    .dt-head-side,
-    .dt-sec > h2,
-    .dt-sec > .side,
-    .dt-sec > .dt-main {
-      grid-column: 1;
-      grid-row: auto;
-    }
-    .dt-head-side {
-      margin-top: 24px;
-    }
-    .dt-toc {
-      flex-direction: row;
-      flex-wrap: wrap;
-      align-items: flex-start;
-      gap: 4px 18px;
-      margin-top: 14px;
-    }
-    .dt-sec > h2 {
-      margin-bottom: 10px;
-    }
-    .dt-sec > .side {
-      padding-top: 0;
-      margin-bottom: 24px;
-    }
-    .dt-sub {
-      margin-left: 0;
-      max-width: none;
-    }
+  .dt-sec {
+    display: grid;
+    grid-template-columns: minmax(0, 32fr) minmax(0, 62fr);
+    column-gap: 6%;
+    grid-template-areas: 'copy chart' 'links chart' '. chart';
+    grid-template-rows: auto auto 1fr;
+    align-items: start;
+    padding-block: clamp(32px, 3.55vw, 58px) clamp(38px, 4.25vw, 70px);
+    scroll-margin-top: calc(var(--index-height) - 24px);
+  }
+  .dt-sec + .dt-sec { border-top: 1px solid var(--rule) }
+  .dt-sec:last-child { padding-bottom: 0 }
+  .dt-copy { grid-area: copy }
+  .dt-kicker { display: flex; align-items: center; gap: 12px; font-size: 14px; color: var(--ink-3) }
+  .dt-kicker span { font-weight: 650; letter-spacing: .055em; color: var(--brand-red) }
+  .dt-kicker span::after { content: ''; display: inline-block; width: 22px; border-bottom: 1px solid currentColor; vertical-align: middle; margin-left: 12px }
+  .dt-kicker a { display: none; margin-left: auto; font-size: 13px; font-weight: 400 }
+  .dt-sec h2 { font: 600 clamp(29px, 2.5vw, 39px)/1.36 var(--display-face); letter-spacing: -.022em; text-wrap: balance; margin-top: 14px }
+  .dt-sec:lang(en) h2 { line-height: 1.13 }
+  .dt-copy h2 a { color: inherit }
+  .dt-stat {
+    font: 600 clamp(37px, 3.25vw, 52px)/1.16 var(--display-face);
+    letter-spacing: -.023em;
+    color: var(--brand-red);
+    margin: clamp(22px, 2.3vw, 38px) 0 4px;
+  }
+  .dt-sub { color: var(--ink-2); line-height: 1.85; margin-top: 17px; font-size: clamp(15px, 1.15vw, 17px); overflow-wrap: anywhere }
+  .dt-sub a { text-decoration: underline; text-underline-offset: 3px }
+  .dt-alt { display: none }
+  .dt-sec:has([data-group="output"], [data-group="p80"]) .dt-reading:not(.dt-alt) { display: none }
+  .dt-sec:has([data-group="output"], [data-group="p80"]) .dt-alt { display: block }
+  .dt-links {
+    grid-area: links;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0 22px;
+    padding-top: 8px;
+    margin-top: 24px;
+    border-top: 1px solid var(--rule);
+    font-size: 14px;
+  }
+  .dt-links :global(svg) { color: var(--brand-red); flex: none }
+  .dt-links .dt-thread { flex-basis: 100%; color: var(--ink-3); width: fit-content; font-size: 13px }
+  .dt-main { grid-area: chart; min-width: 0 }
+  .dt-main :global(.chart-head) { align-items: center; padding-bottom: 8px }
+  .dt-main :global(.chart-title) { font: 550 16px/1.5 var(--sans) }
+  #users :global(.chart-unit) { display: none }
+  .dt-main :global(.chart-table) { margin-top: 8px; border-block: 1px solid var(--rule) }
+  .dt-main :global(.chart-table summary) { padding-block: 11px; font: 500 14px/1.6 var(--sans); color: var(--ink-2) }
+  .dt-main :global(.chart-table summary)::before { color: var(--brand-red); margin-right: 5px }
+  .dt-main :global(.chart-table-scroll) { padding-bottom: 12px }
+  .dt-main :global(.chart-note) { max-width: 100%; font-size: 13px; line-height: 1.75 }
+  .dt-main :global(.chart-tip) { width: max-content; max-width: 100%; white-space: normal; overflow-wrap: anywhere }
+  .dt-main :global(.seg-btn) { border-radius: 3px }
+  #users :global(.chart-svg--narrow .c-note[text-anchor="middle"]) { font-size: 11px; transform: translateX(5px) }
+  .dt-files li { display: grid; align-items: center; grid-template-columns: 136px 1fr auto; gap: 20px; padding: 14px 0; border-top: 1px solid var(--rule) }
+  .dt-files li:first-child { border-top-color: var(--ink-2) }
+  .dt-files li:last-child { border-bottom: 1px solid var(--rule) }
+  .dt-files a { color: var(--brand-red) }
+  .dt-files span { color: var(--ink-2); font-size: 14px; overflow-wrap: anywhere }
+  .dt-files .dt-view { color: var(--ink-3); font-size: 13px }
+
+  @media (max-width: 1080px) {
+    .dt-toc a { font-size: 13px }
+    .dt-toc svg { width: 33px }
+    .dt-sec { column-gap: 4%; grid-template-columns: 33fr minmax(0, 63fr) }
+    .dt-links { gap: 0 12px; font-size: 13px }
+  }
+  @media (max-width: 970px) {
+    .dt-guide { --index-height: 0px }
+    .dt-head { grid-template-columns: 1fr auto; gap: 10px }
+    .dt-download { grid-row: 1; grid-column: 2 }
+    .dt-meta { grid-row: 2; grid-column: 1 / -1 }
+    .dt-toc { height: auto; position: static; grid-template-columns: repeat(3, 1fr); padding-block: 5px }
+    .dt-toc a { justify-content: start; gap: 12px; font-size: 14px; min-height: 44px }
+    .dt-toc svg { width: 42px }
+    .dt-toc a + a::before, .dt-toc a[aria-current]::after { display: none }
+    .dt-sec { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'copy' 'chart' 'links'; grid-template-rows: auto auto auto; padding-block: 22px 36px }
+    .dt-kicker a { display: inline-flex }
+    .dt-copy h2 { margin-top: 5px; font-size: clamp(24px, 4vw, 32px) }
+    .dt-copy h2:lang(en) { line-height: 1.2 }
+    .dt-stat { display: inline-block; font-size: 33px; margin: 14px 14px 0 0 }
+    .dt-caption { display: inline; font-size: 13px }
+    .dt-sub { margin-top: 10px; line-height: 1.7 }
+    .dt-main { margin-top: 23px }
+    .dt-links { border: 0; margin-top: 10px; padding: 0; font-size: 14px; gap: 0 22px }
+    .dt-links .dt-thread { flex-basis: auto }
+    .dt-copy .dt-date { margin-top: 8px }
+  }
+  @media (max-width: 620px) {
+    .dt-head { padding-block: 22px 15px; row-gap: 5px }
+    .dt-head h1 { font-size: clamp(28px, 8.55vw, 40px) }
+    .dt-download { font-size: 13px; min-height: 38px; gap: 3px }
+    .dt-meta, .dt-kicker { font-size: 13px }
+    .dt-toc { grid-template-columns: repeat(2, 1fr); column-gap: 12px }
+    .dt-toc a { font-size: 13px; gap: 10px }
+    .dt-toc svg { width: clamp(35px, 10.5vw, 46px) }
+    .dt-sec { padding-block: 10px 22px }
+    .dt-copy h2 { font-size: clamp(22px, 6.1vw, 28px); margin-top: 1px }
+    .dt-copy .dt-stat { font-size: 31px }
+    .dt-caption { font-size: 12px }
+    .dt-main { margin-top: 18px }
+    #users .dt-main { margin-top: 6px }
+    #users :global(.chart-head) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+    .dt-main :global(.chart-title) { font-size: 15px }
+    .dt-main :global(.chart-unit) { font-size: 12px }
+    .dt-files li { grid-template-columns: 1fr auto; gap: 0 16px; padding: 4px 0 14px }
+    .dt-files span { grid-column: 1 / -1; grid-row: 2 }
+    .dt-links { gap: 0 14px; font-size: 13px }
+  }
+  @media (max-width: 370px) {
+    .dt-head h1:lang(en) { font-size: 25px }
+    .dt-toc a { gap: 6px }
+    .dt-toc svg { width: 30px }
   }
 </style>

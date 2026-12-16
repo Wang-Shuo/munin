@@ -62,7 +62,7 @@ const hostLabel = (h: string, i: number) => (hosts.filter((x) => x === h).length
               <span class="ev-day-n"><span class="ev-day-sep" aria-hidden="true">·</span>{dayName(lang, e.day, true)}</span>
             </time>
           )}
-          <span class="ev-side-cat">{category}</span>
+          <span class="ev-side-cat">{category}<span class="ev-id num">#{e.id}</span></span>
         </>
       )
     }
@@ -87,7 +87,15 @@ const hostLabel = (h: string, i: number) => (hosts.filter((x) => x === h).length
       {compact && e.core && <span class="ev-flag">{t({ zh: '里程碑', en: 'Milestone' })}</span>}
     </Heading>
     <p class="ev-sum">{e.summary}</p>
-    {e.note && <p class="ev-note">{e.note}</p>}
+    {
+      e.verify && (
+        <p class="ev-verify">
+          <span class="num">{t({ zh: '待核实', en: 'Unverified' })}</span>
+          {e.verify}
+        </p>
+      )
+    }
+    {e.note && <p class="ev-note"><span>{t({ zh: '编者按', en: 'Editor’s note' })}</span> {e.note}</p>}
     {
       e.echo && (
         <figure class="ev-echo">
@@ -122,6 +130,15 @@ const hostLabel = (h: string, i: number) => (hosts.filter((x) => x === h).length
       )
     }
     <div class="ev-meta">
+      <span class="ev-sources" role="group" aria-label={t({ zh: '出处', en: 'Sources' })}>
+        {
+          e.sources.map((s, i) => (
+            <a class="ev-src num" href={s} target="_blank" rel="noopener" title={s}>
+              {hostLabel(hosts[i], i)}
+            </a>
+          ))
+        }
+      </span>
       {compact && <span class="ev-cat">{category}</span>}
       {
         tags.map((tag) => (
@@ -146,15 +163,6 @@ const hostLabel = (h: string, i: number) => (hosts.filter((x) => x === h).length
           </a>
         )
       }
-      <span class="ev-sources">
-        {
-          e.sources.map((s, i) => (
-            <a class="ev-src num" href={s} target="_blank" rel="noopener" title={s}>
-              {hostLabel(hosts[i], i)}
-            </a>
-          ))
-        }
-      </span>
       <a class="ev-thread" href={exploreHref} aria-label={t({ zh: `从「${e.title}」开始漫游`, en: `Explore from ${e.title}` })}>
         {t({ zh: '沿线漫游 →', en: 'Explore →' })}
       </a>
@@ -180,14 +188,6 @@ const hostLabel = (h: string, i: number) => (hosts.filter((x) => x === h).length
         <p class="ev-aside">
           <span class="num">{t({ zh: '日期说明', en: 'Date note' })}</span>
           {e.dateNote}
-        </p>
-      )
-    }
-    {
-      e.verify && (
-        <p class="ev-verify">
-          <span class="num">{t({ zh: '待核实', en: 'Unverified' })}</span>
-          {e.verify}
         </p>
       )
     }
@@ -235,6 +235,11 @@ const hostLabel = (h: string, i: number) => (hosts.filter((x) => x === h).length
     margin-top: 6px;
     font-size: var(--fs-small);
     color: var(--ink-2);
+  }
+  .ev-id {
+    margin-inline-start: 0.65em;
+    color: var(--ink-3);
+    white-space: nowrap;
   }
   .ev-when .ev-flag {
     font-size: var(--fs-small);
@@ -313,6 +318,12 @@ const hostLabel = (h: string, i: number) => (hosts.filter((x) => x === h).length
     padding-left: 18px;
     font: 500 var(--fs-body) / 1.85 var(--serif);
     color: var(--ink);
+  }
+  .ev-note > span {
+    font: 500 13px/1.5 var(--sans);
+    color: var(--accent-ink);
+    margin-inline-end: .4em;
+    white-space: nowrap;
   }
   .ev-note::before {
     content: '';
@@ -409,6 +420,7 @@ const hostLabel = (h: string, i: number) => (hosts.filter((x) => x === h).length
     color: var(--ink-2);
   }
   .ev-video svg {
+    flex: none;
     width: 14px;
     height: 14px;
     padding: 2px;
@@ -427,6 +439,8 @@ const hostLabel = (h: string, i: number) => (hosts.filter((x) => x === h).length
     white-space: nowrap;
   }
   .ev-video-at {
+    max-width: 60%;
+    overflow-wrap: anywhere;
     flex: none;
     color: var(--ink-3);
   }
@@ -457,7 +471,8 @@ const hostLabel = (h: string, i: number) => (hosts.filter((x) => x === h).length
   }
   .ev-src {
     font-size: var(--fs-small);
-    color: var(--ink-3);
+    overflow-wrap: anywhere;
+    color: var(--brand-red);
   }
   .ev-src::after {
     content: ' ↗';
@@ -465,6 +480,8 @@ const hostLabel = (h: string, i: number) => (hosts.filter((x) => x === h).length
   }
   .ev-src:hover {
     color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
   .ev-copy {
     font-size: var(--fs-small);
@@ -532,6 +549,7 @@ const hostLabel = (h: string, i: number) => (hosts.filter((x) => x === h).length
       gap: 6px;
     }
     .ev-when {
+      flex-wrap: wrap;
       flex-direction: row;
       align-items: baseline;
       gap: 10px;

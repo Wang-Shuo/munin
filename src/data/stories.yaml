@@ -5,77 +5,136 @@
     zh: AI 为什么要先*「想一想」*？
     en: Why does AI pause to *“think”*?
   intro:
-    zh: 做数学题时，多花半分钟，往往能发现自己算错了哪一步。推理模型也会在回答前，花些时间试不同的解法，再检查结果。
-    en: With an extra minute, you might spot a mistake in your math. Reasoning models also spend time trying different approaches and checking their work before answering.
+    zh: 球拍和球一共 11 元，球拍比球贵 10 元。球多少钱？如果你脱口而出「1 元」，不妨和 AI 一起再想一步。
+    en: A bat and a ball cost $11 together. The bat costs $10 more than the ball. How much is the ball? If you said $1, take a moment to check your work.
+  aside:
+    label: { zh: 验算一下, en: Check the math }
+    text:
+      zh: 球要是 1 元，球拍就是 11 元，合计 12 元。先去掉多出的 10 元，剩下 1 元平分。球 5 角，球拍 10 元 5 角，正好 11 元。
+      en: A $1 ball would put the bat at $11, for a total of $12. Take away the $10 difference and split the remaining dollar in two. A 50¢ ball and a $10.50 bat add up to $11.
   parts:
     - id: 86
       publisher: OpenAI
-      heading: { zh: 先试几种解法, en: Time to check the work }
+      heading: { zh: 给难题留点时间, en: Time to try again }
       body:
-        zh: OpenAI 推出 o1-preview。遇到难题，它能先试一种解法，发现走不通，再换一条路。
-        en: OpenAI released o1-preview. When one approach to a hard problem hit a dead end, the model could try another before replying.
+        zh: 如果第一种解法有错，能在回答前发现吗？OpenAI 训练 o1-preview 时，就让它练习找出自己的错误，换条思路再试。
+        en: OpenAI released o1-preview. During training, the model learned to spot mistakes and try a different approach before giving its answer.
     - id: 102
       publisher: DeepSeek
       source: 1
-      heading: { zh: 推理模型可以下载了, en: A model you could run }
+      heading: { zh: 小模型也能跟着学, en: 'Smaller models learn, too' }
       body:
-        zh: DeepSeek 开源了 R1。开发者可以下载这个推理模型，用自己的题目测试，再按需要改进它。
-        en: DeepSeek released R1 under the MIT license. Developers could download the model, run it on their own hardware and adapt it.
+        zh: DeepSeek 公开了推理模型 R1，还用它生成的解题示范训练了六个小模型。开发者可以把它们下载下来，用自己的题目试一试。
+        en: DeepSeek released R1 along with six smaller models trained on examples it generated. Developers could download them and try their own problems.
     - id: 158
       publisher: OpenAI
-      heading: { zh: 聊天时自动选择, en: Built into everyday chat }
+      heading: { zh: 哪些问题值得等, en: When to take more time }
       body:
-        zh: GPT-5 开始分批开放。你照常提问，系统会判断该马上回答，还是花更多时间推理。
-        en: GPT-5 began rolling out. You could ask a question as usual and the system would choose a quick reply or a longer reasoning process.
+        zh: 到了 GPT-5，系统会根据问题的难度，决定马上回答，还是多花些时间推理。你说一句「仔细想想」，也会影响它的选择。
+        en: GPT-5 could choose a quick reply or a longer reasoning process based on how hard the question was. Asking it to “think hard” also counted.
 - slug: agents
   question:
     zh: AI 怎么学会了*自己动手*？
     en: How did AI learn to *take action*?
   intro:
-    zh: 请 AI 帮忙整理一张表，它能告诉你该点哪个按钮。后来，它也能移动鼠标，替你点下去。中间发生了什么？
-    en: Ask an assistant to sort a spreadsheet and it could explain which button to click. Eventually it could move the pointer and click for you. What changed?
+    zh: 「把上个月的开销画成一张图。」你原本等着 AI 教你怎么点菜单，聊天框里却直接出现了一张图。谁在背后运行了画图的程序？
+    en: “Plot last month’s spending.” You’re expecting instructions for finding the right menu. Instead, a chart appears in the chat. Who ran the program that drew it?
   parts:
     - id: 17
       publisher: OpenAI
-      heading: { zh: 先学会用工具, en: Using tools }
+      heading: { zh: 在聊天框里跑程序, en: Code in the chat }
       body:
-        zh: ChatGPT 开始试用插件。拿到一张表，它可以写一小段程序，自己运行，算出你要的数字。
-        en: ChatGPT began testing plugins. Given a spreadsheet, it could write and run a short program to calculate a result.
+        zh: ChatGPT 开始试用插件。你上传一张表，它就能写几行代码，交给一个叫「代码解释器」的插件去运行，再把图发回来。
+        en: Upload a spreadsheet and ChatGPT could write a short program to plot the data. A new plugin called Code Interpreter ran it and returned the chart.
     - id: 91
       publisher: Anthropic
-      heading: { zh: 看屏幕，点鼠标, en: Clicking on a screen }
+      heading: { zh: 学着看屏幕、点鼠标, en: A cursor it could move }
       body:
-        zh: Claude 开始公开测试操作电脑的能力。它能查看屏幕截图，找到按钮，再移动鼠标点击。
-        en: Anthropic opened computer use for Claude to public testing. Claude could look at a screenshot, find a button and move the pointer to click it.
+        zh: 要把表里的数字填到网页上呢？Anthropic 开始公测 Claude 操作电脑的功能。它能看屏幕、移动鼠标，点开浏览器输入数字。
+        en: What if the figures had to go into a web form? In a public beta, Claude could read a spreadsheet on screen, click over to the browser and type them in.
     - id: 114
       publisher: Anthropic
-      heading: { zh: 改完再检查, en: Checking the result }
+      heading: { zh: 改完还要试一遍, en: Checking its own work }
       body:
-        zh: Claude Code 开放研究预览。程序员说出问题，它能自己找文件、改代码，再跑测试。
-        en: Claude Code entered research preview. A developer could describe a bug and have it find the files, edit code and run tests in the project.
+        zh: Claude Code 开放研究预览。程序员描述一个故障，它能在项目里找出相关文件、修改代码，还能写个测试跑一遍，看看问题还在不在。
+        en: Claude Code entered research preview. Describe a bug and it could find the relevant files, edit the code, then write and run a test to see if the problem was still there.
 - slug: media
   question:
     zh: 跟 AI 聊天，何时能*插话*了？
     en: When could you *interrupt* an AI?
   intro:
-    zh: 和人聊天，说到一半随时可以改口。要让 AI 也能接住这句话，听和说就得同时发生。
-    en: In a conversation, you can change your mind mid-sentence. To keep up, a voice assistant needs to listen even as it speaks.
+    zh: 「帮我安排周六的行程。等等，改成周日。」人聊天时常常半路改口。可要是 AI 已经开始念行程了，它还能听见那句「等等」吗？
+    en: “Plan a trip for Saturday. Wait, make that Sunday.” We change our minds mid-conversation all the time. If the assistant has already started reading out the itinerary, can it hear that “wait”?
   parts:
     - id: 37
       publisher: OpenAI
-      heading: { zh: 先能听懂语音, en: Voice conversations }
+      heading: { zh: 先把声音写成字, en: A detour through text }
       body:
-        zh: ChatGPT 加入语音对话。你说一句，系统把声音转成文字，等模型回答后再念给你听。
-        en: Voice arrived in ChatGPT. Your words were transcribed, a model wrote a response and a voice read it back to you.
+        zh: ChatGPT 推出语音对话，有五种声音可选。你说的话会先转成文字，等聊天模型写好回答，再由另一个模型念出来。
+        en: ChatGPT added voice conversations with a choice of five voices. The chat model still read a transcript of what you said. A separate model read its written reply aloud.
     - id: 71
       publisher: OpenAI
-      heading: { zh: 演示里可以打断, en: An interruption on stage }
+      heading: { zh: 演示里的一次打断, en: An interruption on stage }
       body:
-        zh: 在 GPT-4o 的演示里，人可以打断正在说话的 AI。当天开放的是文字和图像，演示里的语音要再等等。
-        en: In the GPT-4o demo, a person could interrupt the AI mid-sentence. Text and vision launched that day. The voice feature came later.
+        zh: GPT-4o 能直接听声音、用声音回答。发布演示里，人可以打断它。但当天向用户开放的是文字和图像，新语音还要再等一等。
+        en: GPT-4o could take in audio and speak back directly. In the demo, a person could interrupt it. Only text and vision began rolling out that day. The new voice mode would follow.
     - id: 284
       publisher: Kyutai
-      heading: { zh: 边说也能边听, en: Listening while speaking }
+      source: 2
+      heading: { zh: 开口时也在听, en: Two voices at once }
       body:
-        zh: 法国实验室 Kyutai 展示了语音模型 Moshi。它说话时也在听，你一插话，它就能接上。
-        en: French lab Kyutai demonstrated Moshi. It could listen as it spoke, letting a person jump in at any moment.
+        zh: 法国实验室 Kyutai 展示了 Moshi。它同时处理两路声音，一路是你说的，一路是它自己说的。轮到它开口时，它还在听你说话。
+        en: French lab Kyutai demonstrated Moshi. It handled two streams of audio at once, one for your voice and one for its own. Even while speaking, it was still listening.
+- slug: embodied
+  question:
+    zh: 机器人怎么学会*做家务*？
+    en: How do robots learn to *do chores*?
+  intro:
+    zh: 你说「给我拿点吃的」，却没说要拿苹果。机器人得先听懂这句话，再从桌上选对东西。要是换成叠衣服，难处又变了。
+    en: Ask a robot for something to eat and it has to pick out the apple without you naming it. But what happens when the job is folding laundry, and the object changes shape with every move?
+  parts:
+    - id: 278
+      publisher: Google DeepMind
+      heading: { zh: 什么能当锤子, en: What could serve as a hammer? }
+      body:
+        zh: 找不到锤子，拿什么代替？Google DeepMind 的机器人模型 RT-2 选了石头。它把从网上图文里学到的知识，用到了眼前的选择上。
+        en: Asked to find an improvised hammer, Google DeepMind’s RT-2 picked a rock. The robot model could use what it learned from pictures and text on the web to choose an object in front of it.
+    - id: 280
+      publisher: Mashable
+      heading: { zh: 递来一只苹果, en: An apple changes hands }
+      body:
+        zh: 在 Figure 的演示中，人形机器人听到「能给我点吃的吗」，就递出了苹果。它一边收拾桌上的垃圾，一边解释，眼前只有苹果能吃。
+        en: In a demo, a man asked Figure 01 for something to eat. The robot handed him an apple. As it cleared away trash, it explained that the apple was the only edible thing in sight.
+    - id: 289
+      publisher: Physical Intelligence
+      source: 1
+      heading: { zh: 叠好一件衣服, en: Folding the laundry }
+      body:
+        zh: 苹果拿起来还是原来的形状，衣服一提就变了样。研究团队用多种机械臂的操作记录训练模型 π0，展示了机器人叠衣服、收拾桌面和折纸箱。
+        en: An apple keeps its shape when lifted. A shirt doesn’t. Researchers trained a model called π0 on data from several kinds of robots and showed it folding laundry, clearing tables and assembling boxes.
+- slug: price
+  question:
+    zh: 请 AI 读资料，*多少钱*？
+    en: What’s the *price* of a million tokens?
+  intro:
+    zh: 假设书店请 AI 给新书分类。每天发去的新书简介合计 100 万个 token，也就是模型处理的文字片段。光是读，一天要花多少钱？
+    en: Imagine a bookshop using AI to sort new titles by genre. Each day the blurbs add up to a million tokens, the pieces of text a model processes. What would it cost just to read them?
+  parts:
+    - id: 10
+      publisher: OpenAI
+      heading: { zh: 一天 30 美元, en: $30 a day }
+      body:
+        zh: GPT-4 发布时，标准版每读入一千个 token 收 3 美分。按这个价，书店一天要付 30 美元。模型写出的分类结果另算。
+        en: At launch, the standard GPT-4 API charged 3 cents per thousand input tokens. That put the shop’s daily reading bill at $30. The genre labels the model wrote cost extra.
+    - id: 46
+      publisher: OpenAI
+      heading: { zh: 降到 10 美元, en: Down to $10 }
+      body:
+        zh: 八个月后，GPT-4 Turbo 把输入单价降到原来的三分之一。读入一百万个 token 只需 10 美元，写出答案的单价则降了一半。
+        en: Eight months later, GPT-4 Turbo cut the price of input to a third of the original rate. Reading a million tokens now cost $10. The price of writing the answers fell by half.
+    - id: 80
+      publisher: OpenAI
+      heading: { zh: 小模型只收 15 美分, en: A smaller model for 15 cents }
+      body:
+        zh: GPT-4o mini 读入一百万个 token 只收 15 美分，是最初的两百分之一。换了小模型，书店还得抽几本书看看，分对了吗？
+        en: GPT-4o mini charged 15 cents for a million input tokens, 1/200 of the original price. With a smaller model, the shop would still need to check how often it got the genre right.

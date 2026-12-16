@@ -12,6 +12,7 @@ export function initQuickFind() {
   const status = dialog.querySelector<HTMLElement>('[data-search-count]')!;
   const results = dialog.querySelector('ul')!;
   const submit = dialog.querySelector<HTMLElement>('[data-search-submit]')!;
+  const suggestions = dialog.querySelector<HTMLElement>('[data-suggestions]')!;
   const defaultLabel = submit.textContent;
   const lang = docLang();
   const zh = lang === 'zh';
@@ -23,6 +24,7 @@ export function initQuickFind() {
   };
 
   function update() {
+    suggestions.hidden = !!q.value.trim();
     if (!entries) return;
     const query = parseSearchQuery(q.value);
     const { key } = query;
@@ -46,11 +48,19 @@ export function initQuickFind() {
       date.textContent = dotDate(event.date);
       const link = document.createElement('a');
       link.href = localePath(lang, `/explore/?event=${event.id}`);
-      link.append(date, event.title);
+      const title = document.createElement('span');
+      title.textContent = event.title;
+      if (event.verify) {
+        const flag = document.createElement('small');
+        flag.textContent = zh ? '待核实' : 'Unverified';
+        title.append(flag);
+      }
+      link.append(date, title);
       const source = document.createElement('a');
       source.href = event.sources[0];
       source.target = '_blank';
       source.rel = 'noopener';
+      source.title = source.hostname.replace(/^www\./, '');
       source.dataset.original = '';
       source.textContent = zh ? '原文' : 'Source';
       source.setAttribute('aria-label', `${source.textContent} · ${event.title}`);
@@ -84,10 +94,20 @@ export function initQuickFind() {
     ev.preventDefault();
     show();
   });
+  suggestions.querySelectorAll('button').forEach(button => button.addEventListener('click', () => {
+    q.value = button.textContent ?? '';
+    q.focus();
+    update();
+  }));
   q.addEventListener('input', update);
   // 移动真实链接的焦点，保留 Tab 打开原文、浏览器在新标签页打开等原生行为。
   dialog.addEventListener('keydown', (ev) => {
     if (ev.isComposing || ev.ctrlKey || ev.metaKey || ev.altKey || ev.shiftKey) return;
+    if (ev.key === 'Escape') {
+      ev.preventDefault();
+      dialog!.close();
+      return;
+    }
     const links = [...results.querySelectorAll<HTMLAnchorElement>('li > a:first-child')];
     if (!links.length) return;
     if (ev.key === 'Enter' && ev.target === q && links.length === 1 && q.value.trim()) {

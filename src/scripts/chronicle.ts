@@ -9,17 +9,23 @@ export function initChronicle() {
   let months = [...document.querySelectorAll<HTMLElement>('.mo')];
   const years = [...document.querySelectorAll<HTMLElement>('.st')];
   const chips = [...document.querySelectorAll<HTMLButtonElement>('[data-f]')];
-  const sortBtn = document.querySelector<HTMLButtonElement>('[data-f-sort]');
-  const threadChip = document.querySelector<HTMLButtonElement>('[data-f-thread]');
+  const sortBtn = document.querySelector<HTMLButtonElement>('[data-f-sort]')!;
+  const threadSelect = document.querySelector<HTMLSelectElement>('[data-f-thread]')!;
+  const panel = document.querySelector<HTMLDialogElement>('#archive-filters')!;
+  const openFilters = document.querySelector<HTMLButtonElement>('[data-f-open]')!;
+  const showResults = document.querySelector<HTMLButtonElement>('[data-f-show]')!;
+  let panelChanged = false;
   const q = document.querySelector<HTMLInputElement>('[data-f-q]')!;
   const qClear = document.querySelector<HTMLButtonElement>('[data-f-clear]');
   const countEl = document.querySelector<HTMLElement>('[data-f-count]')!;
   const empty = document.querySelector<HTMLElement>('[data-f-empty]')!;
-  const emptyMsg = empty.querySelector<HTMLElement>('[data-f-empty-msg]');
-  const emptyActs = empty.querySelector<HTMLElement>('[data-f-empty-acts]');
+  const emptyMsg = empty.querySelector<HTMLElement>('[data-f-empty-msg]')!;
+  const emptyTip = empty.querySelector<HTMLElement>('[data-f-empty-tip]')!;
+  const emptyActs = empty.querySelector<HTMLElement>('[data-f-empty-acts]')!;
   const jump = document.querySelector<HTMLSelectElement>('[data-f-jump]');
   const railBox = document.querySelector<HTMLElement>('[data-rail-box]');
   const filters = document.querySelector<HTMLElement>('[data-filters]')!;
+  filters.hidden = false;
   const threadTitles = JSON.parse(filters.dataset.threadTitles || '{}') as Record<string, string>;
   const track = document.querySelector<HTMLElement>('[data-rail]');
   const cursor = document.querySelector<HTMLElement>('[data-rail-cursor]');
@@ -39,8 +45,8 @@ export function initChronicle() {
   const state = {
     core: params.get('core') === '1',
     video: params.get('video') === '1',
-    cat: params.get('cat'),
-    thread: rawThread && threadTitles[rawThread] ? rawThread : null,
+    cat: chips.find((chip) => chip.dataset.cat === params.get('cat'))?.dataset.cat ?? null,
+    thread: rawThread && Object.hasOwn(threadTitles, rawThread) ? rawThread : null,
     q: params.get('q') ?? '',
     desc: params.get('sort') === 'desc',
   };
@@ -98,92 +104,92 @@ export function initChronicle() {
   };
   const catLabel = (cat: string) => chips.find((c) => c.dataset.cat === cat)?.title || cat;
   const zh = lang !== 'en';
-  const hasThread = (r: HTMLElement, slug: string | null) => !slug || (r.dataset.threads ?? '').split(',').includes(slug);
 
   function apply(push = true) {
     syncOrder();
     const query = parseSearchQuery(state.q);
     const needle = query.key;
     if (query.needsIndex) ensureSearchIndex();
-    const hasCore = (r: HTMLElement) => r.dataset.core === '1';
-    const hasVideo = (r: HTMLElement) => r.dataset.video === '1';
-    const matching = needle ? new Set(rows.filter((r) =>
-      query.matches(Number(r.dataset.id), r.dataset.date!, query.needsIndex ? textOf(r) : ''),
-    )) : null;
-    const hasText = (r: HTMLElement) => !matching || matching.has(r);
-    const inThread = (r: HTMLElement) => hasThread(r, state.thread);
     visible = [];
-    for (const r of rows) {
-      const ok =
-        (!state.core || hasCore(r)) &&
-        (!state.video || hasVideo(r)) &&
-        (!state.cat || r.dataset.cat === state.cat) &&
-        inThread(r) &&
-        hasText(r);
-      r.hidden = !ok;
-      ticks.get(r.dataset.id!)?.classList.toggle('is-out', !ok);
-      if (ok) visible.push(r);
-    }
-    // 每个筛选按钮上的数字按“加上它以后”有几件来算；凑在一起一件都没有的变淡
-    for (const c of chips) {
-      const f = c.dataset.f;
-      const n =
-        f === 'all'
-          ? rows.filter(hasText).length
-          : f === 'core'
-            ? rows.filter((r) => hasCore(r) && (!state.video || hasVideo(r)) && (!state.cat || r.dataset.cat === state.cat) && inThread(r) && hasText(r)).length
-            : f === 'video'
-              ? rows.filter((r) => hasVideo(r) && (!state.core || hasCore(r)) && (!state.cat || r.dataset.cat === state.cat) && inThread(r) && hasText(r)).length
-              : rows.filter((r) => r.dataset.cat === c.dataset.cat && (!state.core || hasCore(r)) && (!state.video || hasVideo(r)) && inThread(r) && hasText(r)).length;
-      const nEl = c.querySelector('.n');
-      if (nEl) nEl.textContent = String(n);
-      c.classList.toggle('is-zero', n === 0);
-    }
-    if (threadChip) {
-      threadChip.hidden = !state.thread;
-      if (state.thread) {
-        const title = threadTitles[state.thread] ?? state.thread;
-        threadChip.textContent = zh ? `线索：${title} ×` : `Thread: ${title} ×`;
-        threadChip.setAttribute('aria-label', zh ? `取消线索筛选：${title}` : `Remove thread filter: ${title}`);
+    // 类别、线索各自单选。计数保留其他维度，表示切换到这个选项后能看到多少条。
+    const byCategory = new Map<string, number>();
+    const byThread = new Map<string, number>();
+    let milestones = 0, videos = 0, allCategories = 0, allThreads = 0;
+    for (const row of rows) {
+      const cat = row.dataset.cat!;
+      const core = row.dataset.core === '1';
+      const video = row.dataset.video === '1';
+      const threads = row.dataset.threads?.split(',') ?? [];
+      const includeCat = !state.cat || state.cat === cat;
+      const includeThread = !state.thread || threads.includes(state.thread);
+      const metadata = (!state.core || core) && (!state.video || video);
+      const match = !needle || query.matches(Number(row.dataset.id), row.dataset.date!, query.needsIndex ? textOf(row) : '');
+      if (match && includeThread) {
+        if (includeCat && core && (!state.video || video)) milestones++;
+        if (includeCat && video && (!state.core || core)) videos++;
+        if (metadata) {
+          byCategory.set(cat, (byCategory.get(cat) ?? 0) + 1);
+          allCategories++;
+        }
       }
+      if (match && includeCat && metadata) {
+        allThreads++;
+        for (const slug of threads) byThread.set(slug, (byThread.get(slug) ?? 0) + 1);
+      }
+      const ok = match && includeCat && includeThread && metadata;
+      row.hidden = !ok;
+      ticks.get(row.dataset.id!)?.classList.toggle('is-out', !ok);
+      if (ok) visible.push(row);
     }
-    const filtered = Boolean(state.core || state.video || state.cat || state.thread || needle);
-    for (const m of months) m.hidden = !m.querySelector('.ev:not([hidden])');
+    for (const chip of chips) {
+      const { f, cat } = chip.dataset;
+      const n = f === 'all' ? allCategories : f === 'core' ? milestones : f === 'video' ? videos : (byCategory.get(cat!) ?? 0);
+      const on = f === 'all' ? !state.cat : f === 'core' ? state.core : f === 'video' ? state.video : state.cat === cat;
+      chip.querySelector('.n')!.textContent = String(n);
+      chip.setAttribute('aria-pressed', String(on));
+    }
+    for (const opt of threadSelect.options) {
+      const name = opt.value ? threadTitles[opt.value] : zh ? '全部线索' : 'All threads';
+      const count = opt.value ? byThread.get(opt.value) ?? 0 : allThreads;
+      opt.textContent = `${name} (${count})`;
+    }
+    threadSelect.value = state.thread ?? '';
+    const parts = activeFilters();
+    const filtered = !!(parts.length || needle);
+    paintActive(parts);
+    for (const month of months) month.hidden = !month.querySelector('.ev:not([hidden])');
     visibleMonths = months.filter(m => !m.hidden);
-    // 未开任何筛选时保留刚开卷但尚无事件的空卷扉页，免得卷数、标尺和锚点落空
-    for (const s of years) {
-      s.hidden = filtered ? !s.querySelector('.ev:not([hidden])') : false;
-      // 搜索结果紧跟筛选栏，避免每个年份的整屏卷首遮住命中的条目。
-      s.querySelector<HTMLElement>('[data-opener]')!.hidden = !!needle;
+    for (const year of years) {
+      // 在检索结果里直接读条目，清空筛选后再恢复卷首图文，包括刚开卷的空卷。
+      year.hidden = filtered && !year.querySelector('.ev:not([hidden])');
+      year.querySelector<HTMLElement>('[data-opener]')!.hidden = filtered;
     }
     for (const ry of railYears) {
       const sec = document.getElementById(`year-${ry.dataset.year}`);
       ry.classList.toggle('is-out', !!sec?.hidden);
     }
-    empty.hidden = visible.length > 0;
-    if (!visible.length) renderEmpty(query.invalidDate);
-    countEl.textContent =
-      lang === 'en'
-        ? filtered
-          ? `Showing ${visible.length} of ${rows.length}`
-          : `${rows.length} events`
-        : filtered
-          ? `显示 ${visible.length} / ${rows.length} 件`
-          : `共 ${rows.length} 件`;
-    for (const c of chips) {
-      const f = c.dataset.f;
-      // “全部”指不限类别、不限里程碑、不限附视频、不限线索；搜索词另算，按“全部”不会清掉它
-      const on =
-        f === 'all'
-          ? !state.core && !state.video && !state.cat && !state.thread
-          : f === 'core'
-            ? state.core
-            : f === 'video'
-              ? state.video
-              : state.cat === c.dataset.cat;
-      c.setAttribute('aria-pressed', String(on));
+    const n = visible.length;
+    empty.hidden = n > 0;
+    if (!n) {
+      renderEmpty(query.invalidDate, parts);
+      pill?.classList.remove('on');
     }
-    sortBtn?.setAttribute('aria-pressed', String(state.desc));
+    countEl.textContent = zh
+      ? (filtered ? `找到 ${n} 件` : `共 ${n} 件`)
+      : `${n} ${filtered ? (n === 1 ? 'result' : 'results') : (n === 1 ? 'event' : 'events')}`;
+    showResults.textContent = n
+      ? (zh ? `查看 ${n} 件事` : `Show ${n} result${n === 1 ? '' : 's'}`)
+      : (zh ? '无匹配，返回搜索' : 'No matches · Back to search');
+    sortBtn.setAttribute('aria-pressed', String(state.desc));
+    sortBtn.querySelector('span')!.textContent = state.desc ? (zh ? '从晚到早' : 'Newest first') : (zh ? '从早到晚' : 'Oldest first');
+    sortBtn.title = state.desc ? (zh ? '切换到从早到晚' : 'Show oldest first') : (zh ? '切换到从晚到早' : 'Show newest first');
+    sortBtn.disabled = n < 2;
+    if (jump) {
+      jump.disabled = !n;
+      for (const option of jump.options) {
+        if (option.value.startsWith('year-')) option.disabled = !!document.getElementById(option.value)?.hidden;
+      }
+    }
     if (qClear) qClear.hidden = !q.value;
     if (push) {
       const p = new URLSearchParams();
@@ -203,120 +209,169 @@ export function initChronicle() {
     onScroll();
   }
 
+  type Criterion = { label: string; drop: () => void };
+  function activeFilters(): Criterion[] {
+    const parts: Criterion[] = [];
+    if (state.core) parts.push({ label: zh ? '里程碑' : 'Milestones', drop: () => (state.core = false) });
+    if (state.video) parts.push({ label: zh ? '附视频' : 'With video', drop: () => (state.video = false) });
+    if (state.cat) parts.push({ label: catLabel(state.cat), drop: () => (state.cat = null) });
+    if (state.thread) parts.push({ label: threadTitles[state.thread], drop: () => (state.thread = null) });
+    return parts;
+  }
+
+  function dropButton({ label, drop }: Criterion) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = label + ' ×';
+    button.setAttribute('aria-label', zh ? `移除${label}` : `Remove ${label}`);
+    button.addEventListener('click', () => {
+      drop();
+      apply();
+      scrollToFilters();
+      openFilters.focus({ preventScroll: true });
+    });
+    return button;
+  }
+
+  function paintActive(parts: Criterion[]) {
+    const active = filters.querySelector<HTMLElement>('[data-f-active]')!;
+    active.hidden = !parts.length;
+    active.querySelector('[data-f-applied]')!.replaceChildren(...parts.map(dropButton));
+    openFilters.classList.toggle('is-filtering', !!parts.length);
+  }
+
+  function resetFilters() {
+    state.core = state.video = false;
+    state.cat = state.thread = null;
+  }
+
+  openFilters.addEventListener('click', () => panel.showModal());
+  panel.addEventListener('click', (e) => {
+    if (e.target === panel) panel.close();
+  });
+  panel.addEventListener('close', () => {
+    if (panelChanged) scrollToFilters();
+    panelChanged = false;
+  });
   for (const c of chips) {
     c.addEventListener('click', () => {
-      const f = c.dataset.f;
-      if (f === 'all') {
-        state.core = false;
-        state.video = false;
-        state.cat = null;
-        state.thread = null;
-      } else if (f === 'core') state.core = !state.core;
+      const { f, cat } = c.dataset;
+      if (f === 'all') state.cat = null;
+      else if (f === 'core') state.core = !state.core;
       else if (f === 'video') state.video = !state.video;
-      else state.cat = state.cat === c.dataset.cat ? null : c.dataset.cat!;
+      else state.cat = state.cat === cat ? null : cat!;
+      panelChanged = true;
       apply();
-      if (filters.getBoundingClientRect().top <= navH() + 1) {
-        if (visible.length) scrollToRow(visible[0], 'auto');
-        else scrollToFilters();
-      }
     });
   }
-  sortBtn?.addEventListener('click', () => {
+  threadSelect.addEventListener('change', () => {
+    state.thread = threadSelect.value || null;
+    panelChanged = true;
+    apply();
+  });
+  filters.querySelectorAll('[data-f-remove]').forEach((button) => button.addEventListener('click', () => {
+    resetFilters();
+    apply();
+    if (panel.open) panelChanged = true;
+    else {
+      scrollToFilters();
+      openFilters.focus({ preventScroll: true });
+    }
+  }));
+  sortBtn.addEventListener('click', () => {
     state.desc = !state.desc;
     apply();
-    if (filters.getBoundingClientRect().top <= navH() + 1 && visible.length) {
-      scrollToRow(visible[0], 'auto');
-    }
-  });
-  threadChip?.addEventListener('click', () => {
-    state.thread = null;
-    apply();
+    if (visible.length) scrollToRow(visible[0], 'auto');
   });
 
-  // 没有结果：说清是哪几个条件凑在一起，每个条件一个“去掉”的按钮；并把这句话挪进视野（不然页面塌下去，只看得到页脚）
-  function renderEmpty(invalidDate: boolean) {
-    if (!emptyMsg || !emptyActs) return;
-    const parts: { label: string; drop: () => void }[] = [];
-    if (state.core) parts.push({ label: zh ? '里程碑' : 'milestones', drop: () => (state.core = false) });
-    if (state.video) parts.push({ label: zh ? '附视频' : 'with video', drop: () => (state.video = false) });
-    if (state.cat) parts.push({ label: catLabel(state.cat), drop: () => (state.cat = null) });
-    if (state.thread) parts.push({ label: zh ? `线索“${threadTitles[state.thread]}”` : `thread “${threadTitles[state.thread]}”`, drop: () => (state.thread = null) });
-    if (state.q.trim())
-      parts.push({
-        label: zh ? `搜索“${state.q.trim()}”` : `search “${state.q.trim()}”`,
-        drop: () => {
-          state.q = '';
-          q.value = '';
-        },
-      });
-    const names = parts.map((p) => p.label).join(' + ');
-    // 只有一个条件时不说“同时”：比如“没有符合搜索“xyz”的事。”
+  function renderEmpty(invalidDate: boolean, parts: Criterion[]) {
+    const term = state.q.trim();
     emptyMsg.textContent = invalidDate
       ? (zh ? '日期无效，请检查月份和日期。' : 'Invalid date. Check the month and day.')
-      : parts.length > 1
-        ? zh
-          ? `${names}：没有同时符合这些条件的事。`
-          : `No events match ${names} together.`
-        : zh
-          ? `没有符合${names}的事。`
-          : `No events match ${names}.`;
-    emptyActs.replaceChildren(
-      ...(parts.length > 1 ? parts : []).map((p) => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'chip';
-        b.textContent = zh ? `去掉${p.label}` : `Drop ${p.label}`;
-        b.addEventListener('click', () => {
-          p.drop();
-          apply();
-          scrollToFilters();
-        });
-        return b;
-      }),
-    );
+      : term
+        ? (zh ? `没有找到与「${term}」相关的事件` : `No results for “${term}”`)
+        : (zh ? '没有同时符合这些条件的事件' : 'No events match these filters');
+    if (parts.length) {
+      emptyTip.textContent = zh ? '移除一项筛选，扩大查找范围。' : 'Remove a filter to broaden your search.';
+      emptyActs.replaceChildren(...parts.map(dropButton));
+      return;
+    }
+    // 精确到日却无匹配时，提供一次点击即可展开的同月事件。
+    const date = term.normalize('NFKC').replace(/\s/g, '').match(/^(\d{4})(?:[年./-](\d{1,2})[月./-]|(\d{2}))\d{1,2}日?$/);
+    const month = date && `${date[1]}-${(date[2] ?? date[3]).padStart(2, '0')}`;
+    const sameMonth = month ? rows.filter((r) => r.dataset.date!.startsWith(month)).length : 0;
+    emptyTip.textContent = sameMonth
+      ? (zh ? '日期不确定？可以先看这个月发生的事。' : 'Not sure of the day? Try the whole month.')
+      : (zh ? '换个模型名、日期或事件编号试试。' : 'Try a model name, date or event ID.');
+    const alternatives = month && sameMonth ? [month.replace('-', '.')] : ['GPT-4o', '2025.01.20', '#102'];
+    emptyActs.replaceChildren(...alternatives.map((value) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = sameMonth
+        ? (zh ? `${value} 的 ${sameMonth} 件事 →` : `${value} · ${sameMonth} event${sameMonth === 1 ? '' : 's'} →`)
+        : value;
+      button.addEventListener('click', () => {
+        q.value = value;
+        search();
+        q.focus({ preventScroll: true });
+      });
+      return button;
+    }));
   }
+
   function scrollToFilters() {
-    const top = docTop(filters) - navH();
-    if (scrollY > top) scrollTo({ top, behavior: 'auto' });
+    const heading = document.querySelector('.chron-head')!;
+    scrollTo({ top: scrollY + heading.getBoundingClientRect().bottom - navH(), behavior: 'auto' });
   }
   let qTimer = 0;
-  q.addEventListener('input', () => {
+  function search() {
+    clearTimeout(qTimer);
+    state.q = q.value;
+    apply();
+    if (scrollY > 0 || innerHeight < 700) scrollToFilters();
+  }
+  q.addEventListener('input', (event) => {
     if (qClear) qClear.hidden = !q.value;
     clearTimeout(qTimer);
-    qTimer = window.setTimeout(() => {
-      state.q = q.value;
-      apply();
-      if (!visible.length) scrollToFilters();
-    }, 120);
+    if (!(event as InputEvent).isComposing) qTimer = window.setTimeout(search, 120);
   });
+  q.addEventListener('compositionend', search);
   qClear?.addEventListener('click', () => {
     q.value = '';
-    state.q = '';
-    apply();
-    q.focus();
+    search();
+    q.focus({ preventScroll: true });
   });
   q.addEventListener('keydown', (e) => {
+    if (e.isComposing) return;
     if (e.key === 'Escape') {
+      e.preventDefault();
       q.value = '';
-      state.q = '';
-      apply();
+      search();
       q.blur();
+    }
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      search();
+      const first = visible[0];
+      if (first) {
+        first.querySelector<HTMLElement>('.ev-anchor')?.focus({ preventScroll: true });
+        scrollToRow(first, 'auto');
+      }
     }
   });
   document.querySelector('[data-f-reset]')?.addEventListener('click', () => {
-    state.core = false;
-    state.video = false;
-    state.cat = null;
-    state.thread = null;
-    state.q = '';
+    resetFilters();
     q.value = '';
-    apply();
+    search();
+    q.focus({ preventScroll: true });
   });
   document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing || document.querySelector('dialog[open]')) return;
     const t = e.target as HTMLElement;
     if (e.key === '/' && !/input|textarea|select/i.test(t.tagName) && !t.isContentEditable) {
       e.preventDefault();
       q.focus();
+      q.select();
     }
   });
 
@@ -347,6 +402,7 @@ export function initChronicle() {
     return cur;
   }
 
+  let syncRail: (() => void) | undefined;
   let pillTimer = 0;
   let ticking = false;
   function onScroll() {
@@ -354,6 +410,7 @@ export function initChronicle() {
     ticking = true;
     requestAnimationFrame(() => {
       ticking = false;
+      syncRail?.();
       if (!visible.length) return;
       const line = navH() + filters.offsetHeight + 24;
       const monthNode = currentAt(visibleMonths, line);
@@ -397,9 +454,10 @@ export function initChronicle() {
 
   // 标尺什么时候让开：筛选栏还没吸顶时（刊头和第一页扉页在屏幕上）、扉页经过屏幕中间时、页脚进入视野时
   if (railBox) {
+    railBox.hidden = false;
     const openerEls = [...document.querySelectorAll<HTMLElement>('[data-opener]')];
     let footerIn = false;
-    const syncRail = () => {
+    syncRail = () => {
       const below = navH() + filters.offsetHeight;
       const stuck = filters.getBoundingClientRect().top <= navH() + 1;
       // 扉页一出现在筛选栏下沿以下就让开（不等它到屏幕中间）：标尺是整条竖的，扉页任何一段进来都会被它压住。
@@ -409,18 +467,19 @@ export function initChronicle() {
         const r = o.getBoundingClientRect();
         return r.bottom > below && r.top < innerHeight;
       });
-      railBox.classList.toggle('is-away', !stuck || opener || footerIn);
+      const hidden = !visible.length || !stuck || opener || footerIn;
+      railBox.classList.toggle('is-away', hidden);
+      railBox.inert = hidden;
     };
     if ('IntersectionObserver' in window) {
       const foot = document.querySelector('footer');
       if (foot)
         new IntersectionObserver((entries) => {
           footerIn = entries.some((en) => en.isIntersecting);
-          syncRail();
+          syncRail?.();
         }).observe(foot);
     }
-    addEventListener('scroll', syncRail, { passive: true });
-    syncRail();
+    if ('ResizeObserver' in window) new ResizeObserver(onScroll).observe(filters);
   }
 
   // 播放时才给视频地址。减少动态效果时只显示封面，仍允许主动播放。
@@ -525,10 +584,7 @@ export function initChronicle() {
     const row = document.getElementById(`e${m[1]}`);
     if (!row) return;
     if (row.hidden) {
-      state.core = false;
-      state.video = false;
-      state.cat = null;
-      state.thread = null;
+      resetFilters();
       state.q = '';
       q.value = '';
       apply();
@@ -544,7 +600,5 @@ export function initChronicle() {
 
   apply(false);
   highlightHash();
-  if (state.q.trim() && !location.hash) {
-    requestAnimationFrame(() => scrollTo({ top: docTop(filters) - navH(), behavior: 'auto' }));
-  }
+  if ((state.q.trim() || activeFilters().length) && !location.hash) requestAnimationFrame(scrollToFilters);
 }

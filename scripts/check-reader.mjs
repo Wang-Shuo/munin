@@ -1,13 +1,154 @@
 // 本地回归检查。复用 og.mjs 的可选 Playwright 配置，发布构建无需安装浏览器。
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { preview } from 'astro';
+import YAML from 'yaml';
 
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
+const stories = YAML.parse(await readFile(new URL('../src/data/stories.yaml', import.meta.url), 'utf8'));
+
+async function checkStories(page, prefix, activate) {
+  // 从首页翻完一圈，再反向翻篇并切换语言。篇数、顺序和问题均从导读取。
+  const checkPage = async (story, root) => {
+    const expected = story.question[root ? 'en' : 'zh'].replaceAll('*', '');
+    await page.waitForURL(root + (story === stories[0] ? '/' : `/stories/${story.slug}/`));
+    assert.equal((await page.locator('h1').textContent()).trim(), expected);
+    assert.equal(await page.locator('.moment [data-original]').count(), story.parts.length);
+    assert.ok(await page.locator('.cover-plate img').evaluate(img => img.naturalWidth > 0));
+  };
+  await page.goto(prefix + '/');
+  for (const story of stories) {
+    await checkPage(story, prefix);
+    await activate('a[rel=next]');
+  }
+  await checkPage(stories[0], prefix);
+  // 只在翻篇控件内接管方向键，不干扰搜索或正文浏览。
+  await page.locator('.turn [rel=next]').press('ArrowRight');
+  await checkPage(stories[1], prefix);
+  await page.locator('.turn [rel=prev]').press('ArrowLeft');
+  await checkPage(stories[0], prefix);
+  await activate('a[rel=prev]');
+  await checkPage(stories.at(-1), prefix);
+  await activate('[data-lang-switch]');
+  await checkPage(stories.at(-1), prefix ? '' : '/en');
+}
+
+async function checkInterval(page, prefix, activate) {
+  const { slug, parts } = stories[0];
+  const events = await (await page.request.get(prefix + '/data/events.json')).json();
+  const thread = events.filter(e => e.threads.includes(slug));
+  const positions = parts.map(p => thread.findIndex(e => e.id === p.id));
+  await page.goto(prefix + '/');
+  // 按线索顺序核对每一段，包含日期相同、编号不同的事件。
+  for (const [i, part] of parts.entries()) {
+    const interval = thread.slice(positions[i] + 1, positions[i + 1]);
+    const links = page.locator(`#moment-${part.id} dialog a[href*="/explore/"]`);
+    const ids = await links.evaluateAll(as => as.map(a => Number(new URL(a.href).searchParams.get('event'))));
+    assert.deepEqual(ids, interval.map(e => e.id));
+  }
+  const trigger = page.locator('.interval-open').first();
+  const origin = await trigger.evaluate(button => button.closest('.moment').id);
+  await activate(trigger);
+  const dialog = page.locator('dialog[open]');
+  const entry = dialog.locator('a[href*="/explore/"]').first();
+  const destination = await entry.evaluate(a => a.href);
+  await page.keyboard.press('Escape');
+  await dialog.waitFor({ state: 'hidden' });
+  await activate(trigger);
+  await activate(entry);
+  await page.waitForURL(destination);
+  await activate('[data-index-open]');
+  const index = page.locator('#thread-index[open]');
+  const selected = index.locator('[aria-current]:focus');
+  assert.equal(await selected.evaluate(a => a.href), destination);
+  assert.deepEqual(await index.locator('[data-event]').evaluateAll(nodes => nodes.map(n => Number(n.dataset.event))),
+    thread.map(e => e.id));
+  assert.deepEqual(await index.locator('[data-original]').evaluateAll(nodes => nodes.map(n => n.getAttribute('href'))),
+    thread.map(e => e.sources[0]));
+  await page.keyboard.press('Home');
+  await page.keyboard.press('Enter');
+  await index.waitFor({ state: 'hidden' });
+  assert.equal(await page.locator('h1').innerText(), thread[0].title);
+
+  // 模拟允许和拒绝写入，不触碰本机剪贴板。分享链接不带个人来路。
+  const share = new URL(prefix + '/explore/', page.url());
+  share.searchParams.set('event', thread[0].id);
+  share.searchParams.set('thread', slug);
+  await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', {
+    configurable: true, value: { writeText: async text => { window.copied = text; } },
+  }));
+  await activate('[data-permalink]');
+  assert.equal(await page.evaluate(() => window.copied), share.href);
+  await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }));
+  await activate('[data-permalink]');
+  assert.equal(await page.locator('.copy-manually input:visible').inputValue(), share.href);
+  await page.keyboard.press('Escape');
+  await activate('[data-return]');
+  await page.waitForURL(prefix + '/#' + origin);
+  assert.equal(await dialog.count(), 0);
+}
+
+async function checkFilters(page, prefix, activate) {
+  // 与存档对照，确保组合条件、计数、刷新后的状态和空结果恢复一致。
+  await page.goto(prefix + '/chronicle/?q=2025.01');
+  const rows = page.locator('.ev[data-id]:not([hidden])');
+  const ids = () => rows.evaluateAll(nodes => nodes.map(n => Number(n.dataset.id)));
+  const events = await (await page.request.get('/data/events.json')).json();
+  const matches = events.filter(e => e.date.startsWith('2025-01') && e.core && e.video
+    && e.category === '模型' && e.threads.includes('reasoning')).map(e => e.id);
+  assert.ok(matches.length > 0);
+  await activate('[data-f-open]');
+  await activate('[data-f=core]');
+  await activate('[data-f=video]');
+  await activate('[data-f=cat][data-cat="模型"]');
+  await page.locator('[data-f-thread]').selectOption('reasoning');
+  assert.equal(Number((await page.locator('[data-f-show]').innerText()).match(/\d+/)?.[0]), matches.length);
+  await activate('[data-f-show]');
+  assert.deepEqual(await ids(), matches);
+  assert.deepEqual(Object.fromEntries(new URL(page.url()).searchParams),
+    { core: '1', video: '1', cat: '模型', thread: 'reasoning', q: '2025.01' });
+  await page.reload();
+  assert.deepEqual(await ids(), matches);
+  const q = page.locator('[data-f-q]');
+  await q.fill('#e103');
+  await page.locator('[data-f-empty]').waitFor();
+  assert.deepEqual(await ids(), []);
+  await activate('[data-f-active] [data-f-remove]');
+  assert.equal(await q.inputValue(), '#e103');
+  assert.deepEqual(await ids(), [103]);
+}
+
+async function checkDirectory(page, prefix, activate) {
+  await page.goto(prefix + '/threads/');
+  const links = page.locator('.groups a[href^="#"]');
+  assert.equal(await links.count(), await page.locator('.index section').count());
+  assert.equal(await page.locator('.topic .story').count(), stories.length);
+  for (const link of (await links.all()).reverse()) {
+    const hash = await link.getAttribute('href');
+    await activate(link);
+    await page.waitForURL(url => url.hash === hash);
+    await page.waitForFunction(hash => {
+      const active = document.querySelector('.groups [aria-current]');
+      const rect = document.querySelector(hash).getBoundingClientRect();
+      const nav = document.querySelector('.groups');
+      const sticky = getComputedStyle(nav).position === 'sticky' ? nav : document.querySelector('.nav');
+      return active?.hash === hash && rect.top >= sticky.getBoundingClientRect().bottom && rect.bottom <= innerHeight;
+    }, hash);
+  }
+}
 
 async function checkSearch(page, prefix) {
   const input = page.locator('[data-search-dialog] input');
   const hits = page.locator('[data-search-results] li');
   await page.goto(prefix + '/');
+  const menu = page.locator('.nav-menu');
+  if (await menu.isVisible()) {
+    await menu.click();
+    assert.equal(await page.locator('.nav-links a:visible').count(), 6);
+    await page.keyboard.press('Escape');
+    assert.equal(await menu.getAttribute('aria-expanded'), 'false');
+    assert.ok(await menu.evaluate(el => document.activeElement === el));
+  }
   await page.locator('[data-search-open]').click();
   await hits.first().waitFor();
   // 用完整档案作对照，逐日检查不补零的写法。超过六条时只检查预览上限和日期。
@@ -38,6 +179,7 @@ async function checkSearch(page, prefix) {
   await input.fill('GPT-5.1');
   assert.match(await hits.first().innerText(), /GPT-5\.1/);
   await input.fill('OpenAI');
+  assert.ok(await page.locator('[data-search-submit]').isVisible());
   const total = Number((await page.locator('[data-search-submit]').innerText()).match(/\d+/)?.[0]);
   assert.ok(total > 6);
   assert.ok(await page.locator('[data-search-submit]').evaluate(button =>
@@ -105,9 +247,17 @@ try {
     page.on('pageerror', (error) => errors.push(error.message));
     await page.route('https://**/*', (route) => route.abort());
     const find = (selector) => page.locator(selector);
-    const activate = (selector) => mobile ? find(selector).tap() : find(selector).click();
+    const activate = (target) => {
+      const link = typeof target === 'string' ? find(target) : target;
+      return mobile ? link.tap() : link.click();
+    };
     const path = () => new URL(page.url()).pathname + new URL(page.url()).search;
     page.setDefaultTimeout(7000);
+    const prefix = mobile ? '/en' : '';
+    await checkStories(page, prefix, activate);
+    await checkInterval(page, prefix, activate);
+    await checkFilters(page, prefix, activate);
+    await checkDirectory(page, prefix, activate);
 
     await page.goto('/');
     assert.equal(await find('.moment').count(), 3);
@@ -218,7 +368,6 @@ try {
       await activate('[data-vid-toggle]');
       await requested;
     }
-    const prefix = mobile ? '/en' : '';
     await checkSearch(page, prefix);
     await checkFallbacks(page, prefix);
     await page.goto('/#day=2024-05-13').catch((error) => {

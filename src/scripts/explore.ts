@@ -2,6 +2,7 @@ import { docLang, localePath } from '../i18n';
 import { dayOf, dotDate } from '../lib/dates';
 import { type Archive, type Reading, explore, gapText, startId, titleSize } from '../lib/explore';
 import { color, ink } from '../lib/ribbons';
+import { bindReadingTools } from './explore-tools';
 
 const svgNS = 'http://www.w3.org/2000/svg';
 
@@ -24,7 +25,7 @@ export function initExplore() {
   const slider = get('.ruler');
   const popup = get<HTMLDialogElement>('.same-day');
   const originalTitle = data.dataset.baseTitle ?? document.title;
-  const buttons = [...page.querySelectorAll<HTMLButtonElement>('[aria-controls]')];
+  const buttons = [...page.querySelectorAll<HTMLButtonElement>('.evidence [aria-controls]')];
   const pick = (id: number, slug?: string | null) => explore(archive, id, slug);
   const fromAddress = () => {
     const query = new URLSearchParams(location.search);
@@ -41,6 +42,7 @@ export function initExplore() {
   const urlFor = (id: number, slug: string) => href(`/explore/?event=${id}&thread=${encodeURIComponent(slug)}${storyQuery}`);
   let current: Reading = initial;
   let positions: number[] = [];
+  const refreshTools = bindReadingTools(page, () => current, urlFor);
 
   function togglePanel(control?: HTMLButtonElement) {
     for (const button of buttons) {
@@ -169,6 +171,7 @@ export function initExplore() {
     get('.outline h2 span').textContent = title;
     get('.outline small').textContent = zh ? `第 ${index+1} 件，共 ${items.length} 件` : `${index+1} of ${items.length}`;
     link('[data-full]').href = href(slug === 'all' ? `/chronicle/#e${event.id}` : `/threads/${slug}/#t-e${event.id}`);
+    refreshTools();
     const chartUrl = href(`/data/?event=${event.id}&thread=${encodeURIComponent(slug)}${storyQuery}`);
     link('[data-compare]').href = chartUrl;
     link('[data-compare]').hidden = event.date.length < 10;
@@ -193,6 +196,7 @@ export function initExplore() {
     const root = get<SVGSVGElement>('.ruler svg');
     root.setAttribute('viewBox', `0 0 ${w} 68`);
     root.replaceChildren(svg('line', { x1: 9, x2: w - 9, y1: 24, y2: 24, stroke: 'var(--rule)' }));
+    root.append(svg('line', { x1: 9, x2: positions[index], y1: 24, y2: 24, stroke: 'var(--route-ink)', opacity: .55 }));
     items.forEach((item, i) => {
       if (index !== i) root.append(svg('circle', { cx: positions[i], cy: 24, r: item.core ? 3.6 : 2.3,
         fill: item.core ? 'var(--ink)' : 'var(--ink-3)', opacity: item.core ? 1 : .65, stroke: 'var(--paper)' }));
@@ -219,6 +223,7 @@ export function initExplore() {
     const changed = initial || next.event.id !== current.event.id;
     const restoreLine = document.activeElement?.matches('.line-switch');
     current = next;
+    tip.hidden = true;
     if (popup.open) popup.close();
     if (changed) showEvent(current);
     showThreads(current);
@@ -270,6 +275,23 @@ export function initExplore() {
     const options = archive.events.filter((e) => e.id !== current.event.id && e.core && e.threads.length > 1);
     if (options.length) visit(options[Math.floor(Math.random() * options.length)].id);
   });
+  // 线束和它的文字标签互相指认，只有确认点击才会切换阅读线索与相邻事件。
+  const journey = get('.journey');
+  const lineAt = (target: EventTarget | null) =>
+    target instanceof Element ? target.closest<HTMLElement>('[data-line]')?.dataset.line : undefined;
+  const previewLine = (target: EventTarget | null) => {
+    const slug = lineAt(target);
+    journey.querySelectorAll<HTMLElement>('[data-line]').forEach((node) =>
+      node.toggleAttribute('data-lit', node.dataset.line === slug));
+  };
+  journey.addEventListener('pointerover', (ev) => {
+    if (ev.pointerType === 'mouse' && lineAt(ev.target) !== lineAt(ev.relatedTarget)) previewLine(ev.target);
+  });
+  journey.addEventListener('pointerleave', () => previewLine(null));
+  journey.addEventListener('focusin', (ev) => {
+    if ((ev.target as Element).matches(':focus-visible')) previewLine(ev.target);
+  });
+  journey.addEventListener('focusout', () => previewLine(null));
   page.addEventListener('click', (ev) => {
     if (ev.metaKey || ev.altKey || ev.ctrlKey || ev.shiftKey) return;
     const target = (ev.target as Element).closest<HTMLElement>('[data-line], [data-event]');
@@ -286,6 +308,8 @@ export function initExplore() {
 
   function openDay() {
     get('#day-title').textContent = dotDate(current.event.date);
+    get('.same-day p').hidden = current.sameDay.length === 1;
+    link('[data-day-archive]').href = href('/chronicle/?q=' + current.event.date);
     get('.same-day ul').replaceChildren(...current.sameDay.map((entry) => {
       const li = document.createElement('li');
       const a = document.createElement('a');
@@ -293,7 +317,15 @@ export function initExplore() {
       a.textContent = entry.title;
       if (entry.id === current.event.id) a.setAttribute('aria-current', 'true');
       a.dataset.event = String(entry.id);
-      li.append(a);
+      const source = document.createElement('a');
+      source.href = entry.sources[0];
+      source.target = '_blank';
+      source.rel = 'noopener';
+      source.dataset.original = '';
+      source.title = source.href;
+      source.setAttribute('aria-label', (zh ? '原文' : 'Source') + ' · ' + entry.title);
+      source.append(zh ? '原文' : 'Source', get('.evidence [data-original] svg:last-child').cloneNode(true));
+      li.append(a, source);
       return li;
     }));
     popup.showModal();
@@ -301,7 +333,7 @@ export function initExplore() {
   get('.when').addEventListener('click', openDay);
   get('.same').addEventListener('click', openDay);
   popup.addEventListener('click', (ev) => {
-    if (ev.target === popup || (ev.target as Element).closest('a')) popup.close();
+    if (ev.target === popup || (ev.target as Element).closest('[data-event]')) popup.close();
   });
   document.addEventListener('keydown', (ev) => {
     if (ev.defaultPrevented || ev.metaKey || ev.ctrlKey || ev.altKey || document.querySelector('dialog[open]')) return;
@@ -325,6 +357,7 @@ export function initExplore() {
   function preview(ev: PointerEvent) {
     const i = nearest(ev);
     const entry = current.items[i];
+    slider.style.setProperty('--preview-x', positions[i] + 'px');
     tip.textContent = dotDate(entry.date) + ' · ' + entry.title;
     tip.hidden = false;
     tip.style.left = Math.max(0, Math.min(slider.clientWidth - tip.offsetWidth, positions[i] - tip.offsetWidth/2)) + 'px';

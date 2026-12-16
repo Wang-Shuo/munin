@@ -36,8 +36,19 @@ const description = t({
       <header class="event-head">
         <div class="event-actions">
           <a href={href('/')} data-return><Icon name="back" /><span>{t({ zh: '返回', en: 'Back' })}</span></a>
+          <button type="button" data-permalink title={t({ zh: '复制这件事在当前线索中的链接', en: 'Copy a link to this event in this thread' })}>
+            <span data-event-id>#{event.id}</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+              <path d="M9 14 15 8M10 7l2-2a5 5 0 0 1 7 7l-2 2M14 17l-2 2a5 5 0 0 1-7-7l2-2" />
+            </svg>
+            <span data-copy-label aria-live="polite">{t({ zh: '复制链接', en: 'Copy link' })}</span>
+          </button>
           <button data-shuffle hidden><Icon name="shuffle" />{t({ zh: '换一件', en: 'Shuffle' })}</button>
         </div>
+        <label class="copy-manually" hidden>
+          {t({ zh: '请手动复制链接', en: 'Copy this link manually' })}
+          <input readonly type="text" />
+        </label>
         <h1 data-size={titleSize(event.title)} tabindex="-1">{event.title}</h1>
         <p class="event-lead">{event.summary}</p>
         <p class="warning" hidden={!event.verify}><b>{t({ zh: '待核实', en: 'Unverified' })}</b> <span>{event.verify}</span></p>
@@ -107,7 +118,13 @@ const description = t({
       <section class="outline">
         <div class="outline-head">
           <h2><span>{title}</span> <small>{count}</small></h2>
-          <a data-full href={href(`/threads/${slug}/#t-e${event.id}`)}>{t({ zh: '展开整条线索', en: 'See full thread' })}<Icon name="arrow" /></a>
+          <button type="button" data-index-open aria-haspopup="dialog" aria-controls="thread-index">
+            <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+              <path d="M2 4h1m4 0h11M2 10h1m4 0h11M2 16h1m4 0h11" />
+            </svg>
+            {t({ zh: '线索目录', en: 'Thread index' })}
+          </button>
+          <a data-full href={href(`/threads/${slug}/#t-e${event.id}`)}>{t({ zh: '阅读完整线索', en: 'Read full thread' })}<Icon name="arrow" /></a>
         </div>
         <div class="ruler" tabindex="0" role="slider" aria-label={t({ zh: '沿当前线索浏览', en: 'Browse this thread' })} aria-valuemin="1" aria-valuemax={items.length} aria-valuenow={index + 1}>
           <svg aria-hidden="true"></svg>
@@ -119,11 +136,35 @@ const description = t({
         </div>
       </section>
       <div class="visually-hidden" role="status" data-reading-status></div>
+      <dialog id="thread-index" aria-labelledby="index-title" aria-describedby="index-range">
+        <header>
+          <div><h2 id="index-title"></h2><p id="index-range"></p></div>
+          <button type="button" data-index-close aria-label={t({ zh: '关闭目录', en: 'Close index' })}><Icon name="close" size={21} /></button>
+        </header>
+        <ol></ol>
+        <footer>
+          <button type="button" data-current-entry>
+            <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <circle cx="10" cy="10" r="7" /><circle cx="10" cy="10" r="2" fill="currentColor" />
+            </svg>
+            {t({ zh: '定位当前事件', en: 'Locate current' })}
+          </button>
+        </footer>
+      </dialog>
+      <template data-index-entry>
+        <li>
+          <a class="index-jump"><time></time><span></span></a>
+          <a class="index-source" target="_blank" rel="noopener" data-original>
+            <span></span><small></small><Icon name="external" size={13} />
+          </a>
+        </li>
+      </template>
       <dialog class="quick-find same-day" aria-labelledby="day-title">
         <form method="dialog">
           <div class="quick-field"><h2 id="day-title"></h2><button aria-label={t({ zh: '关闭', en: 'Close' })}><Icon name="close" size={20} /></button></div>
           <p>{t({ zh: '同日记录不分先后。', en: 'Events on the same date are unordered.' })}</p>
           <ul></ul>
+          <a data-day-archive href={href('/chronicle/')}><span set:text={t({ zh: '在大事记中查看这一天', en: 'View this day in the archive' })} /><Icon name="arrow" /></a>
         </form>
       </dialog>
     </article>

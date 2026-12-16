@@ -3,28 +3,33 @@ import Base from '../../layouts/Base.astro';
 import Spiral from '../../components/Spiral.astro';
 import SpiralMiniBase from '../../components/SpiralMiniBase.astro';
 import { SITE } from '../../config';
-import { getData, YEARS_SINCE } from '../../lib/data';
-import { ENTITIES } from '../../lib/entities';
+import Icon from '../../components/Icon.astro';
+import { getData } from '../../lib/data';
+import { getStories } from '../../lib/stories';
+import { ink } from '../../lib/ribbons';
 import { dotDate } from '../../lib/dates';
-import { countWord, HTML_LANG, i18n } from '../../i18n';
+import { HTML_LANG, i18n } from '../../i18n';
 import { breadcrumbNode, buildGraph, toIsoDate, websiteId } from '../../lib/schema';
 
 const { lang, t, href } = i18n(Astro.url);
 const { LAST_EVENT, threads, threadBySlug, metrics } = getData(lang);
+const stories = new Map(getStories(lang).map((s) => [s.slug, s]));
+// 未配插画的新故事仍有可用的文字入口。
+const prints = new Set(Object.keys(import.meta.glob('/public/images/stories/*-small.webp')));
 // 带图表的线索在目录里注明图表的名字
 const chartName = {
   price: t({ zh: '一百万 token 的标价', en: 'List price per million tokens' }),
   users: metrics.wau.title,
-  capital: t({ zh: '估值与算力营收', en: 'Valuations & compute revenue' }),
+  capital: t({ zh: '公司估值', en: 'Company valuations' }),
   horizon: metrics.horizon.title,
   context: metrics.context.title,
 };
 
-// 目录三组自然分区：能力与范式 / 产品与格局 / 算力、资本与规则；后续新增未归组的线索自动附在末尾
+// 目录分组。后续新增未归组的线索自动附在末尾
 const GROUP_DEFS = [
-  { key: 'cap', zh: '能力与范式', en: 'Capabilities & paradigms', slugs: ['agents', 'reasoning', 'embodied', 'science', 'media'] },
-  { key: 'prod', zh: '产品与格局', en: 'Products & landscape', slugs: ['entry', 'users', 'open', 'china'] },
-  { key: 'eco', zh: '算力、资本与规则', en: 'Compute, capital & rules', slugs: ['price', 'capital', 'rules', 'people'] },
+  { key: 'cap', zh: '能力与研究', en: 'AI capabilities', short: { zh: '能力与研究', en: 'Capabilities' }, slugs: ['agents', 'reasoning', 'embodied', 'science', 'media'] },
+  { key: 'prod', zh: '产品与市场', en: 'Products & markets', short: { zh: '产品与市场', en: 'Products' }, slugs: ['entry', 'users', 'open', 'china'] },
+  { key: 'eco', zh: '算力、资本与规则', en: 'Compute, capital & policy', short: { zh: '产业与规则', en: 'Industry' }, slugs: ['price', 'capital', 'rules', 'people'] },
 ];
 const groupedSlugs = new Set(GROUP_DEFS.flatMap((g) => g.slugs));
 const extra = threads.filter((th) => !groupedSlugs.has(th.slug));
@@ -32,10 +37,18 @@ const groups = [
   ...GROUP_DEFS.map((g) => ({
     key: g.key,
     title: t(g),
+    short: t(g.short),
     items: g.slugs.map((s) => threadBySlug.get(s)).filter((th): th is (typeof threads)[number] => !!th),
   })).filter((g) => g.items.length > 0),
-  ...(extra.length ? [{ key: 'more', title: t({ zh: '其他线索', en: 'More threads' }), items: extra }] : []),
+  ...(extra.length ? [{ key: 'more', title: t({ zh: '其他线索', en: 'More threads' }), short: t({ zh: '其他', en: 'More' }), items: extra }] : []),
 ];
+// 每条折线都是一条线索的实际收录记录。事件当天上升一格，不对空白时段插值。
+const maxEvents = Math.max(...threads.map((th) => th.events.length));
+const plot = threads.map((th) => {
+  const y = (n: number) => Math.round(128 - 124 * n / maxEvents);
+  const steps = th.events.map((e, i) => `H${Math.round(320 * e.day / LAST_EVENT.day)}V${y(i + 1)}`).join('');
+  return { slug: th.slug, d: `M0 128${steps}H320`, end: y(th.events.length) };
+});
 const siteBase = Astro.site ?? new URL('https://aimunin.com');
 const lastYear = Number(LAST_EVENT.date.slice(0, 4));
 const threadsUrl = new URL(href('/threads/'), siteBase).href;
@@ -64,7 +77,7 @@ const threadsJsonLd = buildGraph(siteBase, lang, [
     mainEntity: {
       '@type': 'ItemList',
       numberOfItems: threads.length,
-      itemListElement: threads.map((th, idx) => ({
+      itemListElement: groups.flatMap((g) => g.items).map((th, idx) => ({
         '@type': 'ListItem',
         position: idx + 1,
         name: th.seoTitle ?? th.title,
@@ -75,246 +88,280 @@ const threadsJsonLd = buildGraph(siteBase, lang, [
 ]);
 ---
 
-<Base
-  current="threads"
-  exactTitle={threadsTitle}
-  description={threadsDesc}
-  jsonLd={threadsJsonLd}
->
-  <header class="toc-head wrap axis">
-    <div class="toc-head-main">
-      <h1>{t({ zh: '穿过时间的线', en: 'Threads through time' })}</h1>
-      <p class="lede">
-        {t({
-          zh: `同一张年轮，换一条线去读。每条线索把散落在${countWord('zh', YEARS_SINCE)}年里的事件，按时间先后串成一串。`,
-          en: `The same rings, read along a different line. Each thread strings together, in order, events scattered across ${countWord('en', YEARS_SINCE)} years.`,
-        })}
-      </p>
-    </div>
-    <p class="side toc-side">
-      {t({ zh: `${threads.length} 条线索，分 ${groups.length} 组，每一条都在年轮上串起它收录的事。`, en: `${threads.length} threads in ${groups.length} groups, each traced on the rings.` })}
-      <a class="link" href={href('/entities/')} style="display:block;margin-top:8px;">
-        {t({ zh: `或按 ${ENTITIES.length} 个公司与模型浏览 →`, en: `Or browse ${ENTITIES.length} companies & models →` })}
+<Base current="threads" exactTitle={threadsTitle} description={threadsDesc} jsonLd={threadsJsonLd}>
+  <div class="directory reading">
+    <div class="guide">
+      <header>
+        <h1><span>{threads.length}</span> {t({ zh: '条线索', en: 'threads' })}</h1>
+        <p>{t({
+          zh: '选一条线索，按时间读下去。年轮中心的数字是这条线索收录的事件数。',
+          en: 'Pick a thread to follow it through time. The number inside each ring counts the events on that thread.',
+        })}</p>
+      </header>
+      <nav class="groups" aria-label={t({ zh: '线索分组', en: 'Thread groups' })}>
+        {groups.map((g, i) => (
+          <a href={`#tg-${g.key}`}>
+            <span class="ordinal" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <span class="full-name">{g.title}</span><span class="short-name">{g.short}</span>
+            <Icon name="arrow" />
+          </a>
+        ))}
+      </nav>
+      <a class="entities" href={href('/entities/')}>
+        {t({ zh: '按公司与模型查找', en: 'Companies & models' })}<Icon name="arrow" size={15} />
       </a>
-    </p>
-  </header>
-  <SpiralMiniBase id="sp-mini-base" />
-  <div class="toc-groups wrap">
-    {
-      groups.map((g) => (
-        <section class="toc-group" aria-labelledby={`tg-${g.key}`}>
-          <div class="toc-group-head axis reveal">
-            <p class="side toc-group-n num">{t({ zh: `${g.items.length} 条`, en: `${g.items.length} threads` })}</p>
-            <h2 class="toc-group-h" id={`tg-${g.key}`}>{g.title}</h2>
-          </div>
-          <ol class="toc">
+      <figure class="record" aria-hidden="true">
+        <svg viewBox="-4 0 328 134" fill="none">
+          {[0, .5, 1].map((p) => <path d={`M0 ${128-p*124}h320`} stroke="var(--rule)" stroke-dasharray={p ? '2 4' : 'none'} />)}
+          {plot.map(({ slug, d, end }) => (
+            <g data-path={slug} style={`color:${ink(slug)}`}>
+              <path d={d} stroke="currentColor" stroke-linejoin="round" />
+              <circle cx="320" cy={end} r="2" fill="currentColor" />
+            </g>
+          ))}
+        </svg>
+        <figcaption>
+          <span>2022.11</span>
+          <span data-plot-label>{t({ zh: '各线索累计事件数', en: 'Events per thread' })}</span>
+          <span>{dotDate(LAST_EVENT.date).slice(0, 7)}</span>
+        </figcaption>
+      </figure>
+    </div>
+    <SpiralMiniBase id="sp-mini-base" />
+    <div class="index">
+      {groups.map((g, i) => (
+        <section aria-labelledby={`tg-${g.key}`}>
+          <h2 id={`tg-${g.key}`}>
+            <span class="ordinal" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            {g.title}
+            <span class="group-count">{t({ zh: `${g.items.length} 条`, en: `${g.items.length} threads` })}</span>
+          </h2>
+          <ol>
             {g.items.map((th) => {
               const first = th.events[0];
               const last = th.events[th.events.length - 1];
               const n = th.events.length;
+              const story = stories.get(th.slug);
+              const count = t({ zh: `${n} 件事`, en: `${n} events` });
+              const latest = t({ zh: '最新', en: 'Latest' });
               return (
-                <li class="toc-row axis reveal">
-                  {/* 整行可点：链接只包标题，用伪元素铺满这一行；迷你年轮只是装饰，读屏只念标题 */}
-                  <span class="side toc-viz" aria-hidden="true">
-                    <Spiral variant="mini" thread={th.slug} baseRef="sp-mini-base" interactive={false} kicker="" value={String(n)} unit={t({ zh: '件', en: 'events' })} label="" />
-                  </span>
-                  <div class="toc-text">
-                    <h3 class="toc-title">
-                      <a href={href(`/threads/${th.slug}/`)}>{th.title}</a>
-                    </h3>
-                    <p class="toc-dek">{th.dek}</p>
-                    <p class="toc-meta num">
-                      {t({ zh: `${n} 件事，`, en: `${n} events, ` })}
-                      {dotDate(first.date).slice(0, 7)} — {dotDate(last.date).slice(0, 7)}
-                      {th.chart && <span class="toc-chart">{t({ zh: `附图表：${chartName[th.chart]}`, en: `With chart: ${chartName[th.chart]}` })}</span>}
-                    </p>
-                    <p class="toc-last">
-                      <span class="num">{t({ zh: '最近一件', en: 'Latest' })}</span>
-                      {last.title}
-                    </p>
+                <li class="topic" style={`--line:${ink(th.slug)}`} data-topic={th.slug} data-caption={`${th.title} · ${count}`}>
+                  <div class="stamp" aria-hidden="true">
+                    <Spiral variant="mini" thread={th.slug} baseRef="sp-mini-base" interactive={false} kicker="" value={String(n)} unit="" label="" />
                   </div>
+                  <div class="entry">
+                    <h3>
+                      <a href={href(`/threads/${th.slug}/`)}>{th.title}<Icon name="arrow" size={18} /></a>
+                      <span class="visually-hidden">{count}</span>
+                    </h3>
+                    <p>{th.dek}</p>
+                    <div class="facts">
+                      <span>{dotDate(first.date).slice(0, 7)} – {dotDate(last.date).slice(0, 7)}</span>
+                      {th.chart && (
+                        <a href={href(`/data/#${th.chart}`)} aria-label={t({ zh: `图表 · ${chartName[th.chart]}`, en: `Chart · ${chartName[th.chart]}` })} title={chartName[th.chart]}>
+                          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M2 2v12h12M4.5 10 8 6.5l2 2L14 3" />
+                          </svg>
+                          {t({ zh: '图表', en: 'Chart' })}
+                        </a>
+                      )}
+                      <a class="recent" href={href(`/explore/?event=${last.id}&thread=${th.slug}`)} title={last.title} aria-label={`${latest} · ${last.title}`}>
+                        {latest}<span>{last.title}</span><Icon name="external" size={12} />
+                      </a>
+                    </div>
+                  </div>
+                  {story && (
+                    <a class="story" href={href(story.path)} title={story.title.join('')}>
+                      {prints.has(`/public/images/stories/${th.slug}-small.webp`) && <img class="print" src={`/images/stories/${th.slug}-small.webp`} width="480" height="320" alt="" loading="lazy" />}
+                      <span>{t({ zh: '读故事', en: 'Story' })}<Icon name="arrow" size={14} /></span>
+                      <span class="visually-hidden"> · {story.title.join('')}</span>
+                    </a>
+                  )}
                 </li>
               );
             })}
           </ol>
         </section>
-      ))
-    }
+      ))}
+    </div>
   </div>
 </Base>
 
+<script>
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.groups a'));
+  const headings = links.map(link => document.getElementById(link.hash.slice(1))!);
+  const nav = document.querySelector<HTMLElement>('.groups')!;
+  const shell = document.querySelector('.nav')!;
+  let current = -1;
+  function syncGroup() {
+    const limit = shell.getBoundingClientRect().bottom + (getComputedStyle(nav).position === 'sticky' ? nav.offsetHeight : 0) + 32;
+    let index = 0;
+    headings.forEach((h, i) => { if (h.getBoundingClientRect().top <= limit) index = i; });
+    if (scrollY + innerHeight >= document.documentElement.scrollHeight - 2) index = headings.length - 1;
+    if (index === current) return;
+    links[current]?.removeAttribute('aria-current');
+    links[index].setAttribute('aria-current', 'location');
+    current = index;
+  }
+  syncGroup();
+  window.addEventListener('scroll', syncGroup, { passive: true });
+  window.addEventListener('resize', syncGroup);
+
+  const diagram = document.querySelector<HTMLElement>('.record')!;
+  const label = diagram.querySelector<HTMLElement>('[data-plot-label]')!;
+  const caption = label.textContent;
+  const topics = document.querySelectorAll<HTMLElement>('[data-topic]');
+  const show = (row?: HTMLElement) => {
+    diagram.querySelector('.lit')?.classList.remove('lit');
+    if (row) diagram.querySelector(`[data-path="${row.dataset.topic}"]`)?.classList.add('lit');
+    label.textContent = row?.dataset.caption ?? caption;
+  };
+  topics.forEach((row) => {
+    row.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') show(row); });
+    row.addEventListener('pointerleave', () => show());
+    row.addEventListener('focusin', () => show(row));
+    row.addEventListener('focusout', () => show());
+  });
+</script>
+
 <style>
-  /* 年鉴的目录：按三组自然分区，每条线索一行，迷你年轮是左侧旁注 */
-  .side {
-    padding-right: clamp(24px, 3vw, 48px);
-    text-align: right;
-  }
-  .toc-head {
-    align-items: end;
-    padding-block: clamp(56px, 10vh, 112px) clamp(56px, 6vw, 96px);
-  }
-  .toc-side {
-    grid-column: 1;
-    grid-row: 1;
-    font-size: var(--fs-ui);
-    color: var(--ink-3);
-  }
-  .toc-head-main {
-    grid-column: 2;
-    grid-row: 1;
-  }
-  .toc-head h1 {
-    font: 500 var(--fs-display) / 0.95 var(--serif);
-    letter-spacing: -0.03em;
-  }
-  .lede {
-    margin-top: 28px;
-    max-width: 30em;
-    font-size: var(--fs-lead);
-    line-height: 1.6;
-  }
-  .toc-groups {
+  .directory {
+    --space: clamp(36px, 4vw, 72px);
     display: grid;
-    gap: clamp(64px, 7vw, 112px);
+    grid-template-columns: minmax(250px, 25%) minmax(0, 1fr);
+    gap: clamp(48px, 7vw, 122px);
+    padding: var(--space) var(--reader-pad) 0;
+    align-items: start;
   }
-  .toc-group-head {
+  .guide { position: sticky; top: calc(var(--nav-h) + var(--space)) }
+  h1 { font: 600 clamp(42px, 4.4vw, 68px)/1.12 var(--display-face); letter-spacing: -.04em }
+  h1 span { color: var(--accent-ink); font-size: 1.15em }
+  header p { max-width: 23em; margin-top: 16px; line-height: 1.8; color: var(--ink-2) }
+  .groups { margin-top: 32px; border-top: 1px solid var(--rule) }
+  .groups a, .entities { display: flex; align-items: center; gap: 12px; min-height: 52px }
+  .groups a { border-bottom: 1px solid var(--rule); padding-block: 10px; font-weight: 500 }
+  .ordinal { color: var(--ink-3); font: 500 16px/1 var(--serif); font-variant-numeric: tabular-nums }
+  .groups a :global(svg) { margin-left: auto; visibility: hidden }
+  .groups a[aria-current] :global(svg), .groups a:hover :global(svg) { visibility: visible }
+  .groups a:is([aria-current], :hover) { color: var(--accent-ink) }
+  .groups a[aria-current] .ordinal { color: inherit }
+  .entities { color: var(--ink-3); gap: 6px; font-size: 14px }
+  .entities:hover { color: var(--accent-ink) }
+  .short-name { display: none }
+  .record { margin-top: clamp(18px, 4vh, 56px) }
+  .record svg { width: 100%; overflow: visible }
+  .record g { transition: opacity .15s; stroke-width: 1.35 }
+  .record:has(.lit) g:not(.lit) { opacity: .17 }
+  .record g.lit { stroke-width: 2 }
+  figcaption { display: flex; justify-content: space-between; gap: 6px; color: var(--ink-3); font-size: 12px; margin-top: 5px; text-align: center }
+  figcaption span:first-child, figcaption span:last-child { white-space: nowrap }
+  section + section { margin-top: 50px }
+  h2 {
+    display: flex;
     align-items: baseline;
-    margin-bottom: 16px;
+    gap: 12px;
+    padding-bottom: 13px;
+    border-bottom: 1px solid var(--ink);
+    font: 600 clamp(23px, 2vw, 32px)/1.3 var(--display-face);
+    letter-spacing: -.02em;
   }
-  .toc-group-n {
-    font-size: var(--fs-small);
-    color: var(--ink-3);
-  }
-  .toc-group-h {
-    font: 500 var(--fs-lead) / 1.3 var(--serif);
-    color: var(--ink-3);
-  }
-  .toc {
+  h2 .ordinal { color: var(--accent-ink); font-size: .8em }
+  .group-count { font: 400 13px/1.4 var(--sans); margin-left: auto; color: var(--ink-3); white-space: nowrap; letter-spacing: 0 }
+  .topic {
     display: grid;
-    gap: 4px;
-  }
-  .toc-row {
-    position: relative;
+    grid-template-columns: clamp(70px, 7vw, 98px) minmax(0, 1fr) auto;
+    gap: clamp(14px, 1.6vw, 27px);
     align-items: center;
-    padding-block: 20px;
-    transition: background 0.25s;
+    position: relative;
+    padding-block: 16px;
+    border-bottom: 1px solid var(--rule);
   }
-  .toc-row:hover,
-  .toc-row:has(a:focus-visible) {
-    background: var(--paper-2);
-  }
-  /* 标题链接铺满整行；焦点框画在整行上 */
-  .toc-title a::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-  }
-  .toc-title a:focus-visible {
-    outline: none;
-  }
-  .toc-title a:focus-visible::after {
-    outline: 2px solid var(--accent);
-    outline-offset: -2px;
-  }
-  .toc-viz {
-    display: flex;
-    justify-content: flex-end;
-  }
-  .toc-viz :global(.spiral) {
-    width: 132px;
-    transition: transform 0.6s var(--ease);
-  }
-  .toc-row:hover .toc-viz :global(.spiral) {
-    transform: rotate(-12deg) scale(1.04);
-  }
-  /* 减少动态效果时不转 */
+  .stamp { --accent: var(--line); color: var(--line) }
+  .stamp :global(.sp-count) { font-size: 22cqi }
+  .stamp :global(.sp-bead.on) { stroke: var(--line); stroke-width: .65px; vector-effect: non-scaling-stroke }
+  .stamp :global(.sp-unit), .stamp :global(.sp-caption) { display: none }
+  h3 { font: 600 clamp(22px, 1.85vw, 29px)/1.3 var(--display-face); letter-spacing: -.02em }
+  h3 a { display: inline; transition: color .18s }
+  h3 :global(svg) { display: inline-block; margin-left: .4em; vertical-align: middle; color: var(--line); transition: transform .2s }
+  h3 a::after { content: ''; position: absolute; inset: 0 }
+  h3 a:hover, h3 a:focus-visible { color: var(--line) }
+  h3 a:hover :global(svg) { transform: translateX(3px) }
+  h3 a:focus-visible { outline: none }
+  h3 a:focus-visible::after { outline: 2px solid var(--line); outline-offset: -2px }
+  .entry p { font-size: clamp(14px, 1.06vw, 16px); color: var(--ink-2); line-height: 1.6; margin-block: 4px }
+  .facts { display: flex; gap: 14px; align-items: center; color: var(--ink-3); font-size: 13px }
+  .facts > span { white-space: nowrap }
+  .facts a, .story { position: relative }
+  .facts a { display: inline-flex; align-items: center; gap: 5px; min-height: 26px; white-space: nowrap }
+  .facts a::after { content: ''; position: absolute; inset: -5px -3px }
+  .recent { min-width: 0 }
+  .recent span { overflow: hidden; text-overflow: ellipsis; max-width: 29em }
+  .facts a:hover, .story:hover { color: var(--line); text-decoration: underline; text-underline-offset: 4px }
+  .story { width: clamp(86px, 8vw, 126px); color: var(--line); display: grid; justify-items: center; align-content: center; gap: 5px; min-height: 46px }
+  .story img { transition: transform .25s var(--ease) }
+  .story span:first-of-type { display: flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 500 }
+  .story:hover img { transform: translateY(-2px) }
   @media (prefers-reduced-motion: reduce) {
-    .toc-row:hover .toc-viz :global(.spiral) {
-      transform: none;
-    }
+    .story:hover img, h3 a:hover :global(svg) { transform: none }
   }
-  .toc-viz :global(.sp-count) {
-    font-size: 21cqi;
+  @media (max-height: 735px) {
+    .record { display: none }
+    .guide { top: calc(var(--nav-h) + 22px) }
   }
-  .toc-viz :global(.sp-unit) {
-    font-size: 9cqi;
-  }
-  .toc-viz :global(.sp-center > div) {
-    width: 40cqi;
-  }
-  .toc-text {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-  .toc-title {
-    font: 500 var(--fs-h3) / 1.15 var(--serif);
-    letter-spacing: -0.02em;
-    transition: color 0.2s;
-  }
-  .toc-row:hover .toc-title {
-    color: var(--accent-ink);
-  }
-  .toc-dek {
-    font-size: var(--fs-body);
-  }
-  .toc-meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 4px 12px;
-    font-size: var(--fs-small);
-    color: var(--ink-3);
-  }
-  /* 和事件条目的“待核实”同一种小标签 */
-  .toc-chart {
-    padding: 2px 8px;
-    border-radius: 3px;
-    background: var(--paper-3);
-    color: var(--ink-2);
-  }
-  .toc-row:hover .toc-chart {
-    background: var(--paper-3);
-  }
-  .toc-last {
-    font-size: var(--fs-small);
-    line-height: 1.6;
-    color: var(--ink-2);
-  }
-  .toc-last .num {
-    margin-right: 10px;
-    color: var(--ink-3);
-  }
-  @media (max-width: 1023px) {
-    .side {
-      text-align: left;
-      padding-right: 0;
-    }
-    .toc-head .toc-side,
-    .toc-head-main {
-      grid-column: 1;
-      grid-row: auto;
-    }
-    .toc-head .toc-side {
-      margin-top: 24px;
-    }
-    .toc-group-head {
+  @media (max-height: 500px) { .guide { position: static } }
+  @media (max-width: 960px) {
+    .guide { display: contents }
+    header p, .record, .groups :global(svg), .groups .ordinal, .full-name { display: none }
+    h1 { font-size: clamp(30px, 6.25vw, 44px) }
+    .directory { --jump-h: 50px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0; padding-top: 24px }
+    header { grid-column: 1; grid-row: 1 }
+    .entities { grid-column: 2; grid-row: 1; justify-self: end; min-height: 42px; font-size: 13px }
+    .groups {
+      grid-column: 1/-1;
+      position: sticky;
+      top: var(--nav-h);
+      z-index: 3;
       display: flex;
-      flex-direction: row-reverse;
-      justify-content: flex-end;
-      gap: 12px;
-      margin-bottom: 8px;
+      flex-wrap: wrap;
+      gap: 0 20px;
+      background: var(--paper);
+      margin: 14px 0 26px;
+      border-top: none;
+      border-bottom: 1px solid var(--rule);
     }
-    .toc-row {
-      grid-template-columns: 96px minmax(0, 1fr);
-      gap: 20px;
-      padding-block: 36px;
-    }
-    .toc-viz {
-      justify-content: flex-start;
-    }
-    .toc-viz :global(.spiral) {
-      width: 96px;
-    }
+    .groups a { padding: 0; min-height: var(--jump-h); font-size: 14px; border-bottom: 2px solid transparent }
+    .groups a[aria-current] { border-color: var(--accent-ink) }
+    .short-name { display: block }
+    .index { grid-column: 1/-1 }
+    h2 { font-size: 22px; scroll-margin-top: var(--jump-h) }
+    .topic a { scroll-margin-top: var(--jump-h) }
+  }
+  @media (max-width: 600px) {
+    .directory { --jump-h: 45px; padding-top: 21px }
+    .groups { justify-content: space-between; margin: 10px 0 20px; gap: 0 4px }
+    .groups a { font-size: 13px }
+    .entities { gap: 4px; min-height: 38px }
+    .topic { grid-template-columns: 66px minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 0 12px; padding: 16px 0 10px }
+    .entry { grid-area: 1/2/3/3; align-self: start }
+    .stamp { align-self: start; grid-area: 1/1 }
+    .stamp :global(.sp-count) { font-size: 24cqi }
+    .story { grid-area: 2/1; align-self: start; width: 100%; min-height: 36px }
+    .story img { display: none }
+    .story span:first-of-type { font-size: 13px; gap: 3px }
+    h2 { font-size: 19px; padding-bottom: 9px; gap: 8px }
+    h3 { font-size: 21px }
+    .entry p { font-size: 14px; margin-top: 4px; line-height: 1.55 }
+    .facts { font-size: 12px; gap: 12px; flex-wrap: wrap; row-gap: 0 }
+    .facts a { min-height: 32px }
+    .recent span { display: none }
+    .facts a::after { inset: -2px -4px }
+    section + section { margin-top: 34px }
+  }
+  @media (max-width: 379px) {
+    .topic { grid-template-columns: 56px minmax(0, 1fr); column-gap: 8px }
+    .facts { gap: 8px }
+    .story span:first-of-type { font-size: 12px; gap: 1px }
+    .entities { font-size: 12px }
+    .groups a { font-size: 12px }
   }
 </style>

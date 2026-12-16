@@ -13,6 +13,7 @@ const links = [
   { key: 'chronicle', path: '/chronicle/', label: t({ zh: '大事记', en: 'Archive' }) },
   { key: 'threads', path: '/threads/', label: t({ zh: '线索', en: 'Threads' }) },
   { key: 'data', path: '/data/', label: t({ zh: '数据', en: 'Data' }) },
+  { key: 'rings', path: '/rings/', label: t({ zh: '年轮', en: 'Rings' }) },
 ];
 const other = lang === 'zh' ? 'en' : 'zh';
 const alternate = localePath(other, basePath(Astro.url.pathname));
@@ -22,43 +23,77 @@ const search = t({ zh: '搜索', en: 'Search' });
 <header class="nav">
   <div class="nav-inner">
     <a class="brand" href={href('/')} aria-label={t({ zh: `${SITE.name} ${SITE.nameEn} 首页`, en: `${SITE.nameEn} home` })}>
-      <svg viewBox="0 0 44 36" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
-        {[0, 1, 2, 3, 4].map((i) => (
-          <path d={`M1 ${30-i*3.2}C10 ${30-i*3.2} 7 ${3+i*3.2} 15 ${3+i*3.2}S20 ${32-i*3.2} 28 ${32-i*3.2}S34 ${5+i*3.2} 43 ${5+i*3.2}`} />
-        ))}
-      </svg>
+      <img src="/favicon.svg" alt="" width="48" height="42" />
       <b lang="en">{SITE.nameEn}</b>
       {lang === 'zh' && <span>{SITE.name}</span>}
     </a>
-    <nav class="nav-links" aria-label={t({ zh: '主导航', en: 'Main' })}>
+    <button type="button" class="nav-menu" aria-expanded="false" aria-controls="site-links" aria-label={t({ zh: '主菜单', en: 'Main menu' })} hidden>
+      <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true">
+        <path d="M2 8h20"/><path d="M2 16h20"/>
+      </svg>
+    </button>
+    <nav id="site-links" class="nav-links" aria-label={t({ zh: '主导航', en: 'Main' })}>
       {links.map((l) => <a href={href(l.path)} data-nav={l.key} aria-current={current === l.key ? 'page' : undefined}>{l.label}</a>)}
     </nav>
     <div class="nav-actions">
-      <a href={href('/chronicle/#search')} data-search-open aria-label={search} title={`${search} ( / )`}>
-        <Icon name="search" size={20} /><span>{search}</span>
+      <a href={href('/chronicle/#search')} data-search-open aria-label={search} title={`${search} ( / )`} aria-keyshortcuts="/">
+        <Icon name="search" size={19} /><span>{search}</span><kbd aria-hidden="true">/</kbd>
       </a>
       <a class="lang-switch" href={switchHref} hreflang={other === 'zh' ? 'zh-CN' : 'en'} lang={other === 'zh' ? 'zh-CN' : 'en'} data-lang-switch>
         {other === 'zh' ? '中' : 'EN'}
       </a>
       <button class="theme-toggle" type="button" data-theme-toggle aria-label={t({ zh: '切换深浅色', en: 'Toggle dark mode' })}>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-          <circle cx="12" cy="12" r="8.5"></circle>
-          <path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"></path>
+          <path class="moon" d="M20.9 13.4A9 9 0 1 1 10.6 3.1a7.7 7.7 0 0 0 10.3 10.3Z" stroke-linejoin="round" />
+          <g class="sun"><circle cx="12" cy="12" r="4.1" /><path d="M12 1v4m0 14v4M1 12h4m14 0h4M4.2 4.2 7 7m10 10 2.8 2.8m0-15.6L17 7M7 17l-2.8 2.8" /></g>
         </svg>
       </button>
     </div>
     <span hidden data-today-count>{BUILD_DAY}</span>
   </div>
 </header>
+<!-- 首次绘制前接管折叠菜单，脚本禁用时六个链接仍直接可用。 -->
+<script is:inline>
+(() => {
+  const menu = document.querySelector('.nav-menu');
+  const links = document.getElementById('site-links');
+  if (menu && links) {
+    const expanded = () => menu.getAttribute('aria-expanded') === 'true';
+    const close = () => menu.setAttribute('aria-expanded', 'false');
+    menu.addEventListener('click', () => menu.setAttribute('aria-expanded', String(!expanded())));
+    document.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape' && expanded()) {
+        close();
+        menu.focus();
+      }
+    });
+    const closeOutside = (ev) => {
+      if (expanded() && !ev.composedPath().includes(menu) && !ev.composedPath().includes(links)) close();
+    };
+    document.addEventListener('pointerdown', closeOutside);
+    document.addEventListener('focusin', closeOutside);
+    links.addEventListener('click', close);
+    matchMedia('(max-width: 760px)').addEventListener('change', close);
+    menu.hidden = false;
+  }
+})();
+</script>
 <dialog class="quick-find" data-search-dialog aria-label={t({ zh: '搜索大事记', en: 'Search the archive' })}>
   <form action={href('/chronicle/')} method="get" role="search">
     <div class="quick-field">
       <Icon name="search" size={21} />
-      <input name="q" type="search" placeholder={t({ zh: '搜事件、公司、日期或编号', en: 'Event, company, date or ID' })} aria-label={search} autocomplete="off" />
+      <input name="q" type="search" placeholder={t({ zh: '搜事件、公司、日期或编号', en: 'Event, date or ID' })} aria-label={search} autocomplete="off" />
       <button type="button" data-close aria-label={t({ zh: '关闭', en: 'Close' })}><Icon name="close" size={20} /></button>
+    </div>
+    <div class="quick-suggest" data-suggestions>
+      <span>{t({ zh:'试试', en:'Try' })}</span>
+      {['DeepSeek-R1', '2025.01.20', '#86'].map((sample) => <button type="button">{sample}</button>)}
     </div>
     <p role="status" data-search-count></p>
     <ul data-search-results></ul>
-    <button type="submit"><span data-search-submit>{t({ zh: '在大事记中查看', en: 'Search the archive' })}</span><Icon name="arrow" /></button>
+    <div class="quick-end">
+      <span>{t({ zh:'↑ ↓ 选择　↵ 打开　Esc 关闭', en:'↑ ↓ Select　↵ Open　Esc Close' })}</span>
+      <button type="submit"><span data-search-submit>{t({ zh: '在大事记中查看', en: 'Search the archive' })}</span><Icon name="arrow" /></button>
+    </div>
   </form>
 </dialog>

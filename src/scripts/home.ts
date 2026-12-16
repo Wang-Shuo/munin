@@ -38,7 +38,7 @@ function initDayCard(spiral: Spiral) {
     form.classList.toggle('has-pick', on);
     todayList.hidden = on;
     list.hidden = !on;
-    if (pickLabel) pickLabel.textContent = on ? t({ zh: '换一个日期', en: 'Pick another day' }) : pickLabelDefault;
+    if (pickLabel) pickLabel.textContent = on ? t({ zh: '换一天', en: 'Date' }) : pickLabelDefault;
   };
   // 窄屏上年轮带吸顶：选了日期后，如果“你的那一天”藏在它底下，往下挪一点让它露出来
   const revealLabel = () => {
@@ -63,7 +63,11 @@ function initDayCard(spiral: Spiral) {
   // 换日期只有脚本在时才有用，所以输入框由脚本显示出来
   pick.hidden = false;
 
-  const ringOf = (day: number) => yearName(lang, Math.floor(day / 365.25) + 1);
+  const ringOf = (day: number) => {
+    const iso = isoOfDay(day);
+    // 周年日按 11 月 30 日划分，用平均年长会在周年前后错一圈。
+    return yearName(lang, Number(iso.slice(0, 4)) - 2022 + Number(iso.slice(5) >= '11-30'));
+  };
   // 月日在一年里的位置（按平年算），用来比较“往年的同一天”
   const dayOfYear = (m: number, d: number) => Math.round((Date.UTC(2001, m - 1, d) - Date.UTC(2001, 0, 1)) / 86_400_000);
   const gap = (a: number, b: number) => {
@@ -107,7 +111,7 @@ function initDayCard(spiral: Spiral) {
 
   /** 只给一句说明、不列事件：日期没填完整或者不存在 */
   const explain = (text: string) => {
-    label.textContent = t({ zh: '你的那一天', en: 'Your day' });
+    label.textContent = t({ zh: '这一天', en: 'On this date' });
     sum.textContent = text;
     sum.hidden = false;
     render([], '');
@@ -124,11 +128,11 @@ function initDayCard(spiral: Spiral) {
       .map((b) => ({ b, off: anniversaryOffset(b.dt.replaceAll('.', '-'), now) }))
       .filter((x): x is { b: Bead; off: number } => x.off !== null);
     const exact = all.filter((x) => x.off === 0);
-    const picked = (exact.length ? exact : all.filter((x) => x.off <= 3)).sort((a, z) => z.b.d - a.b.d).slice(0, 3);
-    label.textContent = `${exact.length ? t({ zh: '往年今日', en: 'On this day' }) : t({ zh: '往年这几天', en: 'Around this day' })}${t({ zh: '，', en: ', ' })}${monthDay(lang, now.getMonth() + 1, now.getDate())}`;
+    const picked = (exact.length ? exact : all.filter((x) => x.off <= 7)).sort((a, z) => a.off - z.off || z.b.d - a.b.d).slice(0, 3);
+    label.textContent = `${exact.length ? t({ zh: '往年今日', en: 'On this day' }) : t({ zh: '往年这几天', en: 'Around this day' })} · ${monthDay(lang, now.getMonth() + 1, now.getDate())}`;
     sum.hidden = true;
     render(
-      picked.map(({ b }) => ({ b, tag: b.dt.slice(0, 4) })),
+      picked.map(({ b }) => ({ b, tag: b.dt })),
       t({ zh: '往年这几天没有收录的事。', en: 'Nothing recorded around this day in past years.' }),
       todayList,
     );
@@ -147,19 +151,19 @@ function initDayCard(spiral: Spiral) {
     }
     const day = todayDay(new Date(y, m - 1, d));
     const dot = iso.replaceAll('-', '.');
-    label.textContent = t({ zh: '你的那一天', en: 'Your day' });
+    label.textContent = t({ zh: '这一天', en: 'On this date' });
     if (day >= 0 && day <= today) {
       // 在这几年里：指向那一天，列出前后三天
       const byGap = [...spiral.beads].sort((a, z) => Math.abs(a.d - day) - Math.abs(z.d - day));
       const near = byGap.filter((b) => Math.abs(b.d - day) <= 3).slice(0, 3);
       const shown = near.length ? near : byGap.slice(0, 1);
       sum.textContent = t({
-        zh: `那天是 ChatGPT 之后第 ${day} 天，在${ringOf(day)}。${near.length ? '前后三天里：' : '前后三天里没有收录的事，离它最近的一件是：'}`,
-        en: `That was day ${day} after ChatGPT, in ${ringOf(day)}. ${near.length ? 'Within three days of it:' : 'Nothing was recorded within three days; the closest event is:'}`,
+        zh: `${ringOf(day)} · 第 ${day} 天 · ${near.length ? '前后三天的记录' : '附近三天没有记录，以下是最近的一件事。'}`,
+        en: `${ringOf(day)} · Day ${day} · ${near.length ? 'Within three days' : 'No entries within three days. Closest event below.'}`,
       });
       // 挑的时候按离那天的远近，列出来按日期先后
       render(
-        [...shown].sort((a, z) => a.d - z.d).map((b) => ({ b, tag: b.dt.slice(5) })),
+        [...shown].sort((a, z) => a.d - z.d).map((b) => ({ b, tag: b.dt })),
         '',
       );
       spiral.pick({ ids: shown.map((b) => b.id), day, top: dot, title: dayName(lang, day), meta: ringOf(day) });
@@ -167,6 +171,7 @@ function initDayCard(spiral: Spiral) {
       // 不在这几年里（生日，或者还没到的日子）：指向这个月日最近一次落在年轮上的那天，列出往年这几天
       let target = 0;
       for (let k = now.getFullYear(); k >= 2022; k--) {
+        if (!isRealDate(k, m, d)) continue;
         const td = todayDay(new Date(k, m - 1, d));
         if (td >= 0 && td <= today) {
           target = td;
@@ -190,7 +195,7 @@ function initDayCard(spiral: Spiral) {
         en: `${why}${monthDay(lang, m, d)} comes round once on every ring.${near.length ? ' Around this day in past years:' : ''}`,
       });
       render(
-        near.map((b) => ({ b, tag: b.dt.slice(0, 4) })),
+        near.map((b) => ({ b, tag: b.dt })),
         t({ zh: '往年这几天没有收录的事。', en: 'Nothing recorded around this day in past years.' }),
       );
       // 指针指向这个月日最近一次出现在年轮上的那天；直接写出那天的日期，不说“落在第几年”
@@ -258,6 +263,10 @@ function initDayCard(spiral: Spiral) {
       const ok = show(shared[1]);
       input.value = ok ? shared[1] : '';
       if (!ok) history.replaceState(null, '', location.pathname);
+      else if (!desktop.matches) {
+        // 分享日期直接落在年轮起点，所选日期和相应的事件紧跟在图下。
+        requestAnimationFrame(() => spiral.root.scrollIntoView({ block: 'start' }));
+      }
     } else {
       input.value = '';
       showToday();
@@ -271,6 +280,7 @@ function initDayCard(spiral: Spiral) {
 function initReplay(spiral: Spiral) {
   const btn = document.querySelector<HTMLButtonElement>('[data-play]');
   if (!btn) return;
+  btn.hidden = false;
   const text = btn.querySelector<HTMLElement>('[data-play-label]');
   const idle = text?.textContent ?? '';
   const visual = spiral.root.closest<HTMLElement>('.mast-visual');
@@ -291,7 +301,7 @@ function initReplay(spiral: Spiral) {
   const describe = () => spiral.root.setAttribute('aria-describedby', visual?.classList.contains('is-replaying') ? 'ring-play' : 'ring-keys');
   describe();
   btn.addEventListener('click', () => {
-    if (!spiral.playing && !spiral.root.classList.contains('is-paused') && !desktop.matches) spiral.root.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (!spiral.playing && !spiral.root.classList.contains('is-paused') && !desktop.matches) spiral.root.scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth', block: 'center' });
     spiral.play();
     spiral.root.focus({ preventScroll: true });
   });
@@ -412,9 +422,7 @@ function initGrow(spiral: Spiral) {
   const days = marks.map((el) => Number(el.dataset.day));
   // 页面构建以后过去的日子：最后一段按访客的今天算
   days[days.length - 1] = Math.max(days[days.length - 1], todayDay());
-  const ring = mast.querySelector<HTMLElement>('.mast-ring');
-  const cue = mast.querySelector<HTMLElement>('[data-grow-cue]');
-  const cueStatic = cue?.textContent?.trim() ?? '';
+  const volumes = grow.querySelector<HTMLElement>('#grow-notes');
   // 往下读以后收起的几块：往年今日（读完也不再出现，回到页首才回来；读图说明只在窄屏上收起）；窄屏下的最近收录只在生长时收起。收起时也不让键盘落进去
   const tucked = [...mast.querySelectorAll<HTMLElement>('.mast-day, .visual-hint')];
   const latest = mast.querySelector<HTMLElement>('.mast-latest');
@@ -422,19 +430,19 @@ function initGrow(spiral: Spiral) {
   let tops: number[] = [];
   let raf = 0;
   let current = '';
+  let belowRing = 0;
 
   const measure = () => {
     tops = marks.map((el) => el.getBoundingClientRect().top + scrollY);
-  };
-  // 读线：宽屏在屏幕 55% 处；窄屏年轮吸顶占掉上面一截，读线放在它下面
-  const lineY = () => {
-    const below = !desktop.matches && ring ? ring.getBoundingClientRect().bottom + 96 : 0;
-    return Math.max(innerHeight * 0.55, below);
+    // 用卷首锚点的留白来算吸顶年轮下的读线，避免年轮收放时触发反复切换。
+    belowRing = !desktop.matches && volumes
+      ? parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) + parseFloat(getComputedStyle(volumes).scrollMarginTop) + 96
+      : 0;
   };
   const update = () => {
     raf = 0;
     if (!mast.classList.contains('is-growing')) return;
-    const y = scrollY + lineY();
+    const y = scrollY + Math.max(innerHeight * 0.55, belowRing);
     let at = -1;
     while (at + 1 < tops.length && tops[at + 1] <= y) at++;
     // 读线在第一条之前，或已经过了“今天”：年轮回到今天，交还给访客
@@ -470,8 +478,6 @@ function initGrow(spiral: Spiral) {
   const setMode = () => {
     const on = !still.matches;
     mast.classList.toggle('is-growing', on);
-    // 只有真的会生长时，才说“年轮从第 0 天重新长到今天”
-    if (cue) cue.textContent = on ? cue.dataset.growCue! : cueStatic;
     if (!on) {
       spiral.scrub(null);
       mast.classList.remove('is-scrubbing', 'is-reading');
@@ -490,12 +496,12 @@ function initGrow(spiral: Spiral) {
     measure();
     onScroll();
   });
-  // 窄屏上吸顶的年轮带在生长时会缩小（下面的内容跟着往上挪）：年轮带的尺寸一变，就重新量各处的位置
-  if (ring && 'ResizeObserver' in window)
+  // 换日期、开始回放会改变卷首位置。只在整体高度变化时重算。
+  if ('ResizeObserver' in window)
     new ResizeObserver(() => {
       measure();
       onScroll();
-    }).observe(ring);
+    }).observe(mast);
   // 字体加载完后行高会变，位置要重新量
   document.fonts?.ready.then(() => {
     measure();
@@ -579,20 +585,19 @@ function initDaysLeft() {
         : t({ zh: `${vol}已经开始`, en: `${vol} has begun` });
 }
 
-// ---- 矮的桌面窗口：往年今日与“你的那一天”挪到左栏，年轮留出整高 ----
+// ---- 宽屏的日期区排进左栏，年轮右侧独占整高；手机按阅读顺序排在年轮之后 ----
 function initDayPlacement() {
   const form = document.querySelector<HTMLElement>('[data-day]');
   const text = document.querySelector<HTMLElement>('.mast-text');
   const hint = document.querySelector<HTMLElement>('.mast-visual .visual-hint');
   if (!form || !text || !hint) return;
-  const short = matchMedia('(min-width: 1024px) and (max-height: 800px)');
   const place = () => {
-    if (short.matches) {
+    if (desktop.matches) {
       if (form.parentElement !== text) text.append(form);
     } else if (form.previousElementSibling !== hint) hint.after(form);
   };
   place();
-  short.addEventListener('change', place);
+  desktop.addEventListener('change', place);
 }
 
 if (hero) {

@@ -116,6 +116,10 @@ const threadJsonLd = buildGraph(siteBase, lang, [
             )
           }
         </p>
+        <div class="t-shortcuts">
+          <a href="#t-events-h">{t({ zh: '跳到时间线 ↓', en: 'Jump to timeline ↓' })}</a>
+          {story && <a href={href(story.path)}>{story.title.join('')} →</a>}
+        </div>
       </header>
 
       <div class="t-viz t-viz--mobile"></div>
@@ -180,6 +184,9 @@ const threadJsonLd = buildGraph(siteBase, lang, [
   /* 年鉴的轴线：左侧是靠轴线右对齐的年轮，标题、正文与事件从 42% 起笔 */
   .thread {
     display: grid;
+    --wrap: var(--reader-width);
+    --gutter: var(--reader-pad);
+    --axis: 39%;
     grid-template-columns: var(--axis) minmax(0, 1fr);
     align-items: start;
   }
@@ -189,16 +196,19 @@ const threadJsonLd = buildGraph(siteBase, lang, [
     min-width: 0;
   }
   .t-head {
-    padding: clamp(48px, 9vh, 96px) 0 36px;
+    padding: clamp(28px, 5vw, 74px) 0 0;
   }
+  .t-shortcuts { display: flex; gap: 0 22px; flex-wrap: wrap; margin-top: 8px; color: var(--story-ink, var(--accent-ink)); font: 500 14px/1.5 var(--sans) }
+  .t-shortcuts a { padding-block: 10px }
+  .t-shortcuts a:hover { text-decoration: underline; text-underline-offset: 4px }
   .t-head h1 {
-    font: 500 var(--fs-display) / 1 var(--serif);
+    font: 600 clamp(38px, 5vw, 76px) / 1.15 var(--display-face);
     letter-spacing: -0.03em;
     text-wrap: balance;
   }
   .t-dek {
     margin-top: 16px;
-    font: 500 var(--fs-h3) / 1.4 var(--serif);
+    font: 500 clamp(22px, 2vw, 32px) / 1.43 var(--display-face);
   }
   /* 中文副题不在词中间断开。大标题本身就是一个短词组，加 keep-all 会被当成一个不能断的整体，放不下时把最后一个字甩到下一行；
      大标题交给 text-wrap: balance 两行均分 */
@@ -210,6 +220,7 @@ const threadJsonLd = buildGraph(siteBase, lang, [
     overflow-wrap: anywhere;
   }
   .t-meta {
+    font-family: var(--sans);
     margin-top: 18px;
     font-size: var(--fs-small);
     color: var(--ink-3);
@@ -217,6 +228,8 @@ const threadJsonLd = buildGraph(siteBase, lang, [
   .t-prose {
     max-width: 36em;
     padding-top: 28px;
+    margin-top: 28px;
+    border-top: 1px solid var(--rule);
   }
   .t-chart {
     margin-top: 64px;
@@ -292,7 +305,7 @@ const threadJsonLd = buildGraph(siteBase, lang, [
     color: var(--ink-3);
   }
   .t-pager-title {
-    font: 500 var(--fs-h3) / 1.4 var(--serif);
+    font: 500 clamp(22px, 2vw, 32px) / 1.43 var(--display-face);
     transition: color 0.2s;
   }
   .t-pager a:hover .t-pager-title {
@@ -330,6 +343,7 @@ const threadJsonLd = buildGraph(siteBase, lang, [
       display: none;
     }
     .t-viz--mobile {
+      padding-top: 24px;
       max-width: 520px;
       margin: 0 auto 36px;
     }

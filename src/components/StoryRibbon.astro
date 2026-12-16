@@ -1,9 +1,0 @@
----
-import { storyRibbon } from '../lib/ribbons';
-interface Props { vertical?: boolean }
-const { vertical = false } = Astro.props;
----
-<svg class={vertical ? 'upright' : 'horizontal'} viewBox="0 0 100 100" preserveAspectRatio="none" fill="none" aria-hidden="true">
-  <path vector-effect="non-scaling-stroke" d={storyRibbon(vertical, true)} stroke="var(--counter)" stroke-width=".65" opacity=".48" />
-  <path vector-effect="non-scaling-stroke" d={storyRibbon(vertical, false)} stroke="var(--strand)" stroke-width={vertical ? '.84' : '1.05'} />
-</svg>

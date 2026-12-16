@@ -14,20 +14,6 @@ export const ink = (slug: string) => {
 
 const round = (n: number) => Math.round(n * 100) / 100;
 
-/** 每一段的两端收于同一点。手机上按段落高度单独拉伸，不依赖 JS 测字。 */
-export function storyRibbon(vertical: boolean, secondary: boolean) {
-  const count = vertical ? 14 : 30;
-  const point = (x: number, y: number) => vertical ? `${round(y)} ${x}` : `${x} ${round(y)}`;
-  const amplitude = (secondary ? -0.48 : 0.67) * 100;
-  const at = (x: number, y: number) => point(x, 50 + y * amplitude);
-  const twist = secondary ? -0.56 : 1;
-  return Array.from({ length: count }, (_, i) => {
-    const u = 2 * i / (count - 1) - 1;
-    return `M${at(0, 0)}C${at(17, 0)} ${at(25, .65 + u * .3)} ${at(50, .3 + u * .38 * twist)}`
-      + `S${at(82, 0)} ${at(100, 0)}`;
-  }).join('');
-}
-
 // 漫游的四种曲线都在当前事件收拢。控制点依次为横坐标、纵坐标和线束展开的幅度。
 // 横坐标从中心向两边量，左右独立，以免把线索画成镜像。
 const left = [

@@ -41,11 +41,12 @@ export function initBase() {
   const syncThemeMeta = (dark: boolean) => {
     btn?.setAttribute('aria-pressed', String(dark));
     if (document.documentElement.dataset.theme) {
-      const color = dark ? '#151613' : document.documentElement.hasAttribute('data-reader') ? '#faf9f4' : '#e5e1d8';
+      const color = dark ? '#151613' : '#faf9f4';
       document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((m) => (m.content = color));
     }
   };
   syncThemeMeta(isDark());
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => syncThemeMeta(isDark()));
   btn?.addEventListener('click', () => {
     const next = isDark() ? 'light' : 'dark';
     document.documentElement.dataset.theme = next;

@@ -1,13 +1,10 @@
 ---
 // 中英分享卡片各一张。npm run build && npm run og 后再构建即可发布。
-import '@fontsource/noto-serif-sc/500.css';
 import '../styles/global.css';
 import '../styles/reader.css';
-import StoryRibbon from '../components/StoryRibbon.astro';
 import { SITE } from '../config';
 import { i18n, HTML_LANG } from '../i18n';
 import { dotDate } from '../lib/dates';
-import { color, ink } from '../lib/ribbons';
 
 const { lang, t } = i18n(Astro.url);
 const [lead, emphasis] = t({ zh: SITE.tagline, en: SITE.taglineEn }).split(/(?<=，)|(?<=\.) /);
@@ -17,18 +14,18 @@ const [lead, emphasis] = t({ zh: SITE.tagline, en: SITE.taglineEn }).split(/(?<=
   <head>
     <meta charset="utf-8" />
     <meta name="robots" content="noindex" />
-    <title>{t({ zh: `${SITE.name} · 分享卡片`, en: `${SITE.nameEn} · share card` })}</title>
+    <title>{t({ zh: `${SITE.name} · 分享卡片`, en: `${SITE.nameEn} · Share card` })}</title>
   </head>
-  <body style={`--strand:${color('reasoning')};--story-ink:${ink('reasoning')};--counter:#b67a22`}>
-    <header>
+  <body>
+    <header class="brand">
       <img src="/favicon.svg" width="63" height="63" alt="" />
       <b>{SITE.nameEn}</b>
       {lang === 'zh' && <span>{SITE.name}</span>}
     </header>
-    <h1>{lead}{lang === 'en' && <br />}<em>{emphasis}</em></h1>
-    <div class="ribbons" aria-hidden="true">
-      {[0,1,2,3].map(() => <div><StoryRibbon /></div>)}
-    </div>
+    <main>
+      <h1>{lead}<br /><em>{emphasis}</em></h1>
+      <img class="print" src="/images/stories/reasoning.webp" width="1374" height="916" alt="" />
+    </main>
     <footer>
       <span>{t({
         zh: `自 ${dotDate(SITE.epoch)} 起，逐日记录有据可查的 AI 大事`,
@@ -38,39 +35,26 @@ const [lead, emphasis] = t({ zh: SITE.tagline, en: SITE.taglineEn }).split(/(?<=
     </footer>
   </body>
 </html>
-
 <style>
+  @font-face { font-family: 'Munin Titles'; src: url('/fonts/munin-titles.woff2') format('woff2'); font-weight: 600 }
   body {
     width: 1200px;
     height: 630px;
     overflow: hidden;
     font: 500 24px/1.3 var(--sans);
+    padding: 0 58px;
     display: grid;
-    grid-template-rows: 126px 219px 178px 107px;
+    grid-template-rows: 107px 1fr 94px;
   }
-  header, footer { display: flex; align-items: center; margin-inline: 64px }
-  header { gap: 15px; border-bottom: 1px solid var(--rule) }
-  header b { font: 700 42px/1 var(--display-face); letter-spacing: -.035em }
-  header span { font-size: 23px; color: var(--ink-3) }
-  h1 { margin: auto; font: 600 82px/1.15 var(--display-face); letter-spacing: -.03em; text-align: center }
-  h1:lang(en) { font-size: 67px }
-  em { color: var(--story-ink); font-style: normal }
-  .ribbons { display: flex; justify-content: center; overflow: hidden }
-  .ribbons div { position: relative; flex: none; width: 405px }
-  .ribbons div:nth-child(even) { transform: scaleY(-1) }
-  .ribbons :global(svg) { width: 100%; height: 100% }
-  .ribbons div + div::before {
-    content: '';
-    position: absolute;
-    top: 50%;
-    translate: -50% -50%;
-    z-index: 1;
-    width: 15px;
-    height: 15px;
-    border-radius: 50%;
-    background: var(--strand);
-    box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px var(--strand), 0 0 0 8px var(--paper);
-  }
-  footer { justify-content: space-between; color: var(--ink-2); font: 500 23px/1.3 var(--sans) }
-  footer b { color: var(--story-ink); font-size: 22px }
+  header, footer, main { display: flex; align-items: center; justify-content: space-between }
+  header.brand { justify-self: stretch; justify-content: start; gap: 14px; border-bottom: 1px solid var(--rule) }
+  .brand img { width: 64px }
+  .brand b { font-size: 42px }
+  .brand span { font-size: 21px }
+  h1 { font: 600 85px/1.3 'Erode Display', 'Munin Titles', var(--display-face); letter-spacing: -.04em }
+  h1:lang(en) { font-size: 54px; line-height: 1.16; max-width: 49% }
+  em, footer b { color: var(--brand-red); font-style: normal }
+  .print { width: 52% }
+  .print:lang(en) { width: 49% }
+  footer { color: var(--ink-2); font-size: 22px; border-top: 1px solid var(--rule) }
 </style>
