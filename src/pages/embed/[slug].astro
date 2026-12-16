@@ -52,7 +52,7 @@ const sourcePage = new URL(href(`/data/${slug}/`), siteBase).href;
       {slug === 'ai-time-horizon' && <HorizonChart />}
       {slug === 'model-context-windows' && <ContextChart />}
       <footer class="emb-foot num">
-        <a href={sourcePage} target="_blank" rel="noopener">
+        <a data-chart-link href={sourcePage} target="_blank" rel="noopener">
           {t({ zh: `来源：${SITE.name}（aimunin.com）· 完整数据与来源表 ↗`, en: `Source: ${SITE.nameEn} (aimunin.com) · Full data & sources ↗` })}
         </a>
         <span>{t({ zh: `更新至 ${dotDate(view.lastUpdated)} · CC BY 4.0`, en: `Updated ${dotDate(view.lastUpdated)} · CC BY 4.0` })}</span>

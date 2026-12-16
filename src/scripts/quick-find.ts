@@ -1,7 +1,7 @@
 import { docLang, localePath } from '../i18n';
 import type { RawEvent } from '../lib/data';
 import { dotDate } from '../lib/dates';
-import { normSearch, parseSearchQuery } from '../lib/search-query';
+import { indexText, normSearch, parseSearchQuery } from '../lib/search-query';
 
 interface SearchPosition { query: string; top: number; selected?: string }
 const arrivalKey = 'munin:search-arrival';
@@ -27,6 +27,8 @@ export function initQuickFind() {
   const results = dialog.querySelector('ul')!;
   const submit = dialog.querySelector<HTMLElement>('[data-search-submit]')!;
   const suggestions = dialog.querySelector<HTMLElement>('[data-suggestions]')!;
+  const dateSample = suggestions.querySelector<HTMLButtonElement>('[data-suggest-date]')!;
+  const defaultDate = dateSample.textContent;
   const defaultLabel = submit.textContent;
   const lang = docLang();
   const zh = lang === 'zh';
@@ -48,16 +50,31 @@ export function initQuickFind() {
   };
 
   function update() {
-    suggestions.hidden = !!q.value.trim();
-    if (!entries) return;
+    if (!entries) {
+      suggestions.hidden = !!q.value.trim();
+      return;
+    }
     const query = parseSearchQuery(q.value);
-    const { key } = query;
+    const { key, suggestedId } = query;
     const matches = entries.filter(({ event, index }) => query.matches(event.id, event.date, index));
     if (key) {
-      const rank = (title: string) => title === key ? 0 : title.startsWith(key) ? 1 : title.includes(key) ? 2 : 3;
-      // 多个标题都以同一个型号开头时，优先给出发布等里程碑。
-      matches.sort((a, b) => rank(a.title) - rank(b.title)
+      // 版本号后面紧接发布动作的标题排在同系列衍生版本前，避免 GPT-4o、GPT-4.5 挤掉 GPT-4。
+      const model = /\d/.test(key);
+      const rank = ({ event, title }: typeof matches[number]) => {
+        if (event.id === suggestedId) return 0;
+        if (title === key) return 1;
+        if (!title.startsWith(key)) return title.includes(key) ? 4 : 5;
+        if (model && /^(发布|开源|上线|公布|正式|launch|goesopensource|released|unveiled)/.test(title.slice(key.length))) return 2;
+        return 3;
+      };
+      matches.sort((a, b) => rank(a) - rank(b)
         || (a.title.includes(key) ? Number(!!b.event.core) - Number(!!a.event.core) : 0));
+    }
+    suggestions.hidden = !!key && matches.length > 0;
+    if (!suggestions.hidden) {
+      const month = query.suggestedMonth;
+      dateSample.textContent = month && entries.some(({ event }) => event.date.startsWith(month))
+        ? month.replace('-', '.') : defaultDate;
     }
     submit.textContent = key && matches.length > 1
       ? (zh ? `在大事记中查看全部 ${matches.length} 件` : `See all ${matches.length} in the archive`) : defaultLabel;
@@ -75,6 +92,12 @@ export function initQuickFind() {
       link.href = localePath(lang, `/explore/?event=${event.id}`);
       const title = document.createElement('span');
       title.textContent = event.title;
+      if (event.id === suggestedId) {
+        const number = document.createElement('small');
+        number.dataset.idMatch = '';
+        number.textContent = '#' + event.id;
+        title.prepend(number);
+      }
       if (event.verify) {
         const flag = document.createElement('small');
         flag.textContent = zh ? '待核实' : 'Unverified';
@@ -113,7 +136,7 @@ export function initQuickFind() {
           load<RawEvent[]>('events.json'),
           load<Record<string, string>>('search-index.json'),
         ]);
-        entries = events.reverse().map((event) => ({ event, index: index[event.id] ?? normSearch(event.title), title: normSearch(event.title) }));
+        entries = events.reverse().map((event) => ({ event, index: index[event.id] ?? indexText(event.title), title: normSearch(event.title) }));
         update();
       } catch {
         status.textContent = zh ? '暂时无法预览，请在大事记中搜索。' : 'Preview unavailable. Search the archive below.';
@@ -183,7 +206,7 @@ export function initQuickFind() {
     }
     const links = [...results.querySelectorAll<HTMLAnchorElement>('li > a:first-child')];
     if (!links.length) return;
-    if (ev.key === 'Enter' && ev.target === q && links.length === 1 && q.value.trim()) {
+    if (ev.key === 'Enter' && ev.target === q && q.value.trim() && (links.length === 1 || links[0].querySelector('[data-id-match]'))) {
       ev.preventDefault();
       links[0].click();
       return;

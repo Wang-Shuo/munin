@@ -82,8 +82,12 @@ const threadJsonLd = buildGraph(siteBase, lang, [
           label={t({ zh: `年轮图：“${th.title}”这条线的 ${n} 件事，按时间排在年轮上，一根线把它们串起来`, en: `Ring chart: the ${n} events of “${th.title}”, placed on the rings by date and strung together by one line` })}
         />
         <p class="t-side-hint">
-          <span class="hint-hover">{t({ zh: '悬停珠子或下方条目预览，点击珠子展开详情', en: 'Hover a bead or an entry below to preview; click a bead for details' })}</span><span class="hint-touch">{t({ zh: '点按珠子展开详情', en: 'Tap a bead for details' })}</span>
-          <span class="visually-hidden" id="t-ring-keys">{t({ zh: '方向键逐件看这条线上的事，Enter 展开详情，Esc 收起。', en: 'Arrow keys step through the events on this thread; Enter opens the details, Esc closes them.' })}</span>
+          <span id="t-ring-read">{t({ zh: '悬停或用方向键预览，点击圆点或按 Enter 定位右侧正文。', en: 'Hover or use arrow keys to preview. Click a dot or press Enter to read the entry.' })}</span>
+          <span id="t-ring-keys">
+            <span class="hint-hover">{t({ zh: '悬停圆点预览，点击查看详情', en: 'Hover a dot to preview. Click for details.' })}</span>
+            <span class="hint-touch">{t({ zh: '点按圆点查看详情', en: 'Tap a dot for details' })}</span>
+            <span class="visually-hidden">{t({ zh: '方向键逐件看这条线上的事，Enter 展开详情，Esc 收起。', en: 'Use the arrow keys to browse. Enter opens the details. Esc closes them.' })}</span>
+          </span>
         </p>
       </div>
     </aside>
@@ -328,9 +332,34 @@ const threadJsonLd = buildGraph(siteBase, lang, [
   }
   .t-side-hint {
     margin-top: 14px;
-    text-align: right;
+    text-align: center;
+    font-family: var(--sans);
     font-size: var(--fs-small);
     color: var(--ink-3);
+    text-wrap: balance;
+  }
+  .t-side #t-ring-keys, .t-viz--mobile #t-ring-read { display: none }
+  .thread :global([data-sp-locate]) { color: var(--accent-ink); margin-right: 18px; font-size: var(--fs-small) }
+  .thread :global([data-sp-locate]:hover) { text-decoration: underline; text-underline-offset: 4px }
+  .thread :global(.sp-card--sheet [data-sp-locate]), .thread :global(.sp-card--sheet .sp-card-more) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-top: 4px;
+  }
+  @media (min-width: 1100px) {
+    .t-events :global(.ev) { scroll-margin-top: clamp(16px, 10svh, 100px) }
+    .t-events :global(.ev.is-reading .ev-title),
+    .t-events :global(.ev.is-reading .ev-full) { color: var(--story-ink, var(--accent-ink)) }
+    .t-events :global(.ev.is-reading .ev-when) { position: relative }
+    .t-events :global(.ev.is-reading .ev-when::before) {
+      content: '';
+      position: absolute;
+      inset: 5px auto auto -13px;
+      width: 3px;
+      height: 1em;
+      background: var(--story-ink, var(--accent-ink));
+    }
   }
   @media (max-width: 1099px) {
     .thread {

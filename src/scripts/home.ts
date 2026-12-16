@@ -337,7 +337,8 @@ function initAmbient(spiral: Spiral) {
 
   // 回放暂停着（is-playing 还在）时也不轮转，免得把停在半路的年轮换掉
   const quiet = () =>
-    still.matches || document.hidden || !inView || engaged || spiral.root.classList.contains('is-playing') || !!dayInput?.value || spiral.root.classList.contains('is-drawing');
+    still.matches || document.hidden || !inView || engaged || spiral.hasSelection || spiral.root.matches(':focus-within') ||
+    spiral.root.classList.contains('is-playing') || !!dayInput?.value || spiral.root.classList.contains('is-drawing');
   const setCaption = (text: string) => {
     if (!caption || caption.textContent === text) return;
     caption.classList.add('is-swapping');
@@ -469,7 +470,7 @@ function initGrow(spiral: Spiral) {
       li.classList.toggle('is-reached', reached.includes(li) && !(inside && li === last));
       li.classList.toggle('is-current', inside && li === last);
     });
-    // 年轮上标出正在读的那件事（光圈 + 中心的日期）
+    // 光圈标出左栏的里程碑。圆心日期连续推进，不停在上一件事上。
     spiral.markScrub(inside && last ? Number(last.dataset.id) : null);
   };
   const onScroll = () => {

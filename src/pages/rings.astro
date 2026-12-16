@@ -364,6 +364,7 @@ const homeJsonLd = buildGraph(siteBase, lang, [
           </span>
           {/* 键盘的用法只在年轮拿到焦点时出现 */}
           <span class="hint-keys" id="ring-keys">{t({ zh: '方向键逐件看，PageUp / PageDown 跳一年，Enter 展开，Esc 收起。', en: 'Arrow keys step through events, PageUp / PageDown jump a year, Enter opens, Esc closes.' })}</span>
+          <span class="hint-details">{t({ zh: '方向键切换事件，PageUp / PageDown 跳一年，Esc 收起。', en: 'Use the arrows to browse, PageUp / PageDown to jump a year and Esc to close.' })}</span>
           {/* 回放时只有这几个键有用 */}
           <span class="hint-play" id="ring-play">{t({ zh: '左右键每次移动 5%，空格暂停或继续，Esc 结束。', en: '← and → move 5%. Space pauses or resumes. Esc ends the replay.' })}</span>
           <span class="hint-touch">{t({ zh: '轻点或拖动进度条，暂停时也能选日期。', en: 'Tap or drag to explore, even when paused.' })}</span>
@@ -657,6 +658,57 @@ const homeJsonLd = buildGraph(siteBase, lang, [
     --on-accent: var(--card-on-accent);
     color: var(--ink);
   }
+  /* 借用书名和导语的位置。保留原栏的高度，打开、切换事件都不会挪动右侧年轮。 */
+  @media (min-width: 1024px) {
+    .mast-inner:has(.sp-card--aside:not([hidden])) .mast-text { visibility: hidden }
+    .mast :global(.sp-card--aside) {
+      --paper: var(--green);
+      --paper-2: var(--green-2);
+      --paper-3: var(--green-3);
+      --ink: var(--on-field);
+      --ink-2: rgb(241 240 237 / .88);
+      --ink-3: rgb(241 240 237 / .79);
+      --ink-5: rgb(241 240 237 / .4);
+      --accent: var(--gold);
+      --accent-ink: var(--gold);
+      top: calc(min(880px, 100svh - var(--nav-h)) / 2 - clamp(18px, 4svh, 48px));
+      transform: translateY(-50%);
+      max-height: min(800px, 100svh - var(--nav-h) - 64px);
+      overflow: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      padding: 14px 10px 12px 0;
+      border-radius: 0;
+      border-top: 1px solid var(--ink-5);
+      box-shadow: none;
+      animation: none;
+      font-family: var(--sans);
+      overflow-wrap: anywhere;
+    }
+    .mast :global(.sp-card--aside:focus-visible) { border-top-color: transparent; outline: 2px solid var(--gold); outline-offset: 8px }
+    .mast :global(.sp-card--aside:focus-visible .sp-card-date) { color: var(--gold) }
+    .mast :global(.sp-card--aside .sp-card-close) { top: 3px; right: 0; width: 44px; height: 44px }
+    .mast :global(.sp-card--aside .sp-card-close svg) { width: 22px; height: 22px }
+    .mast :global(.sp-card--aside .sp-card-title) {
+      margin-top: 16px;
+      font: 600 clamp(28px, 2.75vw, 44px)/1.24 var(--display-face);
+      letter-spacing: -.025em;
+      text-wrap: balance;
+    }
+    .mast :global(.sp-card--aside .sp-card-sum) {
+      margin-top: 14px;
+      font-size: clamp(16px, 1.22vw, 19px);
+      color: var(--ink-2);
+      text-wrap: pretty;
+    }
+    .mast :global(.sp-card--aside .sp-card-meta) {
+      padding-top: 12px;
+      margin-top: 18px;
+      border-top: 1px solid rgb(241 240 237 / .22);
+    }
+    .mast :global(.sp-card--aside .sp-card-more) { color: var(--gold); font-size: 15px }
+    .mast :global(.sp-card--aside .sp-card-more:hover) { text-decoration: underline; text-underline-offset: 4px }
+  }
   /* 刊头：左栏是书名和导语，往下接年鉴的逐年统计；右栏的年轮吸顶，读到哪条旁注就长到那一天 */
   .mast-inner {
     display: grid;
@@ -742,6 +794,23 @@ const homeJsonLd = buildGraph(siteBase, lang, [
      保留图内的实际链接，使悬停和键盘聚焦仍能在图上定位对应珠子。 */
   @media (min-width: 1024px) {
     .mast-ring { padding-bottom: 42px }
+    .mast-ring:has(.sp-card--aside:not([hidden])) :global(.sp-tipnote) { display: none }
+    .mast-ring :global(.sp-pager) {
+      position: absolute;
+      top: 100%;
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 14px;
+      align-items: center;
+      color: var(--gold);
+      font: 500 14px/1.5 var(--sans);
+    }
+    .mast-ring :global(.sp-pager .num) { text-align: center; min-width: 10ch; color: var(--ink-2) }
+    .mast-ring :global(.sp-pager button) { min-height: 42px; padding-inline: 8px; justify-self: start }
+    .mast-ring :global(.sp-pager button:first-child) { justify-self: end }
+    .mast-ring :global(.sp-pager button[aria-disabled="true"]) { color: var(--ink-4); cursor: default }
+    .mast-ring :global(.sp-pager button[aria-disabled="false"]:hover) { text-decoration: underline; text-underline-offset: 4px }
     .mast-ring :global(.sp-tipnote) {
       display: flex;
       align-items: center;
@@ -1202,7 +1271,7 @@ const homeJsonLd = buildGraph(siteBase, lang, [
   .hint-base { flex-wrap: wrap; justify-content: center; gap: 0 20px }
   .ring-key { gap: 7px }
   .ring-key::before { content: ''; width: 7px; height: 7px; background: var(--gold); border-radius: 50% }
-  .hint-keys, .hint-touch { display: none }
+  .hint-keys, .hint-touch, .hint-details { display: none }
   @media (hover: none) {
     .mast-visual.is-replaying .hint-touch { display: inline }
     .mast-visual.is-replaying .hint-play { display: none !important }
@@ -1219,10 +1288,11 @@ const homeJsonLd = buildGraph(siteBase, lang, [
     display: none !important;
   }
   /* 只有用键盘把焦点放到年轮上时，才换成键盘的用法；用鼠标点珠子、点回放、在日期框里输入时，读图说明留着 */
-  .mast-visual:has(.spiral--hero:focus-visible) .hint-keys {
+  .mast-visual:has(.spiral--hero:focus-visible):not(:has(.sp-card--aside:not([hidden]))) .hint-keys,
+  .mast-visual:has(.sp-card--aside:not([hidden])) .hint-details {
     display: inline;
   }
-  .mast-visual:has(.spiral--hero:focus-visible) .hint-base {
+  .mast-visual:has(.spiral--hero:focus-visible, .sp-card--aside:not([hidden])) .hint-base {
     display: none;
   }
   .visual-hint {

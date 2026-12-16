@@ -2,7 +2,7 @@
 import { categoryLabel } from '../config';
 import { type ChronicleEvent, hostOf, type ThreadWithEvents } from './data';
 import { type Lang } from '../i18n';
-import { normSearch } from './search-query';
+import { indexText } from './search-query';
 
 export function eventSearchText(e: ChronicleEvent, lang: Lang, threadBySlug: Map<string, ThreadWithEvents>): string {
   const category = categoryLabel(e.category, lang);
@@ -25,6 +25,6 @@ export function eventSearchText(e: ChronicleEvent, lang: Lang, threadBySlug: Map
     e.dateNote && `${dateNoteWord} ${e.dateNote}`,
   ]
     .filter((x): x is string => !!x)
-    .map(normSearch)
+    .map(indexText)
     .join('|');
 }

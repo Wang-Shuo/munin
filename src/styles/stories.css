@@ -38,7 +38,21 @@
   margin-block: -10px;
 }
 .byline a:first-child::before { content: ''; width: 29px; height: 2px; background: var(--strand); flex: none }
-.byline .read-story { display: none }
+.byline .read-story, .turn-read {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 550;
+  color: var(--story-ink);
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+.byline .read-story { display: none; margin: -12px 0 -12px auto; padding: 0 }
+.turn-read::before { content: ''; width: 1px; height: 16px; background: var(--rule); margin: 0 12px 0 2px }
+:is(.read-story, .turn-read) svg { transform: rotate(90deg) }
+.turn-read:hover { text-decoration: underline; text-underline-offset: 4px }
 .byline span { border-inline-start: 1px solid var(--rule); line-height: 1; padding-left: 16px; white-space: nowrap }
 .byline:lang(en), .byline a:lang(en) { letter-spacing: .01em }
 .byline a:hover, .verify-links a:hover, .moment-date:hover { text-decoration: underline; text-underline-offset: 4px }
@@ -168,6 +182,39 @@
 .recent li strong { flex: 1; font-weight: 500 }
 .recent li small { color: var(--brand-red); margin-left: 8px }
 .recent li a:last-child { gap: 6px; color: var(--brand-red) }
+/* 题字与导语为同一栏宽预留行数，翻篇时指针无需追着箭头移动。展开验算仍可撑高封面。 */
+@media (min-width: 761px) {
+  .opening { grid-template-rows: 1fr auto }
+  .cover-copy { align-self: center }
+  .opening h1:lang(en) { font-size: min(4.84vw, 74px); letter-spacing: -.04em; line-height: 1.08 }
+  .story-intro { min-block-size: 3lh; align-content: center }
+  .byline { container-type: inline-size }
+}
+@media (min-width: 761px) and (max-width: 1160px) {
+  .story-intro:lang(en) { min-block-size: 4lh }
+}
+@media (min-width: 761px) and (max-height: 820px) {
+  .opening { padding-block: 32px 28px; row-gap: 18px }
+  .opening h1 { margin-block: 16px }
+  .episode .section-title { margin-bottom: 17px }
+}
+@media (min-width: 761px) and (max-width: 1120px) {
+  @container (max-width: 375px) { .byline span { display: none } }
+  @container (max-width: 465px) { .byline:lang(en) span { display: none } }
+}
+@media (min-width: 1121px) and (max-width: 1210px) {
+  .turn { gap: 11px }
+  .browse { margin-left: 6px }
+}
+@media (min-width: 761px) and (max-width: 900px) {
+  .story-intro:lang(en) { min-block-size: 5lh }
+  .folio i { width: clamp(30px, 4.6vw, 42px) }
+  .browse { margin-left: 4px }
+}
+@media (max-width: 1120px) {
+  .byline .read-story { display: inline-flex; font-size: 13px }
+  .turn-read { display: none }
+}
 @media (max-width: 1060px) {
   .opening { grid-template-columns: 48% 49%; row-gap: 17px }
   .opening h1 { font-size: 5.9vw }
@@ -195,20 +242,8 @@
   .byline { container-type: inline-size; font-size: 12.5px; gap: 12px }
   .byline a { gap: 8px }
   .byline a:first-child::before { width: 23px }
-  .byline .read-story {
-    display: flex;
-    flex: none;
-    align-items: center;
-    gap: 4px;
-    margin-left: auto;
-    min-height: 44px;
-    margin-block: -12px;
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--ink-2);
-    letter-spacing: 0;
-  }
-  .read-story svg { transform: rotate(90deg); color: var(--story-ink) }
+  .byline .read-story { flex: none; gap: 4px; font-weight: 500; color: var(--ink-2) }
+  .read-story svg { color: var(--story-ink) }
   .byline span { padding-left: 12px }
   .episode { padding-top: 15px; border-top: 1px solid var(--rule) }
   .section-title { margin-bottom: 15px }
@@ -267,7 +302,6 @@
   .opening h1 { font-size: 10.6vw }
 }
 @media (prefers-reduced-motion: no-preference) {
-  @view-transition { navigation: auto }
   .cover-plate img { view-transition-name: story-plate }
   .cover-copy { view-transition-name: story-copy }
   ::view-transition-old(story-plate), ::view-transition-old(story-copy) { animation: .15s ease-in both fade-out }

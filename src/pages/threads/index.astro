@@ -44,11 +44,20 @@ const groups = [
 ];
 // 每条折线都是一条线索的实际收录记录。事件当天上升一格，不对空白时段插值。
 const maxEvents = Math.max(...threads.map((th) => th.events.length));
-const plot = threads.map((th) => {
+// 右端相邻或同高的点横向错开。延长线在时间轴之外，纵坐标仍然是原始件数。
+const lanes: number[] = [];
+const plot = [...threads].sort((a, b) => b.events.length - a.events.length).map((th) => {
   const y = (n: number) => Math.round(128 - 124 * n / maxEvents);
   const steps = th.events.map((e, i) => `H${Math.round(320 * e.day / LAST_EVENT.day)}V${y(i + 1)}`).join('');
-  return { slug: th.slug, d: `M0 128${steps}H320`, end: y(th.events.length) };
+  const n = th.events.length;
+  const end = y(n);
+  let lane = 0;
+  while (lane < lanes.length && end - lanes[lane] < 8) lane++;
+  lanes[lane] = end;
+  const x = 320 + lane * 9;
+  return { slug: th.slug, title: th.title, n, d: `M0 128${steps}H320`, x, end };
 });
+const plotWidth = 336 + (lanes.length - 1) * 9;
 const siteBase = Astro.site ?? new URL('https://aimunin.com');
 const lastYear = Number(LAST_EVENT.date.slice(0, 4));
 const threadsUrl = new URL(href('/threads/'), siteBase).href;
@@ -110,16 +119,19 @@ const threadsJsonLd = buildGraph(siteBase, lang, [
       <a class="entities" href={href('/entities/')}>
         {t({ zh: '按公司与模型查找', en: 'Companies & models' })}<Icon name="arrow" size={15} />
       </a>
-      <figure class="record" aria-hidden="true">
-        <svg viewBox="-4 0 328 134" fill="none">
+      <figure class="record">
+        <svg viewBox={`-4 -4 ${plotWidth} 140`} fill="none" role="group" aria-labelledby="plot-keys">
           {[0, .5, 1].map((p) => <path d={`M0 ${128-p*124}h320`} stroke="var(--rule)" stroke-dasharray={p ? '2 4' : 'none'} />)}
-          {plot.map(({ slug, d, end }) => (
-            <g data-path={slug} style={`color:${ink(slug)}`}>
+          {plot.map(({ slug, d, title, n, x, end }, index) => (
+            <g data-path={slug} style={`color:${ink(slug)}`} role="button" tabindex={index ? -1 : 0}
+              aria-label={t({ zh: `${title}，${n} 件事，定位到这条线索`, en: `${title}, ${n} events. Find this thread.` })}>
               <path d={d} stroke="currentColor" stroke-linejoin="round" />
-              <circle cx="320" cy={end} r="2" fill="currentColor" />
+              {x !== 320 && <path d={`M320 ${end}H${x}`} stroke="currentColor" stroke-opacity=".4" />}
+              <circle cx={x} cy={end} r="2.25" fill="currentColor" />
             </g>
           ))}
         </svg>
+        <span id="plot-keys" class="visually-hidden">{t({ zh: '各线索累计事件数。上下键切换，回车定位到右侧条目。', en: 'Events per thread. Use the up and down arrows to browse and Enter to locate a thread.' })}</span>
         <figcaption>
           <span>2022.11</span>
           <span data-plot-label>{t({ zh: '各线索累计事件数', en: 'Events per thread' })}</span>
@@ -145,7 +157,7 @@ const threadsJsonLd = buildGraph(siteBase, lang, [
               const count = t({ zh: `${n} 件事`, en: `${n} events` });
               const latest = t({ zh: '最新', en: 'Latest' });
               return (
-                <li class="topic" style={`--line:${ink(th.slug)}`} data-topic={th.slug} data-caption={`${th.title} · ${count}`}>
+                <li class="topic" id={`topic-${th.slug}`} style={`--line:${ink(th.slug)}`} data-topic={th.slug} data-caption={`${th.title} · ${count}`}>
                   <div class="stamp" aria-hidden="true">
                     <Spiral variant="mini" thread={th.slug} baseRef="sp-mini-base" interactive={false} kicker="" value={String(n)} unit="" label="" />
                   </div>
@@ -211,7 +223,12 @@ const threadsJsonLd = buildGraph(siteBase, lang, [
   const label = diagram.querySelector<HTMLElement>('[data-plot-label]')!;
   const caption = label.textContent;
   const topics = document.querySelectorAll<HTMLElement>('[data-topic]');
+  let lit: HTMLElement | undefined;
   const show = (row?: HTMLElement) => {
+    if (row === lit) return;
+    lit?.classList.remove('is-lit');
+    lit = row;
+    row?.classList.add('is-lit');
     diagram.querySelector('.lit')?.classList.remove('lit');
     if (row) diagram.querySelector(`[data-path="${row.dataset.topic}"]`)?.classList.add('lit');
     label.textContent = row?.dataset.caption ?? caption;
@@ -221,6 +238,65 @@ const threadsJsonLd = buildGraph(siteBase, lang, [
     row.addEventListener('pointerleave', () => show());
     row.addEventListener('focusin', () => show(row));
     row.addEventListener('focusout', () => show());
+  });
+  const svg = diagram.querySelector('svg')!;
+  const series = [...svg.querySelectorAll<SVGGElement>('[data-path]')].map(g => ({
+    g,
+    dot: g.querySelector('circle')!,
+    row: document.getElementById('topic-' + g.dataset.path)!,
+  }));
+  // 末点按实际屏幕距离寻找最近的一条，避免扩大命中区域后遮住相邻曲线。
+  function atPointer(e: MouseEvent) {
+    const matrix = svg.getScreenCTM();
+    if (!matrix) return;
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(matrix.inverse());
+    let closest = series.find(({ g }) => g.contains(e.target as Node));
+    let distance = 12 / matrix.a;
+    for (const entry of series) {
+      const { dot } = entry;
+      const d = Math.hypot(dot.cx.baseVal.value - p.x, dot.cy.baseVal.value - p.y);
+      if (d < distance) {
+        closest = entry;
+        distance = d;
+      }
+    }
+    return closest;
+  }
+  const locate = (row: HTMLElement) => {
+    const hash = '#' + row.id;
+    if (location.hash !== hash) history.pushState(null, '', hash);
+    row.querySelector<HTMLAnchorElement>('h3 a')?.focus({ preventScroll: true });
+    row.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+  };
+  svg.addEventListener('pointermove', e => {
+    const hit = atPointer(e);
+    svg.style.cursor = hit ? 'pointer' : '';
+    show(hit?.row);
+  });
+  svg.addEventListener('pointerleave', () => show(series.find(({ g }) => g === document.activeElement)?.row));
+  svg.addEventListener('click', e => {
+    const hit = atPointer(e);
+    if (hit) locate(hit.row);
+  });
+  series.forEach(({ g, row }, i) => {
+    g.addEventListener('focus', () => {
+      for (const entry of series) entry.g.tabIndex = entry.g === g ? 0 : -1;
+      show(row);
+    });
+    g.addEventListener('blur', () => show());
+    g.addEventListener('keydown', e => {
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        locate(row);
+        return;
+      }
+      const moves: Record<string, number> = { ArrowUp: i - 1, ArrowDown: i + 1, Home: 0, End: series.length - 1 };
+      const next = moves[e.key];
+      if (next === undefined) return;
+      e.preventDefault();
+      series[next]?.g.focus({ preventScroll: true });
+    });
   });
 </script>
 
@@ -253,6 +329,11 @@ const threadsJsonLd = buildGraph(siteBase, lang, [
   .record g { transition: opacity .15s; stroke-width: 1.35 }
   .record:has(.lit) g:not(.lit) { opacity: .17 }
   .record g.lit { stroke-width: 2 }
+  .record g.lit circle { r: 4px }
+  .record g:focus-visible { outline: none }
+  .record:has(:focus-visible) svg { outline: 2px solid var(--accent-ink); outline-offset: 5px }
+  .record:has(.lit) [data-plot-label] { color: var(--ink); font-weight: 600 }
+  .topic.is-lit h3 { color: var(--line) }
   figcaption { display: flex; justify-content: space-between; gap: 6px; color: var(--ink-3); font-size: 12px; margin-top: 5px; text-align: center }
   figcaption span:first-child, figcaption span:last-child { white-space: nowrap }
   section + section { margin-top: 50px }
@@ -304,10 +385,17 @@ const threadsJsonLd = buildGraph(siteBase, lang, [
   @media (prefers-reduced-motion: reduce) {
     .story:hover img, h3 a:hover :global(svg) { transform: none }
   }
-  @media (max-height: 735px) {
-    .record { display: none }
-    .guide { top: calc(var(--nav-h) + 22px) }
+  @media (min-width: 961px) and (max-height: 800px) {
+    .directory { --space: 26px }
+    .groups { margin-top: 20px }
+    .groups a, .entities { min-height: 44px; padding-block: 6px }
+    .record { margin-top: 14px }
+    header p { margin-top: 12px; font-size: 15px; line-height: 1.6 }
   }
+  @media (min-width: 961px) and (max-height: 685px) {
+    header p { display: none }
+  }
+  @media (max-height: 579px) { .record { display: none } }
   @media (max-height: 500px) { .guide { position: static } }
   @media (max-width: 960px) {
     .guide { display: contents }

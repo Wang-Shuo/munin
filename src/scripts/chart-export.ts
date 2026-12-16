@@ -1,6 +1,7 @@
 // 纯前端图表导出：将页面中的交互 SVG 烘焙当前主题色、标题与 aimunin.com 版权署名，导出为 2× 高清 PNG。
 import { docLang } from '../i18n';
 import { track } from './analytics';
+import { placeLabels } from './chart-layout';
 
 function inlineComputedStyles(source: Element, clone: Element) {
   const cs = getComputedStyle(source);
@@ -38,25 +39,62 @@ function inlineComputedStyles(source: Element, clone: Element) {
   }
 }
 
-async function exportChartPng(figure: HTMLElement, slug: string, title: string, unit: string) {
+// 与网页复用同一份图例标签和标记种类。窄屏导出同样包含宽图的所有系列。
+function drawKey(ctx: CanvasRenderingContext2D, kind: string, x: number, y: number, style: CSSStyleDeclaration) {
+  ctx.save();
+  ctx.translate(x + 9, y);
+  const color = (key: string) => style.getPropertyValue(key).trim();
+  const hollow = kind === 'hollow' || kind === 'line-faint' || kind === 'diamond';
+  ctx.lineWidth = 1.6;
+  ctx.strokeStyle = kind === 'accent' ? color('--accent')
+    : kind === 'line' || kind === 'diamond' ? color('--ink') : color('--ink-4');
+  if (kind.startsWith('line') || kind === 'accent') {
+    if (kind === 'line-faint') ctx.setLineDash([4, 3]);
+    ctx.beginPath();
+    ctx.moveTo(-9, 0);
+    ctx.lineTo(9, 0);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  ctx.fillStyle = hollow ? color('--paper') : ctx.strokeStyle;
+  if (kind === 'diamond') ctx.rotate(Math.PI / 4);
+  ctx.beginPath();
+  if (kind === 'diamond' || kind === 'line-muted' || kind === 'line-faint') ctx.rect(-3.5, -3.5, 7, 7);
+  else ctx.arc(0, 0, 3.5, 0, 2 * Math.PI);
+  ctx.fill();
+  if (hollow) ctx.stroke();
+  ctx.restore();
+}
+
+async function exportChartPng(figure: HTMLElement) {
+  const slug = figure.dataset.exportSlug!;
+  const group = figure.dataset.group;
+  const key = figure.querySelector<HTMLElement>('[data-metric]')?.dataset.metric;
+  const label = figure.querySelector('[data-group-btn][aria-pressed="true"]')?.textContent?.trim();
+  const title = [figure.dataset.exportTitle, label].filter(Boolean).join(' · ');
+  const unit = figure.dataset.exportUnit;
+  const query = key && group ? `?${key}=${group}` : '';
   const svg = figure.querySelector<SVGSVGElement>('.chart-svg--wide') ?? figure.querySelector<SVGSVGElement>('.chart-svg');
   if (!svg) return;
   const vb = svg.viewBox.baseVal;
   const svgW = vb?.width || 760;
   const svgH = vb?.height || 360;
 
-  const clone = svg.cloneNode(true) as SVGSVGElement;
-  clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-  clone.setAttribute('width', String(svgW));
-  clone.setAttribute('height', String(svgH));
-  // 若窄屏隐藏了 wide SVG，临时显示以正确读取计算样式
+  // 窄屏上暂时显示宽图，按同一套规则避让标注，排除临时的悬停光圈。
   const prevDisplay = svg.style.display;
-  const wasHidden = getComputedStyle(svg).display === 'none';
-  if (wasHidden) svg.style.display = 'block';
+  let clone: SVGSVGElement;
   try {
+    if (getComputedStyle(svg).display === 'none') svg.style.display = 'block';
+    placeLabels(svg);
+    clone = svg.cloneNode(true) as SVGSVGElement;
     inlineComputedStyles(svg, clone);
+    clone.querySelector('.c-hover-ring')?.remove();
+    clone.removeAttribute('data-points');
+    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    clone.setAttribute('width', String(svgW));
+    clone.setAttribute('height', String(svgH));
   } finally {
-    if (wasHidden) svg.style.display = prevDisplay;
+    svg.style.display = prevDisplay;
   }
 
   const rootStyle = getComputedStyle(document.documentElement);
@@ -67,7 +105,25 @@ async function exportChartPng(figure: HTMLElement, slug: string, title: string, 
   const serif = rootStyle.getPropertyValue('--serif').trim() || 'Georgia, serif';
 
   const padX = 40;
-  const headH = 68;
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Canvas unavailable');
+  const legendFont = '13px ' + rootStyle.getPropertyValue('--sans').trim();
+  ctx.font = legendFont;
+  let nextX = padX;
+  let lineY = 82;
+  const keys = [...figure.querySelectorAll<HTMLElement>('[data-legend]')].map(item => {
+    const text = item.textContent!.trim();
+    const width = ctx.measureText(text).width + 26;
+    if (nextX > padX && nextX + width > padX + svgW) {
+      nextX = padX;
+      lineY += 22;
+    }
+    const marker = { text, x: nextX, y: lineY, kind: item.dataset.legend! };
+    nextX += width + 22;
+    return marker;
+  });
+  const headH = keys.length ? lineY + 16 : 68;
   const footH = 44;
   const totalW = svgW + padX * 2;
   const totalH = svgH + headH + footH;
@@ -85,11 +141,8 @@ async function exportChartPng(figure: HTMLElement, slug: string, title: string, 
       el.src = url;
     });
 
-    const canvas = document.createElement('canvas');
     canvas.width = totalW * scale;
     canvas.height = totalH * scale;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
     ctx.scale(scale, scale);
 
     ctx.fillStyle = paper;
@@ -99,11 +152,19 @@ async function exportChartPng(figure: HTMLElement, slug: string, title: string, 
     ctx.fillStyle = ink;
     ctx.font = `500 22px ${serif}`;
     ctx.textBaseline = 'top';
-    ctx.fillText(title, padX, 20);
+    ctx.fillText(title, padX, 20, svgW);
     if (unit) {
       ctx.fillStyle = ink3;
       ctx.font = `400 13px ${serif}`;
       ctx.fillText(unit, padX, 48);
+    }
+
+    ctx.font = legendFont;
+    ctx.fillStyle = ink;
+    ctx.textBaseline = 'middle';
+    for (const marker of keys) {
+      drawKey(ctx, marker.kind, marker.x, marker.y, rootStyle);
+      ctx.fillText(marker.text, marker.x + 26, marker.y, svgW - 26);
     }
 
     // 绘制图表主体
@@ -120,17 +181,17 @@ async function exportChartPng(figure: HTMLElement, slug: string, title: string, 
     const lang = docLang();
     const credit =
       lang === 'en'
-        ? `Source: Munin (aimunin.com/en/data/${slug}/) · Primary sources verified · CC BY 4.0`
-        : `来源：AI 纪年 Munin（aimunin.com/data/${slug}/）· 一手来源核验 · CC BY 4.0`;
+        ? `Source: Munin (aimunin.com/en/data/${slug}/${query}) · Primary sources verified · CC BY 4.0`
+        : `来源：AI 纪年 Munin（aimunin.com/data/${slug}/${query}）· 一手来源核验 · CC BY 4.0`;
     ctx.fillStyle = ink3;
     ctx.font = `400 12px ${serif}`;
     ctx.textBaseline = 'middle';
-    ctx.fillText(credit, padX, totalH - footH / 2 + 4);
+    ctx.fillText(credit, padX, totalH - footH / 2 + 4, svgW);
 
     const pngUrl = canvas.toDataURL('image/png');
     const a = document.createElement('a');
     a.href = pngUrl;
-    a.download = `munin-${slug}.png`;
+    a.download = ['munin', slug, group].filter(Boolean).join('-') + '.png';
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -145,13 +206,14 @@ export function initChartExport() {
     if (btn.dataset.exportBound) return;
     btn.dataset.exportBound = '1';
     btn.addEventListener('click', () => {
-      const box = btn.closest<HTMLElement>('[data-chart-actions]');
       const figure = btn.closest<HTMLElement>('figure[data-chart]');
-      if (!box || !figure) return;
-      const slug = box.dataset.exportSlug ?? btn.dataset.exportPng ?? 'chart';
-      const title = box.dataset.exportTitle ?? '';
-      const unit = box.dataset.exportUnit ?? '';
-      exportChartPng(figure, slug, title, unit).catch(() => {});
+      if (!figure) return;
+      exportChartPng(figure).catch(() => {
+        const label = btn.querySelector('span')!;
+        const original = label.textContent;
+        label.textContent = docLang() === 'zh' ? '请重试下载' : 'Retry download';
+        window.setTimeout(() => { label.textContent = original; }, 2500);
+      });
     });
   });
 }

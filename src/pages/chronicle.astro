@@ -308,7 +308,7 @@ const chronicleJsonLd = buildGraph(siteBase, lang, [
               )}
             </div>
             <div class="st-text">
-              <h2 class="st-verb reveal">{s.title}</h2>
+              <h2 class="st-verb reveal" tabindex="-1">{s.title}</h2>
               <p class="st-meta num reveal">
                 {s.name}{t({ zh: '，', en: ', ' })}{s.range}
               </p>
@@ -852,6 +852,9 @@ const chronicleJsonLd = buildGraph(siteBase, lang, [
     align-items: flex-end;
     padding-right: clamp(24px, 3vw, 48px);
     text-align: right;
+  }
+  .mo-list :global(.ev :is(a,button,input)) {
+    scroll-margin-top: var(--filters-h, 64px);
   }
   .mo-list :global(.ev-body) {
     overflow-wrap: anywhere;

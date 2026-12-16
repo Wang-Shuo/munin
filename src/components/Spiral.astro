@@ -449,10 +449,18 @@ const ariaLabel =
         <div class="sp-card-chain" hidden />
         <p class="sp-card-verify" hidden />
         <div class="sp-card-meta" />
+        {thread && <a data-sp-locate href="#t-events-h">{t({ zh: '在本页定位 ↓', en: 'Find on this page ↓' })}</a>}
         <a class="sp-card-more num" href={href('/chronicle/')}>{t({ zh: '在大事记中查看 →', en: 'See it in the timeline →' })}</a>
       </div>
     )
   }
+  {variant === 'hero' && (
+    <div class="sp-pager" data-sp-pager hidden>
+      <button type="button" data-sp-step="-1">{t({ zh: '← 上一件', en: '← Previous' })}</button>
+      <span class="num" data-sp-position />
+      <button type="button" data-sp-step="1">{t({ zh: '下一件 →', en: 'Next →' })}</button>
+    </div>
+  )}
   {interactive && <p class="visually-hidden" aria-live="polite" data-sp-live></p>}
   {interactive && emitBeads && <script is:inline type="application/json" id={beadsId} data-sp-beads set:html={beadJson} />}
 </figure>

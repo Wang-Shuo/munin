@@ -10,7 +10,7 @@ import ContextChart from '../../components/ContextChart.astro';
 import { SITE } from '../../config';
 import { getData } from '../../lib/data';
 import { dayOf, dotDate } from '../../lib/dates';
-import { yiFromBillions, linear, linePath } from '../../lib/chart';
+import { formatHorizon, horizonRecords, yiFromBillions, linear, linePath } from '../../lib/chart';
 import { HTML_LANG, i18n, monthShort } from '../../i18n';
 import { breadcrumbNode, buildGraph, orgId, toIsoDate, websiteId } from '../../lib/schema';
 
@@ -21,15 +21,7 @@ const chartDates = Object.fromEntries(events.filter((e) => !e.approx).map((e) =>
 const moneyLabel = (b: number) => t({ zh: `${yiFromBillions(b, 'zh')}美元`, en: `$${yiFromBillions(b, 'en')}` });
 const wauText = (v: number) => t({ zh: `${v / 100} 亿`, en: v >= 1000 ? `${v / 1000}B` : `${v}M` });
 const usdPrice = (v: number) => `$${v < 1 ? v.toFixed(2) : v}`;
-const fmtDur = (min: number) => {
-  if (min < 1) return lang === 'en' ? `${Math.round(min * 60)}s` : `${Math.round(min * 60)} 秒`;
-  if (min < 60) {
-    const value = min >= 10 ? Math.round(min) : Number(min.toFixed(1));
-    return lang === 'en' ? `${value} min` : `${value} 分钟`;
-  }
-  const hrs = Number((min / 60).toFixed(1));
-  return lang === 'en' ? `${hrs} hr` : `${hrs} 小时`;
-};
+const fmtDur = (min: number) => formatHorizon(min, lang);
 const fmtCtx = (k: number) => (k >= 1000 ? `${Number((k / 1000).toFixed(1))}M` : `${k}K`);
 
 // 各曲线左侧旁注摘要（全部由 metrics.yaml 实时派生）
@@ -51,7 +43,7 @@ const compRatio = Math.round(compLast.datacenter / compFirst.datacenter);
 
 const horPts = [...metrics.horizon.points].sort((a, b) => dayOf(a.date) - dayOf(b.date));
 const horFirst = horPts[0];
-const horLast = horPts[horPts.length - 1];
+const horizons = { p50: horizonRecords(horPts, 'p50'), p80: horizonRecords(horPts, 'p80') };
 
 const ctxPts = [...metrics.context.points].sort((a, b) => dayOf(a.date) - dayOf(b.date));
 const ctxFirst = ctxPts[0];
@@ -100,13 +92,14 @@ function priceReading(field: 'input' | 'output') {
 }
 
 function horizonReading(field: 'p50' | 'p80') {
+  const peak = horizons[field].at(-1)!;
   const rate = field === 'p50' ? '50%' : '80%';
   return {
-    stat: fmtDur(horLast[field]),
+    stat: fmtDur(peak[field]),
     caption: t({ zh: `成功率 ${rate} · 人类专家耗时`, en: `Expert time at ${rate} success` }),
     sub: t({
-      zh: `在 METR 测试中，专家需要这么久才能做完的任务，${horLast.model} 的成功率约为 ${rate}。同一门槛下，${horFirst.model} 对应 ${fmtDur(horFirst[field])}。`,
-      en: `On METR’s benchmark, ${horLast.model} completed tasks of this length with ${rate} success. For ${horFirst.model}, the figure was ${fmtDur(horFirst[field])}.`,
+      zh: `在 METR 测试中，专家需要这么久才能做完的任务，${peak.model} 的成功率约为 ${rate}。同一门槛下，${horFirst.model} 对应 ${fmtDur(horFirst[field])}。`,
+      en: `On METR’s benchmark, ${peak.model} completed tasks of this length with ${rate} success. For ${horFirst.model}, the figure was ${fmtDur(horFirst[field])}.`,
     }),
   };
 }
@@ -130,6 +123,7 @@ const sections = [
     toc: t({ zh: 'API 标价', en: 'API prices' }),
     heading: t({ zh: '用 AI 越来越便宜了吗？', en: 'Is using AI getting cheaper?' }),
     ...priceReading('input'), alternate: priceReading('output'),
+    altPreview: sample(flagPts.map(p => [p.date, p.output]), t({ zh: 'OpenAI 旗舰模型输出价', en: 'OpenAI flagship output prices' }), true),
     preview: sample(flagPts.map(p => [p.date, p.input]), t({ zh: 'OpenAI 旗舰模型输入价', en: 'OpenAI flagship input prices' }), true),
     thread: threadOf('price'),
   },
@@ -165,7 +159,9 @@ const sections = [
     toc: t({ zh: '任务时长', en: 'Task duration' }),
     heading: t({ zh: 'AI 能独立完成多长的任务？', en: 'How long a task can AI handle on its own?' }),
     ...horizonReading('p50'), alternate: horizonReading('p80'),
-    preview: sample(horPts.filter(p => p.sota).map(p => [p.date, p.p50]),
+    altPreview: sample(horizons.p80.map(p => [p.date, p.p80]),
+      t({ zh: '80% 成功率下的前沿纪录', en: 'Frontier at 80% success' }), true),
+    preview: sample(horizons.p50.map(p => [p.date, p.p50]),
       t({ zh: '50% 成功率下的前沿纪录', en: 'Frontier at 50% success' }), true),
     thread: threadOf('agents'),
   },
@@ -289,13 +285,15 @@ const dataJsonLd = buildGraph(siteBase, lang, [
     </header>
 
     <nav class="dt-toc" id="chart-index" aria-label={t({ zh: '图表索引', en: 'Chart index' })}>
-      {sections.map(({ id, toc, preview }) => (
+      {sections.map(({ id, toc, preview, altPreview }) => (
         <a href={`#${id}`}>
-          <svg viewBox="0 0 58 24" width="58" height="24" fill="none" aria-hidden="true">
-            <title>{preview.label}</title>
-            <path d={preview.path} stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" />
-            <circle cx={preview.lastX} cy={preview.lastY} r="2.6" fill="currentColor" />
-          </svg>
+          {[preview, altPreview].map((curve, i) => curve && (
+            <svg class:list={{ 'dt-alt': i === 1 }} viewBox="0 0 58 24" width="58" height="24" fill="none" aria-hidden="true">
+              <title>{curve.label}</title>
+              <path d={curve.path} stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" />
+              <circle cx={curve.lastX} cy={curve.lastY} r="2.6" fill="currentColor" />
+            </svg>
+          ))}
           {toc}
         </a>
       ))}
@@ -308,7 +306,7 @@ const dataJsonLd = buildGraph(siteBase, lang, [
               <span>{String(index + 1).padStart(2, '0')}</span>{s.toc}
               <a href="#chart-index">{t({ zh: '图表索引', en: 'All charts' })}<Icon name="arrow" size={14} /></a>
             </div>
-            <h2 id={`${s.id}-h`}><a href={href(`/data/${s.slug}/`)}>{s.heading}</a></h2>
+            <h2 id={`${s.id}-h`}><a data-chart-link href={href(`/data/${s.slug}/`)}>{s.heading}</a></h2>
             <div aria-live="polite">
               {[s, s.alternate].map((r, i) => r && (
                 <div class:list={['dt-reading', { 'dt-alt': i === 1 }]}>
@@ -325,7 +323,7 @@ const dataJsonLd = buildGraph(siteBase, lang, [
             <a href={href(`/data/${s.slug}.csv`)} download={`${s.slug}.csv`}>
               {t({ zh: '下载 CSV', en: 'Download CSV' })}<Icon name="arrow" size={15} />
             </a>
-            <a href={href(`/data/${s.slug}/`)}>
+            <a data-chart-link href={href(`/data/${s.slug}/#chart`)}>
               {t({ zh: '图表详情与 PNG', en: 'Chart details & PNG' })}<Icon name="arrow" size={15} />
             </a>
             {s.thread && (
@@ -378,46 +376,6 @@ const dataJsonLd = buildGraph(siteBase, lang, [
 
     // 日期标线画在数据点和文字后面，避免穿过标签。
     document.querySelectorAll('[data-time-axis]:not([display])').forEach(marker => marker.parentElement!.prepend(marker));
-
-    // 以原图的位置为准。字体、语言或系列改变后，只平移压住点或其他文字的标签。
-    function placeLabels(svg: SVGSVGElement) {
-      const visible = (selector: string) => [...svg.querySelectorAll<SVGGraphicsElement>(selector)]
-        .filter(node => node.getClientRects().length);
-      // Chromium 的 SVGRect 只有 x/y/width/height，转换后再按四条边判交。
-      const measure = (node: SVGGraphicsElement) => DOMRect.fromRect(node.getBBox());
-      const occupied = visible('.c-dot, .c-tick, .c-note').map(measure);
-      const { width, height } = svg.viewBox.baseVal;
-      const labels = visible('.c-label, .c-anno-text').map(node => ({ node, box: measure(node) }));
-      const offsets = [[0, 0], [0, -7], [0, 7], [0, -12], [0, 12], [0, -17], [0, 17],
-        [14, 0], [-14, 0], [14, 10], [-14, -10], [0, -23], [0, 23], [0, -29], [0, 29], [20, -30], [-20, 30]];
-      for (const { node, box } of labels) {
-        const x = Math.max(2, Math.min(box.x, width - box.width - 2));
-        let position = new DOMRect(x, box.y, box.width, box.height);
-        for (const [dx, dy] of offsets) {
-          const candidate = new DOMRect(x + dx, box.y + dy, box.width, box.height);
-          if (candidate.left < 1 || candidate.right > width) continue;
-          if (candidate.top < 1 || candidate.bottom >= height) continue;
-          if (!occupied.some(r => candidate.left < r.right + 1 && candidate.right > r.left - 1
-            && candidate.top < r.bottom + 1 && candidate.bottom > r.top - 1)) {
-            position = candidate;
-            break;
-          }
-        }
-        const dx = position.x - box.x;
-        const dy = position.y - box.y;
-        if (dx || dy) node.setAttribute('transform', `translate(${dx} ${dy})`);
-        else node.removeAttribute('transform');
-        occupied.push(position);
-      }
-    }
-    const layoutCharts = () => document.querySelectorAll<SVGSVGElement>('.dt-main .chart-svg').forEach(svg => {
-      if (svg.clientWidth) placeLabels(svg);
-    });
-    document.fonts.ready.then(layoutCharts);
-    matchMedia('(max-width: 600px)').addEventListener('change', layoutCharts);
-    document.addEventListener('click', (event) => {
-      if ((event.target as Element).closest('[data-group-btn]')) requestAnimationFrame(layoutCharts);
-    });
 
     // 锚点本身负责跳转和分享。滚动阅读时，仅更新索引里当前图表的标记。
     const toc = document.querySelector<HTMLElement>('.dt-toc')!;
@@ -538,7 +496,11 @@ const dataJsonLd = buildGraph(siteBase, lang, [
   .dt-sub { color: var(--ink-2); line-height: 1.85; margin-top: 17px; font-size: clamp(15px, 1.15vw, 17px); overflow-wrap: anywhere }
   .dt-sub a { text-decoration: underline; text-underline-offset: 3px }
   .dt-alt { display: none }
+  .dt-guide:has([data-group="output"]) a[href="#price"] svg:not(.dt-alt),
+  .dt-guide:has([data-group="p80"]) a[href="#horizon"] svg:not(.dt-alt),
   .dt-sec:has([data-group="output"], [data-group="p80"]) .dt-reading:not(.dt-alt) { display: none }
+  .dt-guide:has([data-group="output"]) a[href="#price"] .dt-alt,
+  .dt-guide:has([data-group="p80"]) a[href="#horizon"] .dt-alt,
   .dt-sec:has([data-group="output"], [data-group="p80"]) .dt-alt { display: block }
   .dt-links {
     grid-area: links;
@@ -562,7 +524,7 @@ const dataJsonLd = buildGraph(siteBase, lang, [
   .dt-main :global(.chart-table summary)::before { color: var(--brand-red); margin-right: 5px }
   .dt-main :global(.chart-table-scroll) { padding-bottom: 12px }
   .dt-main :global(.chart-note) { max-width: 100%; font-size: 13px; line-height: 1.75 }
-  .dt-main :global(.chart-tip) { width: max-content; max-width: 100%; white-space: normal; overflow-wrap: anywhere }
+  .dt-sec :global(:is(a, button, summary)) { scroll-margin-block-start: var(--index-height) }
   .dt-main :global(.seg-btn) { border-radius: 3px }
   #users :global(.chart-svg--narrow .c-note[text-anchor="middle"]) { font-size: 11px; transform: translateX(5px) }
   .dt-files li { display: grid; align-items: center; grid-template-columns: 136px 1fr auto; gap: 20px; padding: 14px 0; border-top: 1px solid var(--rule) }

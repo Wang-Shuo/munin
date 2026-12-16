@@ -69,6 +69,8 @@ export function initExplore() {
     const time = get<HTMLTimeElement>('.when time');
     time.textContent = dotDate(event.date);
     time.dateTime = event.date;
+    get('.ruler-selection time').textContent = time.textContent;
+    get('.ruler-selection span').textContent = event.title;
     get('.when span').textContent = event.date.length < 10
       ? (zh ? '日期待定' : 'Day unknown') : zh ? `第 ${event.day} 天` : `Day ${event.day}`;
     get<HTMLButtonElement>('.when').disabled = !sameDay.length;
@@ -188,15 +190,23 @@ export function initExplore() {
     }
   }
 
-  function visit(id: number, slug = current.slug) {
+  function visit(id: number, slug = current.slug, fromRuler = false) {
     const next = pick(id, slug);
     const changed = next.event.id !== current.event.id;
     if (!changed && next.slug === current.slug) return;
     const depth = history.state?.searchDepth;
+    const rulerTop = fromRuler && matchMedia('(min-width: 761px)').matches
+      ? slider.getBoundingClientRect().top : null;
     history.pushState({ explore: true, searchDepth: depth ? depth + 1 : undefined }, '', urlFor(next.event.id, next.slug));
     render(next);
     // 确认翻页才调整视口。换线、预览和浏览器后退均保留原有阅读位置。
-    if (changed) {
+    if (rulerTop !== null) {
+      // 读者在尺上连续选点时，补偿标题和摘要换行的高度差，保留指针与焦点所在行。
+      const rail = slider.getBoundingClientRect();
+      const min = document.querySelector('.nav')!.getBoundingClientRect().bottom + get('.outline-head').offsetHeight + 10;
+      const target = Math.min(innerHeight - rail.height - 12, Math.max(min, rulerTop));
+      window.scrollBy({ top: rail.top - target, behavior: 'instant' });
+    } else if (changed) {
       const bounds = get('h1').getBoundingClientRect();
       const top = document.querySelector('.nav')!.getBoundingClientRect().bottom;
       if (bounds.top < top || bounds.bottom > innerHeight) page.scrollIntoView({ block: 'start' });
@@ -312,7 +322,7 @@ export function initExplore() {
     if (ev.target === slider && ev.key === 'End') entry = items[items.length - 1];
     if (entry) {
       ev.preventDefault();
-      visit(entry.id);
+      visit(entry.id, current.slug, ev.target === slider);
     }
   });
 
@@ -342,7 +352,9 @@ export function initExplore() {
   slider.addEventListener('touchend', (ev) => ev.preventDefault(), { passive: false });
   slider.addEventListener('pointerup', (ev) => {
     tip.hidden = true;
-    if (ev.isPrimary && ev.button === 0 && slider.hasPointerCapture(ev.pointerId)) visit(current.items[nearest(ev)].id);
+    if (ev.isPrimary && ev.button === 0 && slider.hasPointerCapture(ev.pointerId)) {
+      visit(current.items[nearest(ev)].id, current.slug, true);
+    }
   });
   document.querySelector('[data-explore-fallback]')?.replaceWith(page);
   page.dataset.ready = '';

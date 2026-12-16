@@ -58,6 +58,7 @@ const period = (s: typeof story) => {
 const breakAt = lang === 'zh' ? title[0].indexOf('，') + 1 : 0;
 const headingBreak = breakAt || title[0].length;
 const moreLabel = t({ zh: '更多故事', en: 'More stories' });
+const readLabel = t({ zh: '读三个时刻', en: 'Read story' });
 ---
 <Base current="home" exactTitle={pageTitle} description={description} jsonLd={jsonLd}>
   <article class="story-page reading" data-story={slug} style={`--story-ink:${ink(slug)};--strand:${color(slug)}`}>
@@ -66,7 +67,7 @@ const moreLabel = t({ zh: '更多故事', en: 'More stories' });
         <div class="byline">
           <a href={href(`/threads/${slug}/`)}>{thread.title}</a>
           <span>{period(story)}</span>
-          <a class="read-story" href="#moments-h">{t({ zh: '读三个时刻', en: 'Read story' })}<Icon name="arrow" size={15} /></a>
+          <a class="read-story" href="#moments-h">{readLabel}<Icon name="arrow" size={15} /></a>
         </div>
         <h1>
           {lang === 'zh' ? <>{title[0].slice(0, headingBreak)}<br />{title[0].slice(headingBreak)}</> : title[0]}<em>{title[1]}</em>{title[2]}
@@ -96,6 +97,8 @@ const moreLabel = t({ zh: '更多故事', en: 'More stories' });
               <path d="M1.8 3.5h2m3 0h11.5M1.8 10h2m3 0h11.5M1.8 16.5h2m3 0h11.5"/>
             </svg>{t({ zh: '故事目录', en: 'Story index' })}
           </a>
+          <a class="turn-read" href="#moments-h">{readLabel}<Icon name="arrow" size={15} /></a>
+          <span class="visually-hidden" role="status"></span>
         </nav>
       )}
     </header>
@@ -184,15 +187,31 @@ const moreLabel = t({ zh: '更多故事', en: 'More stories' });
 
   const cover = document.querySelector<HTMLElement>('.cover-plate')!;
   const turn = document.querySelector<HTMLElement>('.turn');
-  const follow = (rel: 'prev' | 'next') => turn?.querySelector<HTMLAnchorElement>(`[rel="${rel}"]`)?.click();
+  const arrow = (rel: 'prev' | 'next') => turn?.querySelector<HTMLAnchorElement>(`[rel="${rel}"]`);
+  // 只把键盘翻篇的焦点带到下一份静态文档。一次性标记不进入地址或分享链接。
+  const focusKey = 'munin-story-turn';
+  try {
+    const saved = sessionStorage.getItem(focusKey);
+    sessionStorage.removeItem(focusKey);
+    const direction = saved === 'next:' + location.href ? 'next' : saved === 'prev:' + location.href ? 'prev' : null;
+    if (turn && direction) {
+      arrow(direction)?.focus();
+      turn.querySelector('[role=status]')!.textContent =
+        turn.querySelector('.folio')!.getAttribute('aria-label') + ' · ' + document.querySelector('h1')!.textContent;
+    }
+  } catch { /* 禁止存储时仍可用普通链接翻篇。 */ }
 
   // 仅在翻篇控件内处理方向键。封面上的单指横划保留浏览器的纵向滚动和双指缩放。
   turn?.addEventListener('keydown', (ev) => {
     if (ev.repeat || ev.altKey || ev.metaKey || ev.ctrlKey || ev.shiftKey) return;
-    if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') {
-      ev.preventDefault();
-      follow(ev.key === 'ArrowRight' ? 'next' : 'prev');
-    }
+    const direction = ev.key === 'ArrowRight' ? 'next' : ev.key === 'ArrowLeft' ? 'prev'
+      : ev.key === 'Enter' && ev.target instanceof HTMLAnchorElement ? ev.target.rel : '';
+    if (direction !== 'next' && direction !== 'prev') return;
+    const link = arrow(direction)!;
+    try { sessionStorage.setItem(focusKey, direction + ':' + link.href); } catch {}
+    if (ev.key === 'Enter') return;
+    ev.preventDefault();
+    link.click();
   });
   let start: PointerEvent | undefined;
   cover.addEventListener('pointerdown', (ev) => {
@@ -205,7 +224,7 @@ const moreLabel = t({ zh: '更多故事', en: 'More stories' });
     if (!origin || ev.pointerId !== origin.pointerId) return;
     const dx = ev.clientX - origin.clientX;
     if (Math.abs(dx) > 64 && Math.abs(dx) > 2.5 * Math.abs(ev.clientY - origin.clientY)) {
-      follow(dx < 0 ? 'next' : 'prev');
+      arrow(dx < 0 ? 'next' : 'prev')?.click();
     }
   });
 </script>

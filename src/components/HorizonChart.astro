@@ -4,7 +4,7 @@ import ChartDate from './ChartDate.astro';
 import ChartFrame from './ChartFrame.astro';
 import { getData } from '../lib/data';
 import { dayOf, dotDate } from '../lib/dates';
-import { linear, linePath, log, r1, SIZES, yearRange } from '../lib/chart';
+import { formatHorizon, horizonRecords, linear, linePath, log, r1, SIZES, yearRange } from '../lib/chart';
 import { i18n } from '../i18n';
 
 interface Props {
@@ -31,19 +31,7 @@ const SHORT_EN: Record<string, string> = {
   'Claude 3.5 Sonnet (10-22)': 'Sonnet 3.5 (Oct)',
 };
 
-const fmtDur = (min: number) => {
-  if (min < 1) {
-    const sec = Math.round(min * 60);
-    return lang === 'en' ? `${sec}s` : `${sec} 秒`;
-  }
-  if (min < 60) {
-    const val = min >= 10 ? Math.round(min) : Number(min.toFixed(1));
-    return lang === 'en' ? `${val} min` : `${val} 分钟`;
-  }
-  const hrs = Number((min / 60).toFixed(1));
-  return lang === 'en' ? `${hrs} hr` : `${hrs} 小时`;
-};
-
+const fmtDur = (min: number) => formatHorizon(min, lang);
 const TICKS = [
   { v: 1, zh: '1 分钟', en: '1m' },
   { v: 4, zh: '4 分钟', en: '4m' },
@@ -85,30 +73,15 @@ const domainMin = 0.45;
 const domainMax = 1700;
 
 const gpt4 = pts.find((p) => p.model === 'GPT-4')!;
-const top = pts[pts.length - 1];
-const p50Times = Math.round(top.p50 / gpt4.p50);
-const p80Times = Math.round(top.p80 / gpt4.p80);
-
-// 分别计算 50% / 80% 下的前沿包络（每次刷新的高点）
-const frontierOf = (k: Key) => {
-  const out: (typeof pts)[number][] = [];
-  let best = 0;
-  for (const p of pts) {
-    if (p[k] >= best) {
-      best = p[k];
-      out.push(p);
-    }
-  }
-  return out;
-};
-
 const views = SIZES.map((s) => {
   const wide = s.name === 'wide';
   const x = linear(d0, d1, s.m.l, s.w - s.m.r);
   const y = log(domainMin, domainMax, s.h - s.m.b, s.m.t);
   const place = wide ? PLACE_WIDE : PLACE_NARROW;
   const groups = (['p50', 'p80'] as Key[]).map((k) => {
-    const front = frontierOf(k);
+    const front = horizonRecords(pts, k);
+    const top = front.at(-1)!;
+    const times = Math.round(top[k] / gpt4[k]);
     const frontSet = new Set(front.map((p) => p.model));
     const xyOf = (p: (typeof pts)[number]) => [r1(x(p.day)), r1(y(p[k]))] as [number, number];
     const a = xyOf(gpt4);
@@ -117,16 +90,11 @@ const views = SIZES.map((s) => {
       k,
       line: linePath(front.map(xyOf)),
       annoRings: [a, b].map(([px, py]) => ({ x: px, y: py })),
-      annoText:
-        k === 'p50'
-          ? t({
-              zh: `GPT-4 → Mythos Preview：约 ${p50Times} 倍（2023 起约每 4.2 个月翻倍）`,
-              en: `GPT-4 → Mythos Preview: ~${p50Times}× (doubling ~every 4.2 mos since 2023)`,
-            })
-          : t({
-              zh: `80% 稳定成功率：${fmtDur(gpt4.p80)} → ${fmtDur(top.p80)}（约 ${p80Times} 倍）`,
-              en: `80% reliability: ${fmtDur(gpt4.p80)} → ${fmtDur(top.p80)} (~${p80Times}×)`,
-            }),
+      top,
+      annoText: t({
+        zh: `GPT-4 → ${top.name}，${fmtDur(gpt4[k])} → ${fmtDur(top[k])}（约 ${times} 倍）`,
+        en: `GPT-4 → ${top.name} · ${fmtDur(gpt4[k])} → ${fmtDur(top[k])} (~${times}×)`,
+      }),
       dots: pts.map((p) => {
         const [px, py] = xyOf(p);
         const isFront = frontSet.has(p.model);
@@ -181,9 +149,9 @@ const views = SIZES.map((s) => {
     rows: pts.map((p) => [dotDate(p.date), p.model, fmtDur(p.p50), fmtDur(p.p80), { href: p.source, note: p.sourceNote }]),
   }}
 >
-  <div class="seg" slot="controls" role="group" aria-label={t({ zh: '成功率门槛', en: 'Success threshold' })}>
-    <button type="button" class="seg-btn" data-group-btn="p50" aria-pressed="true">{t({ zh: '50% 成功率', en: '50% horizon' })}</button>
-    <button type="button" class="seg-btn" data-group-btn="p80" aria-pressed="false">{t({ zh: '80% 成功率', en: '80% horizon' })}</button>
+  <div class="seg" data-metric="horizon" slot="controls" role="group" aria-label={t({ zh: '成功率门槛', en: 'Success threshold' })}>
+    <button type="button" class="seg-btn" data-group-btn="p50" aria-pressed="true">{t({ zh: '50% 成功率', en: '50% success' })}</button>
+    <button type="button" class="seg-btn" data-group-btn="p80" aria-pressed="false">{t({ zh: '80% 成功率', en: '80% success' })}</button>
   </div>
   {
     views.map((v) => (
@@ -233,7 +201,7 @@ const views = SIZES.map((s) => {
             {g.dots.map(
               (d) =>
                 d.lab && (
-                  <text class:list={['c-label', { 'c-label--strong': d.p.model === top.model }]} x={d.lab.x} y={d.lab.y} text-anchor={d.lab.anchor}>
+                  <text class:list={['c-label', { 'c-label--strong': d.p === g.top }]} x={d.lab.x} y={d.lab.y} text-anchor={d.lab.anchor}>
                     {d.p.name}
                   </text>
                 ),

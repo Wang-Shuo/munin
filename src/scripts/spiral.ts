@@ -1,5 +1,5 @@
 // 年轮的浏览器端控制器：悬停 / 键盘浏览、线索与年份高亮、开场生长动画、一分钟回放。
-import { anniversaryOffset, todayDay } from '../lib/dates';
+import { anniversaryOffset, dotDate, isoOfDay, todayDay } from '../lib/dates';
 import { makeGeo, polar, R0, trackPath, type Geo } from '../lib/spiral';
 import { dayName, docLang, localePath, type Text } from '../i18n';
 
@@ -113,6 +113,7 @@ export class Spiral {
   private hovered = -1;
   private selected = -1;
   private card: HTMLElement | null;
+  private pager: HTMLElement | null;
   private threadTitles: Record<string, string>;
   private playState: { raf: number; t: number; last: number; paused: boolean; plan: PlayPlan } | null = null;
   private dragging: number | null = null;
@@ -139,6 +140,7 @@ export class Spiral {
     this.kickerText = this.kickerEl.textContent || '';
     this.live = root.querySelector('[data-sp-live]');
     this.card = root.querySelector('[data-sp-card]');
+    this.pager = root.querySelector('[data-sp-pager]');
     this.threadTitles = JSON.parse(root.dataset.threadTitles || '{}');
     this.geo = makeGeo(Number(root.dataset.turns) * 365.25 - 1);
     this.anniv = Number(root.dataset.anniv);
@@ -158,7 +160,16 @@ export class Spiral {
     return this.data;
   }
 
-  on(evt: 'play' | 'stop' | 'scrub-start' | 'scrub-end', fn: (s: Spiral) => void) {
+  /** 双栏线索页可直接定位正文，窄屏仍用详情卡。 */
+  locate?: (id: number) => boolean;
+  get hoveredId() {
+    return this.data[this.hovered]?.id;
+  }
+  get hasSelection() {
+    return this.selected >= 0;
+  }
+
+  on(evt: 'play' | 'stop' | 'scrub-start' | 'scrub-end' | 'hover', fn: (s: Spiral) => void) {
     (this.listeners[evt] ??= []).push(fn);
   }
   private emit(evt: string) {
@@ -344,7 +355,7 @@ export class Spiral {
     };
 
     // 首次悬停或聚焦年轮时静默预取详情 JSON，点击珠子时立刻呈现，不闪“…”
-    const prefetch = () => void loadDetails(this.root.dataset.eventsUrl);
+    const prefetch = () => { if (!this.locate) void loadDetails(this.root.dataset.eventsUrl); };
     this.root.addEventListener('pointerenter', prefetch, { once: true });
     this.root.addEventListener('focusin', prefetch, { once: true });
 
@@ -378,13 +389,24 @@ export class Spiral {
         this.closeCard();
         return this.hover(-1);
       }
-      this.select(i);
+      if (!this.locate?.(this.data[i].id)) this.select(i);
     });
     this.card?.querySelector('[data-sp-card-close]')?.addEventListener('click', () => {
       this.closeCard();
       this.announceClosed();
       this.hover(-1);
       this.root.focus({ preventScroll: true });
+    });
+    this.card?.querySelector('[data-sp-locate]')?.addEventListener('click', () => {
+      this.closeCard();
+      this.announceClosed();
+      this.hover(-1);
+    });
+    this.pager?.querySelectorAll<HTMLButtonElement>('[data-sp-step]').forEach(button => {
+      button.addEventListener('click', () => {
+        const next = this.active[this.active.indexOf(this.selected) + Number(button.dataset.spStep)];
+        if (next !== undefined) this.select(next);
+      });
     });
     // 点到年轮以外的地方就收起详情卡
     document.addEventListener('pointerdown', (e) => {
@@ -417,13 +439,12 @@ export class Spiral {
         return;
       }
       if (e.key === 'Escape' && this.selected >= 0) {
-        // 焦点在卡片里时，关掉卡片把焦点还给年轮，方向键可以接着走
-        const inCard = this.card?.contains(document.activeElement);
         this.closeCard();
         this.announceClosed();
-        if (inCard) this.root.focus({ preventScroll: true });
+        this.root.focus({ preventScroll: true });
         return;
       }
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
       const list = this.active;
       if (!list.length) return;
       const pos = list.indexOf(this.hovered);
@@ -445,6 +466,7 @@ export class Spiral {
       } else if (e.key === 'Escape') next = -1;
       else if (e.key === 'Enter' && this.hovered >= 0 && e.target === this.root) {
         e.preventDefault();
+        if (this.locate?.(this.data[this.hovered].id)) return;
         this.select(this.hovered);
         // 用键盘打开的卡片，焦点跟进去，Tab 能走到卡片里的链接
         if (this.card && !this.card.hidden) this.card.focus({ preventScroll: true });
@@ -452,6 +474,10 @@ export class Spiral {
       }
       if (next === -2) return;
       e.preventDefault();
+      if (this.hasSelection && next >= 0) {
+        if (next !== this.selected) this.select(next);
+        return;
+      }
       this.hover(next);
       if (next >= 0 && this.live) {
         const b = this.data[next];
@@ -512,13 +538,15 @@ export class Spiral {
   // ---------- 详情卡 ----------
   select(i: number) {
     if (!this.card || i < 0) return;
+    // 切换内容时，原来的链接会被替换。让焦点留在卡内，下一键仍能继续翻阅。
+    if (this.card.contains(document.activeElement)) this.card.focus({ preventScroll: true });
     this.selected = i;
-    this.hovered = -1; // 强制刷新：中心回到计数器，详情交给卡片
     this.hover(i);
     this.renderCard(i);
+    this.card.scrollTop = 0;
     const b = this.data[i];
     if (this.live) this.live.textContent = t({ zh: `已打开：${b.dt}，${b.t}`, en: `Opened: ${b.dt}, ${b.t}` });
-    loadDetails(this.root.dataset.eventsUrl).then(() => {
+    if (!detailsMap) loadDetails(this.root.dataset.eventsUrl).then(() => {
       if (this.selected === i) this.renderCard(i);
     });
   }
@@ -527,6 +555,7 @@ export class Spiral {
     if (!this.card || this.selected < 0) return;
     this.selected = -1;
     this.card.hidden = true;
+    if (this.pager) this.pager.hidden = true;
   }
 
   /** 读屏：用 Esc 或关闭按钮收起详情卡时说一声，不然播报区还停在“已打开” */
@@ -635,17 +664,39 @@ export class Spiral {
       link(src, label, 'sp-card-src num', true, src);
     });
     card.querySelector<HTMLAnchorElement>('.sp-card-more')!.href = localePath(lang, `/chronicle/#e${b.id}`);
+    const locate = card.querySelector<HTMLAnchorElement>('[data-sp-locate]');
+    if (locate) locate.href = `#t-e${b.id}`;
     card.hidden = false;
     this.positionCard();
   }
 
-  /** 宽屏：贴在珠子旁边、朝年轮外侧打开；窄屏：底部抽屉 */
+  /** 刊头宽屏借用导语栏，卡片仍在年轮内，保留键盘顺序。其他年轮就近展开，窄屏用抽屉。 */
   private positionCard() {
     const card = this.card!;
     const i = this.selected;
     if (i < 0) return;
-    const sheet = matchMedia('(max-width: 640px), (hover: none)').matches;
+    const aside = matchMedia('(min-width: 1024px)').matches
+      && this.root.closest('.mast:not(.is-reading)')?.querySelector('.mast-text');
+    card.classList.toggle('sp-card--aside', !!aside);
+    const sheet = !aside && matchMedia('(max-width: 640px), (hover: none)').matches;
     card.classList.toggle('sp-card--sheet', sheet);
+    if (this.pager) {
+      const pos = this.active.indexOf(i);
+      this.pager.hidden = !aside || pos < 0;
+      this.pager.querySelector('[data-sp-position]')!.textContent = `${pos + 1} / ${this.active.length}`;
+      // 到达首尾仍保留焦点，反向按键可继续浏览。
+      this.pager.querySelectorAll<HTMLButtonElement>('[data-sp-step]').forEach(button => {
+        button.setAttribute('aria-disabled', String(this.active[pos + Number(button.dataset.spStep)] === undefined));
+      });
+    }
+    if (aside) {
+      const column = aside.getBoundingClientRect();
+      card.style.left = `${column.left - this.root.getBoundingClientRect().left}px`;
+      card.style.width = `${column.width}px`;
+      card.style.top = '';
+      return;
+    }
+    card.style.width = '';
     if (sheet) {
       card.style.left = card.style.top = '';
       return;
@@ -671,8 +722,15 @@ export class Spiral {
   }
 
   hover(i: number) {
-    if (i < 0 && this.selected >= 0 && !this.playState) i = this.selected;
+    // 详情打开时锁住同一件事，经过别的珠子不会改变圆心与指针。
+    if (this.hasSelection) i = this.selected;
     if (i === this.hovered) return;
+    if (i >= 0 && this.introRaf) {
+      // 键盘可在开场动画结束前跳到最后一件，不能让选中的珠子仍处于未绘制状态。
+      cancelAnimationFrame(this.introRaf);
+      this.introRaf = 0;
+      this.finishGrowth();
+    }
     this.hovered = i;
     if (i < 0) {
       // 选了“你的那一天”时，鼠标离开珠子后回到那一天
@@ -681,6 +739,7 @@ export class Spiral {
       if (this.scrubbing && this.markIdx >= 0) return this.drawMark();
       this.hoverG.classList.remove('on');
       this.showCenter(null);
+      this.emit('hover');
       return;
     }
     const b = this.data[i];
@@ -695,7 +754,8 @@ export class Spiral {
     this.ring.setAttribute('r', String(b.r + 6));
     this.hoverG.classList.remove('is-mark');
     this.hoverG.classList.add('on');
-    this.showCenter(i === this.selected ? null : b);
+    this.showCenter(b);
+    this.emit('hover');
   }
 
   private showCenter(b: BeadData | null) {
@@ -870,10 +930,10 @@ export class Spiral {
     }
     this.scrubDay = Math.max(0, D);
     this.renderDay(this.scrubDay);
-    this.kickerEl.textContent = this.markIdx >= 0 ? this.data[this.markIdx].dt : isoDot(this.scrubDay);
+    this.kickerEl.textContent = isoDot(this.scrubDay);
   }
 
-  // ---------- 往下读时，标出正在读的那件事：年轮上那颗珠子套上光圈，中心写它的日期 ----------
+  // ---------- 里程碑只决定光圈，圆心的天数与日期由同一个阅读进度决定 ----------
   private markIdx = -1;
   markScrub(id: number | null) {
     if (!this.scrubbing) return;
@@ -881,12 +941,12 @@ export class Spiral {
     this.drawMark();
   }
   private drawMark() {
+    if (this.hasSelection) return;
     const i = this.markIdx;
     // 鼠标悬停过别的珠子时中心换成了那件事：回到天数 + 日期
     this.showCenter(null);
     if (i < 0) {
       this.hoverG.classList.remove('on', 'is-mark');
-      this.kickerEl.textContent = isoDot(this.scrubDay);
       return;
     }
     const b = this.data[i];
@@ -895,7 +955,6 @@ export class Spiral {
     this.ring.setAttribute('r', String(b.r + 7));
     this.hoverG.classList.add('on', 'is-mark');
     this.hovered = -1;
-    this.kickerEl.textContent = b.dt;
   }
 
   seek(fraction: number) {
@@ -923,9 +982,8 @@ interface PlayPlan {
   at(t: number): { day: number; dwell: number };
 }
 
-const EPOCH = Date.UTC(2022, 10, 30);
 function isoDot(day: number) {
-  return new Date(EPOCH + Math.round(day) * 86_400_000).toISOString().slice(0, 10).replaceAll('-', '.');
+  return dotDate(isoOfDay(Math.round(day)));
 }
 
 /** 匀速前进，遇到里程碑停留 1 秒；整段约 50 秒 */

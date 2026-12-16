@@ -2,7 +2,7 @@
 // 全部数值由 src/data/metrics.yaml 与 src/data/events.yaml 动态派生，确保单一数据源与零额外维护成本。
 import { getData, hostOf, type ChronicleEvent } from './data';
 import { dayOf, dotDate } from './dates';
-import { yiFromBillions } from './chart';
+import { formatHorizon, horizonRecords, yiFromBillions } from './chart';
 import { type Lang } from '../i18n';
 import { toIsoDate } from './schema';
 
@@ -53,6 +53,7 @@ export interface DatasetView extends DatasetMeta {
   keywords: string[];
   variableMeasured: string;
   tldr: string[];
+  alternate?: Pick<DatasetView, 'stat' | 'sub' | 'tldr'>;
   faqs: DatasetFaq[];
   relatedEvents: ChronicleEvent[];
   csvHead: string[];
@@ -75,11 +76,7 @@ export function getDatasetView(slug: DatasetSlug, lang: Lang): DatasetView {
   const moneyLabel = (b: number) => (zh ? `${yiFromBillions(b, 'zh')}美元` : `$${yiFromBillions(b, 'en')}`);
   const wauText = (v: number) => (zh ? `${+(v / 100).toFixed(1)} 亿` : v >= 1000 ? `${+(v / 1000).toFixed(1)}B` : `${v}M`);
   const usdPrice = (v: number) => `$${v < 1 ? v.toFixed(2) : v}`;
-  const fmtDur = (min: number) => {
-    if (min < 60) return zh ? `${Math.round(min)} 分钟` : `${Math.round(min)} min`;
-    const hrs = Number((min / 60).toFixed(1));
-    return zh ? `${hrs} 小时` : `${hrs} hours`;
-  };
+  const fmtDur = (min: number) => formatHorizon(min, lang);
   const fmtCtx = (k: number) => (k >= 1000 ? `${Number((k / 1000).toFixed(1))}M` : `${k}K`);
 
   const thread = threadBySlug.get(meta.threadSlug);
@@ -180,6 +177,8 @@ export function getDatasetView(slug: DatasetSlug, lang: Lang): DatasetView {
     const last = pts[pts.length - 1];
     const lowest = pts.reduce((m, p) => (p.input < m.input ? p : m), pts[0]);
     const flagPts = pts.filter((p) => p.series === 'flagship');
+    const cheapestOutput = pts.reduce((a, b) => a.output <= b.output ? a : b);
+    const minOutput = flagPts.reduce((a, b) => a.output <= b.output ? a : b);
     const flagFirst = flagPts[0];
     const flagMin = flagPts.reduce((m, p) => (p.input < m.input ? p : m), flagPts[0]);
     const flagLast = flagPts[flagPts.length - 1];
@@ -199,8 +198,25 @@ export function getDatasetView(slug: DatasetSlug, lang: Lang): DatasetView {
         : `Published standard input and output API list prices per million tokens across OpenAI, Anthropic, DeepSeek, xAI, and Google—every point linked to official pricing docs or archives.`,
       stat: usdPrice(lowest.input),
       sub: zh
-        ? `最低输入（${lowest.model}）；旗舰 ${usdPrice(flagFirst.input)} → ${usdPrice(flagMin.input)} → ${usdPrice(flagLast.input)}`
-        : `Lowest input (${lowest.model}); flagship ${usdPrice(flagFirst.input)} → ${usdPrice(flagMin.input)} → ${usdPrice(flagLast.input)}`,
+        ? `每百万输入 token 的最低价 · ${lowest.model}`
+        : `Lowest price per million input tokens · ${lowest.model}`,
+      alternate: {
+        stat: usdPrice(cheapestOutput.output),
+        sub: zh
+          ? `每百万输出 token 的最低价 · ${cheapestOutput.model}`
+          : `Lowest price per million output tokens · ${cheapestOutput.model}`,
+        tldr: zh
+          ? [
+              `在收录的 ${pts.length} 款模型中，${cheapestOutput.model} 的输出价最低，每百万输出 token 为 ${usdPrice(cheapestOutput.output)}。`,
+              `按每百万输出 token 计算，OpenAI 旗舰从 ${flagFirst.model} 的 ${usdPrice(flagFirst.output)} 降至 ${minOutput.model} 的 ${usdPrice(minOutput.output)}，最新的 ${flagLast.model} 为 ${usdPrice(flagLast.output)}。`,
+              `最近收录的 ${last.model}（${dotDate(last.date)}）每百万输出 token 为 ${usdPrice(last.output)}，输入为 ${usdPrice(last.input)}。`,
+            ]
+          : [
+              `${cheapestOutput.model} has the lowest output price among the ${pts.length} models, at ${usdPrice(cheapestOutput.output)} per million output tokens.`,
+              `Per million output tokens, OpenAI’s flagships fell from ${usdPrice(flagFirst.output)} for ${flagFirst.model} to ${usdPrice(minOutput.output)} for ${minOutput.model}. The latest, ${flagLast.model}, costs ${usdPrice(flagLast.output)}.`,
+              `The latest entry, ${last.model} (${dotDate(last.date)}), costs ${usdPrice(last.output)} per million output tokens and ${usdPrice(last.input)} per million input tokens.`,
+            ],
+      },
       pointCount: pts.length,
       lastUpdated: toIsoDate(last.date),
       temporalStart: toIsoDate(first.date),
@@ -406,8 +422,10 @@ export function getDatasetView(slug: DatasetSlug, lang: Lang): DatasetView {
     const pts = [...metrics.horizon.points].sort((a, b) => dayOf(a.date) - dayOf(b.date));
     const first = pts[0];
     const last = pts[pts.length - 1];
-    const peak = pts.reduce((m, p) => (p.p50 > m.p50 ? p : m), pts[0]);
+    const peak = horizonRecords(pts, 'p50').at(-1)!;
     const mult = Math.round(peak.p50 / first.p50);
+    const peak80 = horizonRecords(pts, 'p80').at(-1)!;
+    const mult80 = Math.round(peak80.p80 / first.p80);
     const lastYear = last.date.slice(0, 4);
     return {
       ...meta,
@@ -424,8 +442,25 @@ export function getDatasetView(slug: DatasetSlug, lang: Lang): DatasetView {
         : `Official METR Time Horizon v1.1 evaluations across ${pts.length} frontier models, measuring the human-expert task length each model can complete autonomously at 50% and 80% reliability.`,
       stat: fmtDur(peak.p50),
       sub: zh
-        ? `50% 成功率：${first.model} ${fmtDur(first.p50)} → ${peak.model}（约 ${mult} 倍）`
-        : `50% horizon: ${first.model} ${fmtDur(first.p50)} → ${peak.model} (~${mult}×)`,
+        ? `50% 成功率，${first.model} ${fmtDur(first.p50)} → ${peak.model}（约 ${mult} 倍）`
+        : `50% horizon · ${first.model} ${fmtDur(first.p50)} → ${peak.model} (~${mult}×)`,
+      alternate: {
+        stat: fmtDur(peak80.p80),
+        sub: zh
+          ? `80% 成功率，${first.model} ${fmtDur(first.p80)} → ${peak80.model}（约 ${mult80} 倍）`
+          : `80% horizon · ${first.model} ${fmtDur(first.p80)} → ${peak80.model} (~${mult80}×)`,
+        tldr: zh
+          ? [
+              `在 80% 成功率下，${peak80.model}（${dotDate(peak80.date)}）的任务时长最长，达到 ${fmtDur(peak80.p80)}。同一模型在 50% 成功率下为 ${fmtDur(peak80.p50)}。`,
+              `在相同门槛下，${first.model} 的任务时长为 ${fmtDur(first.p80)}。${peak80.model} 的纪录约为它的 ${mult80} 倍。`,
+              'METR 以人类专家完成同一任务所需的时间来衡量任务长度。图表下方列出两种成功率的原始数据和来源。',
+            ]
+          : [
+              `${peak80.model} (${dotDate(peak80.date)}) holds the longest 80% horizon at ${fmtDur(peak80.p80)}. Its 50% horizon is ${fmtDur(peak80.p50)}.`,
+              `At the same 80% threshold, ${first.model} reached ${fmtDur(first.p80)}, about 1/${mult80} of the record.`,
+              'METR measures task length by the time a human expert needs. The table below the chart lists both thresholds and links to sources.',
+            ],
+      },
       pointCount: pts.length,
       lastUpdated: toIsoDate(last.date),
       temporalStart: toIsoDate(first.date),

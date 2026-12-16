@@ -1,6 +1,6 @@
 // 大事记页：筛选与搜索、左侧标尺（滚动同步 + 拖动跳转）、锚点高亮。
 import { isoOfDay } from '../lib/dates';
-import { normSearch, parseSearchQuery } from '../lib/search-query';
+import { indexText, parseSearchQuery } from '../lib/search-query';
 import { dayName, docLang, localePath } from '../i18n';
 
 export function initChronicle() {
@@ -100,7 +100,7 @@ export function initChronicle() {
     if (searchIndex && id in searchIndex) return searchIndex[id];
     let cached = fallbackText.get(r);
     if (cached === undefined) {
-      cached = normSearch(r.textContent ?? '');
+      cached = indexText(r.textContent ?? '');
       fallbackText.set(r, cached);
     }
     return cached;
@@ -174,7 +174,7 @@ export function initChronicle() {
     const n = visible.length;
     empty.hidden = n > 0;
     if (!n) {
-      renderEmpty(query.invalidDate, parts);
+      renderEmpty(query, parts);
       pill?.classList.remove('on');
     }
     countEl.textContent = zh
@@ -203,10 +203,8 @@ export function initChronicle() {
       if (needle) p.set('q', state.q.trim());
       if (state.desc) p.set('sort', 'desc');
       const qs = p.toString();
-      // 主动筛选把原来锚点对应的事件藏起来时，清掉旧 hash，免得刷新页面时又强行取消筛选跳回去
-      let hash = location.hash;
-      const hm = hash.match(/^#e(\d+)$/);
-      if (hm && document.getElementById(`e${hm[1]}`)?.hidden) hash = '';
+      // 筛选隐藏了原来的事件或卷时，刷新页面也不应强行清除筛选。
+      const hash = hashTarget()?.hidden ? '' : location.hash;
       const data = { ...history.state };
       delete data.archiveOrigin;
       history.replaceState(data, '', `${location.pathname}${qs ? '?' + qs : ''}${hash}`);
@@ -286,10 +284,12 @@ export function initChronicle() {
   sortBtn.addEventListener('click', () => {
     state.desc = !state.desc;
     apply();
-    if (visible.length) scrollToRow(visible[0], 'auto');
+    // 有明确落点时围绕它重排。普通列表仍从新顺序的第一件开始。
+    if (hashTarget()) highlightHash();
+    else visible[0]?.scrollIntoView({ block: 'start', behavior: 'instant' });
   });
 
-  function renderEmpty(invalidDate: boolean, parts: Criterion[]) {
+  function renderEmpty({ invalidDate, suggestedMonth: month }: ReturnType<typeof parseSearchQuery>, parts: Criterion[]) {
     const term = state.q.trim();
     emptyMsg.textContent = invalidDate
       ? (zh ? '日期无效，请检查月份和日期。' : 'Invalid date. Check the month and day.')
@@ -302,8 +302,6 @@ export function initChronicle() {
       return;
     }
     // 精确到日却无匹配时，提供一次点击即可展开的同月事件。
-    const date = term.normalize('NFKC').replace(/\s/g, '').match(/^(\d{4})(?:[年./-](\d{1,2})[月./-]|(\d{2}))\d{1,2}日?$/);
-    const month = date && `${date[1]}-${(date[2] ?? date[3]).padStart(2, '0')}`;
     const sameMonth = month ? rows.filter((r) => r.dataset.date!.startsWith(month)).length : 0;
     emptyTip.textContent = sameMonth
       ? (zh ? '日期不确定？可以先看这个月发生的事。' : 'Not sure of the day? Try the whole month.')
@@ -357,11 +355,8 @@ export function initChronicle() {
     if (e.key === 'Enter') {
       e.preventDefault();
       search();
-      const first = visible[0];
-      if (first) {
-        first.querySelector<HTMLElement>('.ev-anchor')?.focus({ preventScroll: true });
-        scrollToRow(first, 'auto');
-      }
+      const { suggestedId } = parseSearchQuery(state.q);
+      jumpTo(visible.find(row => Number(row.dataset.id) === suggestedId) ?? visible[0]);
     }
   });
   document.querySelector('[data-f-reset]')?.addEventListener('click', () => {
@@ -382,12 +377,6 @@ export function initChronicle() {
 
   // ---------- 位置：滚动同步标尺 ----------
   const navH = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) || 60;
-  /** 文档里的纵向位置，不受入场动画的 transform 影响 */
-  const docTop = (el: HTMLElement) => {
-    let y = 0;
-    for (let n: HTMLElement | null = el; n; n = n.offsetParent as HTMLElement | null) y += n.offsetTop;
-    return y;
-  };
   // 屏外月份延迟排版，高度会变化。先定位月份，只测当前月的事件，避免缓存失效和全页强制排版。
   function currentAt(nodes: ArrayLike<HTMLElement>, line: number) {
     let lo = 0;
@@ -408,6 +397,7 @@ export function initChronicle() {
   }
 
   let syncRail: (() => void) | undefined;
+  let dragging = false;
   let pillTimer = 0;
   let ticking = false;
   function onScroll() {
@@ -473,7 +463,7 @@ export function initChronicle() {
         const r = o.getBoundingClientRect();
         return r.bottom > below && r.top < innerHeight;
       });
-      const hidden = !visible.length || !stuck || opener || footerIn;
+      const hidden = !dragging && (!visible.length || !stuck || opener || footerIn);
       railBox.classList.toggle('is-away', hidden);
       railBox.inert = hidden;
     };
@@ -545,40 +535,56 @@ export function initChronicle() {
       const sec = document.getElementById(`year-${ry.dataset.year}`);
       if (!sec || !sec.hidden) return;
       e.preventDefault();
-      scrollToRow(closestVisible(Number(sec.dataset.start ?? 0)), 'auto');
+      jumpTo(closestVisible(Number(sec.dataset.start ?? 0)));
     });
   });
 
-  // 窄屏的跳转选单：跳到某一卷的扉页，或最新一件
+  // 跳转选单：跳到某一卷的扉页，或最新一件
   jump?.addEventListener('change', () => {
     const v = jump.value;
     jump.value = '';
     if (!v) return;
-    if (v === 'latest') return scrollToRow(state.desc ? visible[0] : visible[visible.length - 1], 'auto');
+    if (v === 'latest') return jumpTo(state.desc ? visible[0] : visible[visible.length - 1]);
     const sec = document.getElementById(v);
-    if (sec && !sec.hidden) scrollTo({ top: docTop(sec) - navH() - filters.offsetHeight, behavior: 'auto' });
-    else scrollToRow(closestVisible(Number(sec?.dataset.start ?? 0)), 'auto');
+    jumpTo(sec && !sec.hidden ? sec : closestVisible(Number(sec?.dataset.start ?? 0)));
   });
   document.fonts?.ready.then(onScroll);
 
-  function scrollToRow(row: HTMLElement | undefined, behavior: ScrollBehavior = 'smooth') {
-    row?.scrollIntoView({ block: 'start', behavior: reduceMotion.matches ? 'auto' : behavior });
+  function hashTarget() {
+    const target = document.getElementById(location.hash.slice(1));
+    return target?.matches('.ev, .st') ? target : null;
+  }
+
+  // 显式跳转沿用原生锚点历史。再次选择同一目标不会触发 hashchange，手动重新定位。
+  function jumpTo(target: HTMLElement | undefined) {
+    if (!target) return;
+    if (hashTarget() === target) highlightHash();
+    else location.hash = target.id;
   }
 
   // ---------- 标尺：点击或拖动跳到那一天 ----------
   if (track) {
-    const seek = (e: PointerEvent, behavior: ScrollBehavior) => {
+    const rowAt = (e: PointerEvent) => {
       const r = track.getBoundingClientRect();
       const day = Math.max(0, Math.min(1, (e.clientY - r.top) / r.height)) * maxDay;
-      scrollToRow(closestVisible(day), behavior);
+      return closestVisible(day);
     };
     track.addEventListener('pointerdown', (e) => {
-      if ((e.target as HTMLElement).closest('.rail-year')) return;
+      if (!e.isPrimary || e.button !== 0 || (e.target as HTMLElement).closest('.rail-year')) return;
+      dragging = true;
       track.setPointerCapture(e.pointerId);
-      seek(e, 'auto');
+      rowAt(e)?.scrollIntoView({ block: 'start', behavior: 'instant' });
     });
     track.addEventListener('pointermove', (e) => {
-      if (track.hasPointerCapture(e.pointerId)) seek(e, 'auto');
+      if (track.hasPointerCapture(e.pointerId)) rowAt(e)?.scrollIntoView({ block: 'start', behavior: 'instant' });
+    });
+    // 拖动只预览，松开后才写入一次历史并把焦点交给事件标题。
+    track.addEventListener('pointerup', (e) => {
+      if (track.hasPointerCapture(e.pointerId)) jumpTo(rowAt(e));
+    });
+    track.addEventListener('lostpointercapture', () => {
+      dragging = false;
+      onScroll();
     });
   }
 
@@ -592,13 +598,11 @@ export function initChronicle() {
     history.replaceState({ ...history.state, archiveOrigin }, '');
   });
 
-  // ---------- 锚点：#e123 ----------
+  // ---------- 锚点：#e123 或 #year-3 ----------
   function highlightHash(restore = false) {
     const origin = restore && history.state?.archiveOrigin;
     if (!origin && location.hash === '#search') return q.focus();
-    const id = origin?.id ?? location.hash.match(/^#(e\d+)$/)?.[1];
-    if (!id) return;
-    const row = document.getElementById(id);
+    const row = origin ? document.getElementById(origin.id) : hashTarget();
     if (!row) return;
     // 切换语言后，当前行的正文可能没有原查询词。等双语索引确认再决定是否清除筛选。
     if (row.hidden && !searchIndex && searchLoading && parseSearchQuery(state.q).needsIndex) {
@@ -621,7 +625,12 @@ export function initChronicle() {
         link?.focus({ preventScroll: true });
         scrollBy({ top: row.getBoundingClientRect().top - origin.top, behavior: 'instant' });
         link?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
-      } else scrollToRow(row, 'auto');
+      } else {
+        // 筛选时卷首会隐藏，改为聚焦本卷第一件可见事件。下一次 Tab 从这里继续。
+        const heading = row.querySelector<HTMLElement>('[data-opener]:not([hidden]) .st-verb, .ev:not([hidden]) .ev-anchor');
+        if (!document.querySelector('dialog[open]')) heading?.focus({ preventScroll: true });
+        row.scrollIntoView({ block: 'start', behavior: 'instant' });
+      }
       row.classList.remove('is-target');
       void row.offsetWidth;
       row.classList.add('is-target');

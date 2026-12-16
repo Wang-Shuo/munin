@@ -43,17 +43,25 @@ const exportCite = exportSlug
 const isUrl = (v: unknown) => typeof v === 'string' && /^https?:\/\//.test(v);
 ---
 
-<figure class="chart" data-chart>
+<figure class="chart" data-chart data-export-slug={exportSlug} data-export-title={exportSlug && title} data-export-unit={exportSlug && unit}>
   <figcaption class="chart-head">
-    <span class="chart-title">{title}</span>
-    {unit && <span class="chart-unit num">{unit}</span>}
+    <span class="chart-meta">
+      <span class="chart-title">{title}</span>
+      {unit && <span class="chart-unit num">{unit}</span>}
+    </span>
     <slot name="controls" />
+    {exportSlug && (
+      <button type="button" class="chart-act chart-download" data-export-png={exportSlug}>
+        <span>{t({ zh: '下载 PNG 图表', en: 'Download PNG' })}</span>
+        <Icon name="arrow" size={15} />
+      </button>
+    )}
   </figcaption>
   {
     legend.length > 0 && (
       <ul class="chart-legend">
         {legend.map((l) => (
-          <li class:list={{ 'lg-wide-only': l.wideOnly }}>
+          <li data-legend={l.kind} class:list={{ 'lg-wide-only': l.wideOnly }}>
             <i class={`lg lg--${l.kind}`} aria-hidden="true" />
             {l.label}
           </li>
@@ -64,7 +72,10 @@ const isUrl = (v: unknown) => typeof v === 'string' && /^https?:\/\//.test(v);
   <div class="chart-body">
     <div class="chart-probe">
       <div class="chart-reading" role="status" aria-atomic="true">
-        <span class="chart-hint">{t({ zh: '轻点图中标记，或逐个查看', en: 'Tap a point or use the arrows' })}</span>
+        <span class="chart-hint">
+          <span class="chart-touch-hint">{t({ zh: '轻点图中标记，或逐个查看', en: 'Tap a point or use the arrows' })}</span>
+          <span class="chart-key-hint">{t({ zh: '悬停查看，或按左右键逐点读数', en: 'Hover or use the left and right arrow keys' })}</span>
+        </span>
         <div class="chart-tip" data-chart-tip hidden>
           <b data-tip-v></b>
           <span data-tip-l></span>
@@ -78,20 +89,17 @@ const isUrl = (v: unknown) => typeof v === 'string' && /^https?:\/\//.test(v);
   </div>
   {
     exportSlug && (
-      <div class="chart-actions" data-chart-actions data-export-title={title} data-export-unit={unit ?? ''} data-export-slug={exportSlug}>
-        <button type="button" class="chart-act" data-export-png={exportSlug}>
-          {t({ zh: '下载 PNG 图表', en: 'Download PNG' })}
-        </button>
+      <div class="chart-actions" data-chart-actions>
         <a class="chart-act" href={href(`/data/${exportSlug}.csv`)} download={`${exportSlug}.csv`}>
           {t({ zh: '下载 CSV', en: 'Download CSV' })}
         </a>
         <a class="chart-act" href={href('/data/metrics.json')}>
           JSON
         </a>
-        <button type="button" class="chart-act" data-copy={exportCite} data-done={t({ zh: '已复制引用', en: 'Citation copied' })}>
+        <button type="button" class="chart-act" data-copy={exportCite} data-copy-url={exportUrl} data-done={t({ zh: '已复制引用', en: 'Citation copied' })}>
           {t({ zh: '复制引用', en: 'Copy citation' })}
         </button>
-        <button type="button" class="chart-act" data-copy={embedCode} data-done={t({ zh: '已复制嵌入码', en: 'Embed copied' })}>
+        <button type="button" class="chart-act" data-copy={embedCode} data-copy-url={embedUrl} data-done={t({ zh: '已复制嵌入码', en: 'Embed copied' })}>
           {t({ zh: '嵌入图表', en: 'Copy embed' })}
         </button>
       </div>
@@ -163,6 +171,11 @@ const isUrl = (v: unknown) => typeof v === 'string' && /^https?:\/\//.test(v);
     gap: 6px 14px;
     padding-bottom: 12px;
   }
+  .chart-meta { display: contents }
+  .chart[data-export-slug] { font-family: var(--sans); font-variant-numeric: tabular-nums }
+  .chart[data-export-slug] .chart-meta { display: grid; gap: 2px; margin-right: auto }
+  .chart[data-export-slug] .chart-title { font: 600 clamp(16px, 1.28vw, 20px)/1.4 var(--sans) }
+  .chart[data-export-slug] .seg { margin: 0 }
   .chart-title {
     font: 500 var(--fs-lead) / 1.4 var(--serif);
   }
@@ -271,7 +284,7 @@ const isUrl = (v: unknown) => typeof v === 'string' && /^https?:\/\//.test(v);
     width: 100%;
     height: auto;
     overflow: visible;
-    font-family: var(--text);
+    font-family: var(--sans, system-ui, sans-serif);
     touch-action: pan-y pinch-zoom;
   }
   .chart-svg--narrow {
@@ -376,7 +389,7 @@ const isUrl = (v: unknown) => typeof v === 'string' && /^https?:\/\//.test(v);
   .c-anno-text {
     fill: var(--accent-ink);
     font-size: 13px;
-    font-family: var(--text);
+    font-family: var(--sans, system-ui, sans-serif);
     font-weight: 500;
     paint-order: stroke;
     stroke: var(--paper);
@@ -389,74 +402,63 @@ const isUrl = (v: unknown) => typeof v === 'string' && /^https?:\/\//.test(v);
     stroke-width: 1.5;
     pointer-events: none;
   }
+  .chart-field, .chart-src .link svg, .chart-touch-hint { display: none }
+  .chart-probe {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 38px 38px;
+    align-items: center;
+    min-height: 40px;
+    margin: 6px 0 2px;
+    border-block: 1px solid var(--rule);
+    font: 400 13px/1.45 var(--sans, system-ui, sans-serif);
+    font-variant-numeric: tabular-nums;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .chart:not([data-ready]) .chart-probe { visibility: hidden }
+  @media (scripting: none) { .chart:not([data-ready]) .chart-probe { display: none } }
+  .chart-probe button {
+    display: grid;
+    place-items: center;
+    height: 38px;
+    color: var(--ink);
+    touch-action: manipulation;
+  }
+  .chart-probe button:is(:active, :hover) { color: var(--accent-ink); background: var(--paper-2) }
+  .chart-hint { padding-right: 6px; color: var(--ink-3) }
+  .chart-reading:has(.chart-tip:not([hidden], [data-floating])) .chart-hint { display: none }
   .chart-tip {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 2px 10px;
+    padding: 5px 0;
+    overflow-wrap: anywhere;
+    pointer-events: none;
+  }
+  .chart-tip b { font: 600 17px/1.25 var(--sans, system-ui, sans-serif); color: var(--accent-ink) }
+  .chart-tip .num { font-size: 13px; color: var(--ink-3) }
+  .chart-tip [data-tip-s]:empty { display: none }
+  .chart-tip[data-floating] {
     position: absolute;
     z-index: 5;
-    pointer-events: none;
     display: grid;
-    gap: 2px;
+    width: max-content;
     min-width: 120px;
+    max-width: 100%;
     padding: 9px 12px;
     background: var(--ink);
     color: var(--paper);
-    font-size: 13px;
-    line-height: 1.4;
-    transform: translate(-50%, calc(-100% - 14px));
-    white-space: nowrap;
+    transform: translateX(-50%);
   }
-  .chart-tip b {
-    font: 500 22px/1.1 var(--serif);
-  }
-  .chart-tip .num {
-    font-size: 13px;
-    opacity: 0.7;
-  }
-  .chart-probe button, .chart-hint, .chart-field, .chart-src .link svg {
-    display: none;
-  }
-  /* 触屏将读数放到图外。密集或重合的点可用箭头逐个查看。 */
+  .chart-tip[data-floating] b { color: inherit; font: 500 22px/1.1 var(--serif) }
+  .chart-tip[data-floating] .num { color: inherit; opacity: .8 }
+  .chart-probe:focus-within + .chart-svg .c-hover-ring { stroke: var(--accent-ink); stroke-width: 2 }
   @media (max-width: 760px), (pointer: coarse) {
-    .chart-probe {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 44px 44px;
-      align-items: center;
-      min-height: 56px;
-      margin: 8px 0 2px;
-      border-block: 1px solid var(--rule);
-      font: 400 13px/1.45 var(--sans, var(--text));
-      font-variant-numeric: tabular-nums;
-      -webkit-tap-highlight-color: transparent;
-    }
-    .chart:not([data-ready]) .chart-probe { visibility: hidden }
-    @media (scripting: none) { .chart:not([data-ready]) .chart-probe { display: none } }
-    .chart-probe button {
-      display: grid;
-      place-items: center;
-      height: 44px;
-      color: var(--ink);
-      touch-action: manipulation;
-    }
-    .chart-probe button:active { background: var(--paper-2) }
-    .chart-hint { display: block; padding-right: 6px; color: var(--ink-3) }
-    .chart-reading:has(.chart-tip:not([hidden])) .chart-hint { display: none }
-    .chart-probe .chart-tip {
-      position: static;
-      min-width: 0;
-      padding: 5px 0;
-      transform: none;
-      background: none;
-      color: var(--ink);
-      white-space: normal;
-      overflow-wrap: anywhere;
-      display: flex;
-      align-items: baseline;
-      flex-wrap: wrap;
-      gap: 2px 10px;
-    }
-    .chart-probe .chart-tip b { font: 600 17px/1.25 var(--sans, var(--text)); color: var(--accent-ink) }
-    .chart-probe .chart-tip .num { opacity: 1; color: var(--ink-3) }
+    .chart-probe { grid-template-columns: minmax(0, 1fr) 44px 44px; min-height: 56px; margin-top: 8px }
+    .chart-probe button { height: 44px }
+    .chart-touch-hint { display: inline }
+    .chart-key-hint { display: none }
     .chart-tip [data-tip-l]:has(+ [data-tip-s]:not(:empty)) { order: 1; flex-basis: 100% }
-    .chart-tip [data-tip-s]:empty { display: none }
     .c-hover-ring { stroke: var(--accent-ink); stroke-width: 2 }
     /* 英文里程碑与窄屏的长模型名需要第三行，翻读时图形不随文案上下跳。 */
     .chart-body:lang(en):has(.cap-svg) .chart-probe { min-height: 74px }
@@ -646,6 +648,9 @@ const isUrl = (v: unknown) => typeof v === 'string' && /^https?:\/\//.test(v);
     color: var(--ink-2);
     transition: background 0.18s, color 0.18s;
   }
+  .chart-download { gap: 6px; color: var(--accent-ink) }
+  .chart-download svg { rotate: 90deg }
+  .chart-head:has(.chart-download) { align-items: center }
   .chart-act:hover {
     background: var(--paper-3);
     color: var(--ink);

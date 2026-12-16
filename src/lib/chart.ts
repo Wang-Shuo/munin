@@ -31,6 +31,24 @@ export function linePath(pts: [number, number][]) {
   return pts.map(([x, y], i) => `${i ? 'L' : 'M'}${r1(x)} ${r1(y)}`).join('');
 }
 
+/** 收录顺序已按日期排列。目录、总览、详情和图内标注共用所选成功率下的前沿纪录。 */
+export function horizonRecords<T extends { p50: number; p80: number }>(points: T[], key: 'p50' | 'p80') {
+  const records: T[] = [];
+  for (const point of points) {
+    if (!records.length || point[key] >= records.at(-1)![key]) records.push(point);
+  }
+  return records;
+}
+
+export function formatHorizon(minutes: number, lang: Lang) {
+  if (minutes < 1) return Math.round(minutes * 60) + (lang === 'zh' ? ' 秒' : 's');
+  if (minutes < 60) {
+    const amount = minutes < 10 ? Number(minutes.toFixed(1)) : Math.round(minutes);
+    return amount + (lang === 'zh' ? ' 分钟' : ' min');
+  }
+  return Number((minutes / 60).toFixed(1)) + (lang === 'zh' ? ' 小时' : ' hr');
+}
+
 /** 以“亿”为单位的中文读法：157（十亿美元）→ 1570 亿；1250 → 1.25 万亿。英文版：157B、1.25T */
 export function yiFromBillions(b: number, lang: Lang = 'zh'): string {
   if (lang === 'en') return b >= 1000 ? `${+(b / 1000).toFixed(2)}T` : `${+b.toFixed(1)}B`;

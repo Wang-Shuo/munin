@@ -70,6 +70,12 @@ const resolvedOgImageAlt =
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    {/* 浏览器可能在外部样式表加载前触发 pagereveal，翻篇双方都要尽早声明过渡。 */}
+    {current === 'home' && (
+      <style is:inline>
+        @media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto } }
+      </style>
+    )}
     {current === 'home' && base === '/' && (
       <script is:inline define:vars={{ ringsPath: href('/rings/') }}>
         // 旧版年轮分享链接保留原来的日期和卷号。

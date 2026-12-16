@@ -4,7 +4,7 @@ import type { Reading } from '../lib/explore';
 import { sourceLabels } from '../lib/source-labels';
 import { bindSheet } from './sheet';
 
-// 桌面原地展开，手机将同一份资料移入底部对话框。切屏或换事件时放回原处。
+// 宽屏在旁栏展开，手机将同一份资料移入底部对话框。切屏或换事件时放回原处。
 export function bindEvidence(page: HTMLElement, storySources: Set<string>) {
   const zh = docLang() === 'zh';
   const get = <T extends HTMLElement = HTMLElement>(query: string) => page.querySelector<T>(query)!;
@@ -22,6 +22,10 @@ export function bindEvidence(page: HTMLElement, storySources: Set<string>) {
   bindSheet(sheet);
 
   function collapse() {
+    if (home.contains(document.activeElement)) {
+      buttons.find(button => button.getAttribute('aria-expanded') === 'true')?.focus({ preventScroll: true });
+    }
+    home.hidden = true;
     panels.forEach((panel, i) => {
       panel.hidden = true;
       if (asSheet()) buttons[i].removeAttribute('aria-expanded');
@@ -57,12 +61,17 @@ export function bindEvidence(page: HTMLElement, storySources: Set<string>) {
     body.scrollTop = 0;
   }
   extras.addEventListener('click', () => openSheet(false));
+  get('[data-proof-close]').addEventListener('click', collapse);
   buttons.forEach((button, i) => button.addEventListener('click', () => {
     if (asSheet()) return openSheet(button === sourcesButton);
     const open = panels[i].hidden;
     collapse();
     if (open) {
+      home.hidden = false;
+      get('.inline-proof h2').textContent = button === sourcesButton
+        ? (zh ? '原文与来源' : 'Sources') : button.textContent!.trim();
       panels[i].hidden = false;
+      panels[i].scrollTop = 0;
       button.setAttribute('aria-expanded', 'true');
     }
   }));

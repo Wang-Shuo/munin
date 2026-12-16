@@ -66,17 +66,23 @@ const description = t({
             <span>{t({ zh: '相关资料', en: 'More' })}</span><Icon name="down" size={13} />
           </button>
         </div>
-        <div class="inline-proof">
-          <div class="proof" hidden id="sources"></div>
-          <div class="proof" hidden id="notes">
-            <p data-date-note><b>{t({ zh: '日期考据', en: 'Date note' })}</b> <span></span></p>
-            <p data-note><b>{t({ zh: '编者按', en: 'Editor’s note' })}</b> <span></span></p>
-          </div>
-          <div class="proof" hidden id="echo">
-            <h3>{t({ zh: '当年回响', en: 'In their words' })}</h3>
-            <blockquote></blockquote>
-            <p><span></span> <a target="_blank" rel="noopener" data-original>{t({ zh: '查看原文', en: 'Original' })}<Icon name="external" size={13} /></a></p>
-          </div>
+        <div class="proof-rail">
+          <aside class="inline-proof" hidden aria-label={t({ zh: '事件资料', en: 'Event details' })}>
+            <header>
+              <h2></h2>
+              <button type="button" data-proof-close aria-label={t({ zh: '收起资料', en: 'Close details' })}><Icon name="close" size={18} /></button>
+            </header>
+            <div class="proof" hidden id="sources"></div>
+            <div class="proof" hidden id="notes">
+              <p data-date-note><b>{t({ zh: '日期考据', en: 'Date note' })}</b> <span></span></p>
+              <p data-note><b>{t({ zh: '编者按', en: 'Editor’s note' })}</b> <span></span></p>
+            </div>
+            <div class="proof" hidden id="echo">
+              <h3>{t({ zh: '当年回响', en: 'In their words' })}</h3>
+              <blockquote></blockquote>
+              <p><span></span> <a target="_blank" rel="noopener" data-original>{t({ zh: '查看原文', en: 'Original' })}<Icon name="external" size={13} /></a></p>
+            </div>
+          </aside>
         </div>
         <dialog data-sheet id="reading-sheet" aria-labelledby="reading-title" aria-describedby="reading-event">
           <header>
@@ -133,6 +139,7 @@ const description = t({
       <section class="outline">
         <div class="outline-head">
           <h2><span>{title}</span> <small>{count}</small></h2>
+          <div class="ruler-selection" aria-hidden="true"><time>{dotDate(event.date)}</time><span>{event.title}</span></div>
           <button type="button" data-index-open aria-haspopup="dialog" aria-controls="thread-index">
             <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
               <path d="M2 4h1m4 0h11M2 10h1m4 0h11M2 16h1m4 0h11" />

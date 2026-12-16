@@ -1,4 +1,7 @@
-// 大屏悬停，触屏点选或逐点翻读。原始表始终可直接展开。
+// 鼠标悬停用浮层，键盘、触屏逐点翻读共用图外的读数栏。
+import { placeLabels } from './chart-layout';
+import { bindMetric } from './chart-metric';
+
 interface HoverPoint {
   x: number;
   y: number;
@@ -10,13 +13,18 @@ interface HoverPoint {
 
 export function initCharts() {
   const inline = matchMedia('(max-width: 760px), (pointer: coarse)');
+  const narrow = matchMedia('(max-width: 600px)');
+  const nav = document.querySelector('.nav');
+  const index = document.querySelector('.dt-toc');
+  const topEdge = () => Math.max(nav?.getBoundingClientRect().bottom ?? 0,
+    index && getComputedStyle(index).position === 'sticky' ? index.getBoundingClientRect().bottom : 0);
+
   document.querySelectorAll<HTMLElement>('[data-chart]').forEach((chart) => {
     if (chart.dataset.ready) return;
     chart.dataset.ready = '1';
     const tip = chart.querySelector<HTMLElement>('[data-chart-tip]')!;
-    const pressed = chart.querySelector<HTMLElement>('[data-group-btn][aria-pressed="true"]');
-    if (pressed && !chart.dataset.group) chart.dataset.group = pressed.dataset.groupBtn;
     const body = chart.querySelector<HTMLElement>('.chart-body')!;
+    const probe = chart.querySelector<HTMLElement>('.chart-probe')!;
     const ring = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
     ring.setAttribute('class', 'c-hover-ring');
     ring.setAttribute('r', '8');
@@ -27,12 +35,29 @@ export function initCharts() {
       active = null;
       touch = null;
       tip.hidden = true;
+      tip.removeAttribute('data-floating');
       ring.remove();
     };
 
-    const show = (svg: SVGSVGElement, point: HoverPoint | null) => {
+    const positionTip = () => {
+      if (!active || !tip.hasAttribute('data-floating')) return;
+      const dot = ring.getBoundingClientRect();
+      const x = dot.left + dot.width / 2;
+      const y = dot.top + dot.height / 2;
+      const b = body.getBoundingClientRect();
+      const half = tip.offsetWidth / 2;
+      const height = tip.offsetHeight;
+      const min = topEdge() + 6;
+      const max = innerHeight - height - 6;
+      const above = y - height - 14;
+      const top = above < min ? y + 14 : above;
+      tip.style.left = `${Math.max(half, Math.min(b.width - half, x - b.left))}px`;
+      tip.style.top = `${Math.max(min, Math.min(top, max)) - b.top}px`;
+    };
+
+    const show = (svg: SVGSVGElement, point: HoverPoint | null, floating = false) => {
       if (!point) return clear();
-      if (point === active) return;
+      if (point === active && floating === tip.hasAttribute('data-floating')) return;
       active = point;
       ring.setAttribute('cx', String(point.x));
       ring.setAttribute('cy', String(point.y));
@@ -40,15 +65,9 @@ export function initCharts() {
       tip.querySelector('[data-tip-v]')!.textContent = point.v;
       tip.querySelector('[data-tip-l]')!.textContent = point.l;
       tip.querySelector('[data-tip-s]')!.textContent = point.s;
+      tip.toggleAttribute('data-floating', floating);
       tip.hidden = false;
-      if (inline.matches) return;
-      const ctm = svg.getScreenCTM()!;
-      const b = body.getBoundingClientRect();
-      const sx = point.x * ctm.a + ctm.e - b.left;
-      const sy = point.y * ctm.d + ctm.f - b.top;
-      const half = tip.offsetWidth / 2;
-      tip.style.left = `${Math.max(half, Math.min(b.width - half, sx))}px`;
-      tip.style.top = `${sy}px`;
+      positionTip();
     };
 
     const views = [...chart.querySelectorAll<SVGSVGElement>('svg[data-points]')].map(svg => {
@@ -80,7 +99,7 @@ export function initCharts() {
         touch = e;
       });
       svg.addEventListener('pointermove', e => {
-        if (e.pointerType !== 'touch') return show(svg, findNearest(e));
+        if (e.pointerType !== 'touch') return show(svg, findNearest(e), !inline.matches);
         if (touch && Math.hypot(e.clientX - touch.clientX, e.clientY - touch.clientY) > 8) clear();
       });
       svg.addEventListener('pointerup', e => {
@@ -92,37 +111,52 @@ export function initCharts() {
         show(svg, hit === active ? null : hit);
       });
       svg.addEventListener('pointercancel', clear);
-      svg.addEventListener('pointerleave', e => {
-        if (e.pointerType !== 'touch' && !inline.matches) clear();
-      });
+      svg.addEventListener('pointerleave', () => { if (tip.hasAttribute('data-floating')) clear(); });
       return { svg, points };
     });
-
-    chart.querySelectorAll<HTMLButtonElement>('[data-chart-step]').forEach(button => {
-      button.addEventListener('click', () => {
-        const view = views.find(v => v.svg.getClientRects().length);
-        if (!view) return;
-        const list = view.points();
-        if (!list.length) return;
-        const step = Number(button.dataset.chartStep);
-        const i = active ? list.indexOf(active) : step > 0 ? -1 : 0;
-        show(view.svg, list[(i + step + list.length) % list.length]);
-      });
+    const visible = () => views.find(v => v.svg.getClientRects().length);
+    const layout = () => {
+      const view = visible();
+      if (view) placeLabels(view.svg);
+    };
+    const step = (direction: number | 'Home' | 'End') => {
+      const view = visible();
+      if (!view) return;
+      const list = view.points();
+      if (!list.length) return;
+      const i = active ? list.indexOf(active) : -1;
+      const next = direction === 'Home' ? 0 : direction === 'End' ? list.length - 1
+        : i === -1 ? (direction > 0 ? 0 : list.length - 1) : (i + direction + list.length) % list.length;
+      show(view.svg, list[next]);
+    };
+    probe.querySelectorAll<HTMLButtonElement>('[data-chart-step]').forEach(button => {
+      button.addEventListener('click', () => step(Number(button.dataset.chartStep)));
+    });
+    probe.addEventListener('keydown', e => {
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') step(e.key === 'ArrowLeft' ? -1 : 1);
+      else if (e.key === 'Home' || e.key === 'End') step(e.key);
+      else return;
+      e.preventDefault();
     });
 
     document.addEventListener('pointerdown', e => {
       if ((active || touch) && !body.contains(e.target as Node)) clear();
     });
     chart.addEventListener('keydown', e => { if (e.key === 'Escape') clear(); });
-    matchMedia('(max-width: 600px)').addEventListener('change', clear);
-    inline.addEventListener('change', clear);
-
-    chart.querySelectorAll<HTMLButtonElement>('[data-group-btn]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        chart.dataset.group = btn.dataset.groupBtn;
-        chart.querySelectorAll('[data-group-btn]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
-        clear();
-      });
+    chart.addEventListener('focusin', e => {
+      // 某些浏览器在 Tab 反向进入滚动表格时会忽略根元素的 scroll-padding。
+      const target = e.target as Element;
+      if (!target.matches(':focus-visible')) return;
+      const top = target.getBoundingClientRect().top;
+      const edge = topEdge() + 10;
+      if (top < edge) window.scrollBy({ top: top - edge, behavior: 'instant' });
     });
+    document.addEventListener('scroll', positionTip, { passive: true });
+    window.addEventListener('resize', positionTip);
+    narrow.addEventListener('change', () => { clear(); layout(); });
+    inline.addEventListener('change', clear);
+    bindMetric(chart, () => { clear(); layout(); });
+    document.fonts.ready.then(layout);
   });
 }

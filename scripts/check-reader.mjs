@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { preview } from 'astro';
 import YAML from 'yaml';
+import { checkDesktop } from './check-desktop.mjs';
 
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
 const stories = YAML.parse(await readFile(new URL('../src/data/stories.yaml', import.meta.url), 'utf8'));
@@ -17,8 +18,9 @@ async function checkStories(page, prefix, activate) {
     assert.ok(await page.locator('.cover-plate img').evaluate(img => img.naturalWidth > 0));
   };
   await page.goto(prefix + '/');
-  if (await page.locator('.read-story').isVisible()) {
-    await activate('.read-story');
+  const read = page.locator('.opening a[href="#moments-h"]:visible');
+  if (await read.count()) {
+    await activate(read);
     await page.waitForURL('**/#moments-h');
     await page.waitForFunction(() => {
       const title = document.querySelector('.moment h3').getBoundingClientRect();
@@ -186,6 +188,14 @@ async function checkSearch(page, prefix) {
   await input.fill('2025-02-29');
   assert.equal(await hits.count(), 0);
   assert.match(await page.locator('[data-search-count]').innerText(), /日期无效|Invalid date/);
+  await page.locator('[data-suggest-date]').click();
+  assert.equal(await input.inputValue(), '2025.02');
+  assert.ok(await hits.count());
+  for (const [query, id] of [['GPT-5', '158'], ['GPT-4', '10'], ['深度求索 R1', '102'], ['102', '102']]) {
+    await input.fill(query);
+    assert.equal(await hits.first().locator('[data-result]').getAttribute('data-result'), id, query);
+  }
+  assert.equal(await hits.first().locator('[data-id-match]').textContent(), '#102');
   await input.fill('GPT-5.1');
   assert.match(await hits.first().innerText(), /GPT-5\.1/);
   await input.fill('OpenAI');
@@ -481,6 +491,7 @@ try {
       await requested;
     }
     await checkSearch(page, prefix);
+    if (!mobile) await checkDesktop(page, stories);
     await checkFallbacks(page, prefix);
     await page.goto('/#day=2024-05-13').catch((error) => {
       if (!error.message.includes('ERR_ABORTED')) throw error;

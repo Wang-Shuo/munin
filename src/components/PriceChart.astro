@@ -1,5 +1,5 @@
 ---
-// API 标价（对数轴）：OpenAI 旗舰与 Anthropic Opus 两条线，其余为空心点；强调色只给“便宜 N 倍”这一笔。
+// API 标价（对数轴）：强调色只用于 GPT-4 与 GPT-5 的同口径对照。
 import ChartDate from './ChartDate.astro';
 import ChartFrame from './ChartFrame.astro';
 import { getData } from '../lib/data';
@@ -62,9 +62,6 @@ const views = SIZES.map((s) => {
     const xyOf = (p: (typeof pts)[number]) => [x(p.day), y(p[k])] as [number, number];
     const a = gpt4 ? xyOf(gpt4) : null;
     const b = gpt5 ? xyOf(gpt5) : null;
-    // “便宜 N 倍”放在曲线竖直段右侧的空白处，避开 2024 年的小模型标签。
-    // 注意：同一行里不要在模板字符串前写除法（/），Astro 的 frontmatter 扫描器会误判成正则，吞掉结尾的 ---。
-    const times = gpt4 && gpt5 ? Math.round(gpt4[k] / gpt5[k]) : 0;
     return {
       k,
       flagship: linePath(flagshipPts.map(xyOf)),
@@ -72,7 +69,10 @@ const views = SIZES.map((s) => {
       haiku: linePath(haikuPts.map(xyOf)),
       // 两个端点各套一个强调色的圈，说明写在 GPT-4 上方的空白里；不再画一条长弧线（看着像又一条数据线）
       annoRings: a && b ? [a, b].map(([px, py]) => ({ x: r1(px), y: r1(py) })) : [],
-      annoText: a && b ? { x: r1(a[0] + 12), y: r1(a[1] - 22), t: t({ zh: `${months} 个月，旗舰便宜 ${times} 倍`, en: `Flagship ${times}× cheaper in ${months} months` }) } : null,
+      annoText: a && b && gpt4 && gpt5 ? {
+        x: r1(a[0] + 12), y: r1(a[1] - 22),
+        t: t({ zh: `${months} 个月，旗舰价 $${gpt4[k]} → $${gpt5[k]}`, en: `Flagship $${gpt4[k]} → $${gpt5[k]} in ${months} months` }),
+      } : null,
       dots: pts.map((p) => {
         const [px, py] = xyOf(p);
         const kind = p.series === 'flagship' ? 'flag' : p.series ?? 'other';
@@ -127,7 +127,7 @@ const views = SIZES.map((s) => {
     rows: tablePts.map((p) => [dotDate(p.date), p.model, `$${p.input}`, `$${p.output}`, { href: p.source, note: p.sourceNote }]),
   }}
 >
-  <div class="seg" slot="controls" role="group" aria-label={t({ zh: '价格类型', en: 'Price type' })}>
+  <div class="seg" data-metric="price" slot="controls" role="group" aria-label={t({ zh: '价格类型', en: 'Price type' })}>
     <button type="button" class="seg-btn" data-group-btn="input" aria-pressed="true">{t({ zh: '输入', en: 'Input' })}</button>
     <button type="button" class="seg-btn" data-group-btn="output" aria-pressed="false">{t({ zh: '输出', en: 'Output' })}</button>
   </div>

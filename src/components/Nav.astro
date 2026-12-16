@@ -87,7 +87,9 @@ const search = t({ zh: '搜索', en: 'Search' });
     </div>
     <div class="quick-suggest" data-suggestions>
       <span>{t({ zh:'试试', en:'Try' })}</span>
-      {['DeepSeek-R1', '2025.01.20', '#86'].map((sample) => <button type="button">{sample}</button>)}
+      <button type="button">DeepSeek-R1</button>
+      <button type="button" data-suggest-date>2025.01.20</button>
+      <button type="button">#86</button>
     </div>
     <p role="status" data-search-count></p>
     <ul data-search-results></ul>

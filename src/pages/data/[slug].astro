@@ -91,8 +91,14 @@ const jsonLd = buildGraph(siteBase, lang, [
   <article class="ds wrap">
     <header class="ds-head axis">
       <div class="side ds-side">
-        <p class="ds-stat num">{view.stat}</p>
-        <p class="ds-sub num">{view.sub}</p>
+        <div aria-live="polite" aria-atomic="true">
+          {[view, view.alternate].map((reading, i) => reading && (
+            <div class:list={['ds-reading', { 'ds-alt': i === 1 }]}>
+              <p class="ds-stat num">{reading.stat}</p>
+              <p class="ds-sub num">{reading.sub}</p>
+            </div>
+          ))}
+        </div>
         <p class="ds-meta num">
           {t({ zh: `${view.pointCount} 个一手来源点 · 更新至 ${dotDate(view.lastUpdated)}`, en: `${view.pointCount} sourced points · updated ${dotDate(view.lastUpdated)}` })}
         </p>
@@ -111,7 +117,7 @@ const jsonLd = buildGraph(siteBase, lang, [
         <nav class="crumb" aria-label={t({ zh: '位置', en: 'Breadcrumb' })}>
           <a href={href('/')}>{t({ zh: SITE.name, en: SITE.nameEn })}</a>
           <span aria-hidden="true">/</span>
-          <a href={href('/data/')}>{t({ zh: '数据', en: 'Data' })}</a>
+          <a data-chart-link href={href(`/data/#${view.anchor}`)}>{t({ zh: '数据', en: 'Data' })}</a>
           <span aria-hidden="true">/</span>
           <span aria-current="page">{view.shortLabel}</span>
         </nav>
@@ -124,18 +130,29 @@ const jsonLd = buildGraph(siteBase, lang, [
       <p class="side ds-side-k">{t({ zh: '关键事实', en: 'Key facts' })}</p>
       <div class="ds-main">
         <h2 class="visually-hidden" id="ds-tldr-h">{t({ zh: '核心摘要', en: 'Key takeaways' })}</h2>
-        <ul class="ds-tldr">
-          {view.tldr.map((line) => <li>{line}</li>)}
-        </ul>
+        {[view, view.alternate].map((reading, i) => reading && (
+          <ul class:list={['ds-tldr', { 'ds-alt': i === 1 }]}>
+            {reading.tldr.map((line) => <li>{line}</li>)}
+          </ul>
+        ))}
       </div>
     </section>
 
     <section class="ds-sec axis" aria-labelledby="ds-chart-h">
-      <p class="side ds-side-k">
+      <div class="side ds-side-k ds-chart-key">
         {t({ zh: '曲线与原始表', en: 'Chart & table' })}
         <span class="ds-side-sub">{t({ zh: 'CC BY 4.0 开放复用', en: 'CC BY 4.0 open data' })}</span>
-      </p>
-      <div class="ds-main">
+        <div class="ds-summary" aria-hidden="true">
+          {[view, view.alternate].map((reading, i) => reading && (
+            <div class:list={['ds-reading', { 'ds-alt': i === 1 }]}>
+              <p class="ds-value num">{reading.stat}</p>
+              <p class="ds-sub num">{reading.sub}</p>
+            </div>
+          ))}
+        </div>
+        <a class="link" data-chart-link href={href(`/data/#${view.anchor}`)}>{t({ zh: '← 回到数据总览', en: '← Back to all charts' })}</a>
+      </div>
+      <div class="ds-main" id="chart">
         <h2 class="visually-hidden" id="ds-chart-h">{t({ zh: '交互图表与来源表', en: 'Interactive chart and source table' })}</h2>
         {slug === 'chatgpt-users' && <UsersChart openTable exportSlug={slug} />}
         {slug === 'llm-api-pricing' && <PriceChart openTable exportSlug={slug} />}
@@ -190,7 +207,7 @@ const jsonLd = buildGraph(siteBase, lang, [
 
     <section class="ds-sec axis">
       <p class="side ds-side-k">
-        <a class="link" href={href('/data/')}>{t({ zh: '← 全部六组数据', en: '← All six datasets' })}</a>
+        <a class="link" data-chart-link href={href(`/data/#${view.anchor}`)}>{t({ zh: '← 全部六组数据', en: '← All six datasets' })}</a>
       </p>
       <nav class="ds-pager ds-main" aria-label={t({ zh: '其他数据曲线', en: 'Other datasets' })}>
         <a href={href(`/data/${prev.slug}/`)}>
@@ -286,6 +303,14 @@ const jsonLd = buildGraph(siteBase, lang, [
     font-size: var(--fs-ui);
     color: var(--ink-3);
   }
+  .ds-chart-key { font-family: var(--sans); font-size: 14px }
+  .ds-chart-key > a { display: inline-flex; align-items: center; min-height: 44px; margin-top: 14px }
+  .ds-value {
+    margin-top: 24px;
+    color: var(--brand-red);
+    font: 600 clamp(30px, 2.8vw, 46px)/1.15 var(--display-face);
+    letter-spacing: -.02em;
+  }
   .ds-side-sub {
     display: block;
     margin-top: 8px;
@@ -305,6 +330,9 @@ const jsonLd = buildGraph(siteBase, lang, [
     font-size: var(--fs-body);
     line-height: 1.75;
   }
+  .ds-alt,
+  .ds:has([data-group="output"], [data-group="p80"]) :is(.ds-reading, .ds-tldr):not(.ds-alt) { display: none }
+  .ds:has([data-group="output"], [data-group="p80"]) .ds-alt { display: grid }
   .ds-tldr li {
     position: relative;
     padding-left: 16px;
@@ -347,6 +375,7 @@ const jsonLd = buildGraph(siteBase, lang, [
   .ds-events {
     max-width: 46em;
   }
+  .ds-events :global(.ev-body) { min-width: 0 }
   .ds-pager {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -398,6 +427,10 @@ const jsonLd = buildGraph(siteBase, lang, [
       margin-left: 0;
       max-width: none;
     }
+    .ds-chart-key { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px }
+    .ds-chart-key > a { margin: 0 0 0 auto }
+    .ds-chart-key .ds-side-sub { margin: 0 }
+    .ds-summary { display: none }
     .ds-side-k {
       margin-bottom: 12px;
       padding-top: 0;

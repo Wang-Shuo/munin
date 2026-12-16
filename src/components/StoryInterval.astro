@@ -83,7 +83,7 @@ const range = `${dotDate(from.date)} — ${dotDate((to ?? items.at(-1)!).date)}`
     align-items: center;
     color: var(--ink-3);
   }
-  .interval-track { position: relative; height: 100%; flex: 1; margin-right: 12px }
+  .interval-track { position: relative; height: 100%; flex: 1; margin-right: 12px; container-type: inline-size }
   .interval-track i {
     position: absolute;
     top: 50%;
@@ -106,6 +106,10 @@ const range = `${dotDate(from.date)} — ${dotDate((to ?? items.at(-1)!).date)}`
   :global(.moment:not(:last-child)) .interval-name { padding-right: 9px }
   .interval-open:is(:hover,:focus-visible) { color: var(--story-ink) }
   .interval-open:is(:hover,:focus-visible) i { background: currentColor; transform: scale(1.5) }
+  /* 按点阵的实际可用宽度收起，件数和展开入口不受影响。 */
+  @container (max-width: 64px) {
+    .interval-track i { display: none }
+  }
   .interval {
     border: 0;
     border-radius: 6px;
