@@ -1,53 +1,50 @@
 ---
 import Base from '../layouts/Base.astro';
+import { pageDates } from '../lib/page-dates';
 import Icon from '../components/Icon.astro';
 import StoryInterval from '../components/StoryInterval.astro';
 import StoryBill from '../components/StoryBill.astro';
 import { SITE, categoryLabel } from '../config';
-import { HTML_LANG, i18n } from '../i18n';
+import { countWord, HTML_LANG, i18n } from '../i18n';
 import { getData } from '../lib/data';
 import { dotDate } from '../lib/dates';
 import { color, ink } from '../lib/ribbons';
-import { buildGraph, toIsoDate, websiteId } from '../lib/schema';
+import { buildGraph, websiteId } from '../lib/schema';
 import { sourceKind } from '../lib/source-labels';
 import { getStories } from '../lib/stories';
+import { recordPath } from '../lib/milestones';
+import { storyImage } from '../lib/story-images';
 import '../styles/stories.css';
 
 const { lang, t, href } = i18n(Astro.url);
 const stories = getStories(lang);
 const story = stories.find((s) => s.slug === Astro.params.slug) ?? stories[0];
 const { slug, title, intro, moments, thread, ending } = story;
-const { events, threads, LAST_EVENT } = getData(lang);
-const year = LAST_EVENT.date.slice(0, 4);
+const { events, threads } = getData(lang);
+const storyCount = countWord(lang, stories.length);
 const home = story === stories[0];
 const pageTitle = home ? t({
-  zh: `${SITE.name}（${SITE.nameEn}）· 2022–${year} 人工智能大事记、时间线与量化数据`,
-  en: `AI Timeline (2022–${year}): ${events.length} Sourced Events & Data · ${SITE.nameEn}`,
-}) : `${title.join('')} · ${t({ zh: SITE.name, en: SITE.nameEn })}`;
+  zh: `${SITE.name} ${SITE.nameEn}｜从${storyCount}个问题读懂 ChatGPT 以来的 AI 发展史`,
+  en: `AI history since ChatGPT in ${storyCount} short stories · ${SITE.nameEn}`,
+}) : `${story.seoTitle} · ${t({ zh: SITE.name, en: SITE.nameEn })}`;
 const description = home ? t({
-  zh: `从一个问题读懂一段 AI 历史。自 ChatGPT 发布起，收录 ${events.length} 件大事、${threads.length} 条线索和六组数据，每件事都可追溯来源。`,
-  en: `Explore AI history through short stories, ${events.length} sourced events, ${threads.length} threads and six datasets since ChatGPT launched.`,
-}) : intro;
+  zh: `AI 为什么要先想一想？读 100 万个 token 要多少钱？从${storyCount}个故事出发，沿时间线查阅 ${events.length} 件 AI 大事的原始资料与报道。`,
+  en: `Why do reasoning models pause? What does a million tokens cost? Read ${storyCount} short stories and check the sources behind ${events.length} events in AI history.`,
+}) : story.seoDescription;
 const site = Astro.site!;
 const url = new URL(href(story.path), site).href;
 const jsonLd = buildGraph(site, lang, [{
   '@type': 'WebPage', '@id': url + '#webpage', url, name: pageTitle, description,
-  inLanguage: HTML_LANG[lang], dateModified: toIsoDate(LAST_EVENT.date),
-  isPartOf: { '@id': websiteId(site, lang) },
+  inLanguage: HTML_LANG[lang], ...pageDates(Astro.url.pathname),
+  isPartOf: { '@id': websiteId(site) },
   mainEntity: {
     '@type': 'ItemList', name: title.join(''),
-    itemListElement: moments.map(({ event, url: source }, i) => ({
-      '@type': 'ListItem', position: i + 1, name: event.title, url: source,
+    itemListElement: moments.map(({ event, path }, i) => ({
+      '@type': 'ListItem', position: i + 1, name: event.title, url: new URL(href(path), site).href,
     })),
   },
 }]);
 
-// 封面与线索同名。新故事没有独立插画时，先使用站点渡鸦。
-const covers = new Set(Object.keys(import.meta.glob('/public/images/stories/*.webp')));
-const plate = (name: string, small = false) => {
-  const file = `/images/stories/${name}${small ? '-small' : ''}.webp`;
-  return covers.has('/public' + file) ? file : `/images/stories/reasoning${small ? '-small' : ''}.webp`;
-};
 const index = stories.indexOf(story);
 const previous = stories.at(index - 1)!;
 const next = stories[(index + 1) % stories.length];
@@ -85,7 +82,7 @@ const readLabel = t({ zh: '读三个时刻', en: 'Read story' });
         </div>
       </div>
       <figure class="cover-plate">
-        <img class="print" src={plate(slug)} width="1374" height="916" fetchpriority="high" alt="" />
+        <img class="print" {...storyImage(slug)} width="1374" height="916" fetchpriority="high" alt="" />
       </figure>
       {stories.length > 1 && (
         <nav class="turn" aria-label={t({ zh: '翻阅故事', en: 'Turn the page' })}>
@@ -107,19 +104,24 @@ const readLabel = t({ zh: '读三个时刻', en: 'Read story' });
     <section class="episode" aria-labelledby="moments-h">
       <header class="section-title">
         <h2 id="moments-h" tabindex="-1">{t({ zh: '三个时刻', en: 'Three moments' })}</h2>
-        <a class="all-link" href={href(`/threads/${slug}/#t-events-h`)}>
-          <span>{t({ zh: '完整时间线', en: 'Full timeline' })}<span class="timeline-count">{t({ zh: ` · ${thread.events.length} 件事`, en: ` · ${thread.events.length} events` })}</span></span><Icon name="arrow" size={17} />
-        </a>
+        <div class="timeline-links">
+          <a class="all-link" href={href(`/threads/${slug}/#t-events-h`)}>
+            <span>{t({ zh: '本条线索', en: 'This thread' })}<span class="timeline-count">{t({ zh: ` · ${thread.events.length} 件事`, en: ` · ${thread.events.length} events` })}</span></span><Icon name="arrow" size={17} />
+          </a>
+          {home && <a class="full-archive" href={href('/chronicle/')}>
+            {t({ zh: `全部 ${events.length} 件大事`, en: `All ${events.length} events` })}<Icon name="arrow" size={17} />
+          </a>}
+        </div>
       </header>
       <ol class="moments">
-        {moments.map(({ event, url, credit, publisher, heading, body }, i) => (
+        {moments.map(({ event, url, credit, publisher, heading, copy, path }, i) => (
           <li class="moment" id={`moment-${event.id}`}>
             <a href={href(`/chronicle/#e${event.id}`)} class="moment-date" title={event.title}
               aria-label={t({zh:'在大事记中查看',en:'View in archive'}) + ' · ' + dotDate(event.date) + ' · ' + event.title}>
               <time datetime={event.date}>{dotDate(event.date)}</time>
             </a>
             <h3>{heading}</h3>
-            <p>{body}</p>
+            <p>{copy[0]}{copy[1] && <a class="record-link" href={href(path)} title={event.title}>{copy[1]}</a>}{copy[2]}</p>
             <div class="verify-links">
               <a class="original" target="_blank" rel="noopener" href={url} data-original title={publisher} aria-label={[credit, publisher, event.title].join(' · ')}>
                 {credit}<Icon name="external" size={14} />
@@ -157,7 +159,7 @@ const readLabel = t({ zh: '读三个时刻', en: 'Read story' });
       <div class="shelf">
         {stories.filter((s) => s !== story).map((s) => (
           <a href={href(s.path)} style={`--other:${ink(s.slug)}`}>
-            <img class="print" src={plate(s.slug, true)} width="480" height="320" alt="" loading="lazy" />
+            <img class="print" {...storyImage(s.slug, true)} width="480" height="320" alt="" loading="lazy" />
             <span>{s.thread.title}</span>
             <h3>{lang === 'zh' ? (
               <><span>{s.title[0].slice(0, breakAt(s.title))}</span><wbr /><span>{s.title.join('').slice(breakAt(s.title))}<Icon name="arrow" size={17} /></span></>
@@ -174,7 +176,7 @@ const readLabel = t({ zh: '读三个时刻', en: 'Read story' });
     </header>
     <ol>
       {latest.map(e => <li>
-        <a href={href(`/explore/?event=${e.id}`)}>
+        <a href={href(recordPath(e.id))}>
           <time datetime={e.date}>{dotDate(e.date)}</time>
           <span>{categoryLabel(e.category,lang)}</span>
           <strong>{e.title}{e.verify && <small>{t({zh:'待核实',en:'Unverified'})}</small>}</strong>

@@ -1,0 +1,166 @@
+# 按档案事件 id 编排。仅在有额外信息时添加，问题和出处一起维护。
+# refs 引用 events.yaml 中的事件。多来源时用唯一的 URL 片段选中原文，避免调整顺序后引错。
+1:
+  - q:
+      zh: 当时要付费才能用 ChatGPT 吗？
+      en: Did ChatGPT require a paid subscription at launch?
+    a:
+      zh: 2022 年 11 月的研究预览免费。2023 年 2 月 1 日，OpenAI 宣布推出每月 20 美元的 Plus 订阅，同时保留免费使用方式。
+      en: The November 2022 research preview was free. On February 1, 2023, OpenAI announced a $20 monthly Plus plan and said free access would continue.
+    refs: [1, 4]
+  - q:
+      zh: 训练时，谁来判断哪个回答更好？
+      en: Who judged which answers were better during training?
+    a:
+      zh: 训练员先分别扮演用户和助手，写出对话范例。之后，他们给模型针对同一段对话生成的多个回答排序。研究团队用这些比较结果来训练一个给回答打分的模型。
+      en: Human trainers wrote sample conversations, playing both the user and the assistant. They then ranked alternative replies to the same conversation. Those comparisons helped train a model that scored responses.
+    refs: [1]
+10:
+  - q:
+      zh: GPT-4 发布当天就能上传图片吗？
+      en: Could people upload images on launch day?
+    a:
+      zh: 发布演示展示了看图能力，当时图像输入仍在小范围测试。首批获准使用 GPT-4 API 的开发者只能发送文字。
+      en: The demonstration showed what the model could do with pictures. Image input was still in limited testing, and the initial GPT-4 API accepted text requests only.
+    refs: [10]
+  - q:
+      zh: GPT-4 和 GPT-4 Turbo 当时的读写价格各是多少？
+      en: How did the original GPT-4 and Turbo prices compare?
+    a:
+      zh: 按每百万个 token 算，从 GPT-4 的 8K 版到 2023 年 11 月推出的 Turbo，输入价从 30 美元降到 10 美元，输出价从 60 美元降到 30 美元。实际费用按输入和输出各自的用量计算。
+      en: Per million tokens, the original 8K model cost $30 for input and $60 for output. In November 2023, Turbo brought those prices down to $10 and $30. The bill depends on how many tokens you send and how many the model returns.
+    refs: [10, {event: 46, match: devday}]
+71:
+  - q:
+      zh: 以前也能和 ChatGPT 说话，GPT-4o 多听到了什么？
+      en: ChatGPT could already talk. What could GPT-4o hear that earlier models missed?
+    a:
+      zh: 旧版语音先把说话声转成文字，负责回答的模型看不到文字背后的语气，也听不见背景音。GPT-4o 用同一个模型直接处理声音和文字，能从说话的声音里捕捉这些线索。
+      en: Earlier versions transcribed speech first. The model writing the reply saw only the words, so it missed tone of voice and background noise. GPT-4o processed speech and text in one model, giving it access to those cues.
+    refs: [37, {event: 71, match: hello-gpt-4o}]
+83:
+  - q:
+      zh: 议会 3 月表决通过，为什么 8 月才生效？
+      en: Why are there separate dates for the vote and entry into force?
+    a:
+      zh: 2024 年 3 月 13 日是欧洲议会的表决日，之后还需要欧盟理事会正式批准。法案在欧盟《官方公报》刊登后第 20 天，也就是 8 月 1 日，正式生效。
+      en: The European Parliament voted on March 13, 2024. Formal approval by the Council was still required. The law entered into force on August 1, twenty days after publication in the EU’s Official Journal.
+    refs: [64, {event: 83, match: commission.europa.eu}]
+  - q:
+      zh: 哪些规定最先开始适用？
+      en: Which rules began to apply first?
+    a:
+      zh: 从 2025 年 2 月 2 日起，首批规定涵盖 AI 素养要求和被禁止的 AI 用法。8 月 2 日起，向欧盟市场推出新通用 AI 模型的提供者还要遵守透明度和版权方面的规定。
+      en: The first rules on February 2, 2025 covered AI literacy and prohibited practices. From August 2, providers placing new general-purpose models on the EU market also had transparency and copyright obligations.
+    refs: [{event: 110, match: first-rules}, 154]
+86:
+  - q:
+      zh: 为什么当时还要保留 GPT-4o？
+      en: Why keep GPT-4o alongside o1-preview?
+    a:
+      zh: 初版 o1-preview 能花更多时间做推理，但还不能上网查资料、上传文件或看图。碰到要先读一份附件再作答的任务，当时 GPT-4o 更合用。
+      en: The first preview could spend more time reasoning, but it lacked web browsing and file or image uploads. GPT-4o was still the practical choice for a question about an attachment.
+    refs: [86]
+89:
+  - q:
+      zh: 记住一张图，跟物理学里的能量有什么关系？
+      en: How does energy enter the picture when a network recalls an image?
+    a:
+      zh: Hopfield 借用了描述磁性材料的方法，给网络的每种状态算出一个能量值。训练让记住的图案处在低能量状态。输入一幅残缺的图，网络逐步调整各个点、降低能量，就有机会找回原来的图案。
+      en: Hopfield borrowed a way of describing magnetic materials. Training gave stored patterns low energy values. Starting with a damaged image, the network could recover a familiar pattern by changing its nodes step by step to lower the energy.
+    refs: [89]
+90:
+  - q:
+      zh: AlphaFold 2 的预测覆盖了多少种蛋白质？
+      en: How many proteins did AlphaFold 2 cover?
+    a:
+      zh: 据诺贝尔奖委员会 2024 年的介绍，当时研究者已经识别出约两亿种蛋白质，AlphaFold 2 帮助预测了其中几乎全部的结构。这里统计的是计算得到的预测结果，实验验证要另看证据。
+      en: The Nobel committee reported in 2024 that AlphaFold 2 had helped predict structures for nearly all of the roughly 200 million proteins then identified. That count measures computational predictions. Experimental confirmation is a separate question.
+    refs: [90]
+91:
+  - q:
+      zh: 演示里能填表，做一整套电脑任务表现如何？
+      en: How well did Claude handle computer tasks beyond the demo?
+    a:
+      zh: Anthropic 报告，Claude 3.5 Sonnet 在 OSWorld 只提供屏幕截图的测试中得分为 14.9%。这个数字对应特定测试条件，不能直接拿来估算填写某一张表的成功率。
+      en: Anthropic reported a score of 14.9% on the screenshot-only version of OSWorld. This benchmark covers a range of tasks, so the score alone cannot tell us how often Claude would fill in a particular form correctly.
+    refs: [91]
+93:
+  - q:
+      zh: 一个连接文档库的 AI 助手里，谁是 MCP 客户端？
+      en: In an assistant connected to a document library, which part is the MCP client?
+    a:
+      zh: 助手应用中的客户端发出请求，连接文档库的服务端提供可用的工具和数据。两边约定了同一种通信方式，其他支持 MCP 的应用也可以接入这个服务端。
+      en: The client inside the assistant sends requests. A server connected to the library exposes tools and data. Other apps that speak MCP can connect to that same server.
+    refs: [93]
+98:
+  - q:
+      zh: 75.7% 和 87.5% 两个分数该看哪一个？
+      en: Why did o3 get two different scores on the same test?
+    a:
+      zh: 比较模型前先看算力预算。ARC Prize 估算，取得 87.5% 的配置用了约 172 倍于 75.7% 那组的计算量。只引用最高分会漏掉这个条件。
+      en: The compute budget changed. ARC Prize estimated that the run scoring 87.5% used about 172 times as much computation as the run scoring 75.7%. The higher score needs that context.
+    refs: [98]
+99:
+  - q:
+      zh: 为什么有时写 671B，有时又写 37B？
+      en: Why do both 671B and 37B appear in the specifications?
+    a:
+      zh: 6710 亿是模型的总参数量。V3 采用混合专家架构，每处理一个 token 只会用到其中一部分，约 370 亿个参数。两个数字分别描述整个模型和单次处理的规模。
+      en: The model contains 671 billion parameters in total. Its mixture-of-experts architecture activates about 37 billion of them for each token. The two numbers describe the full model and the subset used at each step.
+    refs: [{event: 99, match: arxiv.org}]
+102:
+  - q:
+      zh: R1 的 MIT 许可也包括训练数据吗？
+      en: Does R1’s MIT license also cover the training data?
+    a:
+      zh: DeepSeek 的发布说明把代码和模型权重列入 MIT 许可范围，并允许用模型输出做微调和蒸馏。论文另行提供了部分样本。两份材料都没有说完整训练数据集也按 MIT 许可开放。
+      en: DeepSeek released the code and model weights under the MIT license and allowed outputs to be used for fine-tuning and distillation. The paper shares samples separately. Neither source says the full training dataset was released under the MIT license.
+    refs: [{event: 102, match: api-docs}, {event: 255, match: nature.com/articles/s41586-025-09422-z}]
+  - q:
+      zh: 1 月发布的 R1，为什么 9 月又上了《自然》？
+      en: Why did R1 appear in Nature eight months after its release?
+    a:
+      zh: 1 月 20 日，开发者已经能下载模型和调用 API。9 月 17 日刊登的论文详细介绍了训练方法。附表 4 估算的 29.4 万美元是 R1 系列的后训练计算费用，V3 基座模型的预训练费用另计。
+      en: Developers could download the model and access the API on January 20. The September 17 paper detailed the training process. Its supplementary Table 4 estimates $294,000 for post-training compute across the R1 series, excluding pretraining of the underlying V3 model.
+    refs: [{event: 102, match: api-docs}, {event: 255, match: nature.com/articles/s41586-025-09422-z}, {event: 255, match: springer.com}]
+105:
+  - q:
+      zh: 5000 亿美元在宣布当天就投入了吗？
+      en: Was the entire $500 billion spent on day one?
+    a:
+      zh: 公告给出的是未来四年的投资计划。项目方称将立即开始部署其中的 1000 亿美元，后续实际支出还需按建设进度核对。
+      en: The announcement set out a four-year investment plan. The partners said they would begin deploying $100 billion immediately. Actual spending would have to be tracked as construction progressed.
+    refs: [105]
+114:
+  - q:
+      zh: Claude 3.7 Sonnet 和 Claude Code 是同一个产品吗？
+      en: How did Claude 3.7 Sonnet differ from Claude Code?
+    a:
+      zh: 3.7 Sonnet 是模型，Claude Code 是在终端里调用模型、读写项目文件和运行测试的工具。2 月 24 日工具开始小范围试用，5 月 22 日正式开放。
+      en: Claude 3.7 Sonnet was the model. Claude Code was the terminal tool that could use a model to read files, change code and run tests. Its limited preview began on February 24, followed by general availability on May 22.
+    refs: [114, 134]
+134:
+  - q:
+      zh: 发布时，开发者能在哪些地方使用 Claude Code？
+      en: Where could developers use Claude Code at launch?
+    a:
+      zh: 早期试用版在终端里工作。正式发布时，开发者已经能在 VS Code 和 JetBrains 里查看改动，还能通过 GitHub Actions 让任务在后台运行。
+      en: The preview worked in the terminal. At general availability, developers could also inspect edits inside VS Code and JetBrains and run background tasks through GitHub Actions.
+    refs: [114, 134]
+149:
+  - q:
+      zh: 和 2024 年相比，多做对一道题之外还有什么变化？
+      en: What changed besides solving one more problem than in 2024?
+    a:
+      zh: 2024 年，专家先把题目翻译成专门的形式语言，两个系统合力解出 4 道题。2025 年的模型直接读自然语言题目，用自然语言写出证明，奥赛协调员按学生答卷的标准评分。
+      en: In 2024, experts translated problems into formal languages before two systems solved four of them. In 2025, the model read and wrote natural language. Olympiad coordinators graded its proofs using the criteria for student answers.
+    refs: [82, 149]
+158:
+  - q:
+      zh: ChatGPT 怎么判断什么时候多想一会儿？
+      en: How did ChatGPT choose when to spend longer reasoning?
+    a:
+      zh: OpenAI 在发布说明中列出几个判断依据，包括对话类型、问题复杂度、是否需要工具，以及用户明确表达的要求。比如，提示中写「仔细想想」也会影响选择。
+      en: OpenAI described a router that considered the type of conversation, the complexity of the task, the tools needed and the user’s stated intent. A request to “think hard about this” could influence the choice.
+    refs: [158]

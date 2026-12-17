@@ -64,6 +64,30 @@ async function checkStories(page, prefix, activate) {
   await checkPage(stories.at(-1), prefix ? '' : '/en');
 }
 
+async function checkRecordLinks(page, prefix, activate) {
+  await page.goto(prefix + '/');
+  assert.equal(await page.locator('.full-archive').getAttribute('href'), prefix + '/chronicle/');
+  await activate('#moment-102 .record-link');
+  await page.waitForURL(prefix + '/events/deepseek-r1-open-source/');
+  const sources = await page.locator('.ms-faq dd a').evaluateAll(links => links.map(a => a.hostname));
+  assert(sources.includes('api-docs.deepseek.com') && sources.includes('www.nature.com'));
+  await page.goBack();
+  await page.locator('#moment-102 .record-link').waitFor();
+  await activate('.full-archive');
+  await page.waitForURL(prefix + '/chronicle/');
+
+  for (const query of ['', '?utm_source=reader']) {
+    await page.goto(prefix + '/explore/' + query);
+    await page.locator('.line-switch[aria-pressed=true]').waitFor();
+    const base = await page.locator('meta[property="og:title"]').getAttribute('content');
+    assert.equal(await page.title(), base);
+    await activate(page.locator('.line-switch[aria-pressed=false]:visible').first());
+    assert.equal(await page.title(), await page.locator('h1').textContent() + ' · ' + base);
+    await page.goBack();
+    await page.waitForFunction(title => document.title === title, base);
+  }
+}
+
 async function checkInterval(page, prefix, activate) {
   const { slug, parts } = stories[0];
   const events = await (await page.request.get(prefix + '/data/events.json')).json();
@@ -412,6 +436,7 @@ try {
     page.setDefaultTimeout(7000);
     const prefix = mobile ? '/en' : '';
     await checkStories(page, prefix, activate);
+    await checkRecordLinks(page, prefix, activate);
     await checkInterval(page, prefix, activate);
     await checkFilters(page, prefix, activate);
     await checkArchiveReturn(page, prefix, activate);

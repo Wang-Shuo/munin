@@ -33,7 +33,7 @@ const feed = new URL(href('/rss.xml'), Astro.site ?? 'https://aimunin.com').href
           zh: `自 ${dotDate(SITE.epoch)} 起，收录 ${events.length} 件大事、${threads.length} 条线索。`,
           en: `${events.length} events across ${threads.length} threads since ${dotDate(SITE.epoch)}.`,
         })}</p>
-        <p>{t({ zh: '最近收录', en: 'Latest entry' })} <a href={href(`/chronicle/#e${LAST_EVENT.id}`)}>{dotDate(LAST_EVENT.date)}</a></p>
+        <p>{t({ zh: '最新事件', en: 'Latest event' })} <a href={href(`/chronicle/#e${LAST_EVENT.id}`)}>{dotDate(LAST_EVENT.date)}</a></p>
       </div>
       <nav class="footer-links" aria-label={t({ zh: '页脚', en: 'Footer' })}>
         <a href={href('/explore/')}>{t({ zh: '漫游', en: 'Explore' })}</a>

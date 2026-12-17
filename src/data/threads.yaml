@@ -46,8 +46,8 @@
 - slug: price
   title: 智能的标价
   published: '2026-10-29'
-  seoTitle: 大模型 API 价格史（2023–2026）：GPT-4 到 GPT-6 与 DeepSeek 标价
-  seoDescription: 按每百万 token 比较 OpenAI、Anthropic 与 DeepSeek 模型的 API 标价，区分普通输入、缓存输入和输出费用。
+  seoTitle: 大模型 API 调价史｜OpenAI、Anthropic 和 DeepSeek 如何定价
+  seoDescription: 从 GPT-4 到 GPT-5，输入单价降到原来的 1/24，输出单价降到 1/6。回看各家模型的发布价、后来的涨跌和缓存折扣。
   dek: 同样一份账单，读材料和写答案各花多少钱？
   chart: price
   intro: |
@@ -60,7 +60,7 @@
 - slug: users
   title: 十亿人的日常
   published: '2026-10-29'
-  seoTitle: ChatGPT 周活跃用户增长史（2022–2026）：从 1 亿到超过 12 亿
+  seoTitle: ChatGPT 用户增长史｜从五天破百万到每周超过 12 亿人使用
   seoDescription: 从上线五天用户破百万，到 OpenAI 披露 ChatGPT 周活超过 12 亿，分清累计用户、周活跃用户和日活跃用户。
   dek: 试过 ChatGPT 的人有多少，每周都在用的又有多少？
   chart: users

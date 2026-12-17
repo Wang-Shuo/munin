@@ -1,9 +1,13 @@
 ---
 import Base from '../../layouts/Base.astro';
+import EditorialDates from '../../components/EditorialDates.astro';
+import { pageDates } from '../../lib/page-dates';
 import { SITE } from '../../config';
+import { shareImagePath } from '../../lib/share-image';
 import { sourceLabels } from '../../lib/source-labels';
 import { fmtClock, getData, videoHref } from '../../lib/data';
-import { getMilestoneSlugs, getMilestoneView, milestoneSlugOf } from '../../lib/milestones';
+import { getClarifications } from '../../lib/clarifications';
+import { getMilestoneSlugs, getMilestoneView, recordPath } from '../../lib/milestones';
 import { dotDate } from '../../lib/dates';
 import { HTML_LANG, i18n } from '../../i18n';
 import { breadcrumbNode, buildGraph, orgId, websiteId } from '../../lib/schema';
@@ -13,6 +17,7 @@ export function getStaticPaths() {
 }
 
 const { lang, t, href } = i18n(Astro.url);
+const dates = pageDates(Astro.url.pathname);
 const slug = Astro.params.slug!;
 const view = getMilestoneView(slug, lang);
 const { event: e } = view;
@@ -22,18 +27,16 @@ const threads = e.threads.map((s) => threadBySlug.get(s)).filter((x): x is NonNu
 
 const siteBase = Astro.site ?? new URL('https://aimunin.com');
 const pageUrl = new URL(href(`/events/${slug}/`), siteBase).href;
-const ogImgUrl = new URL(t({ zh: '/og.png', en: '/og-en.png' }), siteBase).href;
+const ogImgUrl = new URL(shareImagePath(Astro.url.pathname), siteBase).href;
 
-const linkForEvent = (id: number) => {
-  const ms = milestoneSlugOf(id);
-  return ms ? href(`/events/${ms}/`) : href(`/chronicle/#e${id}`);
-};
+const questions = getClarifications(e.id, lang);
+const linkForEvent = (id: number) => href(recordPath(id));
 
 const nodes: Record<string, unknown>[] = [
   breadcrumbNode([
     { name: t({ zh: SITE.name, en: SITE.nameEn }), url: new URL(href('/'), siteBase).href },
     { name: t({ zh: '大事记', en: 'Timeline' }), url: new URL(href('/chronicle/'), siteBase).href },
-    { name: String(e.year), url: new URL(href(e.year >= 2023 ? `/year/${e.year}/` : '/chronicle/'), siteBase).href },
+    ...(e.year >= 2023 ? [{ name: String(e.year), url: new URL(href(`/year/${e.year}/`), siteBase).href }] : []),
     { name: e.title, url: pageUrl },
   ]),
   {
@@ -45,36 +48,13 @@ const nodes: Record<string, unknown>[] = [
     url: pageUrl,
     mainEntityOfPage: { '@type': 'WebPage', '@id': pageUrl },
     image: { '@type': 'ImageObject', url: ogImgUrl, width: 1200, height: 630 },
-    datePublished: '2026-12-07',
-    dateModified: view.isoDate > '2026-12-07' ? view.isoDate : '2026-12-07',
+    ...dates,
     author: { '@id': orgId(siteBase) },
     publisher: { '@id': orgId(siteBase) },
-    isPartOf: { '@id': websiteId(siteBase, lang) },
-    citation: e.sources,
-  },
-  {
-    '@type': 'FAQPage',
-    '@id': `${pageUrl}#faq`,
-    mainEntity: view.faqs.map((f) => ({
-      '@type': 'Question',
-      name: f.q,
-      acceptedAnswer: { '@type': 'Answer', text: f.a },
-    })),
+    isPartOf: { '@id': websiteId(siteBase) },
+    citation: [...new Set([...e.sources, ...questions.flatMap(q => q.links.map(link => link.url))])],
   },
 ];
-
-if (e.video) {
-  nodes.push({
-    '@type': 'VideoObject',
-    '@id': `${pageUrl}#video`,
-    name: e.video.title,
-    description: e.video.label ?? e.summary,
-    thumbnailUrl: ogImgUrl,
-    uploadDate: view.isoDate,
-    embedUrl: videoHref(e.video),
-    contentUrl: videoHref(e.video),
-  });
-}
 
 const jsonLd = buildGraph(siteBase, lang, nodes);
 const citeText =
@@ -116,6 +96,7 @@ const citeText =
         <p class="ms-summary">{e.summary}</p>
         {e.verify && <p class="ms-note"><b>{t({ zh: '待核实', en: 'Unverified' })}</b> · {e.verify}</p>}
         {e.note && <p class="ms-note"><b>{t({ zh: '编者按', en: 'Editor’s note' })}</b> · {e.note}</p>}
+        <EditorialDates dates={dates} kind="entry" />
       </div>
     </header>
 
@@ -163,6 +144,30 @@ const citeText =
         </div>
       </div>
     </section>
+
+    {questions.length > 0 && (
+      <section class="ms-sec axis" aria-labelledby="ms-faq-h">
+        <p class="side ms-k">{t({ zh: '事实核对', en: 'Fact check' })}</p>
+        <div class="ms-main">
+          <h2 class="visually-hidden" id="ms-faq-h">{t({ zh: '相关问题与原始资料', en: 'Questions and sources' })}</h2>
+          <dl class="ms-faq">
+            {questions.map(({ question, answer, links }) => (
+              <div>
+                <dt>{question}</dt>
+                <dd>
+                  {answer}
+                  <span class="ms-srcs">
+                    {links.map(({ url, label }) => (
+                      <a class="ev-src" href={url} target="_blank" rel="noopener">{label}</a>
+                    ))}
+                  </span>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+    )}
 
     {
       e.echo && (
@@ -281,21 +286,6 @@ const citeText =
         </section>
       )
     }
-
-    <section class="ms-sec axis" aria-labelledby="ms-faq-h">
-      <p class="side ms-k">{t({ zh: '事实核对', en: 'Quick facts' })}</p>
-      <div class="ms-main">
-        <h2 class="ms-h2" id="ms-faq-h">{t({ zh: '常见查询', en: 'Frequently asked questions' })}</h2>
-        <dl class="ms-faq">
-          {view.faqs.map((f) => (
-            <div>
-              <dt>{f.q}</dt>
-              <dd>{f.a}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
-    </section>
 
     <section class="ms-sec axis">
       <p class="side ms-k">
@@ -450,8 +440,17 @@ const citeText =
   .ms-srcs {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px 14px;
+    gap: 4px 16px;
   }
+  .ev-src {
+    display: inline-block;
+    color: var(--brand-red);
+    font: 500 var(--fs-small) / 1.55 var(--sans);
+    padding-block: 4px;
+    overflow-wrap: anywhere;
+  }
+  .ev-src::after { content: ' ↗'; white-space: nowrap }
+  .ev-src:hover, .ev-src:focus-visible { text-decoration: underline; text-underline-offset: 3px }
   .ms-actions {
     display: flex;
     flex-wrap: wrap;
@@ -550,11 +549,13 @@ const citeText =
     gap: 18px;
     margin: 0;
   }
-  .ms-faq > div {
+  .ms-faq > div:not(:last-child) {
     padding-bottom: 18px;
     border-bottom: 1px solid var(--rule);
   }
+  .ms-faq .ms-srcs { margin-top: 8px }
   .ms-faq dt {
+    text-wrap: balance;
     font: 500 var(--fs-lead) / 1.45 var(--serif);
   }
   .ms-faq dd {

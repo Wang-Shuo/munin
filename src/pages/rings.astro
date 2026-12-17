@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import { pageDates } from '../lib/page-dates';
 import Spiral from '../components/Spiral.astro';
 import Strip from '../components/Strip.astro';
 import CapabilityChart from '../components/CapabilityChart.astro';
@@ -9,8 +10,8 @@ import { anniversaryOffset, dayOf, dotDate, isoOfDay } from '../lib/dates';
 import { CW, CH, CP, ringCurves } from '../lib/ring-curves';
 import { periodStats } from '../lib/years';
 import { countWord, HTML_LANG, i18n, monthDay, volumeName } from '../i18n';
-import { buildGraph, toIsoDate, websiteId } from '../lib/schema';
-import { milestoneSlugOf } from '../lib/milestones';
+import { buildGraph, websiteId } from '../lib/schema';
+import { recordPath } from '../lib/milestones';
 
 const { lang, t, href } = i18n(Astro.url);
 const { eraEvents, eras, events, LAST_EVENT, metrics, threads } = getData(lang);
@@ -76,12 +77,12 @@ const curvesHead = t({ zh: `${countWord('zh', curves.length)}条曲线`, en: `${
 const siteBase = Astro.site ?? new URL('https://aimunin.com');
 const lastYear = Number(LAST_EVENT.date.slice(0, 4));
 const homeTitle = t({
-  zh: `${SITE.name} · 年轮回放与年度回顾（2022–${lastYear}）`,
-  en: `AI History in Rings (2022–${lastYear}): ${events.length} Sourced Events & Data · ${SITE.nameEn}`,
+  zh: `AI 发展史年轮图（2022–${lastYear}）｜逐年回放 ${core.length} 个里程碑 · ${SITE.name}`,
+  en: `AI History in Rings (2022–${lastYear}) · An Interactive Timeline · ${SITE.nameEn}`,
 });
 const homeDesc = t({
-  zh: `自 2022 年 11 月 30 日 ChatGPT 发布起逐日记录 AI 大事记：${events.length} 件附来源的事件、${core.length} 个里程碑、${threads.length} 条主题线索与 6 组量化曲线，持续更新。`,
-  en: `Explore ${events.length} sourced AI events and ${core.length} milestones from ChatGPT’s launch (Nov 30, 2022) through ${lastYear}: interactive ring timeline, ${threads.length} story threads, and 6 quantitative datasets.`,
+  zh: `ChatGPT 发布那天是年轮的起点，每过一年添一圈。点选图上的 ${events.length} 件事，沿 ${threads.length} 条线索回顾模型、产品和公司的变化。`,
+  en: `Each ring marks a year since ChatGPT launched. Explore ${events.length} events and follow ${threads.length} threads through the models, products and people behind them.`,
 });
 const homeJsonLd = buildGraph(siteBase, lang, [
   {
@@ -91,8 +92,8 @@ const homeJsonLd = buildGraph(siteBase, lang, [
     name: homeTitle,
     description: homeDesc,
     inLanguage: HTML_LANG[lang],
-    dateModified: toIsoDate(LAST_EVENT.date),
-    isPartOf: { '@id': websiteId(siteBase, lang) },
+    ...pageDates(Astro.url.pathname),
+    isPartOf: { '@id': websiteId(siteBase) },
   },
 ]);
 ---
@@ -233,7 +234,7 @@ const homeJsonLd = buildGraph(siteBase, lang, [
                     {v.core.map((e, k) => (
                       <li data-day={e.day} data-id={e.id} style={gapOf(e.day - (k ? v.core[k - 1].day : v.startDay))}>
                         {/* 整行是一个链接：日期和标题都能点，直达核心里程碑档案页（或大事记锚点） */}
-                        <a class="gv-row" href={milestoneSlugOf(e.id) ? href(`/events/${milestoneSlugOf(e.id)}/`) : href(`/chronicle/#e${e.id}`)}>
+                        <a class="gv-row" href={href(recordPath(e.id))}>
                           <span class="gv-date num">{dotDate(e.date)}</span>
                           <span class="gv-name">{keepTokens(e.title).map((part, k) => (k % 2 ? <span class="nowrap">{part}</span> : part))}</span>
                         </a>

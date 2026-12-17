@@ -1,12 +1,15 @@
 ---
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
-import { i18n } from '../i18n';
+import { i18n, HTML_LANG } from '../i18n';
+import { buildGraph, websiteId } from '../lib/schema';
+import { pageDates } from '../lib/page-dates';
 import { getData, videoHref } from '../lib/data';
 import { dotDate } from '../lib/dates';
 import { explore, gapText, startId, titleSize, type Archive } from '../lib/explore';
 import { color, ink } from '../lib/ribbons';
 import { getStories } from '../lib/stories';
+import { recordPath } from '../lib/milestones';
 import '../styles/explore.css';
 
 const { lang, t, href } = i18n(Astro.url);
@@ -25,13 +28,20 @@ const archive: Archive = {
 };
 const { event, previous, next, sameDay, slug, items, index, title, routes, ribbons } = explore(archive, startId);
 const count = t({ zh: `第 ${index + 1} 件，共 ${items.length} 件`, en: `${index + 1} of ${items.length}` });
-const pageTitle = t({ zh: '漫游', en: 'Explore' });
+const pageTitle = t({ zh: 'AI 历史漫游', en: 'Explore AI history' });
 const description = t({
   zh: '选一件 AI 大事，沿不同线索阅读前后的记录，查看同日事件、来源和当时的声音。',
   en: 'Follow an AI event across different threads and revisit the sources, voices and other events of the day.',
 });
+const site = Astro.site!;
+const url = new URL(href('/explore/'), site).href;
+const jsonLd = buildGraph(site, lang, [{
+  '@type': 'WebPage', '@id': url + '#webpage', url, name: pageTitle, description,
+  inLanguage: HTML_LANG[lang], ...pageDates(Astro.url.pathname),
+  isPartOf: { '@id': websiteId(site) },
+}]);
 ---
-<Base current="explore" title={pageTitle} description={description}>
+<Base current="explore" title={pageTitle} description={description} jsonLd={jsonLd}>
   {/* 先把起点留在模板里，确认地址后再展示。直达其他事件时不会短暂读到起点或其来源。 */}
   <template id="explore-view">
     <article class="explore reading" style={`--route:${color(slug)};--route-ink:${ink(slug)}`}>
@@ -200,7 +210,7 @@ const description = t({
     <p class="warning" hidden><b>{t({ zh: '待核实', en: 'Unverified' })}</b> <span></span></p>
     <a class="link" data-original target="_blank" rel="noopener" hidden>{t({ zh: '查看来源', en: 'Source' })}<Icon name="external" size={13} /></a>
     <a class="link" data-archive href={href('/chronicle/')}>{t({ zh: '阅读完整大事记', en: 'Read the archive' })}</a>
-    <noscript><p><a class="link" href={href(`/chronicle/#e${event.id}`)}>{t({ zh: '漫游起点', en: 'Starting event' })} · {event.title}</a></p></noscript>
+    <noscript><p><a class="link" href={href(recordPath(event.id))}>{t({ zh: '漫游起点', en: 'Starting event' })} · {event.title}</a></p></noscript>
   </section>
   <script is:inline type="application/json" id="archive" set:html={JSON.stringify(archive).replace(/</g, '\\u003c')} />
   <script is:inline>

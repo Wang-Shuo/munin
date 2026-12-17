@@ -21,9 +21,9 @@ export function getStaticPaths() {
 const { lang, t, href } = i18n(Astro.url);
 const slug = Astro.params.slug as DatasetSlug;
 const view = getDatasetView(slug, lang);
-const dateLabel = view.metricKey === 'horizon'
-  ? t({ zh: `基准页更新于 ${dotDate(view.lastUpdated)}`, en: `Benchmark updated ${dotDate(view.lastUpdated)}` })
-  : t({ zh: `数据截至 ${dotDate(view.lastUpdated)}`, en: `Data through ${dotDate(view.lastUpdated)}` });
+const dateLabel = view.benchmarkUpdated
+  ? t({ zh: `基准页更新于 ${dotDate(view.benchmarkUpdated)}`, en: `Benchmark updated ${dotDate(view.benchmarkUpdated)}` })
+  : t({ zh: `数据截至 ${dotDate(view.temporalEnd)}`, en: `Data through ${dotDate(view.temporalEnd)}` });
 const siteBase = Astro.site ?? new URL('https://aimunin.com');
 const sourcePage = new URL(href(`/data/${slug}/`), siteBase).href;
 ---

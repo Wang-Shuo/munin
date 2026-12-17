@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import { pageDates } from '../lib/page-dates';
 import { SITE } from '../config';
 import { BUILD_DAY, getData } from '../lib/data';
 import { dotDate, isoOfDay } from '../lib/dates';
@@ -72,8 +73,8 @@ const aboutTitle = t({
   en: `About ${SITE.nameEn}: AI Timeline Methodology, Open Data & RSS`,
 });
 const aboutDesc = t({
-  zh: `了解 ${SITE.name}（${SITE.nameEn}）如何逐日核实与记录 ${events.length} 件 AI 大事、读懂年轮图表，以及 CC BY 4.0 开放 JSON 下载与双语 RSS 订阅方式。`,
-  en: `How ${SITE.nameEn} verifies and archives ${events.length} sourced AI milestones, how to read the rings, plus CC BY 4.0 open JSON data downloads and bilingual RSS feeds.`,
+  zh: `了解 ${SITE.name} 如何核实 ${events.length} 件 AI 大事、标注争议和说明日期。查看年轮读图指南、勘误入口、CC BY 4.0 开放数据和双语 RSS 订阅方式。`,
+  en: `Learn how ${SITE.nameEn} checks ${events.length} AI events and flags uncertainty. Find a guide to the rings, CC BY 4.0 datasets, bilingual RSS feeds and a way to report errors.`,
 });
 const aboutJsonLd = buildGraph(site, lang, [
   breadcrumbNode([
@@ -87,8 +88,8 @@ const aboutJsonLd = buildGraph(site, lang, [
     description: aboutDesc,
     url: aboutUrl,
     inLanguage: HTML_LANG[lang],
-    dateModified: SITE.aboutUpdated,
-    isPartOf: { '@id': websiteId(site, lang) },
+    ...pageDates(Astro.url.pathname),
+    isPartOf: { '@id': websiteId(site) },
     mainEntity: { '@id': orgId(site) },
   },
 ]);
@@ -369,13 +370,14 @@ const aboutJsonLd = buildGraph(site, lang, [
 
   <section class="ab-sec ab-sec--log wrap axis" aria-labelledby="log-h">
     <h2 id="log-h" class="reveal">{t({ zh: '更新记录', en: 'Changelog' })}</h2>
-    <p class="side ab-side">{t({ zh: '最近收录', en: 'Last added' })} <span class="num">{dotDate(LAST_EVENT.date)}</span></p>
+    <p class="side ab-side">{t({ zh: '最新事件', en: 'Latest event' })} <span class="num">{dotDate(LAST_EVENT.date)}</span></p>
     <div class="ab-main">
       {
         lang === 'zh' ? (
           <ul class="ab-log">
+            <li class="reveal"><span class="num">2026.12.17</span>故事中的里程碑可直达档案。档案补充了有出处的事实核对，区分事件日期、首发和修订日期。分享链接时可预览对应故事或图表。</li>
             <li class="reveal"><span class="num">2026.12.16</span>新增欧盟《人工智能法》故事、书店账单和两届国际奥数对读。漫游可以追踪同一件事的后续。图表补充测量条件和相关记录。</li>
-            <li class="reveal"><span class="num">2026.12.14</span>首页新增三篇故事。漫游页可以在同一件事上切换线索、查看同日记录，也能把日期带到数据图上。年轮回放保留在页脚。</li>
+            <li class="reveal"><span class="num">2026.12.15</span>首页新增三篇故事。漫游页可以在同一件事上切换线索、查看同日记录，也能把日期带到数据图上。年轮回放保留在页脚。</li>
             <li class="reveal"><span class="num">2026.12.03</span>更名与数据卷升级：英文名改为 Munin（取自北欧神话中象征记忆的渡鸦），中文名仍为 AI 纪年；新增 NVIDIA 数据中心季度营收、METR 自主任务时长与模型上下文窗口三条曲线（共六组），并升格为独立一级栏目“数据”（/data/）。</li>
             <li class="reveal"><span class="num">2026.12.02</span>进入第五卷，史料增补与脉络升级：补齐 11 月收官与四年前史盲区共 41 件事（总数达 314 件，时间线更新至 2026.12.01）；新增“走进物理世界”线索（共 13 条）；以不加评判的一手原话摘录“当年回响”取代原预测栏目，并为连续演进事件补上“前序 / 后续”双向跳转；大事记支持中英双语检索、正倒序切换与附视频筛选。</li>
             <li class="reveal"><span class="num">2026.10.31</span>英文版上线：全部页面、事件、线索、预测与数据都有了英文版，网址在 /en/ 下；导航栏右侧可切换语言。中文仍是底本。英文标语改为“Explore the milestones. Follow the threads.”</li>
@@ -387,8 +389,9 @@ const aboutJsonLd = buildGraph(site, lang, [
           </ul>
         ) : (
           <ul class="ab-log">
+            <li class="reveal"><span class="num">2026.12.17</span>Stories now link directly to milestone entries. Entries distinguish event dates from publication and revision dates, with sourced answers to selected questions. Shared links preview individual stories and charts.</li>
             <li class="reveal"><span class="num">2026.12.16</span>Added a story about the EU AI Act, a bookshop bill and a comparison of two Math Olympiads. Explore now links developments in the same story. Charts include measurement conditions and selected entries.</li>
-            <li class="reveal"><span class="num">2026.12.14</span>Three stories now open the site. Explore lets you switch threads at one event, see what else happened that day and mark the date on charts. Rings and replay remain in the footer.</li>
+            <li class="reveal"><span class="num">2026.12.15</span>Three stories now open the site. Explore lets you switch threads at one event, see what else happened that day and mark the date on charts. Rings and replay remain in the footer.</li>
             <li class="reveal"><span class="num">2026.12.03</span>Renaming & Data section: renamed the English edition to Munin (after the raven of memory in Norse mythology; Chinese remains AI 纪年); added three new curves (Nvidia Data Center quarterly revenue, METR autonomous task time horizon, and model context windows — six curves total) and promoted Data (/en/data/) to a top-level section.</li>
             <li class="reveal"><span class="num">2026.12.02</span>Volume 5, historical additions & narrative links: added 41 events across the November finale and earlier four-year gaps (bringing the archive to 314 events through 2026.12.01); added the “Into the physical world” thread (13 threads total); replaced the standalone predictions section with judgment-free primary-source “Echo” quotes and bidirectional Earlier/Later event links; added cross-lingual search, newest-first sorting and video filtering to the timeline.</li>
             <li class="reveal"><span class="num">2026.10.31</span>English edition: every page, event, thread, prediction and data file now has an English version under /en/; switch languages from the right side of the navigation bar. The Chinese edition remains the reference text. The English tagline is now “Explore the milestones. Follow the threads.”</li>

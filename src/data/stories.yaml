@@ -1,6 +1,8 @@
 # 一条导读引用同一条线索上的三件事。日期、出处和线索总数取自档案。
 # 问题中用一对 * 包住强调的词。source 是来源的下标，默认取第一条。
+# 里程碑正文用一对 * 包住档案链接的文字，普通事件仍由日期链接到大事记。
 # ending 接回开头的问题。links 只填 event 时到档案，另填 source 时到该条记录的指定出处。
+# 独立故事的搜索标题和摘要可以点出专有名词和具体答案，页面上仍使用 question 和 intro。
 - slug: reasoning
   question:
     zh: AI 为什么要先*「想一想」*？
@@ -19,23 +21,23 @@
       label: { zh: o1 预览公告, en: o1 preview }
       heading: { zh: 给难题留点时间, en: Time to try again }
       body:
-        zh: 如果第一种解法有错，能在回答前发现吗？OpenAI 训练 o1-preview 时，就让它练习找出自己的错误，换条思路再试。
-        en: OpenAI released o1-preview. During training, the model learned to spot mistakes and try a different approach before giving its answer.
+        zh: "如果第一种解法有错，能在回答前发现吗？OpenAI 训练 *o1-preview* 时，就让它练习找出自己的错误，换条思路再试。"
+        en: "OpenAI released *o1-preview*. During training, the model learned to spot mistakes and try a different approach before giving its answer."
     - id: 102
       publisher: DeepSeek
       label: { zh: R1 开发者公告, en: R1 release notes }
       source: 1
       heading: { zh: 小模型也能跟着学, en: 'Smaller models learn, too' }
       body:
-        zh: DeepSeek 公开了推理模型 R1，还用它生成的解题示范训练了六个小模型。开发者可以把它们下载下来，用自己的题目试一试。
-        en: DeepSeek released R1 along with six smaller models trained on examples it generated. Developers could download them and try their own problems.
+        zh: "DeepSeek 公开了*推理模型 R1*，还用它生成的解题示范训练了六个小模型。开发者可以把它们下载下来，用自己的题目试一试。"
+        en: "DeepSeek released its *R1 reasoning model* along with six smaller models trained on examples it generated. Developers could download them and try their own problems."
     - id: 158
       publisher: OpenAI
       label: { zh: GPT-5 发布公告, en: GPT-5 launch }
       heading: { zh: 哪些问题值得等, en: When to take more time }
       body:
-        zh: 到了 GPT-5，系统会根据问题的难度，决定马上回答，还是多花些时间推理。你说一句「仔细想想」，也会影响它的选择。
-        en: GPT-5 could choose a quick reply or a longer reasoning process based on how hard the question was. Asking it to “think hard” also counted.
+        zh: "到了 *GPT-5*，系统会根据问题的难度，决定马上回答，还是多花些时间推理。你说一句「仔细想想」，也会影响它的选择。"
+        en: "*GPT-5* could choose a quick reply or a longer reasoning process based on how hard the question was. Asking it to “think hard” also counted."
   ending:
     heading: { zh: 再看那颗球, en: Back to the ball }
     body:
@@ -45,6 +47,12 @@
       - event: 149
         label: { zh: 换成奥数题，AI 做对了几道？, en: How many Olympiad problems did AI solve? }
 - slug: agents
+  seoTitle:
+    zh: AI 智能体如何操作电脑？从 ChatGPT 插件到 Claude Code
+    en: How AI agents learned to use tools, from ChatGPT to Claude Code
+  seoDescription:
+    zh: ChatGPT 怎样把表格画成图？Claude 怎么学会点鼠标？从代码解释器到 Claude Code，看 AI 怎样调用工具、修改文件并测试代码。
+    en: ChatGPT used Code Interpreter to turn a spreadsheet into a chart. See how Claude learned to click through forms, edit files and test its own fixes.
   question:
     zh: AI 怎么学会了*自己动手*？
     en: How did AI learn to *take action*?
@@ -64,15 +72,15 @@
       label: { zh: 电脑操作演示, en: Desktop demo }
       heading: { zh: 学着看屏幕、点鼠标, en: A cursor it could move }
       body:
-        zh: 要把表里的数字填到网页上呢？Anthropic 开始公测 Claude 操作电脑的功能。它能看屏幕、移动鼠标，点开浏览器输入数字。
-        en: What if the figures had to go into a web form? In a public beta, Claude could read a spreadsheet on screen, click over to the browser and type them in.
+        zh: "要把表里的数字填到网页上呢？Anthropic 开始公测 *Claude 操作电脑*的功能。它能看屏幕、移动鼠标，点开浏览器输入数字。"
+        en: "What if the figures had to go into a web form? *Claude’s computer use feature* entered public beta. It could read a spreadsheet on screen, click over to the browser and type in the figures."
     - id: 114
       publisher: Anthropic
       label: { zh: Claude Code 预览, en: Code preview }
       heading: { zh: 改完还要试一遍, en: Checking its own work }
       body:
-        zh: Claude Code 开放研究预览。程序员描述一个故障，它能在项目里找出相关文件、修改代码，还能写个测试跑一遍，看看问题还在不在。
-        en: Claude Code entered research preview. Describe a bug and it could find the relevant files, edit the code, then write and run a test to see if the problem was still there.
+        zh: "*Claude Code* 开放研究预览。程序员描述一个故障，它能在项目里找出相关文件、修改代码，还能写个测试跑一遍，看看问题还在不在。"
+        en: "*Claude Code* entered research preview. Describe a bug and it could find the relevant files, edit the code, then write and run a test to see if the problem was still there."
   ending:
     heading: { zh: 再看那张开销图, en: Back to the spending chart }
     body:
@@ -82,6 +90,12 @@
       - event: 134
         label: { zh: 三个月后，Claude Code 正式发布, en: 'Three months later, Claude Code goes live' }
 - slug: media
+  seoTitle:
+    zh: AI 语音对话何时能被打断？从 ChatGPT 到 GPT-4o 和 Moshi
+    en: When could you interrupt an AI? GPT-4o and Moshi explained
+  seoDescription:
+    zh: GPT-4o 演示中能被人打断，用户当天就能用上吗？对照 ChatGPT 语音功能的开放记录和 Moshi 的演示，看看 AI 怎样边听边说。
+    en: You could interrupt GPT-4o in its demo. When could ChatGPT users try it? Compare the rollout with Moshi, a model that listens while it speaks.
   question:
     zh: 跟 AI 聊天，何时能*插话*了？
     en: When could you *interrupt* an AI?
@@ -101,8 +115,8 @@
       label: { zh: GPT-4o 发布公告, en: GPT-4o launch }
       heading: { zh: 演示里的一次打断, en: An interruption on stage }
       body:
-        zh: GPT-4o 能直接听声音、用声音回答。发布演示里，人可以打断它。但当天向用户开放的是文字和图像，新语音还要再等一等。
-        en: GPT-4o could take in audio and speak back directly. In the demo, a person could interrupt it. Only text and vision began rolling out that day. The new voice mode would follow.
+        zh: "*GPT-4o* 能直接听声音、用声音回答。发布演示里，人可以打断它。但当天向用户开放的是文字和图像，新语音还要再等一等。"
+        en: "*GPT-4o* could take in audio and speak back directly. In the demo, a person could interrupt it. Only text and vision began rolling out that day. The new voice mode would follow."
     - id: 284
       publisher: Kyutai
       source: 2
@@ -124,6 +138,12 @@
         source: 2
         label: { zh: 9 月开放公告, en: September rollout announcement }
 - slug: embodied
+  seoTitle:
+    zh: 机器人怎么学会做家务？从 RT-2、Figure 01 到 π0
+    en: How robots learn household tasks with RT-2, Figure 01 and π0
+  seoDescription:
+    zh: 从 RT-2 挑出能当锤子的石头，到 Figure 01 递苹果、π0 叠衣服，三次演示带你看机器人怎样听懂要求、选择物品和控制动作。
+    en: One robot chooses a rock as a hammer. Another hands over an apple. See how RT-2, Figure 01 and π0 turn everyday requests into physical actions.
   question:
     zh: 机器人怎么学会*做家务*？
     en: How do robots learn to *do chores*?
@@ -166,6 +186,12 @@
         source: 0
         label: { zh: 看 π₀ 叠衣服, en: Watch π₀ fold laundry }
 - slug: price
+  seoTitle:
+    zh: 读 100 万个 token 要多少钱？从 GPT-4 到 GPT-4o mini
+    en: What did a million tokens cost? From GPT-4 to GPT-4o mini
+  seoDescription:
+    zh: 按发布时的标准输入价，读 100 万个 token，GPT-4 收 30 美元，GPT-4o mini 收 0.15 美元。再算算加上输出要付多少。
+    en: At launch, a million input tokens cost $30 with GPT-4 and $0.15 with GPT-4o mini. Add the output cost to see what a bookshop would pay each day.
   question:
     zh: 请 AI 读资料，*多少钱*？
     en: What’s the *price* of a million tokens?
@@ -178,8 +204,8 @@
       label: { zh: GPT-4 发布价, en: GPT-4 pricing }
       heading: { zh: 一天 30 美元, en: $30 a day }
       body:
-        zh: GPT-4 发布时，标准版每读入一千个 token 收 3 美分。按这个价，书店一天要付 30 美元。模型写出的分类结果另算。
-        en: At launch, the standard GPT-4 API charged 3 cents per thousand input tokens. That put the shop’s daily reading bill at $30. The genre labels the model wrote cost extra.
+        zh: "*GPT-4* 发布时，标准版每读入一千个 token 收 3 美分。按这个价，书店一天要付 30 美元。模型写出的分类结果另算。"
+        en: "At launch, the standard *GPT-4* API charged 3 cents per thousand input tokens. That put the shop’s daily reading bill at $30. The genre labels the model wrote cost extra."
     - id: 46
       publisher: OpenAI
       label: { zh: Turbo 发布价, en: Turbo pricing }
@@ -200,6 +226,12 @@
       zh: 书店每天发去 100 万个 token 的简介。假设 AI 写回的分类结果一共 10 万个 token，书店一天要付多少？
       en: The shop sends a million tokens of blurbs each day. Suppose the genre labels add up to 100,000 output tokens. What’s the bill for the day?
 - slug: rules
+  seoTitle:
+    zh: 欧盟《人工智能法》何时生效？三个关键日期
+    en: When did the EU AI Act take effect? Three key dates
+  seoDescription:
+    zh: 2024 年 3 月欧洲议会表决，8 月法案生效，2025 年 2 月首批规则开始适用。对照欧盟原文，读懂三个日期的区别。
+    en: The EU AI Act entered into force on August 1, 2024. See what Parliament voted on in March and which rules began to apply in February 2025.
   question:
     zh: 一部 AI 法，*为何总上新闻*？
     en: Three dates for *one AI law*?
@@ -220,8 +252,8 @@
       label: { zh: 欧委会时间表, en: EU timeline }
       heading: { zh: 法律生效了, en: The law enters into force }
       body:
-        zh: 到了 8 月，《人工智能法》正式生效。翻开时间表，里面还有好几个日期。企业要遵守的规则，有的半年后才开始适用，有的更晚。
-        en: In August, the AI Act entered into force. Its timetable listed several more dates. Some obligations would start to apply six months later. Others would take longer.
+        zh: "到了 8 月，*《人工智能法》*正式生效。翻开时间表，里面还有好几个日期。企业要遵守的规则，有的半年后才开始适用，有的更晚。"
+        en: "In August, the *AI Act* entered into force. Its timetable listed several more dates. Some obligations would start to apply six months later. Others would take longer."
     - id: 110
       publisher: European Commission
       label: { zh: 欧委会首批规则说明, en: First rules explained }

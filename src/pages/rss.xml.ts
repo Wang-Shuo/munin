@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { categoryLabel, SITE } from '../config';
 import { getData } from '../lib/data';
+import { recordPath } from '../lib/milestones';
 import { langOf, localePath } from '../i18n';
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -14,7 +15,7 @@ export const GET: APIRoute = ({ site, url }) => {
     .reverse()
     .slice(0, 60)
     .map((e) => {
-      const link = new URL(localePath(lang, `/chronicle/#e${e.id}`), base).href;
+      const link = new URL(localePath(lang, recordPath(e.id)), base).href;
       const date = new Date(`${e.date.length === 7 ? e.date + '-01' : e.date}T12:00:00+08:00`).toUTCString();
       const zh = lang === 'zh';
       const body = [

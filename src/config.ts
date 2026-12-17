@@ -8,9 +8,9 @@ export const SITE = {
   tagline: '在变化中，看见脉络。',
   taglineEn: 'Explore the milestones. Follow the threads.',
   description:
-    '从 2022 年 11 月 30 日 ChatGPT 发布起，逐日记录 AI 人工智能大事记：完整时间线、专题线索与量化趋势数据，每条附来源，持续更新。',
+    '从一个问题读懂一段 AI 历史。沿时间线查阅自 2022 年 11 月 30 日 ChatGPT 发布以来的重要事件、专题线索和数据图表，每条记录都附有来源。',
   descriptionEn:
-    'A sourced day-by-day AI timeline since ChatGPT launched on Nov 30, 2022: major milestones, story threads, and quantitative charts, updated continuously.',
+    'Explore AI history since ChatGPT launched on November 30, 2022. Read short stories, follow the timeline and check the sources behind the data.',
   /** 纪元第 0 天 */
   epoch: '2022-11-30',
   /** 站点公开仓库地址（用于 Organization.sameAs 与开源引用） */
@@ -18,8 +18,6 @@ export const SITE = {
   /** 报错的地方：填上仓库的 Issues 地址（如 https://github.com/用户名/仓库/issues），
    *  关于页就会出现“发现错误？”那一行；留空时不显示 */
   issues: 'https://github.com/Wang-Shuo/munin/issues',
-  /** 关于页最近一次实质更新日期（用于 sitemap <lastmod>） */
-  aboutUpdated: '2026-12-16',
   /** 可选：Google Search Console HTML 元标签校验码（若已通过 DNS 验证则留空） */
   googleSiteVerification: '',
   /** IndexNow 公开密钥（对应 public/<key>.txt，部署后自动向 Bing / ChatGPT Search 等推送变更） */

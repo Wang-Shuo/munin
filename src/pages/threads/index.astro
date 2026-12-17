@@ -1,21 +1,23 @@
 ---
 import Base from '../../layouts/Base.astro';
+import { pageDates } from '../../lib/page-dates';
 import Spiral from '../../components/Spiral.astro';
 import SpiralMiniBase from '../../components/SpiralMiniBase.astro';
 import { SITE } from '../../config';
 import Icon from '../../components/Icon.astro';
 import { getData } from '../../lib/data';
 import { getStories } from '../../lib/stories';
+import { storyArt, storyImage } from '../../lib/story-images';
 import { ink } from '../../lib/ribbons';
 import { dotDate } from '../../lib/dates';
 import { HTML_LANG, i18n } from '../../i18n';
-import { breadcrumbNode, buildGraph, toIsoDate, websiteId } from '../../lib/schema';
+import { breadcrumbNode, buildGraph, websiteId } from '../../lib/schema';
 
 const { lang, t, href } = i18n(Astro.url);
 const { LAST_EVENT, threads, threadBySlug, metrics } = getData(lang);
 const stories = new Map(getStories(lang).map((s) => [s.slug, s]));
 // 未配插画的新故事仍有可用的文字入口。
-const prints = new Set(Object.keys(import.meta.glob('/public/images/stories/*-small.webp')));
+const prints = new Set(storyArt);
 // 带图表的线索在目录里注明图表的名字
 const chartName = {
   price: t({ zh: '一百万 token 的标价', en: 'List price per million tokens' }),
@@ -62,12 +64,12 @@ const siteBase = Astro.site ?? new URL('https://aimunin.com');
 const lastYear = Number(LAST_EVENT.date.slice(0, 4));
 const threadsUrl = new URL(href('/threads/'), siteBase).href;
 const threadsTitle = t({
-  zh: `AI 发展脉络：${threads.length} 条关键主题线索（2022–${lastYear}）· ${SITE.name}`,
-  en: `AI Trends & Story Threads (2022–${lastYear}): ${threads.length} Thematic Timelines · ${SITE.nameEn}`,
+  zh: `AI 发展史的 ${threads.length} 条主题线索（2022–${lastYear}）· ${SITE.name}`,
+  en: `${threads.length} AI timelines by topic (2022–${lastYear}) · ${SITE.nameEn}`,
 });
 const threadsDesc = t({
-  zh: `用 ${threads.length} 条主题线索读懂 2022–${lastYear} 年 AI 演进：Agent 智能体、推理范式、API 标价、开源大模型、算力与估值、中国线及全球监管，每条附来源。`,
-  en: `Follow ${threads.length} sourced thematic AI timelines from 2022 to ${lastYear}: AI agents, reasoning models, API pricing, open-source LLMs, valuations, China AI, robotics, and regulation.`,
+  zh: '推理模型如何演进？大模型 API 价格为何涨跌？沿着智能体、开放权重、算力与监管等主题，按时间追踪同一个问题，查阅相关来源。',
+  en: 'How did reasoning models evolve? When did API prices fall? Follow a topic over time, from AI agents and open weights to robotics and regulation.',
 });
 const threadsJsonLd = buildGraph(siteBase, lang, [
   breadcrumbNode([
@@ -81,8 +83,8 @@ const threadsJsonLd = buildGraph(siteBase, lang, [
     description: threadsDesc,
     url: threadsUrl,
     inLanguage: HTML_LANG[lang],
-    dateModified: toIsoDate(LAST_EVENT.date),
-    isPartOf: { '@id': websiteId(siteBase, lang) },
+    ...pageDates(Astro.url.pathname),
+    isPartOf: { '@id': websiteId(siteBase) },
     mainEntity: {
       '@type': 'ItemList',
       numberOfItems: threads.length,
@@ -184,7 +186,7 @@ const threadsJsonLd = buildGraph(siteBase, lang, [
                   </div>
                   {story && (
                     <a class="story" href={href(story.path)} title={story.title.join('')}>
-                      {prints.has(`/public/images/stories/${th.slug}-small.webp`) && <img class="print" src={`/images/stories/${th.slug}-small.webp`} width="480" height="320" alt="" loading="lazy" />}
+                      {prints.has(th.slug) && <img class="print" {...storyImage(th.slug, true)} sizes="clamp(86px, 8vw, 126px)" width="480" height="320" alt="" loading="lazy" />}
                       <span>{t({ zh: '读故事', en: 'Story' })}<Icon name="arrow" size={14} /></span>
                       <span class="visually-hidden"> · {story.title.join('')}</span>
                     </a>

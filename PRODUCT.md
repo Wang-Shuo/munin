@@ -53,7 +53,7 @@ AI 纪年（英文名 Munin）是一部逐日记录 AI 大事的年鉴，从 202
 
 - 事件（`src/data/events.yaml`）逐条附来源，部分附视频或一手历史原话“当年回响”。连续演进事件附双向因果链；13 条线索（`threads.yaml`）；ChatGPT 周活、API 标价、公司估值、NVIDIA 数据中心季度营收、METR 自主任务时长与模型上下文窗口六组数据（`metrics.yaml`）；年轮分期与能力线节点（`eras.yaml`）。
 - 照片来自 Wikimedia Commons（公有领域或 CC BY / CC BY-SA），登记在 `src/lib/photos.ts`；第三年的短片截自白宫官方视频。
-- 分享卡片：`public/og.png`（中文）与 `public/og-en.png`（英文），由 `/og/`、`/en/og/` 截出；`npm run build && npm run og` 重新生成。
+- 分享图与页面数据同源。故事复用主题版画，档案与线索标注实际事件在年轮上的位置，数据图表保留口径、时间和来源。中英文图片随站点构建自动生成。
 - **目前没有**：读者证言、访问量或用户数据、媒体报道、合作方。后续设计不得编造这些内容。
 
 ## Product Principles

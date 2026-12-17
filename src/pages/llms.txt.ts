@@ -5,14 +5,12 @@ import { DATASETS, getDatasetView } from '../lib/datasets';
 import { ENTITIES, getEntityView } from '../lib/entities';
 import { getMilestoneSlugs, getMilestoneView } from '../lib/milestones';
 import { getCalendarYears } from '../lib/years';
-import { toIsoDate } from '../lib/schema';
 
 // 面向 AI 搜索引擎与研究代理的标准化站点索引（llms.txt 规范），构建时从 YAML 自动派生。
 export const GET: APIRoute = ({ site }) => {
   const base = (site ?? new URL('https://aimunin.com')).href.replace(/\/$/, '');
   const en = getData('en');
   const years = getCalendarYears();
-  const lastUpdated = toIsoDate(en.LAST_EVENT.date);
   const sourceCount = new Set(en.events.flatMap((e) => e.sources)).size;
 
   const datasetLines = DATASETS.map((d) => {
@@ -49,7 +47,7 @@ export const GET: APIRoute = ({ site }) => {
 
 - Canonical domain: ${base}
 - Archive scale: ${en.events.length} events, ${en.events.filter((e) => e.core).length} milestone dossiers, ${ENTITIES.length} company/model timelines, ${en.threads.length} story threads, 6 quantitative datasets, ${sourceCount} source pages
-- Last updated: ${lastUpdated}
+- Latest event date: ${en.LAST_EVENT.date}
 - License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
 - Full machine-readable digest: ${base}/llms-full.txt
 

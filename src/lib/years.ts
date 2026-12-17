@@ -1,10 +1,29 @@
 // 自然年归档页数据派生（自动筛选事件数 >= 10 的自然年，如 2023–2026，避免极薄年度页）。
 import { getData, type ChronicleEvent, type Metrics } from './data';
 import { formatWau, priceTier, valuationBasis, yiFromBillions } from './chart';
-import { type Lang, localePath } from '../i18n';
-import { toIsoDate, truncateDesc } from './schema';
+import { type Lang, type Text, localePath } from '../i18n';
 
 const MIN_EVENTS_FOR_YEAR_PAGE = 10;
+
+// 选能代表这一年的具体事件。新增年份即使尚未选题，也会生成完整的标题和简介。
+const YEAR_HIGHLIGHTS: Record<number, { title: Text; lead: Text }> = {
+  2023: {
+    title: { zh: 'LLaMA、GPT-4 与文心一言', en: 'LLaMA, GPT-4 and ERNIE Bot' },
+    lead: { zh: 'GPT-4 和文心一言的发布时间只差两天。', en: 'GPT-4 and ERNIE Bot launched two days apart.' },
+  },
+  2024: {
+    title: { zh: 'GPT-4o、欧盟 AI 法案与 OpenAI o1', en: 'GPT-4o, the EU AI Act and OpenAI o1' },
+    lead: { zh: '5 月，OpenAI 推出 GPT-4o。9 月，推理模型 o1 首次亮相。', en: 'OpenAI introduced GPT-4o in May and previewed o1 in September.' },
+  },
+  2025: {
+    title: { zh: 'DeepSeek-R1、Claude Code 与 GPT-5', en: 'DeepSeek-R1, Claude Code and GPT-5' },
+    lead: { zh: '1 月，DeepSeek 开放 R1 权重。8 月，OpenAI 发布 GPT-5。', en: 'DeepSeek released R1’s weights in January. OpenAI launched GPT-5 in August.' },
+  },
+  2026: {
+    title: { zh: '智谱上市、SpaceX 收购 xAI 与 GPT-6', en: 'Zhipu’s IPO, the xAI deal and GPT-6' },
+    lead: { zh: '1 月，智谱在香港上市。2 月，SpaceX 宣布收购 xAI。', en: 'Zhipu listed in Hong Kong in January. SpaceX announced the xAI deal in February.' },
+  },
+};
 
 export function getCalendarYears(): number[] {
   const { events } = getData('zh');
@@ -36,7 +55,6 @@ export interface YearView {
   months: YearMonthGroup[];
   sourceCount: number;
   videoCount: number;
-  lastUpdated: string;
   stats: YearStat[];
   seoTitle: string;
   seoDescription: string;
@@ -103,7 +121,6 @@ export function getYearView(year: number, lang: Lang): YearView {
   const core = events.filter((e) => e.core);
   const sourceCount = new Set(events.flatMap((e) => e.sources)).size;
   const videoCount = events.filter((e) => e.video).length;
-  const lastUpdated = events.length ? toIsoDate(events[events.length - 1].date) : `${year}-12-31`;
 
   const months: YearMonthGroup[] = [];
   for (const e of events) {
@@ -115,21 +132,13 @@ export function getYearView(year: number, lang: Lang): YearView {
 
   const stats = periodStats(metrics, lang, d => Number(d.slice(0, 4)) === year);
 
-  const sampleNames = core
-    .slice(0, 3)
-    .map((e) => e.title)
-    .join(zh ? '、' : ', ');
-
+  const highlights = YEAR_HIGHLIGHTS[year];
   const seoTitle = zh
-    ? `${year} 年 AI 大事记与时间线：${events.length} 件附来源事件 · AI 纪年`
-    : `${year} AI Timeline: ${events.length} Sourced Events & Key Data · Munin`;
-  const seoDescription = truncateDesc(
-    zh
-      ? `${year} 年全球人工智能完整时间线：收录 ${events.length} 件 AI 大事（${core.length} 个里程碑，${sourceCount} 个来源页面），涵盖${sampleNames}等节点。`
-      : `Complete ${year} AI timeline: ${events.length} sourced events and ${core.length} milestones—including ${sampleNames}—with ${sourceCount} source pages & charts.`,
-    zh ? 85 : 155,
-    lang,
-  );
+    ? `${year} 年 AI 大事记｜${highlights?.title.zh ?? '按月查阅 AI 时间线'} · AI 纪年`
+    : `${year} AI Timeline · ${highlights?.title.en ?? 'Month by month'} · Munin`;
+  const seoDescription = zh
+    ? `${highlights?.lead.zh ?? ''}按月查阅 ${year} 年的 ${events.length} 件 AI 大事、${core.length} 个里程碑和 ${sourceCount} 个来源。`
+    : `${highlights ? highlights.lead.en + ' ' : ''}Explore ${events.length} AI events from ${year} by month, with links to ${sourceCount} sources.`;
 
   return {
     year,
@@ -138,7 +147,6 @@ export function getYearView(year: number, lang: Lang): YearView {
     months,
     sourceCount,
     videoCount,
-    lastUpdated,
     stats,
     seoTitle,
     seoDescription,

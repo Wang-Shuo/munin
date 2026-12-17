@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import { pageDates } from '../../lib/page-dates';
 import { milestoneSlugOf } from '../../lib/milestones';
 import UsersChart from '../../components/UsersChart.astro';
 import PriceChart from '../../components/PriceChart.astro';
@@ -21,9 +22,9 @@ export function getStaticPaths() {
 const { lang, t, href } = i18n(Astro.url);
 const slug = Astro.params.slug as DatasetSlug;
 const view = getDatasetView(slug, lang);
-const dateLabel = view.metricKey === 'horizon'
-  ? t({ zh: `基准页更新于 ${dotDate(view.lastUpdated)}`, en: `Benchmark updated ${dotDate(view.lastUpdated)}` })
-  : t({ zh: `数据截至 ${dotDate(view.lastUpdated)}`, en: `Data through ${dotDate(view.lastUpdated)}` });
+const dateLabel = view.benchmarkUpdated
+  ? t({ zh: `基准页更新于 ${dotDate(view.benchmarkUpdated)}`, en: `Benchmark updated ${dotDate(view.benchmarkUpdated)}` })
+  : t({ zh: `数据截至 ${dotDate(view.temporalEnd)}`, en: `Data through ${dotDate(view.temporalEnd)}` });
 const { threadBySlug } = getData(lang);
 const thread = threadBySlug.get(view.threadSlug);
 
@@ -53,11 +54,11 @@ const jsonLd = buildGraph(siteBase, lang, [
     inLanguage: HTML_LANG[lang],
     creator: { '@id': orgId(siteBase) },
     publisher: { '@id': orgId(siteBase) },
-    isPartOf: { '@id': websiteId(siteBase, lang) },
+    isPartOf: { '@id': websiteId(siteBase) },
     license: 'https://creativecommons.org/licenses/by/4.0/',
     isAccessibleForFree: true,
-    temporalCoverage: `${view.temporalStart}/..`,
-    ...(view.lastUpdated.length === 10 && { dateModified: view.lastUpdated }),
+    temporalCoverage: `${view.temporalStart}/${view.temporalEnd}`,
+    ...pageDates(Astro.url.pathname),
     keywords: view.keywords,
     variableMeasured: view.variableMeasured,
     distribution: [

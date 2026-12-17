@@ -59,6 +59,12 @@ for (const e of events) {
   prevDate = typeof e.date === 'string' ? e.date : prevDate;
 }
 
+// 查证问答由档案页读取。独立检查归属，避免撤下里程碑后遗留整组无人引用的资料。
+for (const [id, questions] of Object.entries(load('clarifications.yaml'))) {
+  if (!events.some(e => e.core && String(e.id) === id)) err(`事实核对 #${id} 没有对应的里程碑档案`);
+  if (!Array.isArray(questions) || !questions.length) err(`事实核对 #${id} 需要至少一个问题`);
+}
+
 for (const t of threads) {
   if (!t.slug || !/^[a-z0-9-]+$/.test(t.slug)) err(`线索 ${t.title}：slug 只能用小写字母、数字与连字符`);
   if (!t.title || !t.dek || !t.intro) err(`线索 ${t.slug}：需要 title、dek、intro`);

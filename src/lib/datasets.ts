@@ -47,8 +47,10 @@ export interface DatasetView extends DatasetMeta {
   stat: string;
   sub: string;
   pointCount: number;
-  lastUpdated: string;
   temporalStart: string;
+  temporalEnd: string;
+  /** 基准来源的修订日，可能晚于最后一个样本。 */
+  benchmarkUpdated?: string;
   keywords: string[];
   variableMeasured: string;
   tldr: string[];
@@ -100,19 +102,19 @@ export function getDatasetView(slug: DatasetSlug, lang: Lang): DatasetView {
       heading: zh ? 'ChatGPT 每周有多少用户？' : 'ChatGPT Weekly Active Users',
       shortLabel: zh ? 'ChatGPT 周活' : 'ChatGPT weekly users',
       seoTitle: zh
-        ? `ChatGPT 周活跃用户增长数据与曲线（2023–${lastYear}）· AI 纪年`
-        : `ChatGPT Weekly Active Users (2023–${lastYear}): Chart & Data · Munin`,
+        ? `ChatGPT 周活跃用户数（2023–${lastYear}）｜增长曲线与 CSV · AI 纪年`
+        : `ChatGPT Weekly Active Users (2023–${lastYear}) · Chart and CSV · Munin`,
       seoDescription: zh
-        ? `从 ${dotDate(first.month)} 的 ${formatWau(first, lang)} 到 ${dotDate(last.month)} 的 ${stat}，对照 OpenAI 披露与媒体报道，查阅每个周活数据点的出处。`
-        : `ChatGPT weekly users from ${formatWau(first, lang)} in ${first.month} to ${stat.toLowerCase()} in ${last.month}, with OpenAI disclosures and reporting for each point.`,
+        ? `${dotDate(first.month)} 至 ${dotDate(last.month)}，ChatGPT 周活跃用户数从 ${formatWau(first, lang)} 增至${stat}。查阅 ${pts.length} 条记录及来源，区分已达到的人数和预期值。`
+        : `Track ChatGPT’s weekly users from ${formatWau(first, lang)} in ${first.month} to ${stat.replace(/^Over /, 'over ')} in ${last.month}. Check sources for all ${pts.length} entries and spot forecasts.`,
       lede: zh
         ? '发布五天，ChatGPT 就有了 100 万用户。但每周有多少人用它？这张图的第一个周活数字，来自近一年后 OpenAI 的开发者大会。'
         : 'A million people tried ChatGPT in its first five days. How many used it in a week? The first weekly count on this chart came at OpenAI’s developer conference nearly a year later.',
       stat,
       sub: zh ? `${dotDate(last.month)} · 每周使用 ChatGPT 的人数` : `Weekly ChatGPT users in ${dotDate(last.month)}`,
       pointCount: pts.length,
-      lastUpdated: last.month,
       temporalStart: first.month,
+      temporalEnd: last.month,
       keywords: zh
         ? ['ChatGPT 周活跃用户', 'ChatGPT 用户数', 'ChatGPT WAU 历史数据', 'OpenAI 用户增长曲线']
         : ['ChatGPT weekly active users', 'ChatGPT WAU history', 'ChatGPT user growth chart', 'OpenAI active users 2026'],
@@ -176,25 +178,24 @@ export function getDatasetView(slug: DatasetSlug, lang: Lang): DatasetView {
             ],
       };
     };
-    const lastYear = last.date.slice(0, 4);
     return {
       ...meta,
       heading: zh ? '大模型 API 的价格怎么变了？' : 'LLM API Pricing History',
       shortLabel: zh ? 'API 标价' : 'LLM API pricing',
       seoTitle: zh
-        ? `大模型 API 标价历史与趋势曲线（2023–${lastYear}）· AI 纪年`
-        : `LLM API Pricing History (2023–${lastYear}): Token Cost Chart · Munin`,
+        ? '大模型 API 价格表｜每百万 token 输入价、输出价与 CSV · AI 纪年'
+        : 'LLM API prices per million tokens · Input, output and CSV · Munin',
       seoDescription: zh
-        ? `对照 ${pts.length} 条模型 API 标价，分开查看每百万 token 的输入价、输出价和长请求分档条件，附定价来源与 CSV。`
-        : `Compare ${pts.length} API list prices for input and output per million tokens, with long-request thresholds, vendor pricing sources and CSV.`,
+        ? `对照 ${first.date.slice(0, 4)} 至 ${last.date.slice(0, 4)} 年的 ${pts.length} 条模型 API 标价，分开查看每百万 token 的输入价、输出价和长请求分档条件，附定价来源与 CSV。`
+        : `Compare ${pts.length} API list prices from ${first.date.slice(0, 4)} to ${last.date.slice(0, 4)} by input and output cost per million tokens. Check long-request tiers and download the sourced CSV.`,
       lede: zh
         ? '同样是读完一百万 token，分五次发给模型，输入费用可能是分十次发的五倍。先看单次请求有多长，再看输入和输出各花多少。'
         : 'Reading a million tokens in five requests can cost five times as much as reading them in ten. Check the length of each request, then price input and output separately.',
       ...reading('input'),
       alternate: reading('output'),
       pointCount: pts.length,
-      lastUpdated: last.date,
       temporalStart: first.date,
+      temporalEnd: last.date,
       keywords: zh
         ? ['大模型 API 价格', 'LLM token 价格趋势', 'GPT-4 到 GPT-6 定价', 'Claude API 价格', 'DeepSeek API 价格']
         : ['LLM API pricing history', 'AI token cost trend', 'OpenAI API pricing chart', 'Claude API pricing', 'GPT-4 to GPT-6 price'],
@@ -235,15 +236,15 @@ export function getDatasetView(slug: DatasetSlug, lang: Lang): DatasetView {
         : `OpenAI & Anthropic Valuation History (2024–${lastYear}) · Munin`,
       seoDescription: zh
         ? '对照 OpenAI、Anthropic、Cursor 等公司的融资投后估值、老股转让、收购价与上市估值。逐条标明来源、币种和交易口径。'
-        : 'Compare AI funding rounds, employee share sales, acquisitions and IPO valuations for OpenAI, Anthropic, Cursor and others. Each entry includes its source, currency and basis.',
+        : 'Compare valuations of OpenAI, Anthropic, Cursor and others across funding rounds, share sales and IPOs. Check each source, currency and valuation basis.',
       lede: zh
         ? '融资时，投资人给整家公司估了多少钱？上市时，股票又按什么价格发行？连线把同一家公司的交易串在一起，读每个点时，还要看这笔交易怎么定价。'
         : 'A funding round puts a value on the company. An IPO sets a price per share. Follow a company’s line and check what each transaction actually priced.',
       stat: zh ? `约 ${moneyLabel(ipo.value)}` : `~${moneyLabel(ipo.value)}`,
       sub: zh ? `${ipo.company} · IPO 发行价对应的完全稀释估值` : `${ipo.company} · fully diluted value at the IPO offer price`,
       pointCount: pts.length,
-      lastUpdated: last.date,
       temporalStart: first.date,
+      temporalEnd: last.date,
       keywords: zh
         ? ['OpenAI 估值历史', 'Anthropic 估值 IPO', 'AI 公司估值口径', 'Cursor 估值收购']
         : ['OpenAI valuation history', 'Anthropic valuation history', 'Anthropic IPO valuation', 'AI company valuations chart'],
@@ -307,8 +308,8 @@ export function getDatasetView(slug: DatasetSlug, lang: Lang): DatasetView {
       stat: moneyLabel(last.datacenter),
       sub: zh ? `${last.quarter} · 数据中心营收占当季总营收 ${share}%` : `${last.quarter} · Data Center accounted for ${share}% of sales`,
       pointCount: pts.length,
-      lastUpdated: last.date,
       temporalStart: first.date,
+      temporalEnd: last.date,
       keywords: zh
         ? ['NVIDIA 数据中心营收', '英伟达季度财报数据', 'AI 算力支出趋势', '英伟达历史营收图表']
         : ['Nvidia Data Center revenue history', 'Nvidia quarterly revenue chart', 'Nvidia AI revenue FY23 to FY27', 'AI compute spending data'],
@@ -379,8 +380,9 @@ export function getDatasetView(slug: DatasetSlug, lang: Lang): DatasetView {
             ],
       },
       pointCount: pts.length,
-      lastUpdated: metrics.horizon.asOf,
       temporalStart: first.date,
+      temporalEnd: last.date,
+      benchmarkUpdated: metrics.horizon.asOf,
       keywords: zh
         ? ['METR 自主任务时长', 'AI Agent 能力曲线', 'METR Time Horizon 数据', 'AI 自主工作时长基准']
         : ['METR time horizon chart', 'AI autonomous task length benchmark', 'METR v1.1 data', 'AI agent capability scaling'],
@@ -435,8 +437,8 @@ export function getDatasetView(slug: DatasetSlug, lang: Lang): DatasetView {
     stat: fmtCtx(peak.tokens),
     sub: zh ? `${peak.model} · 收录的最大窗口，单位为 token` : `${peak.model} · largest window in this sample, in tokens`,
     pointCount: pts.length,
-    lastUpdated: last.date,
     temporalStart: first.date,
+    temporalEnd: last.date,
     keywords: zh
       ? ['大模型上下文窗口', 'LLM context window 历史', '百万 token 模型对比', '长上下文模型演进']
       : ['LLM context window history', 'AI context length chart', '1M token context window models', 'Llama 4 Scout 10M context'],

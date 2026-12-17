@@ -1,5 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
+import EditorialDates from '../../components/EditorialDates.astro';
+import { pageDates } from '../../lib/page-dates';
 import Spiral from '../../components/Spiral.astro';
 import EventRow from '../../components/EventRow.astro';
 import PriceChart from '../../components/PriceChart.astro';
@@ -9,13 +11,14 @@ import ComputeChart from '../../components/ComputeChart.astro';
 import HorizonChart from '../../components/HorizonChart.astro';
 import ContextChart from '../../components/ContextChart.astro';
 import { SITE } from '../../config';
+import { shareImagePath } from '../../lib/share-image';
 import { DATASETS } from '../../lib/datasets';
 import { getData } from '../../lib/data';
 import { dotDate } from '../../lib/dates';
 import { getStories } from '../../lib/stories';
 import { ink } from '../../lib/ribbons';
 import { countWord, HTML_LANG, i18n } from '../../i18n';
-import { breadcrumbNode, buildGraph, orgId, toIsoDate, truncateDesc, websiteId } from '../../lib/schema';
+import { breadcrumbNode, buildGraph, orgId, websiteId } from '../../lib/schema';
 
 // 英文版 src/pages/en/threads/[slug].astro 复用这一页，按网址取语言
 export function getStaticPaths() {
@@ -23,6 +26,7 @@ export function getStaticPaths() {
 }
 
 const { lang, t, href } = i18n(Astro.url);
+const dates = pageDates(Astro.url.pathname);
 const { threads } = getData(lang);
 const i = threads.findIndex((th) => th.slug === Astro.params.slug);
 const th = threads[i];
@@ -47,12 +51,8 @@ const n = th.events.length;
 const siteBase = Astro.site ?? new URL('https://aimunin.com');
 const threadUrl = new URL(href(`/threads/${th.slug}/`), siteBase).href;
 const pageTitle = th.seoTitle ?? th.title;
-const pageDesc =
-  th.seoDescription ??
-  truncateDesc(t({ zh: `${th.dek}。${paras[0]}`, en: `${th.dek}. ${paras[0]}` }), lang === 'en' ? 155 : 80, lang);
-const datePublished = th.published ?? '2026-10-29';
-const dateModified = toIsoDate(last.date);
-const ogImgUrl = new URL(t({ zh: '/og.png', en: '/og-en.png' }), siteBase).href;
+const pageDesc = th.seoDescription ?? th.dek;
+const ogImgUrl = new URL(shareImagePath(Astro.url.pathname), siteBase).href;
 const threadJsonLd = buildGraph(siteBase, lang, [
   breadcrumbNode([
     { name: t({ zh: SITE.name, en: SITE.nameEn }), url: new URL(href('/'), siteBase).href },
@@ -69,11 +69,10 @@ const threadJsonLd = buildGraph(siteBase, lang, [
     url: threadUrl,
     mainEntityOfPage: { '@type': 'WebPage', '@id': threadUrl },
     image: { '@type': 'ImageObject', url: ogImgUrl, width: 1200, height: 630 },
-    datePublished,
-    dateModified,
+    ...dates,
     author: { '@id': orgId(siteBase) },
     publisher: { '@id': orgId(siteBase) },
-    isPartOf: { '@id': websiteId(siteBase, lang) },
+    isPartOf: { '@id': websiteId(siteBase) },
   },
 ]);
 ---
@@ -131,6 +130,7 @@ const threadJsonLd = buildGraph(siteBase, lang, [
             )
           }
         </p>
+        <EditorialDates dates={dates} kind="thread" />
         <div class="t-shortcuts">
           <a href="#t-events-h">{t({ zh: '跳到时间线 ↓', en: 'Jump to timeline ↓' })}</a>
           {story && <a href={href(story.path)}>{story.title.join('')} →</a>}

@@ -1,4 +1,4 @@
-// 重新生成分享卡片：npm run build && npm run og
+// 重新生成通用备用卡片。日常页面的分享图随 astro build 自动生成。
 // 把 dist/ 用一个临时的静态服务器跑起来，在 1200×630 视口里截取 /og/ 与 /en/og/，
 // 存成 public/og.png 与 public/og-en.png。下次构建时它们会被复制进 dist/。
 //

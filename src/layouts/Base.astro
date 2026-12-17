@@ -4,6 +4,7 @@ import '../styles/reader.css';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import { SITE } from '../config';
+import { shareImagePath } from '../lib/share-image';
 import type { Credit } from '../lib/photos';
 import { basePath, HTML_LANG, i18n, localePath } from '../i18n';
 
@@ -56,13 +57,9 @@ const alternates = [
   { hreflang: 'en', href: new URL(localePath('en', base), siteBase) },
   { hreflang: 'x-default', href: new URL(localePath('en', base), siteBase) },
 ];
-const resolvedOgImage = new URL(ogImage ?? t({ zh: '/og.png', en: '/og-en.png' }), siteBase);
-const resolvedOgImageAlt =
-  ogImageAlt ??
-  t({
-    zh: `${SITE.name}（${SITE.nameEn}），自 2022 年 11 月 30 日起，沿时间线读 AI 故事、查来源。`,
-    en: `${SITE.nameEn} — stories and a sourced AI timeline since November 30, 2022`,
-  });
+const defaultImage = noindex ? t({ zh: '/og.png', en: '/og-en.png' }) : shareImagePath(Astro.url.pathname);
+const resolvedOgImage = new URL(ogImage ?? defaultImage, siteBase);
+const resolvedOgImageAlt = ogImageAlt ?? fullTitle;
 ---
 
 <!doctype html>
@@ -90,13 +87,15 @@ const resolvedOgImageAlt =
     {SITE.googleSiteVerification && <meta name="google-site-verification" content={SITE.googleSiteVerification} />}
     {!noindex && <link rel="canonical" href={canonical} />}
     {!noindex && alternates.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
+    <link rel="icon" href="/icon.png" type="image/png" sizes="192x192" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icon.png" />
     <link rel="preload" href={reader ? '/fonts/erode-600.woff2' : '/fonts/erode-500.woff2'} as="font" type="font/woff2" crossorigin />
     <link rel="alternate" type="application/rss+xml" title={t({ zh: brand, en: SITE.nameEn })} href={href('/rss.xml')} />
     <meta name="theme-color" content="#faf9f4" media="(prefers-color-scheme: light)" data-theme-color="light" />
     <meta name="theme-color" content="#151613" media="(prefers-color-scheme: dark)" data-theme-color="dark" />
     <meta property="og:type" content={ogType} />
-    <meta property="og:site_name" content={t({ zh: brand, en: SITE.nameEn })} />
+    <meta property="og:site_name" content={brand} />
     <meta property="og:locale" content={t({ zh: 'zh_CN', en: 'en_US' })} />
     <meta property="og:locale:alternate" content={t({ zh: 'en_US', en: 'zh_CN' })} />
     <meta property="og:title" content={fullTitle} />

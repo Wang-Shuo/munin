@@ -55,7 +55,6 @@ export function initExplore() {
     const title = get('h1');
     title.textContent = event.title;
     title.dataset.size = titleSize(event.title);
-    document.title = event.title + ' · ' + originalTitle;
     // 保留原文，避免在型号或短语中间换行。
     const segments = event.summary.split(/(MIT 许可|App Store|[\w.]+(?:-[\w.]+)+)/);
     get('.event-lead').replaceChildren(...segments.map((text, i) => {
@@ -202,6 +201,9 @@ export function initExplore() {
     tip.hidden = true;
     if (popup.open) popup.close();
     if (changed) showEvent(current);
+    // 默认入口保留页面标题。换线或后退时即使事件相同，地址也可能已经变了。
+    document.title = new URLSearchParams(location.search).has('event')
+      ? current.event.title + ' · ' + originalTitle : originalTitle;
     updateBack();
     showThreads(current);
     showChain(current);

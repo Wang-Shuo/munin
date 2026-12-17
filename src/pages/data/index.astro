@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import { pageDates } from '../../lib/page-dates';
 import Icon from '../../components/Icon.astro';
 import UsersChart from '../../components/UsersChart.astro';
 import PriceChart from '../../components/PriceChart.astro';
@@ -216,15 +217,6 @@ const dataDesc = t({
   zh: `六组可逐条查证的 AI 数据（共 ${totalPoints} 点）：ChatGPT 周活、API 标价、公司估值、NVIDIA 营收、METR 自主时长与上下文窗口，开放 JSON。`,
   en: `Six sourced AI charts (${totalPoints} points, 2022–${lastYear}): ChatGPT users, LLM API pricing, AI valuations, Nvidia revenue, METR horizon & context windows.`,
 });
-const latestMetricDate = [
-  ...wauPts.map((p) => p.month),
-  ...pricePts.map((p) => p.date),
-  ...metrics.valuations.points.map((p) => p.date),
-  ...compPts.map((p) => p.date),
-  ...horPts.map((p) => p.date),
-  ...ctxPts.map((p) => p.date),
-]
-  .reduce((a, b) => (b > a ? b : a), SITE.epoch);
 const dataJsonLd = buildGraph(siteBase, lang, [
   breadcrumbNode([
     { name: t({ zh: SITE.name, en: SITE.nameEn }), url: new URL(href('/'), siteBase).href },
@@ -239,11 +231,11 @@ const dataJsonLd = buildGraph(siteBase, lang, [
     inLanguage: HTML_LANG[lang],
     creator: { '@id': orgId(siteBase) },
     publisher: { '@id': orgId(siteBase) },
-    isPartOf: { '@id': websiteId(siteBase, lang) },
+    isPartOf: { '@id': websiteId(siteBase) },
     license: 'https://creativecommons.org/licenses/by/4.0/',
     isAccessibleForFree: true,
     temporalCoverage: '2022-11-30/..',
-    dateModified: latestMetricDate,
+    ...pageDates(Astro.url.pathname),
     keywords: t({
       zh: ['AI 数据', 'ChatGPT 周活跃用户', '大模型 API 价格', 'OpenAI 估值', 'Anthropic 估值', 'NVIDIA 数据中心营收', 'METR 自主任务时长', '上下文窗口'],
       en: ['AI statistics', 'ChatGPT weekly active users', 'LLM API pricing history', 'OpenAI valuation', 'Anthropic valuation', 'Nvidia Data Center revenue', 'METR time horizon', 'LLM context window'],

@@ -1,9 +1,11 @@
 ---
 import Base from '../../layouts/Base.astro';
+import { pageDates } from '../../lib/page-dates';
 import EventRow from '../../components/EventRow.astro';
 import { SITE } from '../../config';
 import { dotDate } from '../../lib/dates';
 import { getCalendarYears, getYearView } from '../../lib/years';
+import { recordPath } from '../../lib/milestones';
 import { HTML_LANG, i18n, monthShort } from '../../i18n';
 import { breadcrumbNode, buildGraph, websiteId } from '../../lib/schema';
 
@@ -35,8 +37,8 @@ const jsonLd = buildGraph(siteBase, lang, [
     description: view.seoDescription,
     url: pageUrl,
     inLanguage: HTML_LANG[lang],
-    dateModified: view.lastUpdated,
-    isPartOf: { '@id': websiteId(siteBase, lang) },
+    ...pageDates(Astro.url.pathname),
+    isPartOf: { '@id': websiteId(siteBase) },
     mainEntity: {
       '@type': 'ItemList',
       name: t({ zh: `${year} 年 AI 里程碑`, en: `${year} AI Milestones` }),
@@ -46,7 +48,7 @@ const jsonLd = buildGraph(siteBase, lang, [
         '@type': 'ListItem',
         position: i + 1,
         name: `${e.date} ${e.title}`,
-        url: `${pageUrl}#e${e.id}`,
+        url: new URL(href(recordPath(e.id)), siteBase).href,
       })),
     },
   },

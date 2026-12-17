@@ -1,11 +1,12 @@
 ---
 import Base from '../../layouts/Base.astro';
+import { pageDates } from '../../lib/page-dates';
 import { SITE } from '../../config';
 import { getData } from '../../lib/data';
 import { ENTITIES, getEntityView, type EntityGroup } from '../../lib/entities';
 import { dotDate } from '../../lib/dates';
 import { HTML_LANG, i18n } from '../../i18n';
-import { breadcrumbNode, buildGraph, toIsoDate, websiteId } from '../../lib/schema';
+import { breadcrumbNode, buildGraph, websiteId } from '../../lib/schema';
 
 const { lang, t, href } = i18n(Astro.url);
 const { LAST_EVENT } = getData(lang);
@@ -26,12 +27,12 @@ const groups = GROUP_DEFS.map((g) => ({
 const siteBase = Astro.site ?? new URL('https://aimunin.com');
 const pageUrl = new URL(href('/entities/'), siteBase).href;
 const pageTitle = t({
-  zh: `AI 公司与模型家族时间线目录（2022–${lastYear}）：${views.length} 个核心实体 · ${SITE.name}`,
-  en: `AI Companies & Models Timelines (2022–${lastYear}): ${views.length} Tracked Entities · ${SITE.nameEn}`,
+  zh: `AI 公司与模型发展时间线（2022–${lastYear}）· ${SITE.name}`,
+  en: `AI company and model timelines (2022–${lastYear}) · ${SITE.nameEn}`,
 });
 const pageDesc = t({
-  zh: `按公司与模型家族查阅 2022–${lastYear} 年 AI 完整时间线：OpenAI、Anthropic、Google DeepMind、NVIDIA、DeepSeek、Meta、xAI、Qwen、豆包与 AI 编程工具，全部附来源。`,
-  en: `Browse sourced AI timelines by company and model family (2022–${lastYear}): OpenAI, Anthropic, Google DeepMind, Nvidia, DeepSeek, Meta Llama, xAI, Microsoft, Qwen, and coding agents.`,
+  zh: `按公司和模型查阅 ${views.length} 份时间线。对照 OpenAI、Anthropic、DeepSeek 等公司的模型发布、融资和上市记录，每件事都附有来源。`,
+  en: `Browse ${views.length} timelines by company or model. Look up launches, funding rounds and listings for OpenAI, Anthropic, DeepSeek and others, with sources.`,
 });
 
 const jsonLd = buildGraph(siteBase, lang, [
@@ -46,8 +47,8 @@ const jsonLd = buildGraph(siteBase, lang, [
     description: pageDesc,
     url: pageUrl,
     inLanguage: HTML_LANG[lang],
-    dateModified: toIsoDate(LAST_EVENT.date),
-    isPartOf: { '@id': websiteId(siteBase, lang) },
+    ...pageDates(Astro.url.pathname),
+    isPartOf: { '@id': websiteId(siteBase) },
     mainEntity: {
       '@type': 'ItemList',
       numberOfItems: views.length,
@@ -106,7 +107,7 @@ const jsonLd = buildGraph(siteBase, lang, [
                     </h3>
                     <p class="ent-dek">{v.dek}</p>
                     <p class="ent-meta num">
-                      {dotDate(v.firstDate).slice(0, 7)} — {dotDate(v.lastUpdated).slice(0, 7)}
+                      {last && <>{dotDate(v.events[0].date).slice(0, 7)} — {dotDate(last.date).slice(0, 7)}</>}
                       {v.core.length > 0 && ` · ${t({ zh: `${v.core.length} 个里程碑`, en: `${v.core.length} milestones` })}`}
                       {` · ${t({ zh: `${v.sourceCount} 个来源`, en: `${v.sourceCount} sources` })}`}
                     </p>

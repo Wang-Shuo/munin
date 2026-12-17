@@ -1,10 +1,12 @@
 ---
 import Base from '../../layouts/Base.astro';
+import { pageDates } from '../../lib/page-dates';
 import EventRow from '../../components/EventRow.astro';
 import { SITE } from '../../config';
 import { getData } from '../../lib/data';
 import { getDatasetView } from '../../lib/datasets';
 import { ENTITIES, getEntityView } from '../../lib/entities';
+import { recordPath } from '../../lib/milestones';
 import { dotDate } from '../../lib/dates';
 import { HTML_LANG, i18n } from '../../i18n';
 import { breadcrumbNode, buildGraph, websiteId } from '../../lib/schema';
@@ -40,8 +42,8 @@ const jsonLd = buildGraph(siteBase, lang, [
     description: view.seoDescription,
     url: pageUrl,
     inLanguage: HTML_LANG[lang],
-    dateModified: view.lastUpdated,
-    isPartOf: { '@id': websiteId(siteBase, lang) },
+    ...pageDates(Astro.url.pathname),
+    isPartOf: { '@id': websiteId(siteBase) },
     mainEntity: {
       '@type': 'ItemList',
       name: view.name,
@@ -51,7 +53,7 @@ const jsonLd = buildGraph(siteBase, lang, [
         '@type': 'ListItem',
         position: i + 1,
         name: `${e.date} ${e.title}`,
-        url: new URL(href(`/chronicle/#e${e.id}`), siteBase).href,
+        url: new URL(href(recordPath(e.id)), siteBase).href,
       })),
     },
   },
@@ -67,7 +69,9 @@ const jsonLd = buildGraph(siteBase, lang, [
           {view.core.length > 0 && <div><dt>{t({ zh: '个里程碑', en: 'milestones' })}</dt><dd class="num">{view.core.length}</dd></div>}
           <div><dt>{t({ zh: '个来源页面', en: 'source pages' })}</dt><dd class="num">{view.sourceCount}</dd></div>
         </dl>
-        <p class="enp-span num">{dotDate(view.firstDate)} — {dotDate(view.lastUpdated)}</p>
+        {view.events.length > 0 && (
+          <p class="enp-span num">{dotDate(view.events[0].date)} — {dotDate(view.events.at(-1)!.date)}</p>
+        )}
       </div>
       <div class="enp-head-main">
         <nav class="crumb" aria-label={t({ zh: '位置', en: 'Breadcrumb' })}>

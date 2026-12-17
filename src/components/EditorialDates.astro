@@ -1,0 +1,40 @@
+---
+import { i18n } from '../i18n';
+import { dotDate } from '../lib/dates';
+import type { PageDates } from '../lib/page-dates';
+
+interface Props {
+  dates: PageDates;
+  kind: 'entry' | 'thread';
+}
+
+const { dates: { datePublished, dateModified }, kind } = Astro.props;
+const { t } = i18n(Astro.url);
+const sameDay = datePublished === dateModified;
+const publishedLabel = kind === 'entry'
+  ? t({ zh: '档案首发', en: 'Entry published' })
+  : t({ zh: '线索首发', en: 'Thread published' });
+---
+
+{(datePublished || dateModified) && (
+  <p class="editorial-dates num">
+    {datePublished && (
+      <span>{publishedLabel} <time data-published data-modified={sameDay || undefined} datetime={datePublished}>{dotDate(datePublished)}</time></span>
+    )}
+    {dateModified && !sameDay && (
+      <span>{t({ zh: '修订', en: 'Revised' })} <time data-modified datetime={dateModified}>{dotDate(dateModified)}</time></span>
+    )}
+  </p>
+)}
+
+<style>
+  .editorial-dates {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px 16px;
+    margin-top: 10px;
+    font: 400 var(--fs-small) / 1.55 var(--sans);
+    color: var(--ink-3);
+  }
+  .editorial-dates span { white-space: nowrap }
+</style>

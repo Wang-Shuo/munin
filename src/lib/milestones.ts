@@ -1,13 +1,10 @@
-// 核心里程碑独立档案页（H4 灰度实验：仅对 core: true 的里程碑生成永久语义 URL，避免薄内容膨胀）。
-// 现有 36 个里程碑均固定了语义 slug；未来新增 core: true 事件自动由英文标题生成确定性 slug，零额外维护成本。
-import { sourceLabels } from './source-labels';
+// 里程碑保留稳定的档案地址。普通事件共用大事记，用事件锚点定位。
 import { getData, type ChronicleEvent } from './data';
 import { getEntitiesForEvent } from './entities';
 import { DATASETS, getDatasetView, type DatasetView } from './datasets';
 import { categoryLabel } from '../config';
 import { dayName, type Lang } from '../i18n';
-import { dotDate } from './dates';
-import { toIsoDate, truncateDesc } from './schema';
+import { milestoneSearch } from './milestone-search';
 
 const PINNED_SLUGS: Record<number, string> = {
   1: 'chatgpt-launch',
@@ -93,11 +90,15 @@ export function milestoneSlugOf(id: number): string | undefined {
   return ensureMilestoneSlugs().byId.get(id);
 }
 
+export function recordPath(id: number): string {
+  const slug = milestoneSlugOf(id);
+  return slug ? `/events/${slug}/` : `/chronicle/#e${id}`;
+}
+
 export interface MilestoneView {
   slug: string;
   event: ChronicleEvent;
   category: string;
-  isoDate: string;
   dayLabel: string;
   nearby: ChronicleEvent[];
   entities: { slug: string; shortName: string }[];
@@ -106,7 +107,6 @@ export interface MilestoneView {
   nextMilestone: { slug: string; title: string; date: string } | null;
   seoTitle: string;
   seoDescription: string;
-  faqs: { q: string; a: string }[];
 }
 
 export function getMilestoneView(slug: string, lang: Lang): MilestoneView {
@@ -116,7 +116,6 @@ export function getMilestoneView(slug: string, lang: Lang): MilestoneView {
   const event = eventById.get(id)!;
   const zh = lang === 'zh';
   const category = categoryLabel(event.category, lang);
-  const isoDate = toIsoDate(event.date);
   const dayLabel = dayName(lang, event.day, true);
 
   // 同两周窗口（±14 天）的相邻事件，提供真实历史上下文
@@ -136,46 +135,12 @@ export function getMilestoneView(slug: string, lang: Lang): MilestoneView {
   const prevEv = prevEntry ? eventById.get(prevEntry.id) : null;
   const nextEv = nextEntry ? eventById.get(nextEntry.id) : null;
 
-  const brand = zh ? 'AI 纪年' : 'Munin';
-  const seoTitle = zh
-    ? `${event.title}（${dotDate(event.date)}）· AI 里程碑档案 · ${brand}`
-    : `${event.title} (${event.date}) — AI Milestone Archive · ${brand}`;
-  const seoDescription = truncateDesc(
-    zh
-      ? `${dotDate(event.date)}（ChatGPT 发布后${dayLabel}）：${event.summary}${event.note ? ` ${event.note}` : ''} 附 ${event.sources.length} 个来源页面。`
-      : `${event.date} (${dayLabel} since ChatGPT): ${event.summary}${event.note ? ` ${event.note}` : ''} ${event.sources.length} linked source${event.sources.length === 1 ? '' : 's'}.`,
-    zh ? 85 : 155,
-    lang,
-  );
-
-  const labels = sourceLabels(event.sources, lang);
-  const faqs = zh
-    ? [
-        {
-          q: `${event.title}发生在哪一天？`,
-          a: `${event.title}发生于 ${event.date}（自 2022 年 11 月 30 日 ChatGPT 发布起的${dayLabel}，归属 ${event.era.name}）。${event.summary}`,
-        },
-        {
-          q: `关于“${event.title}”的资料来自哪里？`,
-          a: `本条目引用了${labels.join('、')}${event.dateNote ? `。日期说明：${event.dateNote}` : '。'}`,
-        },
-      ]
-    : [
-        {
-          q: `When did “${event.title}” happen?`,
-          a: `“${event.title}” took place on ${event.date} (${dayLabel} since ChatGPT launched on Nov 30, 2022, in ${event.era.name}). ${event.summary}`,
-        },
-        {
-          q: `Which sources cover “${event.title}”?`,
-          a: `This entry cites ${labels.join(', ')}${event.dateNote ? `. Date note: ${event.dateNote}` : '.'}`,
-        },
-      ];
+  const { seoTitle, seoDescription } = milestoneSearch(event, lang);
 
   return {
     slug,
     event,
     category,
-    isoDate,
     dayLabel,
     nearby,
     entities,
@@ -184,6 +149,5 @@ export function getMilestoneView(slug: string, lang: Lang): MilestoneView {
     nextMilestone: nextEntry && nextEv ? { slug: nextEntry.slug, title: nextEv.title, date: nextEv.date } : null,
     seoTitle,
     seoDescription,
-    faqs,
   };
 }

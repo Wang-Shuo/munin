@@ -115,6 +115,22 @@
 }
 .section-title a { min-height: 44px; gap: 8px; font-size: 14px; color: var(--ink-2); font-weight: 500 }
 .section-title a:hover, .recent a:hover { color: var(--brand-red) }
+.timeline-links { display: flex; align-items: center; gap: clamp(10px, 1.5vw, 22px) }
+.timeline-links:has(.full-archive) .all-link::after { content: ''; width: 1px; height: 1em; background: var(--rule); margin-left: 8px }
+.timeline-links .full-archive { color: var(--story-ink) }
+.record-link { color: var(--story-ink); text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); text-underline-offset: .2em }
+.record-link:hover, .record-link:focus-visible { text-decoration-color: currentColor }
+@media (max-width: 600px) {
+  .timeline-links:has(.full-archive) .timeline-count, .timeline-links:has(.full-archive) .all-link svg { display: none }
+  .timeline-links:has(.full-archive) .all-link::after { margin-left: 4px }
+  .timeline-links:has(.full-archive) { gap: 10px }
+}
+@media (max-width: 415px) {
+  .episode .section-title:lang(en):has(.full-archive) { flex-wrap: wrap; gap: 0 }
+  .timeline-links:lang(en):has(.full-archive) { width: 100%; justify-content: space-between }
+  .timeline-links:lang(en):has(.full-archive) .timeline-count { display: inline }
+  .timeline-links:lang(en):has(.full-archive) .all-link::after { display: none }
+}
 .section-title svg, .verify-links svg, .shelf svg, .recent svg { transition: transform .2s var(--ease) }
 .section-title a:hover svg, .verify-links a:last-child:hover svg, .shelf a:hover svg, .recent a:first-child:hover svg { transform: translateX(4px) }
 .moments, .story-ending {

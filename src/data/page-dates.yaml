@@ -1,0 +1,109 @@
+# 页面编辑记录。完整路径默认对应中英两版。若英文版有独立时间表，以 /en/ 开头另列一条。
+# published 为网页首发日，revised 为正文、材料、链接或结构化数据的最近实质修订日。
+# 不用事件发生日、样本日期或每日定时构建日补缺。未知的字段或整条记录可以省略。
+#
+# 首发依据为 Pages 成功部署及相应版本。5620e5c 上线档案、年度、实体与数据详情，
+# e43b7d0 增补 #315、#318。5952cf6、e0bfad6、f0061a6 分别发布三批故事。
+# 2026-12-16 双语资料、数据与导读改版。2026-12-17 新增故事档案入口、修订里程碑事实核对、实体与年度档案索引、价格及用户专题。
+
+/: { revised: 2026-12-17 }
+
+/stories/agents/: { published: 2026-12-15, revised: 2026-12-17 }
+/stories/media/: { published: 2026-12-15, revised: 2026-12-17 }
+/stories/embodied/: { published: 2026-12-16, revised: 2026-12-17 }
+/stories/price/: { published: 2026-12-16, revised: 2026-12-17 }
+/stories/rules/: { published: 2026-12-16, revised: 2026-12-17 }
+
+/explore/: { published: 2026-12-15, revised: 2026-12-17 }
+/rings/: { published: 2026-12-15, revised: 2026-12-16 }
+/chronicle/: { revised: 2026-12-16 }
+
+/year/2023/: { published: 2026-12-07, revised: 2026-12-17 }
+/year/2024/: { published: 2026-12-07, revised: 2026-12-17 }
+/year/2025/: { published: 2026-12-07, revised: 2026-12-17 }
+/year/2026/: { published: 2026-12-07, revised: 2026-12-17 }
+
+/threads/: { revised: 2026-12-16 }
+
+# 线索首发沿用 threads.yaml 及 en/threads.yaml 中的 published。仅补标署期时不重置修订日期。
+/threads/agents/: { revised: 2026-12-16 }
+/threads/reasoning/: { revised: 2026-12-16 }
+/threads/entry/: { revised: 2026-12-16 }
+/threads/price/: { revised: 2026-12-17 }
+/threads/users/: { revised: 2026-12-17 }
+/threads/china/: { revised: 2026-12-16 }
+/threads/open/: { revised: 2026-12-16 }
+/threads/capital/: { revised: 2026-12-16 }
+/threads/science/: { revised: 2026-12-16 }
+/threads/embodied/: { revised: 2026-12-16 }
+/threads/media/: { revised: 2026-12-16 }
+/threads/rules/: { revised: 2026-12-16 }
+/threads/people/: { revised: 2026-12-16 }
+
+/entities/: { published: 2026-12-07, revised: 2026-12-16 }
+
+/entities/openai/: { published: 2026-12-07, revised: 2026-12-17 }
+/entities/anthropic/: { published: 2026-12-07, revised: 2026-12-17 }
+/entities/google-deepmind/: { published: 2026-12-07, revised: 2026-12-17 }
+/entities/nvidia/: { published: 2026-12-07, revised: 2026-12-17 }
+/entities/coding-agents/: { published: 2026-12-07, revised: 2026-12-17 }
+/entities/meta-llama/: { published: 2026-12-07, revised: 2026-12-17 }
+/entities/xai/: { published: 2026-12-07, revised: 2026-12-17 }
+/entities/microsoft/: { published: 2026-12-07, revised: 2026-12-17 }
+/entities/deepseek/: { published: 2026-12-07, revised: 2026-12-17 }
+/entities/alibaba-qwen/: { published: 2026-12-07, revised: 2026-12-17 }
+/entities/bytedance-doubao/: { published: 2026-12-07, revised: 2026-12-17 }
+/entities/minimax/: { published: 2026-12-07, revised: 2026-12-17 }
+/entities/moonshot-kimi/: { published: 2026-12-07, revised: 2026-12-17 }
+/entities/zhipu-glm/: { published: 2026-12-07, revised: 2026-12-17 }
+/entities/baidu-ernie/: { published: 2026-12-07, revised: 2026-12-17 }
+
+/data/: { revised: 2026-12-16 }
+
+/data/chatgpt-users/: { published: 2026-12-07, revised: 2026-12-17 }
+/data/llm-api-pricing/: { published: 2026-12-07, revised: 2026-12-17 }
+/data/ai-valuations/: { published: 2026-12-07, revised: 2026-12-16 }
+/data/nvidia-datacenter-revenue/: { published: 2026-12-07, revised: 2026-12-16 }
+/data/ai-time-horizon/: { published: 2026-12-07, revised: 2026-12-16 }
+/data/model-context-windows/: { published: 2026-12-07, revised: 2026-12-16 }
+
+/events/chatgpt-launch/: { published: 2026-12-07, revised: 2026-12-17 }
+/events/meta-llama-release/: { published: 2026-12-07, revised: 2026-12-17 }
+/events/gpt-4-release/: { published: 2026-12-07, revised: 2026-12-17 }
+/events/baidu-ernie-bot-launch/: { published: 2026-12-07, revised: 2026-12-17 }
+/events/openai-board-crisis-altman-ousted/: { published: 2026-12-07, revised: 2026-12-17 }
+/events/openai-sora-preview/: { published: 2026-12-07, revised: 2026-12-17 }
+/events/gpt-4o-launch/: { published: 2026-12-07, revised: 2026-12-17 }
+/events/eu-ai-act-enters-into-force/: { published: 2026-12-07, revised: 2026-12-17 }
+/events/openai-o1-preview-launch/: { published: 2026-12-07, revised: 2026-12-17 }
+/events/nobel-prize-physics-2024-hinton-hopfield/: { published: 2026-12-07, revised: 2026-12-17 }
+/events/nobel-prize-chemistry-2024-alphafold/: { published: 2026-12-07, revised: 2026-12-17 }
+/events/claude-computer-use/: { published: 2026-12-07, revised: 2026-12-17 }
+/events/model-context-protocol-mcp-launch/: { published: 2026-12-07, revised: 2026-12-17 }
+/events/openai-o3-arc-agi-breakthrough/: { published: 2026-12-07, revised: 2026-12-17 }
+/events/deepseek-v3-open-source/: { published: 2026-12-07, revised: 2026-12-17 }
+/events/deepseek-r1-open-source/: { published: 2026-12-07, revised: 2026-12-17 }
+/events/stargate-project-500b-announced/: { published: 2026-12-07, revised: 2026-12-17 }
+/events/claude-3-7-sonnet-claude-code/: { published: 2026-12-07, revised: 2026-12-17 }
+/events/gpt-4o-native-image-generation-ghibli/: { published: 2026-12-07, revised: 2026-12-17 }
+/events/claude-4-release/: { published: 2026-12-07, revised: 2026-12-17 }
+/events/gemini-deep-think-imo-gold/: { published: 2026-12-07, revised: 2026-12-17 }
+/events/gpt-5-launch/: { published: 2026-12-07, revised: 2026-12-17 }
+/events/anthropic-1-5b-copyright-settlement/: { published: 2026-12-07, revised: 2026-12-17 }
+/events/nvidia-5-trillion-market-cap/: { published: 2026-12-07, revised: 2026-12-17 }
+/events/gemini-3-antigravity-launch/: { published: 2026-12-07, revised: 2026-12-17 }
+/events/zhipu-ai-hong-kong-ipo/: { published: 2026-12-07, revised: 2026-12-17 }
+/events/spacex-acquires-xai/: { published: 2026-12-07, revised: 2026-12-17 }
+/events/us-government-blacklists-anthropic/: { published: 2026-12-07, revised: 2026-12-17 }
+/events/claude-mythos-preview-glasswing/: { published: 2026-12-07, revised: 2026-12-17 }
+/events/gpt-5-5-launch/: { published: 2026-12-07, revised: 2026-12-17 }
+/events/anthropic-series-h-965b-valuation/: { published: 2026-12-07, revised: 2026-12-17 }
+/events/chatgpt-1-billion-weekly-users/: { published: 2026-12-07, revised: 2026-12-17 }
+/events/gpt-6-for-everyone-intelligent-ui/: { published: 2026-12-07, revised: 2026-12-17 }
+/events/jensen-huang-steps-down-nvidia-ceo/: { published: 2026-12-07, revised: 2026-12-17 }
+/events/anthropic-nasdaq-ipo-1-5-trillion/: { published: 2026-12-07, revised: 2026-12-17 }
+/events/jensen-huang-returns-nvidia-ceo/: { published: 2026-12-07, revised: 2026-12-17 }
+/events/openai-anthropic-cryptography-joint-statement/: { published: 2026-12-12, revised: 2026-12-17 }
+/events/anthropic-model-7-automated-rd-delay/: { published: 2026-12-12, revised: 2026-12-17 }
+
+/about/: { revised: 2026-12-17 }

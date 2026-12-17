@@ -3,13 +3,11 @@ import { SITE } from '../config';
 import { getData } from '../lib/data';
 import { DATASETS, getDatasetView } from '../lib/datasets';
 import { milestoneSlugOf } from '../lib/milestones';
-import { toIsoDate } from '../lib/schema';
 
 // 面向 AI 检索与深度研究的事件与数据摘要（llms-full.txt），包含六组完整数据表、全部核心里程碑与十三条线索导语。
 export const GET: APIRoute = ({ site }) => {
   const base = (site ?? new URL('https://aimunin.com')).href.replace(/\/$/, '');
   const en = getData('en');
-  const lastUpdated = toIsoDate(en.LAST_EVENT.date);
 
   const mdTable = (head: string[], rows: (string | number)[][]) => {
     const esc = (v: string | number) => String(v ?? '').replace(/\|/g, '\\|').replace(/\n/g, ' ');
@@ -27,7 +25,7 @@ export const GET: APIRoute = ({ site }) => {
 - URL: ${base}/en/data/${d.slug}/
 - CSV: ${base}/en/data/${d.slug}.csv
 - Selected figure: ${v.stat} (${v.sub})
-- ${d.metricKey === 'horizon' ? 'Benchmark updated' : 'Data through'}: ${v.lastUpdated}
+- ${v.benchmarkUpdated ? 'Benchmark updated' : 'Data through'}: ${v.benchmarkUpdated ?? v.temporalEnd}
 
 ${v.tldr.map((x) => `- ${x}`).join('\n')}
 
@@ -50,7 +48,7 @@ ${mdTable(v.csvHead, v.csvRows)}`;
   const body = `# ${SITE.nameEn} (${SITE.name}) — Full Sourced AI Reference
 
 > Continuously updated sourced archive of artificial intelligence since ChatGPT launched on November 30, 2022.
-> Canonical site: ${base}/en/ | Chinese reference edition: ${base}/ | License: CC BY 4.0 | Last updated: ${lastUpdated}
+> Canonical site: ${base}/en/ | Chinese reference edition: ${base}/ | License: CC BY 4.0 | Latest event date: ${en.LAST_EVENT.date}
 
 ---
 
