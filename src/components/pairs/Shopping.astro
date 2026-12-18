@@ -1,0 +1,124 @@
+---
+import { i18n } from '../../i18n';
+import { dotDate } from '../../lib/dates';
+import { shoppingReleases } from '../../lib/pairs/threads';
+
+const { t } = i18n(Astro.url);
+const stages = [
+  {
+    key: 'read', label: t({ zh: '查评测', en: 'Reviews' }),
+    actions: [
+      t({ zh: '能打开你指定的测评网站，滚动页面、点开文章。', en: 'Could visit a review site, scroll the page and open articles.' }),
+      t({ zh: '能搜集多家评测，整理成一份附有出处的报告。', en: 'Could gather reviews from several sites and write a report with citations.' }),
+      t({ zh: '能综合评测，遇到要选地区才能看内容的网站，还可以动手点选。', en: 'Could synthesize reviews and use a site’s region selector to reach local information.' }),
+    ],
+  },
+  {
+    key: 'compare', label: t({ zh: '比参数', en: 'Specs' }),
+    actions: [
+      t({ zh: '能操作商店网页上的尺寸筛选器，当时还不擅长写详细比较报告。', en: 'Could set size filters on a store page, but struggled with detailed comparisons.' }),
+      t({ zh: '能把不同网页上的机身宽度、容量和耗水量列在一起，供你挑选。', en: 'Could compare widths, capacities and water use across public sources.' }),
+      t({ zh: '能把评测和商店在售型号对上，再按你家的安装空间筛选。', en: 'Could match reviews to store listings and narrow the list to models that fit.' }),
+    ],
+  },
+  {
+    key: 'fill', label: t({ zh: '填订单', en: 'Order' }),
+    actions: [
+      t({ zh: '能在网页上填表。遇到登录或填写支付信息的步骤，会请你接手。', en: 'Could fill out forms and prompt you to take over for login or payment details.' }),
+      t({ zh: '能交给你一份选购报告。要进商店账号填写订单，还得自己来。', en: 'Could deliver a buying guide. You still had to sign in and fill out the order yourself.' }),
+      t({ zh: '能从调研切到商店网页填表。需要登录时，你接管浏览器，登录后再交还给它。', en: 'Could switch from research to a store form. You took over the browser to sign in, then handed it back.' }),
+    ],
+  },
+  {
+    key: 'buy', label: t({ zh: '确认购买', en: 'Confirm' }),
+    actions: [
+      t({ zh: '按当时的设计，提交订单前应询问你是否继续。', en: 'Was designed to seek your approval before submitting an order.' }),
+      t({ zh: '调研到报告为止，下单和付款由你完成。', en: 'Its work ended with the report. You placed the order and paid.' }),
+      t({ zh: '即使从比价到填表都由它完成，购买前仍应停下来请你确认。', en: 'Even after comparing prices and filling out forms, it was designed to pause for your approval before purchase.' }),
+    ],
+  },
+];
+---
+
+<fieldset class="shop">
+  <legend class="visually-hidden">{t({ zh: '选一个购物步骤，对照三次发布', en: 'Choose a shopping step to compare all three releases' })}</legend>
+  <div class="request">
+    <svg viewBox="0 0 85 90" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+      <path d="M10 3v9m0-4h65m0-5v9M16 5l-6 3 6 3m53-6 6 3-6 3" />
+      <g stroke-width="1.65">
+        <rect x="10" y="18" width="65" height="67" rx="2" />
+        <path d="M10 31h65M16 25h12M53 24h14M53 27h9M15 88h8m39 0h8" />
+        <circle cx="42.5" cy="24.5" r="3.4" />
+        <circle cx="42.5" cy="58" r="21" />
+        <circle cx="42.5" cy="58" r="16.5" />
+      </g>
+      <path fill="currentColor" opacity=".22" d="M26 59q7-7 16 0t17-1a16.5 16.5 0 0 1-33 1" />
+      <path d="M26 59q7-7 16 0t17-1m-31 6q6-6 14 0t15-1m-25 7q3-4 9-1t10 2M30 54q1-4 5-6m3-1 1-.5" />
+    </svg>
+    <div>
+      <p>{t({ zh: '「阳台只剩 60 厘米宽，帮我挑台省水的洗衣机，订好送上门。」', en: '“I’ve got 60 cm of space. Find a water-efficient washer and order it for delivery.”' })}</p>
+      <small>{t({ zh: '假设的购物任务 · 按 2025 年各产品发布时的说明', en: 'Illustrative task based on the 2025 launch announcements' })}</small>
+    </div>
+  </div>
+  <div class="stages">
+    {stages.map(({ key, label }, i) => (
+      <label>
+        <input type="radio" name="shopping-step" value={key} checked={!i} aria-controls="shopping-actions" />
+        <span>{label}</span>
+      </label>
+    ))}
+  </div>
+  <dl id="shopping-actions" aria-live="polite" aria-atomic="true">
+    {shoppingReleases.map(({ name, date }, index) => (
+      <div>
+        <dt><time datetime={date}>{dotDate(date)}</time>{name}</dt>
+        <dd>
+          {stages.map(({ key, label, actions }) => (
+            <p class={key}><span class="visually-hidden">{label} · </span>{actions[index]}</p>
+          ))}
+        </dd>
+      </div>
+    ))}
+  </dl>
+</fieldset>
+
+<style>
+  .shop { container-type: inline-size; padding: 0; border: 0; margin: 0; min-width: 0; font: 400 15px/1.65 var(--sans) }
+  .request { display: flex; gap: 18px; align-items: center; padding: 9px 0 12px }
+  svg { flex: none; width: clamp(54px, 14cqi, 81px); color: light-dark(#235044, #9bc6b6) }
+  .request p { font: 500 clamp(18px, 4cqi, 23px)/1.45 var(--serif); text-wrap: pretty }
+  small { display: block; margin-top: 5px; color: var(--ink-3); font: 400 13px/1.5 var(--sans) }
+  .stages { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 9px 0 }
+  label {
+    display: flex;
+    position: relative;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    min-height: 48px;
+    padding-block: 6px;
+    font: 500 14px/1.4 var(--sans);
+    color: var(--ink-3);
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  label:not(:last-child)::before { content: ''; position: absolute; height: 1px; top: 13px; left: calc(50% + 13px); width: calc(100% - 26px); background: var(--rule) }
+  label:has(:checked), label:hover { color: var(--accent-ink) }
+  label:has(:checked) { font-weight: 650 }
+  input { width: 15px; height: 15px; margin: 0; cursor: pointer; accent-color: var(--accent-ink) }
+  dl { margin: 0 }
+  dl > div { display: grid; grid-template-columns: 8em 1fr; gap: 3px 20px; align-items: baseline; border-top: 1px solid var(--rule); padding-block: 12px }
+  dt { display: flex; flex-direction: column; font: 550 15px/1.55 var(--sans) }
+  time { color: var(--ink-3); font: 400 13px/1.55 var(--sans); font-variant-numeric: tabular-nums }
+  dd { margin: 0; color: var(--ink-2) }
+  .shop:has([value=read]:checked) dd p:not(.read),
+  .shop:has([value=compare]:checked) dd p:not(.compare),
+  .shop:has([value=fill]:checked) dd p:not(.fill),
+  .shop:has([value=buy]:checked) dd p:not(.buy) { display: none }
+  @container (max-width: 460px) {
+    .request { gap: 12px }
+    label { font-size: 13px }
+    dl > div { grid-template-columns: 1fr; padding-block: 10px }
+    dt { flex-direction: row; align-items: baseline; gap: 10px; flex-wrap: wrap }
+  }
+</style>

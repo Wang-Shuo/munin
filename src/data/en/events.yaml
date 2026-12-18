@@ -328,8 +328,8 @@
   note: If a line of reasoning led nowhere partway through a math problem, the model could backtrack and try another approach.
   videoLabel: Researchers on the “aha moment”
 - id: 87
-  title: Qwen2.5 goes open-source
-  summary: Alibaba’s Tongyi Qianwen released the open-source Qwen2.5 family (0.5B–72B), spanning general, coding and math models.
+  title: Qwen2.5 weights released
+  summary: Alibaba released weights for Qwen2.5 general-purpose, coding and math models. The general-purpose models range from 0.5B to 72B, with license terms varying by size.
   note: It went on to become one of the most widely fine-tuned open base model families in the world.
 - id: 251
   title: California vetoes SB 1047

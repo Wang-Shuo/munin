@@ -1,0 +1,162 @@
+---
+import { HTML_LANG, LANGS, i18n } from '../../i18n';
+import { tokenBill } from '../../lib/pairs/stories';
+import Icon from '../Icon.astro';
+
+const { t, lang, href } = i18n(Astro.url);
+const number = (n: number) => n.toLocaleString('en-US');
+const money = (n: number) => '$' + n.toFixed(6);
+const samples = LANGS.map(key => ({
+  key, ...tokenBill(key),
+  label: t(key === 'zh' ? { zh: '中文摘要', en: 'Chinese' } : { zh: '英文摘要', en: 'English' }),
+}));
+// 换行只影响展示，保留原始 token 边界，包括一个汉字跨多段字节的情况。
+function groups(pieces: ReturnType<typeof tokenBill>['models'][number]['pieces'], language: string) {
+  const text = pieces.map(p => p.text).join('');
+  const segments = new Intl.Segmenter(language, { granularity: 'word' }).segment(text);
+  const starts = new Set(Array.from(segments, s => s.index));
+  const words: (typeof pieces)[] = [];
+  let offset = 0;
+  for (const piece of pieces) {
+    if (!words.length || (starts.has(offset) && !/^[\p{P}0-9]/u.test(piece.text))) words.push([]);
+    words.at(-1)!.push(piece);
+    offset += piece.text.length;
+  }
+  const example = language === 'zh' ? '研究' : 'ChatGPT';
+  return words.map(word => ({ word, highlight: word.map(p => p.text).join('').includes(example) }));
+}
+const [turbo, omni] = samples[0].models;
+const downloads = [
+  ['summaries.json', t({ zh: '摘要快照', en: 'Summaries' })],
+  ['per-event.csv', t({ zh: '逐条计数', en: 'Counts' })],
+  ['measure.py', t({ zh: '复算脚本', en: 'Script' })],
+];
+---
+
+<div class="study">
+  <fieldset>
+    <legend>{t({
+      zh: '先读第一条「ChatGPT 发布」。文字一字没改，每段色条算一个 token。',
+      en: 'Start with our first entry, “ChatGPT launches.” Each colored bar under the text marks one token.',
+    })}</legend>
+    {samples.map(({ key, label }) => (
+      <>
+        <input id={`sample-${key}`} type="radio" name="sample-language" checked={key === lang} aria-controls="sample-results" />
+        <label for={`sample-${key}`}>{label}</label>
+      </>
+    ))}
+    <div id="sample-results" aria-live="polite">
+      {samples.map(({ key, models, atNewRate, size, fewer, more, unchanged, saving }) => (
+        <div data-sample={key}>
+          <div class="pages">
+            {models.map(({ name, count, pieces }) => (
+              <div>
+                <h3>{name} <span><b>{count}</b> {t({ zh: '个 token', en: 'tokens' })}</span></h3>
+                <p class="excerpt" lang={HTML_LANG[key]}>
+                  <span class="visually-hidden">{pieces.map(p => p.text).join('')}</span>
+                  <span aria-hidden="true">{groups(pieces, key).map(({ word, highlight }) => (
+                    <span class:list={['word', { highlight }]}>{word.map(({ text, n }) => (
+                      <span class="piece">{text}<span class="cuts">{Array.from({ length: n }, () => <i />)}</span></span>
+                    ))}</span>
+                  ))}</span>
+                </p>
+              </div>
+            ))}
+          </div>
+          <p class="caption">{key === 'zh' ? t({
+            zh: '看「研究」两个字。GPT-4 Turbo 把「研」拆成 3 个 token，「究」拆成 2 个。GPT-4o 把整个词算作 1 个。',
+            en: 'Look at “研究” (research). GPT-4 Turbo uses three tokens for 研 and two for 究. GPT-4o uses one for the whole word.',
+          }) : t({
+            zh: '看「ChatGPT」里的 GPT。GPT-4 Turbo 将它拆成 G 和 PT，GPT-4o 把它们合在一起。',
+            en: 'Look at the end of “ChatGPT”. GPT-4 Turbo splits GPT into G and PT. GPT-4o keeps GPT together.',
+          })}</p>
+          <div class="ledger">
+            <h3>{t({ zh: `再读完 ${size} 则摘要`, en: `Now read all ${size} summaries` })}
+              <strong>{t({ zh: `省约 ${saving}`, en: `Save about ${saving}` })}</strong>
+            </h3>
+            {models.map(({ name, total, usd }) => (
+              <div class="line"><span>{name}</span><span>{number(total)} {t({ zh: '个 token', en: 'tokens' })}</span><b>{money(usd)}</b></div>
+            ))}
+          </div>
+          <p class="caption">{t({
+            zh: `只把单价减半，费用是 ${money(atNewRate)}。换了分词器，又少付了 ${money(atNewRate - models[1].usd)}。`,
+            en: `Halving the price alone would bring the bill to ${money(atNewRate)}. The new tokenizer saves another ${money(atNewRate - models[1].usd)}.`,
+          })}</p>
+          <p class="caption">{key === 'zh' ? t({
+            zh: `逐条数，${fewer} 则中文摘要用的 token 都变少了。英文版呢？`,
+            en: `Count each entry separately and all ${fewer} Chinese summaries use fewer tokens. Try the English version, too.`,
+          }) : t({
+            zh: `逐条数，${fewer} 则英文摘要用的 token 变少了，${unchanged} 则不变，还有 ${more} 则反而变多了。比如第 39 号记录 Mistral 7B，就从 25 个变成了 27 个。`,
+            en: `Count each entry separately and ${fewer} English summaries use fewer tokens, ${unchanged} stay the same and ${more} use more. Entry #39 on Mistral 7B went from 25 to 27.`,
+          })}</p>
+        </div>
+      ))}
+    </div>
+  </fieldset>
+  <details>
+    <summary>{t({ zh: '怎么算的？下载这次实验', en: 'Check the math and download the study' })}<Icon name="down" /></summary>
+    <p>{t({
+      zh: `我们取 2026 年 12 月 18 日存档的双语摘要，按原顺序用单个换行符连接，结尾不加换行。tiktoken 0.14.0 分别用 ${turbo.encoding} 和 ${omni.encoding} 计数。换行会影响切分，所以整批计费和逐条相加略有差别。`,
+      en: `We joined the summaries archived on December 18, 2026 in their original order with one newline between entries and none at the end. We counted tokens using tiktoken 0.14.0 with ${turbo.encoding} and ${omni.encoding}. Line breaks affect tokenization, so adding individual counts gives slightly different totals.`,
+    })}</p>
+    <p>{t({
+      zh: `按两款模型首发时每百万输入 token ${turbo.rate} 美元和 ${omni.rate} 美元的标准价，只算这批摘要的纯文本输入。标题、指令、消息格式和输出另计。把脚本和快照放在同一目录，运行`,
+      en: `We priced only the plain summary text at the original rates of $${turbo.rate} and $${omni.rate} per million input tokens. Titles, instructions, message formatting and outputs are excluded. Save the script and summaries together and run`,
+    })} <code>uv run measure.py</code>{lang === 'zh' ? '。' : '.'}</p>
+    <div class="downloads">
+      {downloads.map(([file, label]) => (
+        <a href={`/data/token-study/${file}`} download>{label} · {file.split('.')[1].toUpperCase()} ↓</a>
+      ))}
+      <a href={href('/data/llm-api-pricing/#chart')}>{t({ zh: '查首发价', en: 'Launch prices' })} →</a>
+    </div>
+  </details>
+</div>
+
+<style>
+  .study { container-type: inline-size; font: 400 16px/1.65 var(--text); font-variant-numeric: tabular-nums }
+  fieldset { margin: 0; padding: 0; border: 0; min-width: 0 }
+  legend { color: var(--ink-2); padding: 0; margin-bottom: 5px }
+  input { width: 16px; height: 16px; margin: 0; vertical-align: middle; accent-color: var(--story-ink); cursor: pointer }
+  label { display: inline-block; padding-inline: 7px 18px; vertical-align: middle; font-size: 15px; line-height: 44px; cursor: pointer }
+  input:checked + label { color: var(--story-ink); font-weight: 600 }
+  #sample-zh:checked ~ #sample-results [data-sample=en],
+  #sample-en:checked ~ #sample-results [data-sample=zh] { display: none }
+  .pages { display: grid; gap: 18px 6%; margin-top: 6px }
+  h3, .line { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 10px }
+  h3 { font: 600 19px/1.45 var(--titles); border-top: 1px solid var(--rule); padding: 10px 0 6px }
+  h3 span { font: 500 14px/1.3 var(--text); color: var(--story-ink) }
+  h3 b, strong { font: 600 25px/1.3 var(--titles); color: var(--story-ink) }
+  .excerpt { font-size: 16px; line-height: 2.05; text-wrap: balance }
+  .word { white-space: nowrap; display: inline-block }
+  .highlight { background: color-mix(in srgb, var(--story-ink) 13%, transparent); color: var(--story-ink); font-weight: 600 }
+  .piece { display: inline-block; position: relative; white-space: pre; vertical-align: baseline; padding-inline: 1px }
+  .cuts { position: absolute; inset: auto 0 2px; display: flex }
+  .cuts i { flex: 1; min-width: 1px; border-bottom: 3px solid currentColor; margin-inline: 1px; color: var(--story-ink) }
+  .word:nth-child(odd) .piece:nth-child(even) i, .word:nth-child(even) .piece:nth-child(odd) i { color: var(--ink-3); opacity: .7 }
+  .caption, details { font-size: 14px; color: var(--ink-2); text-wrap: pretty }
+  .caption { margin-top: 10px }
+  .caption + .caption { margin-top: 3px }
+  .ledger { margin-top: 22px }
+  .ledger h3 { padding-bottom: 10px }
+  .line { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) auto; align-items: center; text-align: right; padding: 8px 0; border-bottom: 1px solid var(--rule) }
+  .line span:first-child { text-align: left }
+  .line span:nth-child(2) { color: var(--ink-2); font-size: .92em; text-wrap: balance }
+  .line b { font-weight: 600; min-width: 6.5em }
+  details { margin-top: 4px; overflow-wrap: anywhere }
+  summary, a { display: flex; align-items: center; min-height: 44px; color: var(--story-ink); font-weight: 550 }
+  summary { cursor: pointer; list-style: none; gap: 8px; width: fit-content }
+  summary::-webkit-details-marker { display: none }
+  summary svg { flex: none }
+  [open] summary svg { transform: rotate(180deg) }
+  summary:hover, a:hover { text-decoration: underline; text-underline-offset: 4px }
+  details p + p { margin-top: 8px }
+  code { font-size: .9em }
+  .downloads { display: flex; flex-wrap: wrap; gap: 0 20px; margin-top: 4px }
+  @container (min-width: 600px) { .pages { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
+  @container (max-width: 420px) {
+    .line { font-size: 14px; gap: 0 6px }
+    .line b { min-width: 0 }
+    .ledger h3 { font-size: 17px }
+    .ledger strong { font-size: 20px }
+  }
+</style>

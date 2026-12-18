@@ -124,7 +124,7 @@ replaceOnce(/3\. \[时间线\]\(#时间线\)（\d+ 条）/, () => `3. [时间线
   replaceTable('## 四个阶段', t.header, rows);
 }
 
-// ---------- 网站分期：四圈年轮与能力线（写在“四个阶段”一节末尾，用注释标记包住） ----------
+// ---------- 网站分期：年轮与能力线（写在“四个阶段”一节末尾，用注释标记包住） ----------
 {
   const DAY = 86_400_000;
   const toDay = (d) => Math.round((Date.parse(dayKey(d)) - Date.parse('2022-11-30')) / DAY);
@@ -144,17 +144,17 @@ replaceOnce(/3\. \[时间线\]\(#时间线\)（\d+ 条）/, () => `3. [时间线
   const caps = eraDefs.capabilities.map((c) => {
     const ms = Object.fromEntries(c.milestones.map((m) => [m.role, m]));
     const cell = (r) => `${byId.get(ms[r].id).date} ${ms[r].label}（#${ms[r].id}）`;
-    const days = toDay(byId.get(ms['普及'].id).date) - toDay(byId.get(ms['出现'].id).date);
-    return [c.verb, cell('出现'), cell('突破'), cell('普及'), `${days} 天`];
+    const days = toDay(byId.get(ms['后续'].id).date) - toDay(byId.get(ms['起点'].id).date);
+    return [c.verb, cell('起点'), cell('突破'), cell('后续'), `${days} 天`];
   });
   const table = (head, rows) => [`| ${head.join(' | ')} |`, `|${head.map(() => '---').join('|')}|`, ...rows.map((r) => `| ${r.join(' | ')} |`)].join('\n');
   const block = [
     '<!-- sync:eras -->',
-    '**网站分期：四圈年轮。** 网站按“AI 年”分期（每年 11 月 30 日起，与首页年轮的每一圈对应），上表的四个阶段保留为视频章节。能力另用四条叠加的能力线表示：出现＝第一次以产品形态面向公众，突破＝能力或可用性的质变，普及＝进入大规模使用。主题与节点见 src/data/eras.yaml。',
+    '**网站分期与能力线**　年轮从每年 11 月 30 日起算。上表的四个阶段保留为视频章节。编辑为每条能力线选取起点、突破和后续三个时刻。各条线的后续节点含义不同，不能用首尾间隔比较普及速度。主题与节点见 src/data/eras.yaml。',
     '',
     table(['年', '时间', '主题', '事件', '核心'], years),
     '',
-    table(['能力', '出现', '突破', '普及', '出现到普及'], caps),
+    table(['能力', '起点', '突破', '后续', '首尾间隔'], caps),
     '<!-- /sync:eras -->',
   ].join('\n');
   if (md.includes('<!-- sync:eras -->')) {

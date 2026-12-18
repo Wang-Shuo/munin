@@ -10,14 +10,14 @@ import { explore, gapText, startId, titleSize, type Archive } from '../lib/explo
 import { color, ink } from '../lib/ribbons';
 import { getStories } from '../lib/stories';
 import { recordPath } from '../lib/milestones';
-import { comparisons } from '../lib/comparisons';
+import { comparisons, comparisonsFor } from '../lib/comparisons';
 import '../styles/explore.css';
 
 const { lang, t, href } = i18n(Astro.url);
 const { events, threads } = getData(lang);
 const stories = getStories(lang);
 const archive: Archive = {
-  comparisons: Object.fromEntries(comparisons.flatMap(c => c.ids.map(id => [id, { path: c.path, title: c.title[lang] }]))),
+  comparisons: Object.fromEntries([...new Set(comparisons.flatMap(c => c.ids))].map(id => [id, comparisonsFor(id, lang)])),
   endingSources: stories.flatMap(s => s.ending.links.filter(l => l.external).map(l => l.url)),
   stories: Object.fromEntries(stories.flatMap((story) => story.moments.map(({ event, url }) => [
     `${story.slug}.${event.id}`, { url: href(`${story.path}#moment-${event.id}`), question: story.title.join(''), source: url },

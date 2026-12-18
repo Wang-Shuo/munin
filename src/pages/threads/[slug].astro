@@ -1,4 +1,9 @@
 ---
+import Comparison from '../../components/pairs/Comparison.astro';
+import Shopping from '../../components/pairs/Shopping.astro';
+import Provenance from '../../components/pairs/Provenance.astro';
+import Licenses from '../../components/pairs/Licenses.astro';
+import { citations, pairForPage } from '../../lib/pairs';
 import Base from '../../layouts/Base.astro';
 import EditorialDates from '../../components/EditorialDates.astro';
 import MediaComparison from '../../components/MediaComparison.astro';
@@ -28,6 +33,7 @@ export function getStaticPaths() {
 }
 
 const { lang, t, href } = i18n(Astro.url);
+const pair = pairForPage(Astro.url);
 const dates = pageDates(Astro.url.pathname);
 const { threads } = getData(lang);
 const i = threads.findIndex((th) => th.slug === Astro.params.slug);
@@ -76,7 +82,7 @@ const threadJsonLd = buildGraph(siteBase, lang, [
     author: { '@id': orgId(siteBase) },
     publisher: { '@id': orgId(siteBase) },
     isPartOf: { '@id': websiteId(siteBase) },
-    citation: comparison?.dates.flatMap(d => d.urls),
+    citation: pair ? citations(pair) : comparison?.dates.flatMap(d => d.urls),
   },
 ]);
 ---
@@ -148,6 +154,13 @@ const threadJsonLd = buildGraph(siteBase, lang, [
       </div>
 
       {comparison && <MediaComparison comparison={comparison} />}
+      {pair && (
+        <Comparison pair={pair}>
+          {pair.key === 'shopping-agent' && <Shopping />}
+          {pair.key === 'image-signals' && <Provenance />}
+          {pair.key === 'qwen-licenses' && <Licenses />}
+        </Comparison>
+      )}
 
       {charts.map(({ anchor, slug }) => {
         const Chart = chartComponents[anchor];

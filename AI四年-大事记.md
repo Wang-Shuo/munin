@@ -128,7 +128,7 @@ v1→v2（2026-10-27）：加入贯穿实录 T1–T4 与拍摄清单；结尾改
 阶段按日期机械划分：o1-preview（2024-09-12）为推理期起点，Claude 3.7 Sonnet 与 Claude Code（2025-02-24）为 Agent 期起点。边界可以再调，比如把 2024-10 的 computer use 和 2025-01 的 Operator 视为 Agent 期的序章。
 
 <!-- sync:eras -->
-**网站分期：四圈年轮。** 网站按“AI 年”分期（每年 11 月 30 日起，与首页年轮的每一圈对应），上表的四个阶段保留为视频章节。能力另用四条叠加的能力线表示：出现＝第一次以产品形态面向公众，突破＝能力或可用性的质变，普及＝进入大规模使用。主题与节点见 src/data/eras.yaml。
+**网站分期与能力线**　年轮从每年 11 月 30 日起算。上表的四个阶段保留为视频章节。编辑为每条能力线选取起点、突破和后续三个时刻。各条线的后续节点含义不同，不能用首尾间隔比较普及速度。主题与节点见 src/data/eras.yaml。
 
 | 年 | 时间 | 主题 | 事件 | 核心 |
 |---|---|---|---|---|
@@ -138,10 +138,10 @@ v1→v2（2026-10-27）：加入贯穿实录 T1–T4 与拍摄清单；结尾改
 | 第四年 | 2025-11-30 → 2026-11-29 | 从工具到同事 | 95 | 11 |
 | 第五年 | 2026-11-30 → 2027-11-29 | 新的一圈 | 11 | 2 |
 
-| 能力 | 出现 | 突破 | 普及 | 出现到普及 |
+| 能力 | 起点 | 突破 | 后续 | 首尾间隔 |
 |---|---|---|---|---|
 | 会说 | 2022-11-30 ChatGPT（#1） | 2023-03-14 GPT-4（#10） | 2023-11-06 周活 1 亿（#46） | 341 天 |
-| 会看会听 | 2023-09-25 ChatGPT 能看能听（#37） | 2024-05-13 GPT-4o 实时语音（#71） | 2025-03-25 原生生图刷屏（#120） | 547 天 |
+| 会看会听 | 2023-09-25 ChatGPT 能看能听（#37） | 2024-05-13 GPT-4o 语音演示（#71） | 2025-03-25 原生生图走红（#120） | 547 天 |
 | 会想 | 2024-09-12 o1-preview（#86） | 2025-01-20 DeepSeek-R1 开源（#102） | 2025-08-07 GPT-5 分批开放（#158） | 329 天 |
 | 会做 | 2023-03-23 ChatGPT 插件（#17） | 2025-02-24 Claude Code（#114） | 2025-12-02 年化收入 10 亿美元（#179） | 985 天 |
 <!-- /sync:eras -->
@@ -260,7 +260,7 @@ v1→v2（2026-10-27）：加入贯穿实录 T1–T4 与拍摄清单；结尾改
 | 85 | 2024-09-11 | **NotebookLM 音频概览 · 视频素材 2 条（见下方）**<br>Google 在 NotebookLM 中推出 Audio Overviews，可把上传资料生成双人播客式对话。 | 产品 | 多模态期 | [blog.google](https://blog.google/innovation-and-ai/products/notebooklm-audio-overviews/) |
 | 86 | 2024-09-12 | **OpenAI o1-preview：推理模型登场 · 核心时刻 · 视频素材 3 条（见下方）**<br>OpenAI 发布 o1-preview 与 o1-mini，以强化学习训练模型在作答前先展开思维链。 | 模型 | 推理期 | [openai.com](https://openai.com/index/introducing-openai-o1-preview/) |
 | 287 | 2024-09-13 | **李飞飞创立空间智能公司 World Labs**<br>李飞飞走出隐身模式创立专注三维空间智能与世界模型的 World Labs，首轮融资 2.3 亿美元。 | 人物 | 推理期 | [reuters.com](https://www.reuters.com/technology/artificial-intelligence/ai-godmother-fei-fei-li-raises-230-million-to-launch-ai-startup-2024-09-13/) |
-| 87 | 2024-09-19 | **Qwen2.5 开源**<br>阿里通义千问发布开源模型家族 Qwen2.5（0.5B–72B），涵盖通用、编程与数学专向模型。 | 模型 | 推理期 | [qwenlm.github.io](https://qwenlm.github.io/blog/qwen2.5/) |
+| 87 | 2024-09-19 | **Qwen2.5 开放权重**<br>阿里通义千问公开 Qwen2.5 系列模型权重，涵盖通用、编程和数学模型。通用模型从 0.5B 到 72B，各规格的许可条款有所不同。 | 模型 | 推理期 | [qwenlm.github.io](https://qwenlm.github.io/blog/qwen2.5/) |
 | 251 | 2024-09-29 | **加州否决 SB 1047**<br>加州州长 Newsom 否决前沿 AI 安全法案 SB 1047，该法案拟要求训练成本超 1 亿美元的模型开发者落实安全规程与关停能力。 | 政策与安全 | 推理期 | [gov.ca.gov](https://www.gov.ca.gov/wp-content/uploads/2024/09/SB-1047-Veto-Message.pdf)<br>[gibsondunn.com](https://www.gibsondunn.com/regulating-the-future-eight-key-takeaways-from-californias-sb-1047-vetoed-by-governor-newsom/) |
 | 88 | 2024-10-02 | **OpenAI 融资 66 亿美元，估值 1570 亿 · 视频素材 1 条（见下方）**<br>OpenAI 完成 66 亿美元融资，投后估值 1570 亿美元。 | 公司与融资 | 推理期 | [openai.com](https://openai.com/index/scale-the-benefits-of-ai/)<br>[reuters.com](https://www.reuters.com/technology/artificial-intelligence/openai-closes-66-billion-funding-haul-valuation-157-billion-with-investment-2024-10-02/) |
 | 89 | 2024-10-08 | **诺贝尔物理学奖授予 Hopfield 与 Hinton · 核心时刻 · 视频素材 5 条（见下方）**<br>表彰其奠定人工神经网络机器学习基础的发现。 | 人物 | 推理期 | [nobelprize.org](https://www.nobelprize.org/prizes/physics/2024/press-release/) |

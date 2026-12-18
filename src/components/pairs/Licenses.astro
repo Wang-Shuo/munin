@@ -1,0 +1,119 @@
+---
+import { i18n } from '../../i18n';
+import { dotDate } from '../../lib/dates';
+import { qwenFamilies } from '../../lib/pairs/threads';
+import Icon from '../Icon.astro';
+
+const { t } = i18n(Astro.url);
+const names = {
+  apache: 'Apache 2.0',
+  research: t({ zh: '研究许可', en: 'Research license' }),
+  custom: t({ zh: 'Qwen 许可', en: 'Qwen license' }),
+};
+const terms = [
+  { size: '7B', grant: 'apache', copy: t({
+    zh: '可用于商业项目。再分发时要保留所需声明和许可文本等。',
+    en: 'Commercial use is allowed. Redistribution requires a copy of the license and relevant notices, among other conditions.',
+  }) },
+  { size: '3B', grant: 'research', copy: t({
+    zh: '第 2 条限定为非商业研究或评估。商用需另向阿里云申请许可。',
+    en: 'Section 2 covers noncommercial research or evaluation only. Ask Alibaba Cloud for a separate license for commercial use.',
+  }) },
+  { size: '72B', grant: 'custom', copy: t({
+    zh: '第 4 条规定，商用产品或服务的月活跃用户超过 1 亿时，须另行申请并获得明确授权。',
+    en: 'Under Section 4, a commercial product or service with more than 100 million monthly active users needs explicit authorization.',
+  }) },
+] as const;
+---
+
+<div class="licenses">
+  <p class="hint">{t({ zh: '点型号，核对这份权重的许可原文。', en: 'Choose a model size to open the license for its weights.' })}<Icon name="external" size={14} /></p>
+  {qwenFamilies.map(({ name, launch, apache, models }) => (
+    <div class="edition">
+      <h3>{name} <time datetime={launch.date}>{dotDate(launch.date)}</time></h3>
+      <p class="count">Apache 2.0 <b>{apache} / {models.length}</b></p>
+      <ul aria-label={name}>
+        {models.map(({ size, grant, source }) => (
+          <li class={grant}>
+            <a data-original href={source.url} target="_blank" rel="noopener" aria-label={`${t(source.label)} · ${names[grant]}`}>
+              <span class="mark"></span>
+              <span>{size}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  ))}
+  <p class="hint">{t({
+    zh: 'Qwen3 在 4 月的公告中说明了许可，仓库在 7 月补上许可文件。',
+    en: 'Qwen3’s April announcement named the license. The repositories added the files in July.',
+  })}</p>
+  <h3 class="comparison">{t({ zh: '同一天发布的三款 Qwen2.5', en: 'Three Qwen2.5 sizes released on the same day' })}</h3>
+  <dl>
+    {terms.map(({ size, grant, copy }) => (
+      <div class={grant}>
+        <dt><span class="mark"></span><b>{size}</b> {names[grant]}</dt>
+        <dd>{copy}</dd>
+      </div>
+    ))}
+  </dl>
+</div>
+
+<style>
+  .licenses {
+    --license: light-dark(#17634e, #96d7bd);
+    container-type: inline-size;
+    font: 400 15px/1.65 var(--sans);
+    font-variant-numeric: tabular-nums;
+  }
+  .hint { font-size: 13px; color: var(--ink-3) }
+  .hint :global(svg) { display: inline-block; vertical-align: -2px; margin-left: 3px }
+  .edition { display: flex; align-items: baseline; flex-wrap: wrap; justify-content: space-between; gap: 6px; margin: 17px 0 9px }
+  h3 { font: 600 21px/1.35 var(--display-face); text-wrap: balance }
+  time { font: 400 13px/1.5 var(--sans); color: var(--ink-3); margin-left: 4px }
+  .count { color: var(--license); font-size: 13px }
+  .count b { font: 600 19px/1.2 var(--serif); margin-left: 3px }
+  ul { display: grid; gap: 3px; width: 100%; grid-template-columns: repeat(6, 1fr) 1.5fr 1.65fr }
+  ul:has(.research) { grid-template-columns: repeat(7, 1fr) }
+  li { min-width: 0 }
+  a {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+    min-height: 52px;
+    padding: 7px 2px;
+    background: color-mix(in srgb, var(--license) 8%, transparent);
+    color: var(--license);
+    font: 550 14px/1.25 var(--sans);
+    gap: 6px;
+    text-align: center;
+    touch-action: manipulation;
+  }
+  a:is(:hover,:focus-visible) { background: var(--license); color: var(--paper) }
+  a > span:last-child { overflow-wrap: anywhere }
+  .research { --license: var(--accent-ink) }
+  .custom { --license: light-dark(#76541a, #e2bb73) }
+  .mark { width: 9px; height: 9px; flex-shrink: 0; background: currentColor }
+  .apache .mark { border-radius: 50% }
+  .research .mark { transform: rotate(45deg) }
+  .custom .mark { border: 2px solid currentColor; background: transparent }
+  .comparison { margin-top: 22px }
+  dl { margin: 7px 0 0 }
+  dl > div { display: grid; grid-template-columns: 10em 1fr; gap: 2px 18px; padding: 10px 0; border-top: 1px solid var(--rule) }
+  dt { display: flex; gap: 7px; align-items: center; align-self: start; color: var(--license); font: 500 14px/1.75 var(--sans) }
+  b { font-weight: 600 }
+  dd { color: var(--ink-2); margin: 0 }
+  @container (max-width: 535px) {
+    ul, ul:has(.research) { grid-template-columns: repeat(4, minmax(0, 1fr)) }
+    a { font-size: 13px }
+    dl > div { grid-template-columns: 1fr }
+  }
+  @container (max-width: 349px) {
+    .count b { font-size: 16px }
+    time { display: block; margin-left: 0 }
+    .edition { align-items: start }
+    ul:not(:has(.research)) li:nth-last-child(-n+4) { grid-column: span 2 }
+  }
+</style>

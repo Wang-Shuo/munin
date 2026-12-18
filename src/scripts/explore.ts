@@ -77,13 +77,19 @@ export function initExplore() {
     get('.same').hidden = sameDay.length < 2;
     get('.same span').textContent = zh ? `同日 ${sameDay.length} 件` : `${sameDay.length} events`;
     link('[data-archive]').href = href(`/chronicle/#e${event.id}`);
-    const comparison = archive.comparisons[event.id];
+    const comparisons = archive.comparisons[event.id] ?? [];
     const target = link('[data-comparison]');
-    target.hidden = !comparison;
-    if (comparison) {
-      target.href = href(comparison.path);
-      get('[data-comparison] span').textContent = comparison.title;
-    }
+    page.querySelectorAll('[data-comparison-extra]').forEach(extra => extra.remove());
+    target.hidden = comparisons.length === 0;
+    comparisons.forEach(({ path, title }, index) => {
+      const a = index ? target.cloneNode(true) as HTMLAnchorElement : target;
+      a.href = href(path);
+      a.querySelector('span')!.textContent = title;
+      if (index) {
+        a.dataset.comparisonExtra = '';
+        link('[data-compare]').before(a);
+      }
+    });
   }
 
   // 线索左右两侧是按日期相邻的事件。标尺下只列出编辑明确串起的前后进展。

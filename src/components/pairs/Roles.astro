@@ -1,0 +1,61 @@
+---
+import { i18n } from '../../i18n';
+import { dotDate } from '../../lib/dates';
+import { appointments as dates, noticeGap } from '../../lib/pairs/events';
+import Icon from '../Icon.astro';
+const { t } = i18n(Astro.url);
+const rows = [
+  [dates.removal, t({zh:'卸任', en:'Removed'}), t({zh:'离任', en:'Left board'})],
+  [dates.agreement, t({zh:'达成初步协议', en:'Agreement in principle'}), '—'],
+  [dates.chief, t({zh:'发文确认回任', en:'Return confirmed'}), t({zh:'不在初始名单', en:'Not on initial board'})],
+  [dates.director, t({zh:'继续任职', en:'Remains CEO'}), t({zh:'宣布将回归', en:'Return announced'})],
+];
+---
+<table>
+  <thead><tr>
+    <th scope="col">{t({ zh: '美西日期', en: 'Pacific date' })}</th>
+    <th scope="col">CEO</th>
+    <th scope="col">{t({ zh: '董事席位', en: 'Board seat' })}</th>
+  </tr></thead>
+  <tbody>
+    {rows.map(([date, chief, board], i) => (
+      <tr>
+        <th scope="row"><time datetime={date}>{dotDate(date)}</time></th>
+        <td class:list={{marked:i === 2}}>{chief}</td>
+        <td class:list={{marked:i === 3}}>{board}</td>
+      </tr>
+    ))}
+  </tbody>
+</table>
+<details>
+  <summary>
+    <span>{t({zh: `相隔 ${noticeGap} 天，两份公告怎么写？`, en: `Read the announcements, ${noticeGap} days apart`})}</span>
+    <Icon name="expand" />
+  </summary>
+  <div class="excerpts">
+    <blockquote lang="en">
+      <time datetime={dates.chief}>{dotDate(dates.chief)}</time>
+      “The new initial board will consist of Bret Taylor (Chair), Larry Summers, and Adam D’Angelo.”
+    </blockquote>
+    <blockquote lang="en">
+      <time datetime={dates.director}>{dotDate(dates.director)}</time>
+      “Sam Altman, as CEO, will rejoin the OpenAI Board of Directors.”
+    </blockquote>
+  </div>
+</details>
+<style>
+  table { width: 100%; border-collapse: collapse; font: 400 clamp(13px, 1.1vw, 16px)/1.5 var(--sans); text-align: left; color: var(--ink-2) }
+  th, td { padding: 14px 8px; border-bottom: 1px solid var(--rule); width: 34%; font-weight: 400 }
+  th { color: var(--ink-3) }
+  tr th:first-child { padding-left: 0; width: 32%; white-space: nowrap; font-variant-numeric: tabular-nums }
+  .marked { background: color-mix(in srgb, var(--pair-ink) 9%, transparent); color: var(--pair-ink); font-weight: 600 }
+  summary { list-style: none; display: flex; justify-content: space-between; gap: 10px; align-items: center; cursor: pointer; min-height: 48px; color: var(--pair-ink); font: 500 14px/1.5 var(--sans) }
+  summary::-webkit-details-marker { display: none }
+  .excerpts { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding-block: 10px }
+  blockquote { font: 500 18px/1.5 var(--serif); color: var(--ink-2) }
+  blockquote time { display: block; color: var(--ink-3); font: 500 13px/1.7 var(--sans); margin-bottom: 5px }
+  @media (max-width: 550px) {
+    .excerpts { grid-template-columns: 1fr }
+    th, td { padding: 12px 5px }
+  }
+</style>

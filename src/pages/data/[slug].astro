@@ -1,4 +1,9 @@
 ---
+import Comparison from '../../components/pairs/Comparison.astro';
+import Funding from '../../components/pairs/Funding.astro';
+import Clocks from '../../components/pairs/Clocks.astro';
+import Nvidia from '../../components/pairs/Nvidia.astro';
+import { citations, pairByKey, pairForPage } from '../../lib/pairs';
 import Base from '../../layouts/Base.astro';
 import { pageDates } from '../../lib/page-dates';
 import { milestoneSlugOf } from '../../lib/milestones';
@@ -20,8 +25,11 @@ export function getStaticPaths() {
 }
 
 const { lang, t, href } = i18n(Astro.url);
+const pair = pairForPage(Astro.url);
 const slug = Astro.params.slug as DatasetSlug;
 const view = getDatasetView(slug, lang);
+const reading = pair ?? (slug === 'llm-api-pricing' || slug === 'model-context-windows'
+  ? pairByKey('token-bill') : undefined);
 const dateLabel = view.benchmarkUpdated
   ? t({ zh: `基准页更新于 ${dotDate(view.benchmarkUpdated)}`, en: `Benchmark updated ${dotDate(view.benchmarkUpdated)}` })
   : t({ zh: `数据截至 ${dotDate(view.temporalEnd)}`, en: `Data through ${dotDate(view.temporalEnd)}` });
@@ -59,6 +67,7 @@ const jsonLd = buildGraph(siteBase, lang, [
     isAccessibleForFree: true,
     temporalCoverage: `${view.temporalStart}/${view.temporalEnd}`,
     ...pageDates(Astro.url.pathname),
+    citation: pair ? citations(pair) : undefined,
     keywords: view.keywords,
     variableMeasured: view.variableMeasured,
     distribution: [
@@ -127,6 +136,9 @@ const jsonLd = buildGraph(siteBase, lang, [
         </nav>
         <h1>{view.heading}</h1>
         <p class="ds-lede">{view.lede}</p>
+        {reading && <a class="ds-pair link" href={pair ? '#' + pair.key : href(reading.path)}>
+          {t({ zh: '对读', en: 'Compare' })} · {t(reading.title)} {pair ? '↓' : '→'}
+        </a>}
       </div>
     </header>
 
@@ -166,6 +178,14 @@ const jsonLd = buildGraph(siteBase, lang, [
         {slug === 'model-context-windows' && <ContextChart openTable exportSlug={slug} />}
       </div>
     </section>
+
+    {pair && (
+      <Comparison pair={pair}>
+        {pair.key === 'funding-flows' && <Funding pair={pair} />}
+        {pair.key === 'two-clocks' && <Clocks />}
+        {pair.key === 'quarter-vs-year' && <Nvidia />}
+      </Comparison>
+    )}
 
     {
       view.faqs.length > 0 && (
@@ -276,6 +296,7 @@ const jsonLd = buildGraph(siteBase, lang, [
     letter-spacing: -0.03em;
     text-wrap: balance;
   }
+  .ds-pair { display: inline-block; margin-top: 6px; padding-block: 10px; font: 500 14px/1.6 var(--sans) }
   .ds-lede {
     margin-top: 22px;
     max-width: 36em;

@@ -61,8 +61,42 @@ const sameLanguage = (a, b) => a.startsWith('/en/') === b.startsWith('/en/');
 const titles = new Map(), descriptions = new Map(), cards = new Map(), outgoing = new Map();
 const ids = new Map(), anchors = [];
 const records = new Map(), moments = [];
+const directories = new Map(), pairs = new Map();
+const llms = read('/llms.txt');
+const notes = read('/llms-full.txt').split(/^### /m);
+const downloads = ['summaries.json', 'per-event.csv', 'measure.py'].map(file => '/data/token-study/' + file);
 const milestoneIds = new Set(YAML.parse(readFileSync('src/data/events.yaml', 'utf8')).filter(e => e.core).map(e => e.id));
 let articles = 0, questions = 0, storyLinks = 0;
+
+// 快照独立于每天增长的事件库。逐条分词与整批分词的边界不同，不把 CSV 求和当作整批计费量。
+function checkTokenStudy() {
+  const study = JSON.parse(readFileSync('src/lib/pairs/token-study.json', 'utf8'));
+  const [snapshot, csv, script] = downloads.map(read);
+  const samples = JSON.parse(snapshot);
+  const [header, ...rows] = csv.trim().split(/\r?\n/);
+  assert.equal(header, ['event_id', 'language', ...study.encodings, 'change_in_tokens'].join(','));
+  assert.equal(samples.length, study.size);
+  assert.equal(new Set(samples.map(s => s.id)).size, study.size, '分词快照有重复事件');
+  assert.equal(rows.length, study.size * 2, '分词 CSV 缺少双语记录');
+  assert(script.includes('tiktoken=='), '分词复算脚本缺少依赖版本');
+  for (const [i, lang] of ['zh', 'en'].entries()) {
+    const { example, fewer, more } = study[lang];
+    const changes = samples.map((sample, j) => {
+      const [id, code, ...values] = rows[i * study.size + j].split(',');
+      const [a, b, change] = values.map(Number);
+      assert(sample[lang]?.trim() && Number(id) === sample.id && code === lang && a > 0 && b > 0 && change === b - a,
+        '分词快照与 CSV 不符 ' + lang + ' #' + sample.id);
+      if (j === 0) {
+        assert(example.every(pieces => pieces.map(p => p.text).join('') === sample[lang]), '分词示例原文不符');
+        assert.deepEqual(example.map(pieces => pieces.reduce((sum, p) => sum + p.n, 0)), [a, b], '分词示例计数不符');
+      }
+      return change;
+    });
+    assert.equal(changes.filter(n => n < 0).length, fewer, lang + ' 分词减少数不符');
+    assert.equal(changes.filter(n => n > 0).length, more, lang + ' 分词增加数不符');
+  }
+}
+checkTokenStudy();
 
 for (const file of readdirSync('dist', { recursive: true }).filter(f => f.endsWith('.html'))) {
   const path = '/' + file.replace(/index\.html$/, '');
@@ -155,6 +189,45 @@ for (const file of readdirSync('dist', { recursive: true }).filter(f => f.endsWi
     assert(page.license && page.distribution?.length, path + ' 数据缺少许可或下载链接');
     for (const d of page.distribution) assert(existsSync('dist' + new URL(d.contentUrl).pathname), d.contentUrl);
   }
+  if (zhPath === '/') {
+    const directory = nodes.find(n => attr(n, 'id') === 'comparisons');
+    const list = page.hasPart?.mainEntity ?? page.hasPart;
+    assert(directory && list?.['@type'] === 'ItemList', path + ' 缺少原创对读目录');
+    const links = [...elements(directory)].filter(n => n.tagName === 'a');
+    const items = list.itemListElement;
+    assert.equal(list.numberOfItems, links.length, path + ' 对读数量不符');
+    assert.equal(items.length, links.length);
+    for (const [i, { name, url, position }] of items.entries()) {
+      const href = attr(links[i], 'href');
+      assert(items[i]['@type'] === 'ListItem' && position === i + 1 && name && text(links[i]).trim().endsWith(name) && url === origin + href &&
+        sameLanguage(path, href) && new URL(url).hash, path + ' 对读目录与结构化数据不符 ' + url);
+      assert(llms.includes(`[${name}](${url})`), 'llms.txt 缺少对读入口 ' + url);
+    }
+    directories.set(path, new Map(items.map(item => [item.url.slice(origin.length), item.name])));
+    assert.equal(directories.get(path).size, items.length, path + ' 对读链接重复');
+  }
+  for (const pair of nodes.filter(n => attr(n, 'data-pair') !== undefined)) {
+    const id = attr(pair, 'id');
+    const href = path + '#' + id;
+    const content = [...elements(pair)];
+    assert(id && !pairs.has(href) && content.some(n => attr(n, 'data-copy') === href), href + ' 对读锚点或复制链接有误');
+    const name = text(content.find(n => n.tagName === 'h2')).trim();
+    const refs = new Set(content.filter(n => attr(n, 'data-original') !== undefined).map(n => attr(n, 'href')));
+    assert(refs.size >= 2 && [...refs].every(url => page.citation?.includes(url)), href + ' 对读缺少来源或结构化引用');
+    if (id === 'token-bill') {
+      const files = content.filter(n => attr(n, 'download') !== undefined).map(n => attr(n, 'href'));
+      assert.deepEqual(new Set(files), new Set(downloads), href + ' 分词实验下载不全');
+      for (const file of files) refs.add(origin + file);
+    }
+    if (en) {
+      const note = notes.find(s => s.startsWith(`[${name}](${origin + href})\n`));
+      const summary = text(content.find(n => attr(n, 'class') === 'pair-summary')).trim();
+      assert(summary && note?.includes(summary), 'llms-full.txt 缺少对读结论 ' + href);
+      const urls = [...note.matchAll(/\]\((https:\/\/[^)]+)\)/g)].slice(1).map(m => m[1]);
+      assert.deepEqual(new Set(urls), refs, 'llms-full.txt 与对读来源不符 ' + href);
+    }
+    pairs.set(href, { name, refs });
+  }
   if (zhPath === '/' || zhPath.startsWith('/stories/')) {
     const parts = byTag('li').filter(n => attr(n, 'class') === 'moment');
     const items = page.mainEntity.itemListElement;
@@ -192,9 +265,16 @@ assert.equal(outgoing.size, sitemap.size, '站点地图和可索引文件数量�
 assert.equal(records.size, milestoneIds.size * 2, '里程碑档案数量与双语事件库不一致');
 for (const [anchor, url] of moments) assert.equal(records.get(anchor), url, '故事链接到错误档案 ' + anchor);
 for (const [from, to, id] of anchors) assert(ids.get(to)?.has(id), from + ' 锚点不存在 ' + to + '#' + id);
+assert.deepEqual([...directories.get('/en/').keys()], [...directories.get('/').keys()].map(href => '/en' + href), '双语对读目录顺序或锚点不符');
+assert(pairs.size >= 10 * 2, '缺少双语原创对读');
+for (const [href, { name, refs }] of pairs) {
+  const en = href.startsWith('/en/');
+  assert.equal(directories.get(en ? '/en/' : '/').get(href), name, '对读未在同语种目录中列出 ' + href);
+  assert.deepEqual(pairs.get(en ? href.slice(3) : '/en' + href)?.refs, refs, '双语对读出处不一致 ' + href);
+}
 const depths = new Map([['/', 0], ['/en/', 0]]);
 for (const [path, depth] of depths) {
   for (const dest of outgoing.get(path)) if (!depths.has(dest)) depths.set(dest, depth + 1);
 }
 for (const path of sitemap.keys()) assert(depths.get(path) <= 2, path + ' 从同语种首页两步内不可达');
-console.log(`✓ SEO 检查通过：${sitemap.size} 页、${articles} 篇文章、${cards.size} 张分享图、${questions} 条带来源问答、${storyLinks} 处故事档案链接，首页最远 ${Math.max(...depths.values())} 步`);
+console.log(`✓ SEO 检查通过：${sitemap.size} 页、${articles} 篇文章、${cards.size} 张分享图、${questions} 条带来源问答、${storyLinks} 处故事档案链接、${directories.get('/').size} 组双语对读入口，首页最远 ${Math.max(...depths.values())} 步`);

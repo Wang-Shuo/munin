@@ -1,0 +1,130 @@
+---
+import { i18n } from '../../i18n';
+
+const { t } = i18n(Astro.url);
+const stages = [
+  {
+    key: 'file',
+    name: t({ zh: '原文件', en: 'Original' }),
+    heading: t({ zh: '线索藏在哪儿？', en: 'Where are the clues?' }),
+    copy: t({
+      zh: '有的线索随文件保存。2024 年，OpenAI 用 C2PA 元数据记录 DALL·E 3 图片的生成和编辑历史。另一种做法是把水印嵌进像素里，像 Google 的 SynthID。',
+      en: 'In 2024, OpenAI used C2PA metadata to record how DALL·E 3 images were made and edited. A different technique, Google’s SynthID, embeds a watermark in the pixels.',
+    }),
+  },
+  {
+    key: 'capture',
+    name: t({ zh: '截图', en: 'Screenshot' }),
+    heading: t({ zh: '画面还在，记录可能丢了', en: 'Same view, different file' }),
+    copy: t({
+      zh: '截屏时，手机把屏幕上的画面存成新文件，原图的来源记录可能跟不过来。嵌进像素的水印有机会留下，但大幅裁剪或压缩也可能让它难以识别。',
+      en: 'Your phone saves the screen as a new file. The original credentials may be lost. A watermark in the pixels can survive a screenshot, though heavy cropping or compression can make it hard to detect.',
+    }),
+  },
+  {
+    key: 'post',
+    name: t({ zh: '发到平台', en: 'Repost' }),
+    heading: t({ zh: '谁加上了这行提示？', en: 'Who added that label?' }),
+    copy: t({
+      zh: '按中国 2025 年施行的标识办法，平台要核验文件元数据。假设没查到隐式标识，但发图人声明图片由 AI 生成，平台就要在图旁提示「可能为生成合成内容」。如果发图人也没声明，平台却发现了生成痕迹，提示就改为「疑似」。',
+      en: 'Under China’s 2025 rules, platforms must check file metadata. With no label there, an uploader’s declaration triggers a “possibly AI-generated” notice. If the uploader says nothing but the platform detects other signs, it flags the image as “suspected AI-generated.”',
+    }),
+  },
+];
+---
+
+<fieldset class="proof">
+  <legend class="visually-hidden">{t({ zh: '沿一张图看来源线索的变化', en: 'Follow the clues as one image travels' })}</legend>
+  <div class="steps">
+    {stages.map(({ key, name }, i) => (
+      <label>
+        <input type="radio" name="image-stage" value={key} checked={!i} aria-controls="image-explanation" />{name}
+      </label>
+    ))}
+  </div>
+  <div class="example">
+    <figure aria-hidden="true">
+      <div class="print">
+        <svg viewBox="0 0 240 148">
+          <defs>
+            <pattern id="ridge-shading" width="3.5" height="3.5" patternUnits="userSpaceOnUse" patternTransform="rotate(31)">
+              <path d="M1 0V4" stroke="currentColor" stroke-width="1.1" />
+            </pattern>
+          </defs>
+          <rect width="240" height="148" fill="var(--paper-2)" />
+          <circle cx="161" cy="42" r="24" fill="var(--accent-ink)" />
+          <path d="M0 79 27 64 39 68 67 47 92 58 105 52 137 68 166 52 204 65 240 41V91H0Z" fill="var(--paper-2)" />
+          <path d="M0 79 27 64 39 68 67 47 92 58 105 52 137 68 166 52 204 65 240 41V91H0Z" fill="url(#ridge-shading)" />
+          <g fill="currentColor">
+            <path d="M0 35 20 45 44 72 58 66 80 78 94 77 136 91H0ZM240 48 203 73 185 75 146 91H240Z" />
+            <path d="M0 104Q27 113 41 112T108 142L135 148H0ZM240 122Q206 143 166 148H240Z" />
+            <path d="m134 114 40-1-9 5h-25zm17-32-12 29 12-1zm2 4 14 24h-14Z" />
+            <path d="M78 24q8 0 10 4 4-5 13-5-6 2-13 9-3-5-10-8m26 9q4 0 7 2 1-3 8-4-5 3-8 7Z" />
+          </g>
+          <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.25">
+            <path d="M0 91h240M0 94h118m48 0h74M17 97h32m61 1h24m44-1h29m12 0h26M63 102h44m68 0h44M43 106h36m7 0h12m102 1h31M96 110h28m60 1h30M61 115h53m63 0h45M93 119h26m12 2h43m20 1h25M107 124h16m17 1h23m10 0h15M111 130h45m11 0h24m-64 5h29m6 0h16m-41 5h26" />
+          </g>
+          <g class="crop" fill="none" stroke="var(--accent-ink)" stroke-width="3">
+            <path d="M9 26V9H26M214 9H231V26M231 122V139H214M26 139H9V122" stroke="var(--paper)" stroke-width="6" />
+            <path d="M9 26V9H26M214 9H231V26M231 122V139H214M26 139H9V122" />
+          </g>
+        </svg>
+      </div>
+      <figcaption>
+        <span class="file"><b>C2PA</b>{t({ zh: '文件附有来源记录', en: 'File with credentials' })}</span>
+        <span class="capture">{t({ zh: '示意图 · 另存的屏幕画面', en: 'Example · New screenshot file' })}</span>
+        <span class="post">{t({ zh: '可能为生成合成内容', en: 'Possibly AI-generated' })}</span>
+      </figcaption>
+    </figure>
+    <div id="image-explanation" aria-live="polite" aria-atomic="true">
+      {stages.map(({ key, heading, copy }) => (
+        <div class={key}><h3>{heading}</h3><p>{copy}</p></div>
+      ))}
+    </div>
+  </div>
+</fieldset>
+
+<style>
+  .proof { margin: 0; border: 0; padding: 0; min-width: 0; container-type: inline-size; font: 400 15px/1.7 var(--sans) }
+  .steps { display: flex; justify-content: space-between; border-bottom: 1px solid var(--rule); gap: 5px }
+  label {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    min-height: 44px;
+    cursor: pointer;
+    touch-action: manipulation;
+    border-bottom: 2px solid transparent;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--ink-3);
+  }
+  label:has(:checked) { color: var(--accent-ink); border-color: currentColor }
+  label:hover { color: var(--accent-ink) }
+  input { margin: 0; cursor: pointer; width: 14px; height: 14px; accent-color: var(--accent-ink) }
+  .example { display: grid; grid-template-columns: 37% 1fr; gap: 14px 5%; padding-top: 20px; align-items: center }
+  figure { color: light-dark(#235044, #9bc6b6); width: 100%; max-width: 242px; margin: 0 auto }
+  .print { position: relative; border: 1px solid var(--rule) }
+  figcaption b {
+    display: inline-block;
+    margin-right: 6px;
+    color: var(--ink-2);
+    font: 600 12px/1.3 var(--sans);
+    border: 1px solid currentColor;
+    padding: 1px 4px;
+  }
+  figcaption { color: var(--ink-3); text-align: center; font-size: 13px; line-height: 1.45; margin-top: 8px }
+  figcaption .post { color: var(--accent-ink); font-weight: 550 }
+  h3 { margin: 0 0 6px; font: 600 21px/1.35 var(--display-face); text-wrap: balance }
+  p { color: var(--ink-2) }
+  .proof:has([value=file]:checked) :is(.capture, .post, .crop),
+  .proof:has([value=capture]:checked) :is(.file, .post),
+  .proof:has([value=post]:checked) :is(.file, .capture, .crop) { display: none }
+  @container (max-width: 500px) {
+    .example { grid-template-columns: 1fr; padding-top: 16px }
+    figure { max-width: 196px }
+    label { font-size: 13px; gap: 4px }
+    input { width: 13px; height: 13px }
+  }
+</style>

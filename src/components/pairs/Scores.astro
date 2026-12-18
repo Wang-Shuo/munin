@@ -1,0 +1,51 @@
+---
+import { i18n } from '../../i18n';
+import { results, fullMarks } from '../../lib/pairs/events';
+const { lang, t } = i18n(Astro.url);
+---
+<div class="exam">
+  <div class="key">
+    <span>{t({ zh: '满分 42 分，每格 1 分', en: '42 points · one per tick' })}</span>
+    <label><input type="checkbox" checked aria-controls="marks" />{t({ zh: '标出金牌线', en: 'Show gold cutoffs' })}</label>
+  </div>
+  <ol id="marks">
+    {results.map(({year, score, cutoff, system}) => (
+      <li style={`--line:${100 * cutoff / fullMarks}%`}>
+        <div class="result">
+          <div><time>{year}</time> {system}</div>
+          <b class="num">{score} <small>/ {fullMarks}</small></b>
+        </div>
+        <div class="scale" aria-hidden="true">
+          {Array.from({length: fullMarks}, (_, i) => <i class:list={{filled: i < score}} />)}
+          <span></span>
+        </div>
+        <div class="cut">
+          <span>{lang === 'zh' ? `金牌线 ${cutoff}` : `Gold · ${cutoff}`}</span>
+          <strong>{score === cutoff ? t({ zh: '刚好达线', en: 'Exactly on the line' }) : t({ zh: `还差 ${cutoff-score} 分`, en: `${cutoff-score} point short` })}</strong>
+        </div>
+      </li>
+    ))}
+  </ol>
+  <p>{t({ zh: '两次解题的条件也不同。2024 年先由人把题目翻译成形式化语言，有的题耗时长达三天。2025 年，模型直接读题，在每场 4.5 小时的时限内写出证明。', en: 'In 2024, people first translated the problems into formal language. Some solutions took up to three days. In 2025 the model read the problems directly and wrote proofs within the contest’s 4½-hour limit per session.' })}</p>
+</div>
+<style>
+  .exam { --line-ink: light-dark(#935807, #f2c576); font: 500 14px/1.5 var(--sans); color: var(--ink-2) }
+  .key, .result { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap }
+  .key { border-bottom: 1px solid var(--rule); color: var(--ink-3); font-size: 13px; row-gap: 0 }
+  .key label { display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; color: var(--line-ink); gap: 7px }
+  input { accent-color: var(--line-ink); margin: 0; width: 16px; height: 16px }
+  li { margin-top: 18px }
+  .result { flex-wrap: nowrap; color: var(--ink); gap: 12px }
+  .result time { color: var(--pair-ink); font-weight: 600; margin-right: 8px }
+  .result b { white-space: nowrap; font: 600 30px/1 var(--serif) }
+  .result small { color: var(--ink-3); font: 400 14px var(--sans) }
+  .scale { position: relative; display: grid; grid-template-columns: repeat(42, minmax(0,1fr)); height: 23px; margin: 11px 0 }
+  i { background: var(--paper-3); margin-right: 1px }
+  .filled { background: var(--pair-ink) }
+  .scale span { position: absolute; left: var(--line); width: 2px; top: -5px; bottom: -9px; background: var(--line-ink); box-shadow: 0 0 0 1px var(--paper) }
+  .cut { position: relative; color: var(--line-ink); font-size: 13px }
+  .cut span { position: absolute; left: var(--line); transform: translateX(-50%); white-space: nowrap }
+  .cut strong { font-weight: 550; color: var(--pair-ink) }
+  .exam:not(:has(input:checked)) :is(.scale span, .cut) { visibility: hidden }
+  p { margin-top: 22px; font-weight: 400; line-height: 1.7 }
+</style>

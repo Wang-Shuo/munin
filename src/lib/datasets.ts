@@ -262,11 +262,11 @@ export function getDatasetView(slug: DatasetSlug, lang: Lang): DatasetView {
           ],
       faqs: zh
         ? [
-            { q: '投前和投后，差的是什么？', a: '假设一家公司投前估值 90 亿美元，新发行股份融到 10 亿，投后估值就是 100 亿。若员工把手里的股份转卖给别人，钱由卖方收到，公司没有因此融到新钱。' },
+            { q: '投前和投后，差的是什么？', a: '同一轮融资中，投前估值加上公司新融到的钱，就是投后估值。读报道时还要看交易进展。洽谈时的报价可能会变，不能拿它和最终的投后估值相减来推算融资额。' },
             { q: '为什么不把上市估值和开盘市值排在一起？', a: 'Anthropic 这条用发行价，并计入可能转换成普通股的权益。智谱这条用交易开始时的价格，金额以港元计。两者的价格时点、股本口径和货币都不同，智谱仅列在表中。' },
           ]
         : [
-            { q: 'How do pre-money and post-money valuations differ?', a: 'A company valued at $9B before issuing $1B of new shares is worth $10B post-money. When an employee resells existing shares, the seller receives the cash and the company raises no new capital.' },
+            { q: 'How do pre-money and post-money valuations differ?', a: 'In a given round, add the new capital raised to the pre-money valuation to get the post-money figure. Terms can change during negotiations, so subtracting an early offer from the final valuation can give a misleading estimate of the amount raised.' },
             { q: 'Why keep opening market cap separate from an IPO estimate?', a: 'Anthropic’s estimate uses its offer price and includes potential shares on a fully diluted basis. Zhipu AI’s figure uses the opening market price in Hong Kong dollars. The pricing time, share count and currency differ, so Zhipu appears only in the table.' },
           ],
       relatedEvents: related(pts, p => p.date,

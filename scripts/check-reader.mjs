@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { preview } from 'astro';
 import YAML from 'yaml';
+import { checkPairs } from './check-pairs.mjs';
 import { checkDesktop } from './check-desktop.mjs';
 
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
@@ -465,6 +466,8 @@ async function checkStaticComparisons(browser, baseURL) {
   const page = await browser.newPage({ baseURL, javaScriptEnabled: false, viewport: { width: 320, height: 640 } });
   const find = selector => page.locator(selector);
   for (const [path, heading] of [
+    ['/stories/embodied/#laundry-score', '#laundry-score-title'],
+    ['/data/ai-valuations/#funding-flows', '#funding-flows-title'],
     ['/events/deepseek-r1-open-source/#training-costs', '#training-costs dt'],
     ['/stories/agents/#claude-code-release', '.code-followup summary'],
     ['/threads/media/#sora-voice', '#sv-heading'],
@@ -474,6 +477,12 @@ async function checkStaticComparisons(browser, baseURL) {
     const nav = await find('.nav-links').boundingBox();
     const box = await find(heading).boundingBox();
     assert.ok(box.y >= nav.y + nav.height && box.y < 640, path);
+    if (await find('[data-pair]').count()) {
+      const answer = find('[data-pair] .pair-summary');
+      assert.ok(await answer.isHidden());
+      await find('label[for=laundry-more], .flow-reveal summary').click();
+      assert.ok(await answer.isVisible());
+    }
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), path);
   }
   await find('#sora-voice label').last().click();
@@ -508,6 +517,7 @@ try {
     await checkStories(page, prefix, activate);
     await checkRecordLinks(page, prefix, activate);
     await checkComparisons(page, prefix, activate);
+    await checkPairs(page, prefix, activate);
     await checkInterval(page, prefix, activate);
     await checkFilters(page, prefix, activate);
     await checkArchiveReturn(page, prefix, activate);

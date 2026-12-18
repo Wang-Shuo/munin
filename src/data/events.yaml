@@ -1045,8 +1045,8 @@
     - https://www.reuters.com/technology/artificial-intelligence/ai-godmother-fei-fei-li-raises-230-million-to-launch-ai-startup-2024-09-13/
 - id: 87
   date: 2024-09-19
-  title: Qwen2.5 开源
-  summary: 阿里通义千问发布开源模型家族 Qwen2.5（0.5B–72B），涵盖通用、编程与数学专向模型。
+  title: Qwen2.5 开放权重
+  summary: 阿里通义千问公开 Qwen2.5 系列模型权重，涵盖通用、编程和数学模型。通用模型从 0.5B 到 72B，各规格的许可条款有所不同。
   category: 模型
   threads: [ china, open ]
   note: 此后成为全球衍生微调最多的开源基座之一。

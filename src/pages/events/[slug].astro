@@ -1,4 +1,8 @@
 ---
+import Comparison from '../../components/pairs/Comparison.astro';
+import Roles from '../../components/pairs/Roles.astro';
+import Scores from '../../components/pairs/Scores.astro';
+import { citations, pairs, pairForPage } from '../../lib/pairs';
 import Base from '../../layouts/Base.astro';
 import DeepSeekCosts from '../../components/DeepSeekCosts.astro';
 import EditorialDates from '../../components/EditorialDates.astro';
@@ -18,10 +22,12 @@ export function getStaticPaths() {
 }
 
 const { lang, t, href } = i18n(Astro.url);
+const pair = pairForPage(Astro.url);
 const dates = pageDates(Astro.url.pathname);
 const slug = Astro.params.slug!;
 const view = getMilestoneView(slug, lang);
 const { event: e } = view;
+const related = pairs.filter(p => p.ids.includes(e.id) && p !== pair);
 const labels = sourceLabels(e.sources, lang);
 const { threadBySlug } = getData(lang);
 const threads = e.threads.map((s) => threadBySlug.get(s)).filter((x): x is NonNullable<typeof x> => !!x);
@@ -53,7 +59,7 @@ const nodes: Record<string, unknown>[] = [
     author: { '@id': orgId(siteBase) },
     publisher: { '@id': orgId(siteBase) },
     isPartOf: { '@id': websiteId(siteBase) },
-    citation: [...new Set([...e.sources, ...questions.flatMap(q => q.links.map(link => link.url))])],
+    citation: [...new Set([...e.sources, ...citations(pair), ...questions.flatMap(q => q.links.map(link => link.url))])],
   },
 ];
 
@@ -142,10 +148,17 @@ const citeText =
           <a class="ms-act" href={href(`/chronicle/#e${e.id}`)}>
             {t({ zh: `大事记锚点 #e${e.id}`, en: `Timeline anchor #e${e.id}` })}
           </a>
+          {related.map(item => <a class="ms-act" href={href(item.path)}>{t(item.title)} →</a>)}
         </div>
       </div>
     </section>
 
+    {pair && (
+      <Comparison pair={pair}>
+        {pair.key === 'two-roles' && <Roles />}
+        {pair.key === 'imo-cutoffs' && <Scores />}
+      </Comparison>
+    )}
     {questions.length > 0 && (
       <section class="ms-sec axis" aria-labelledby="ms-faq-h">
         <p class="side ms-k">{t({ zh: '事实核对', en: 'Fact check' })}</p>
@@ -465,8 +478,9 @@ const citeText =
   .ms-act {
     display: inline-flex;
     align-items: center;
-    height: 36px;
-    padding: 0 14px;
+    min-height: 36px;
+    padding: 6px 14px;
+    text-wrap: pretty;
     background: var(--paper-2);
     font-size: var(--fs-small);
     color: var(--ink-2);

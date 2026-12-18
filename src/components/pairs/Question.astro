@@ -1,0 +1,14 @@
+---
+import { i18n, type Text } from '../../i18n';
+
+interface Props { title: Text }
+const { title } = Astro.props;
+const { lang } = i18n(Astro.url);
+---
+<span class="question">{lang === 'zh'
+  ? title.zh.split(/(?<=，)|(?=《)/u).map(phrase => <span>{phrase}</span>)
+  : title.en}</span>
+<style>
+  .question { min-width: 0; text-wrap: balance }
+  .question span { display: inline-block; max-width: 100%; vertical-align: top; word-break: keep-all; overflow-wrap: anywhere }
+</style>

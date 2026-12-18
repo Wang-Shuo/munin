@@ -1,0 +1,100 @@
+---
+import { i18n } from '../../i18n';
+import { clocks } from '../../lib/pairs/data';
+
+const { t } = i18n(Astro.url);
+const targets = [
+  { key: 'p80', chance: '80%', minutes: clocks.p80 },
+  { key: 'p50', chance: '50%', minutes: clocks.p50 },
+];
+const readings = [
+  {
+    who: 'Claude Opus 4',
+    label: t({ zh: '模型实际运行时间', en: 'Model runtime' }),
+    times: [{ key: 'model', minutes: clocks.hours * 60, number: clocks.hours, unit: t({ zh: '小时', en: 'hours' }) }],
+    task: t({ zh: '乐天的一次代码重构', en: 'One code refactor at Rakuten' }),
+  },
+  {
+    who: t({ zh: '人类专家', en: 'Human expert' }),
+    label: t({ zh: '人类完成任务的用时', en: 'Estimated human time' }),
+    times: targets.map(({ key, minutes }) => ({ key, minutes, number: minutes, unit: t({ zh: '分钟', en: 'min' }) })),
+    task: t({ zh: 'METR 的一组软件任务', en: 'Software tasks in METR’s study' }),
+  },
+];
+---
+
+<fieldset>
+  <legend class="visually-hidden">{t({ zh: '对照模型和人类的用时', en: 'Compare model and human time' })}</legend>
+  <div class="probability">
+    <span>{t({ zh: 'METR 预测的模型成功率', en: 'Predicted AI success rate at METR' })}</span>
+    {targets.map(({ key, chance }, i) => (
+      <label><input type="radio" name="opus-success" value={key} aria-controls="opus-dials" checked={i === 0} />{chance}</label>
+    ))}
+  </div>
+  <div id="opus-dials" aria-live="polite" aria-atomic="true">
+    {readings.map(({ who, label, times, task }) => (
+      <div class="clock">
+        <h3>{who}</h3>
+        <svg viewBox="-55 -55 110 110" fill="none" stroke="currentColor" aria-hidden="true">
+          <circle r="53" stroke-width="1.2" />
+          <circle r="50" stroke-width=".5" />
+          <circle r="45" pathLength="60" stroke-dasharray=".15 .85" stroke-dashoffset=".075" stroke-width="4" />
+          {Array.from({ length: 12 }, (_, i) => <path d="M0 -47V-38" stroke-width="1.8" transform={`rotate(${i * 30})`} />)}
+          {times.map(({ key, minutes }) => (
+            <g class={key}>
+              <circle r="27" transform="rotate(-90)" stroke-dasharray={`${minutes} 720`} pathLength="720" stroke-width="16" stroke-opacity=".12" />
+              <path d="M0 5V-33" stroke-width="2" stroke-linecap="round" transform={`rotate(${minutes * 6})`} />
+              <path d="M-1 0L-2.5 -18 0 -25 2.5 -18 1 0Z" fill="currentColor" transform={`rotate(${minutes / 2})`} />
+            </g>
+          ))}
+          <circle r="3" fill="var(--paper)" stroke-width="2" />
+        </svg>
+        <p class="value">
+          {times.map(({ key, number, unit }) => <span class={key}><b>{number}</b> {unit}</span>)}
+        </p>
+        <p class="label">{label}</p>
+        <p>{task}</p>
+      </div>
+    ))}
+  </div>
+</fieldset>
+
+<style>
+  fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+    font: 400 14px/1.5 var(--sans);
+    font-variant-numeric: tabular-nums;
+    container-type: inline-size;
+  }
+  .probability, label { display: flex; align-items: center; gap: 6px; min-height: 44px }
+  .probability { gap: 16px; border-block: 1px solid var(--rule); color: var(--ink-2) }
+  .probability > span { margin-right: auto; text-wrap: balance; padding-block: 6px }
+  label, input { cursor: pointer; touch-action: manipulation }
+  label { font-size: 15px; font-weight: 550 }
+  input { margin: 0; width: 16px; height: 16px; accent-color: var(--accent-ink) }
+  label:has(:checked), label:hover { color: var(--accent-ink) }
+  fieldset:has([value="p80"]:checked) .p50, fieldset:has([value="p50"]:checked) .p80 { display: none }
+  #opus-dials { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 20px }
+  .clock {
+    text-align: center;
+    color: var(--brand-red);
+    text-wrap: balance;
+    padding-inline: 5px;
+  }
+  .clock + .clock { color: var(--accent-ink); border-left: 1px solid var(--rule) }
+  h3 { font: 550 clamp(15px, 4.2cqi, 21px)/1.4 var(--sans); color: var(--ink) }
+  svg { width: clamp(85px, 23cqi, 132px); margin: 12px auto }
+  p { color: var(--ink-3); text-wrap: balance }
+  .value { color: inherit; line-height: 1.15; font-weight: 550 }
+  b { font: 600 clamp(32px, 8cqi, 46px)/1.1 var(--display-face); letter-spacing: -.025em }
+  .label { font-weight: 550; color: var(--ink-2); margin-top: 8px; margin-bottom: 3px }
+  @container (max-width: 390px) {
+    .probability { gap: 12px }
+    .probability > span, .clock p:not(.value) { font-size: 13px }
+    .clock:first-child { padding-left: 0 }
+    .clock:last-child { padding-right: 0 }
+  }
+</style>

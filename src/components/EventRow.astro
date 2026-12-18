@@ -3,7 +3,7 @@ import type { ChronicleEvent } from '../lib/data';
 import { sourceLabels } from '../lib/source-labels';
 import { fmtClock, getData, videoHref } from '../lib/data';
 import { milestoneSlugOf } from '../lib/milestones';
-import { comparisonFor } from '../lib/comparisons';
+import { comparisonsFor } from '../lib/comparisons';
 import { dotDate } from '../lib/dates';
 import { categoryLabel } from '../config';
 import { dayName, i18n } from '../i18n';
@@ -25,7 +25,7 @@ const { threadBySlug } = getData(lang);
 const category = categoryLabel(e.category, lang);
 const tags = e.threads.filter((t) => t !== exceptThread).map((t) => threadBySlug.get(t)!);
 const milestoneSlug = e.core ? milestoneSlugOf(e.id) : undefined;
-const comparison = !compact && comparisonFor(e.id, lang);
+const comparisons = comparisonsFor(e.id, lang);
 const exploreHref = href(`/explore/?event=${e.id}${exceptThread ? `&thread=${exceptThread}` : ''}`);
 // 年度页没有跨年的条目，跨年引用要回到完整大事记。
 const relatedHref = ({ id, date }: { id: number; date: string }) =>
@@ -174,7 +174,7 @@ const labels = sourceLabels(e.sources, lang);
           </a>
         )
       }
-      {comparison && <a class="ev-thread" href={href(comparison.path)}>{comparison.title} →</a>}
+      {comparisons.map(({ path, title }) => <a class="ev-thread ev-pair" href={href(path)}>{title} →</a>)}
       <button
         class="ev-copy"
         type="button"
@@ -412,6 +412,7 @@ const labels = sourceLabels(e.sources, lang);
     text-decoration-color: var(--ink-5);
     text-underline-offset: 0.25em;
   }
+  .ev-pair { overflow-wrap: anywhere; text-wrap: pretty }
   .ev-thread:hover {
     color: var(--accent-ink);
   }

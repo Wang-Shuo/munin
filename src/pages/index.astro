@@ -1,4 +1,9 @@
 ---
+import Comparison from '../components/pairs/Comparison.astro';
+import TokenBill from '../components/pairs/TokenBill.astro';
+import Laundry from '../components/pairs/Laundry.astro';
+import Directory from '../components/pairs/Directory.astro';
+import { citations, pairForPage } from '../lib/pairs';
 import Base from '../layouts/Base.astro';
 import { pageDates } from '../lib/page-dates';
 import Icon from '../components/Icon.astro';
@@ -8,7 +13,7 @@ import StoryCode from '../components/StoryCode.astro';
 import { SITE, categoryLabel } from '../config';
 import { countWord, HTML_LANG, i18n } from '../i18n';
 import { getData } from '../lib/data';
-import { codeComparison } from '../lib/comparisons';
+import { codeComparison, comparisons } from '../lib/comparisons';
 import { dotDate } from '../lib/dates';
 import { color, ink } from '../lib/ribbons';
 import { buildGraph, websiteId } from '../lib/schema';
@@ -19,6 +24,7 @@ import { storyImage } from '../lib/story-images';
 import '../styles/stories.css';
 
 const { lang, t, href } = i18n(Astro.url);
+const pair = pairForPage(Astro.url);
 const stories = getStories(lang);
 const story = stories.find((s) => s.slug === Astro.params.slug) ?? stories[0];
 const { slug, title, intro, moments, thread, ending } = story;
@@ -40,7 +46,17 @@ const jsonLd = buildGraph(site, lang, [{
   '@type': 'WebPage', '@id': url + '#webpage', url, name: pageTitle, description,
   inLanguage: HTML_LANG[lang], ...pageDates(Astro.url.pathname),
   isPartOf: { '@id': websiteId(site) },
-  citation: followup ? [...moments.map(m => m.url), followup.release.sources[0]] : undefined,
+  citation: [...new Set([...moments.map(m => m.url), ...(followup ? [followup.release.sources[0]] : []), ...citations(pair)])],
+  hasPart: home ? {
+    '@type': 'WebPageElement', '@id': url + '#comparisons',
+    name: t({ zh: '原创对读', en: 'Comparisons' }),
+    mainEntity: {
+      '@type': 'ItemList', numberOfItems: comparisons.length,
+      itemListElement: comparisons.map((item, index) => ({
+        '@type': 'ListItem', position: index + 1, name: t(item.title), url: new URL(href(item.path), site).href,
+      })),
+    },
+  } : undefined,
   mainEntity: {
     '@type': 'ItemList', name: title.join(''),
     itemListElement: moments.map(({ event, path }, i) => ({
@@ -156,6 +172,12 @@ const readLabel = t({ zh: '读三个时刻', en: 'Read story' });
       </div>
       {slug === 'price' && <StoryBill />}
     </section>
+    {pair && (
+      <Comparison pair={pair}>
+        {pair.key === 'token-bill' && <TokenBill />}
+        {pair.key === 'laundry-score' && <Laundry pair={pair} />}
+      </Comparison>
+    )}
     {stories.length > 1 && <section class="other-stories" id="stories" aria-labelledby="stories-h">
       <header class="section-title">
         <h2 id="stories-h">{moreLabel}</h2>
@@ -173,6 +195,7 @@ const readLabel = t({ zh: '读三个时刻', en: 'Read story' });
         ))}
       </div>
     </section>}
+    {home && <Directory />}
   </article>
   {home && <section class="recent reading" aria-labelledby="recent-h">
     <header class="section-title">

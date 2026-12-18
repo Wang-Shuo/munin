@@ -10,48 +10,48 @@
 
 /stories/agents/: { published: 2026-12-15, revised: 2026-12-18 }
 /stories/media/: { published: 2026-12-15, revised: 2026-12-18 }
-/stories/embodied/: { published: 2026-12-16, revised: 2026-12-17 }
-/stories/price/: { published: 2026-12-16, revised: 2026-12-17 }
-/stories/rules/: { published: 2026-12-16, revised: 2026-12-17 }
+/stories/embodied/: { published: 2026-12-16, revised: 2026-12-18 }
+/stories/price/: { published: 2026-12-16, revised: 2026-12-18 }
+/stories/rules/: { published: 2026-12-16, revised: 2026-12-18 }
 
 /explore/: { published: 2026-12-15, revised: 2026-12-18 }
 /rings/: { published: 2026-12-15, revised: 2026-12-16 }
 /chronicle/: { revised: 2026-12-18 }
 
-/year/2023/: { published: 2026-12-07, revised: 2026-12-17 }
+/year/2023/: { published: 2026-12-07, revised: 2026-12-18 }
 /year/2024/: { published: 2026-12-07, revised: 2026-12-18 }
 /year/2025/: { published: 2026-12-07, revised: 2026-12-18 }
-/year/2026/: { published: 2026-12-07, revised: 2026-12-17 }
+/year/2026/: { published: 2026-12-07, revised: 2026-12-18 }
 
 /threads/: { revised: 2026-12-16 }
 
 # 线索首发沿用 threads.yaml 及 en/threads.yaml 中的 published。仅补标署期时不重置修订日期。
-/threads/agents/: { revised: 2026-12-16 }
-/threads/reasoning/: { revised: 2026-12-16 }
-/threads/entry/: { revised: 2026-12-16 }
-/threads/price/: { revised: 2026-12-17 }
-/threads/users/: { revised: 2026-12-17 }
-/threads/china/: { revised: 2026-12-16 }
-/threads/open/: { revised: 2026-12-16 }
-/threads/capital/: { revised: 2026-12-16 }
-/threads/science/: { revised: 2026-12-16 }
-/threads/embodied/: { revised: 2026-12-16 }
+/threads/agents/: { revised: 2026-12-18 }
+/threads/reasoning/: { revised: 2026-12-18 }
+/threads/entry/: { revised: 2026-12-18 }
+/threads/price/: { revised: 2026-12-18 }
+/threads/users/: { revised: 2026-12-18 }
+/threads/china/: { revised: 2026-12-18 }
+/threads/open/: { revised: 2026-12-18 }
+/threads/capital/: { revised: 2026-12-18 }
+/threads/science/: { revised: 2026-12-18 }
+/threads/embodied/: { revised: 2026-12-18 }
 /threads/media/: { revised: 2026-12-18 }
-/threads/rules/: { revised: 2026-12-16 }
-/threads/people/: { revised: 2026-12-16 }
+/threads/rules/: { revised: 2026-12-18 }
+/threads/people/: { revised: 2026-12-18 }
 
 /entities/: { published: 2026-12-07, revised: 2026-12-16 }
 
-/entities/openai/: { published: 2026-12-07, revised: 2026-12-17 }
-/entities/anthropic/: { published: 2026-12-07, revised: 2026-12-17 }
-/entities/google-deepmind/: { published: 2026-12-07, revised: 2026-12-17 }
-/entities/nvidia/: { published: 2026-12-07, revised: 2026-12-17 }
-/entities/coding-agents/: { published: 2026-12-07, revised: 2026-12-17 }
+/entities/openai/: { published: 2026-12-07, revised: 2026-12-18 }
+/entities/anthropic/: { published: 2026-12-07, revised: 2026-12-18 }
+/entities/google-deepmind/: { published: 2026-12-07, revised: 2026-12-18 }
+/entities/nvidia/: { published: 2026-12-07, revised: 2026-12-18 }
+/entities/coding-agents/: { published: 2026-12-07, revised: 2026-12-18 }
 /entities/meta-llama/: { published: 2026-12-07, revised: 2026-12-17 }
-/entities/xai/: { published: 2026-12-07, revised: 2026-12-17 }
+/entities/xai/: { published: 2026-12-07, revised: 2026-12-18 }
 /entities/microsoft/: { published: 2026-12-07, revised: 2026-12-17 }
-/entities/deepseek/: { published: 2026-12-07, revised: 2026-12-17 }
-/entities/alibaba-qwen/: { published: 2026-12-07, revised: 2026-12-17 }
+/entities/deepseek/: { published: 2026-12-07, revised: 2026-12-18 }
+/entities/alibaba-qwen/: { published: 2026-12-07, revised: 2026-12-18 }
 /entities/bytedance-doubao/: { published: 2026-12-07, revised: 2026-12-17 }
 /entities/minimax/: { published: 2026-12-07, revised: 2026-12-17 }
 /entities/moonshot-kimi/: { published: 2026-12-07, revised: 2026-12-17 }
@@ -61,19 +61,19 @@
 /data/: { revised: 2026-12-16 }
 
 /data/chatgpt-users/: { published: 2026-12-07, revised: 2026-12-17 }
-/data/llm-api-pricing/: { published: 2026-12-07, revised: 2026-12-17 }
-/data/ai-valuations/: { published: 2026-12-07, revised: 2026-12-16 }
-/data/nvidia-datacenter-revenue/: { published: 2026-12-07, revised: 2026-12-16 }
-/data/ai-time-horizon/: { published: 2026-12-07, revised: 2026-12-16 }
-/data/model-context-windows/: { published: 2026-12-07, revised: 2026-12-16 }
+/data/llm-api-pricing/: { published: 2026-12-07, revised: 2026-12-18 }
+/data/ai-valuations/: { published: 2026-12-07, revised: 2026-12-18 }
+/data/nvidia-datacenter-revenue/: { published: 2026-12-07, revised: 2026-12-18 }
+/data/ai-time-horizon/: { published: 2026-12-07, revised: 2026-12-18 }
+/data/model-context-windows/: { published: 2026-12-07, revised: 2026-12-18 }
 
 /events/chatgpt-launch/: { published: 2026-12-07, revised: 2026-12-17 }
 /events/meta-llama-release/: { published: 2026-12-07, revised: 2026-12-17 }
 /events/gpt-4-release/: { published: 2026-12-07, revised: 2026-12-17 }
 /events/baidu-ernie-bot-launch/: { published: 2026-12-07, revised: 2026-12-17 }
-/events/openai-board-crisis-altman-ousted/: { published: 2026-12-07, revised: 2026-12-17 }
+/events/openai-board-crisis-altman-ousted/: { published: 2026-12-07, revised: 2026-12-18 }
 /events/openai-sora-preview/: { published: 2026-12-07, revised: 2026-12-17 }
-/events/gpt-4o-launch/: { published: 2026-12-07, revised: 2026-12-17 }
+/events/gpt-4o-launch/: { published: 2026-12-07, revised: 2026-12-18 }
 /events/eu-ai-act-enters-into-force/: { published: 2026-12-07, revised: 2026-12-17 }
 /events/openai-o1-preview-launch/: { published: 2026-12-07, revised: 2026-12-17 }
 /events/nobel-prize-physics-2024-hinton-hopfield/: { published: 2026-12-07, revised: 2026-12-17 }
@@ -86,8 +86,8 @@
 /events/stargate-project-500b-announced/: { published: 2026-12-07, revised: 2026-12-17 }
 /events/claude-3-7-sonnet-claude-code/: { published: 2026-12-07, revised: 2026-12-17 }
 /events/gpt-4o-native-image-generation-ghibli/: { published: 2026-12-07, revised: 2026-12-17 }
-/events/claude-4-release/: { published: 2026-12-07, revised: 2026-12-17 }
-/events/gemini-deep-think-imo-gold/: { published: 2026-12-07, revised: 2026-12-17 }
+/events/claude-4-release/: { published: 2026-12-07, revised: 2026-12-18 }
+/events/gemini-deep-think-imo-gold/: { published: 2026-12-07, revised: 2026-12-18 }
 /events/gpt-5-launch/: { published: 2026-12-07, revised: 2026-12-17 }
 /events/anthropic-1-5b-copyright-settlement/: { published: 2026-12-07, revised: 2026-12-17 }
 /events/nvidia-5-trillion-market-cap/: { published: 2026-12-07, revised: 2026-12-17 }

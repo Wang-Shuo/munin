@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import { pairs } from '../lib/pairs';
 import { SITE } from '../config';
 import { getData } from '../lib/data';
 import { DATASETS, getDatasetView } from '../lib/datasets';
@@ -56,7 +57,12 @@ ${mdTable(v.csvHead, v.csvRows)}`;
     return `### [${title}](${base}/en${path})\n\n${text}\n\n${sources.join('\n')}`;
   }
   const comparisonNotes = [
-    comparison(71,
+    ...pairs.map(p => {
+      const refs = p.links.map(link => `- [${link.label.en}](${link.url})`);
+      if (p.key === 'token-bill') refs.push(`- [Frozen bilingual summaries](${base}/data/token-study/summaries.json) · [Counts](${base}/data/token-study/per-event.csv) · [Reproduce](${base}/data/token-study/measure.py)`);
+      return `### [${p.title.en}](${base}/en${p.path})\n\n${p.summary.en}\n\n${refs.join('\n')}`;
+    }),
+    comparison(59,
       `Sora had its public demo ${media.demoDays} days before GPT-4o voice. The wider rollout to Plus subscribers in supported regions began ${media.rolloutDays} days earlier for Advanced Voice than for Sora. The July trial was limited to a small group.`,
       media.dates.map(d => `- [${d.date}](${d.urls[0]}) — ${d.description}${d.urls[1] ? ` [Coverage](${d.urls[1]})` : ''}`)),
     comparison(102,
@@ -96,7 +102,7 @@ ${threadsSection}
 
 ## 4. Sourced Comparisons
 
-Munin calculates calendar-day differences excluding the first day. Cost estimates come from the authors of the reports.
+Munin counts calendar days excluding the start date and calculates input costs from its archived summaries at launch prices. The training estimates use GPU hours and rates from DeepSeek’s reports.
 
 ${comparisonNotes}
 `;

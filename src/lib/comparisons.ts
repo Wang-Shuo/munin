@@ -1,27 +1,33 @@
 import type { Lang, Text } from '../i18n';
 import { getData } from './data';
+import { pairs } from './pairs';
 import { dayOf } from './dates';
 import { recordPath } from './milestones';
 
-// 入口只放在相关记录旁。与正文共用中英文锚点，不另建专题或重复收录事件。
+// 三篇早期对读保留原锚点及专用版式。一个事件可以关联多组对读。
 export const comparisons = [
+  ...pairs.map(({ ids, path, title, thread }) => ({ ids, path, title, thread })),
   {
-    ids: [59, 71, 96], path: '/threads/media/#sora-voice',
+    ids: [59, 71, 96], thread: 'media', path: '/threads/media/#sora-voice',
     title: { zh: 'Sora 和高级语音，谁先发布？', en: 'Which came first, Sora or Advanced Voice?' },
   },
   {
-    ids: [99, 102, 255], path: recordPath(102) + '#training-costs',
+    ids: [99, 102, 255], thread: 'reasoning', path: recordPath(102) + '#training-costs',
     title: { zh: 'V3 和 R1 的训练费怎么算？', en: 'What did the V3 and R1 cost estimates cover?' },
   },
   {
-    ids: [114, 134], path: '/stories/agents/#claude-code-release',
+    ids: [114, 134], thread: 'agents', path: '/stories/agents/#claude-code-release',
     title: { zh: 'Claude Code 正式发布时多了什么？', en: 'What changed when Claude Code launched?' },
   },
 ];
 
+export function comparisonsFor(id: number, lang: Lang) {
+  return comparisons.filter(c => c.ids.includes(id)).map(c => ({ path: c.path, title: c.title[lang] }));
+}
 export function comparisonFor(id: number, lang: Lang) {
-  const item = comparisons.find(c => c.ids.includes(id));
-  return item && { path: item.path, title: item.title[lang] };
+  const matches = comparisonsFor(id, lang);
+  if (matches.length > 1) throw new Error(`Ambiguous comparison for #${id}`);
+  return matches[0];
 }
 
 export function codeComparison(lang: Lang) {
