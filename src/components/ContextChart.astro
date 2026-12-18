@@ -62,7 +62,13 @@ const oaPts = pts.filter((p) => p.series === 'openai');
 const anPts = pts.filter((p) => p.series === 'anthropic');
 const peak = pts.reduce((m, p) => (p.tokens > m.tokens ? p : m), pts[0]);
 const first = pts[0];
-const peakMult = Math.round(peak.tokens / first.tokens);
+const latestYear = pts.at(-1)!.date.slice(0, 4);
+const recent = pts.filter(p => p.date.startsWith(latestYear));
+const million = recent.filter(p => p.tokens === 1000);
+const cluster = t({
+  zh: `${latestYear} 年收录 ${recent.length} 款，${million.length} 款窗口为 1M`,
+  en: `${million.length} of ${recent.length} models in the ${latestYear} sample have 1M`,
+});
 const d0 = dayOf('2023-01-01');
 const d1 = Math.max(...pts.map((p) => p.day)) + 30;
 const yearList = yearRange(2023, d1, dayOf);
@@ -103,9 +109,10 @@ const views = SIZES.map((s) => {
     }),
     ticks: TICKS.map((tk) => ({ y: r1(y(tk.v)), label: tk.label })),
     years: yearList.map((yy) => ({ yy, x: r1(x(dayOf(`${yy}-01-01`))) })),
-    hover: pts.map((p) => {
+    hover: pts.map((p, row) => {
       const [px, py] = xyOf(p);
       return {
+        row,
         x: px,
         y: py,
         v: `${fmtCtx(p.tokens)} tokens`,
@@ -165,15 +172,12 @@ const views = SIZES.map((s) => {
           <text class="c-anno-text" x={v.s.m.l + 14} y={v.s.m.t + 16}>
             <tspan x={v.s.m.l + 14}>
               {t({
-                zh: `最大 ${fmtCtx(peak.tokens)} · 起点的 ${peakMult} 倍`,
-                en: `Largest window ${fmtCtx(peak.tokens)} (${peakMult.toLocaleString('en-US')}×)`,
+                zh: `样本最高 ${fmtCtx(peak.tokens)} · ${peak.model}`,
+                en: `Largest window ${fmtCtx(peak.tokens)} · ${peak.model}`,
               })}
             </tspan>
             <tspan x={v.s.m.l + 14} dy="18">
-              {t({
-                zh: '容量不代表长文理解能力',
-                en: 'Capacity alone cannot measure comprehension',
-              })}
+              {cluster}
             </tspan>
           </text>
         )}
@@ -198,4 +202,42 @@ const views = SIZES.map((s) => {
       </svg>
     ))
   }
+  {million.length > 1 && (
+    <details class="context-models">
+      <summary>{t({
+        zh: `查看 ${latestYear} 年的 1M 窗口模型（${million.length} / ${recent.length}）`,
+        en: `See ${latestYear} models with 1M windows (${million.length} of ${recent.length})`,
+      })}</summary>
+      <ul>
+        {million.map(p => (
+          <li>
+            <button type="button" data-chart-jump={pts.indexOf(p)}>
+              <span class="num">{dotDate(p.date)}</span>
+              {p.model}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </details>
+  )}
 </ChartFrame>
+
+<style>
+  .context-models { margin-top: 6px; font: 500 14px/1.5 var(--sans); color: var(--ink-2) }
+  :global(.emb) .context-models, :global(.chart:not([data-ready])) .context-models { display: none }
+  .context-models summary { cursor: pointer; min-height: 44px; padding-block: 11px }
+  .context-models summary::marker { color: var(--accent-ink) }
+  .context-models ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 0 16px }
+  .context-models button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    width: 100%;
+    border-top: 1px solid var(--rule-2);
+    text-align: left;
+  }
+  .context-models .num { font-size: 13px; color: var(--ink-3) }
+  .context-models button:is(:hover,[aria-pressed='true']) { color: var(--accent-ink) }
+  .context-models button[aria-pressed='true']::after { content: '●'; margin-left: auto; font-size: 10px }
+</style>

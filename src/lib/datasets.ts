@@ -3,7 +3,7 @@ import { usageView } from './usage-data';
 import { capabilityView } from './capability-data';
 import { getData, type ChronicleEvent } from './data';
 import { dayOf, dotDate } from './dates';
-import { formatHorizon, formatWau, horizonRecords, priceTier, valuationBasis, valuationLabel, yiFromBillions } from './chart';
+import { formatHorizon, formatWau, horizonRecords, priceTier, revenueQuarters, valuationBasis, valuationLabel, yiFromBillions } from './chart';
 import { type Lang } from '../i18n';
 
 export const CHAPTERS = [
@@ -132,11 +132,13 @@ export function getDatasetView(slug: DatasetSlug, lang: Lang): DatasetView {
       variableMeasured: zh ? 'ChatGPT 每周活跃用户数（百万）' : 'ChatGPT Weekly Active Users (millions)',
       tldr: zh
         ? [
+            `${dotDate(last.month)}，ChatGPT 周活${stat}人。${last.qualifier === 'over' ? '来源只给出了下限。' : last.qualifier === 'forecast' ? '这是当周预期。' : ''}`,
             `${dotDate(first.month)}，OpenAI 在首届 DevDay 上公布，已有 ${formatWau(first, lang)} 人每周使用 ChatGPT。`,
             '2025 年 8 月的 7 亿是 OpenAI 对当周的预期。读图时要把它和已经达到的人数分开。',
             '2026 年 8 月，OpenAI 发言人告诉 The Verge，周活在 7 月已达 10 亿。图上的点记在 7 月。',
           ]
         : [
+            `ChatGPT weekly active users in ${dotDate(last.month)} · ${stat}.${last.qualifier === 'over' ? ' The source gives a lower bound.' : ''}`,
             `At its first DevDay (${dotDate(first.month)}), OpenAI said ${formatWau(first, lang)} people used ChatGPT each week.`,
             'OpenAI expected to reach 700M that week in August 2025. This point is a forecast.',
             'In August 2026 an OpenAI spokesperson told The Verge weekly users had reached 1B in July. The chart places that point in July.',
@@ -175,7 +177,7 @@ export function getDatasetView(slug: DatasetSlug, lang: Lang): DatasetView {
         : zh ? '按标准起步价' : 'At the base rate';
       return {
         stat: price(low),
-        sub: zh ? `${low.model} · 每百万${type} token${tier}` : `${low.model} · per million ${type} tokens${tier}`,
+        sub: zh ? `样本最低 · ${low.model} · 每百万${type} token${tier}` : `Sample low · ${low.model} · per million ${type} tokens${tier}`,
         tldr: zh
           ? [
               `同看 OpenAI 旗舰，每百万${type} token 从 ${start.model} 的 ${price(start)} 降到 ${min.model} 的 ${price(min)}，到 ${end.model} 又回到 ${price(end)}。`,
@@ -298,11 +300,11 @@ export function getDatasetView(slug: DatasetSlug, lang: Lang): DatasetView {
   }
 
   if (slug === 'nvidia-datacenter-revenue') {
-    const pts = [...metrics.compute.points].sort((a, b) => dayOf(a.date) - dayOf(b.date));
+    const pts = revenueQuarters(metrics.compute.points);
     const first = pts[0];
     const last = pts[pts.length - 1];
     const ratio = +(last.datacenter / first.datacenter).toFixed(1);
-    const share = Math.round((last.datacenter / last.total) * 100);
+    const { share, yoy } = last;
     return {
       ...meta,
       heading: zh ? 'NVIDIA 数据中心季度营收' : 'Nvidia Data Center Quarterly Revenue',
@@ -329,12 +331,14 @@ export function getDatasetView(slug: DatasetSlug, lang: Lang): DatasetView {
         ? [
             `${first.quarter} 截至 ${dotDate(first.date)}。这个财季里，NVIDIA 数据中心营收为 ${moneyLabel(first.datacenter)}，公司总营收为 ${moneyLabel(first.total)}。`,
             `到 ${dotDate(last.date)} 结束的 ${last.quarter}，数据中心营收是起点的约 ${ratio} 倍，公司总营收达到 ${moneyLabel(last.total)}。`,
-            '灰线代表公司总营收，已包含数据中心业务。两条线之间的差额是其余业务的营收。',
+            yoy === null ? '灰线代表公司总营收，已包含数据中心业务。两条线之间的差额是其余业务的营收。'
+              : `与上年同一财季相比，数据中心营收${yoy < 0 ? '下降' : '增长'} ${Math.abs(yoy)}%。灰线代表公司总营收，已经包含数据中心业务。`,
           ]
         : [
             `In ${first.quarter}, ended ${dotDate(first.date)}, Nvidia reported ${moneyLabel(first.datacenter)} in Data Center sales out of ${moneyLabel(first.total)} in total revenue.`,
             `By ${last.quarter}, ended ${dotDate(last.date)}, Data Center sales were about ${ratio} times the starting figure. Total revenue reached ${moneyLabel(last.total)}.`,
-            'The gray line includes Data Center sales. The gap between the two lines represents revenue from Nvidia’s other businesses.',
+            yoy === null ? 'The gray line includes Data Center sales. The gap between the two lines represents revenue from Nvidia’s other businesses.'
+              : `Data Center sales ${yoy < 0 ? 'fell' : 'grew'} ${Math.abs(yoy)}% from the same quarter a year earlier. The gray line includes Data Center revenue.`,
           ],
       faqs: zh
         ? [
@@ -348,8 +352,8 @@ export function getDatasetView(slug: DatasetSlug, lang: Lang): DatasetView {
       relatedEvents: related(pts, p => p.quarter,
         p => zh ? `${p.quarter} · 数据中心营收 ${moneyLabel(p.datacenter)}` : `${p.quarter} · ${moneyLabel(p.datacenter)} in Data Center sales`,
         [[34, 'FY24 Q2'], [308, 'FY27 Q3']]),
-      csvHead: zh ? ['财季', '截止日期', '数据中心营收（十亿美元）', '总营收（十亿美元）', '数据中心占比%', '来源'] : ['fiscal_quarter', 'quarter_end_date', 'datacenter_usd_billions', 'total_usd_billions', 'datacenter_share_pct', 'source'],
-      csvRows: pts.map((p) => [p.quarter, p.date, p.datacenter, p.total, Number(((p.datacenter / p.total) * 100).toFixed(1)), p.source]),
+      csvHead: zh ? ['财季', '截止日期', '数据中心营收（十亿美元）', '总营收（十亿美元）', '数据中心占比%', '来源', '数据中心营收同比%'] : ['fiscal_quarter', 'quarter_end_date', 'datacenter_usd_billions', 'total_usd_billions', 'datacenter_share_pct', 'source', 'datacenter_yoy_pct'],
+      csvRows: pts.map((p) => [p.quarter, p.date, p.datacenter, p.total, p.share, p.source, p.yoy ?? '']),
     };
   }
 
@@ -357,8 +361,10 @@ export function getDatasetView(slug: DatasetSlug, lang: Lang): DatasetView {
     const pts = [...metrics.horizon.points].sort((a, b) => dayOf(a.date) - dayOf(b.date));
     const first = pts[0];
     const last = pts[pts.length - 1];
-    const peak = horizonRecords(pts, 'p50').at(-1)!;
-    const peak80 = horizonRecords(pts, 'p80').at(-1)!;
+    const records50 = horizonRecords(pts, 'p50');
+    const records80 = horizonRecords(pts, 'p80');
+    const peak50 = records50.at(-1)!;
+    const peak80 = records80.at(-1)!;
     const lastYear = last.date.slice(0, 4);
     return {
       ...meta,
@@ -373,21 +379,32 @@ export function getDatasetView(slug: DatasetSlug, lang: Lang): DatasetView {
       lede: zh
         ? '一位工程师要花三小时修好的问题，交给模型独立完成，有多大把握？METR 用专家完成任务所需的时间表示任务长度，再估算模型在这类任务上的成功率。'
         : 'If an engineer needs three hours to fix a problem, how likely is a model to solve it on its own? METR measures task length in human-expert time and estimates success at each length.',
-      stat: fmtDur(peak.p50),
-      sub: zh ? '50% 成功率 · 超过 16 小时，估计不可靠' : '50% success · unreliable estimate above 16 hours',
+      stat: fmtDur(peak80.p80),
+      sub: zh ? `80% 成功率 · ${peak80.model} · 人类专家耗时` : `80% success · ${peak80.model} · human-expert time`,
+      tldr: zh
+        ? [
+            `在 80% 成功率下，${peak80.model} 对应的任务长度约为 ${fmtDur(peak80.p80)}。这相当于在同类任务中预计每五次能完成四次。`,
+            `在同样的 80% 门槛下，${first.model} 对应的任务长度为 ${fmtDur(first.p80)}。`,
+            '提高成功率要求，满足条件的任务通常更短。两条曲线用的是同一套测试。',
+          ]
+        : [
+            `At 80% success, ${peak80.model} has a horizon of about ${fmtDur(peak80.p80)}. That implies roughly four successes in five on similar tasks of that length.`,
+            `At the same threshold, ${first.model} has a horizon of ${fmtDur(first.p80)}.`,
+            'A higher success requirement usually shortens the horizon. Both curves use the same benchmark.',
+          ],
       alternate: {
-        stat: fmtDur(peak80.p80),
-        sub: zh ? `80% 成功率 · ${peak80.model} · 人类专家耗时` : `80% success · ${peak80.model} · human-expert time`,
+        stat: fmtDur(peak50.p50),
+        sub: zh ? '50% 成功率 · 超过 16 小时，估计不可靠' : '50% success · unreliable estimate above 16 hours',
         tldr: zh
           ? [
-              `把成功率门槛提到 80%，${peak80.model} 对应的任务长度约为 ${fmtDur(peak80.p80)}。这相当于在同类任务中预计每五次能完成四次。`,
-              `在同样的 80% 门槛下，${first.model} 对应的任务长度为 ${fmtDur(first.p80)}。`,
-              '提高成功率要求，满足条件的任务通常更短。两条曲线用的是同一套测试。',
+              `一项任务如果专家大约要用 ${fmtDur(first.p50)}，${first.model} 在测试中就有约一半机会独立完成它。`,
+              `${peak50.model} 的估计值为 ${fmtDur(peak50.p50)}。METR 明确提醒，当前任务集对超过 16 小时的估计不可靠，无法据此精确计算提升倍数。`,
+              `把成功率要求提高到 80%，同一模型对应的任务长度约为 ${fmtDur(peak50.p80)}。`,
             ]
           : [
-              `At 80% success, ${peak80.model} has a horizon of about ${fmtDur(peak80.p80)}. That implies roughly four successes in five on similar tasks of that length.`,
-              `At the same threshold, ${first.model} has a horizon of ${fmtDur(first.p80)}.`,
-              'A higher success requirement usually shortens the horizon. Both curves use the same benchmark.',
+              `At 50% success, ${first.model} has an even chance of solving tasks that take a human expert about ${fmtDur(first.p50)}.`,
+              `METR estimates ${fmtDur(peak50.p50)} for ${peak50.model}. It cautions that estimates above 16 hours are unreliable on this task suite, so a precise growth multiple would be misleading.`,
+              `Raise the threshold to 80% and the same model’s horizon is about ${fmtDur(peak50.p80)}.`,
             ],
       },
       pointCount: pts.length,
@@ -398,31 +415,27 @@ export function getDatasetView(slug: DatasetSlug, lang: Lang): DatasetView {
         ? ['METR 自主任务时长', 'AI Agent 能力曲线', 'METR Time Horizon 数据', 'AI 自主工作时长基准']
         : ['METR time horizon chart', 'AI autonomous task length benchmark', 'METR v1.1 data', 'AI agent capability scaling'],
       variableMeasured: zh ? 'METR 50% 与 80% 成功率自主任务时长（分钟，人类专家耗时）' : 'METR 50% and 80% autonomous task time horizon (human-expert minutes)',
-      tldr: zh
-        ? [
-            `一项任务如果专家大约要用 ${fmtDur(first.p50)}，${first.model} 在测试中就有约一半机会独立完成它。`,
-            `${peak.model} 的估计值为 ${fmtDur(peak.p50)}。METR 明确提醒，当前任务集对超过 16 小时的估计不可靠，无法据此精确计算提升倍数。`,
-            `把成功率要求提高到 80%，同一模型对应的任务长度约为 ${fmtDur(peak.p80)}。`,
-          ]
-        : [
-            `At 50% success, ${first.model} has an even chance of solving tasks that take a human expert about ${fmtDur(first.p50)}.`,
-            `METR estimates ${fmtDur(peak.p50)} for ${peak.model}. It cautions that estimates above 16 hours are unreliable on this task suite, so a precise growth multiple would be misleading.`,
-            `Raise the threshold to 80% and the same model’s horizon is about ${fmtDur(peak.p80)}.`,
-          ],
       faqs: zh
         ? [
             { q: '能据此安排模型连续工作三小时吗？', a: '图中的小时数指专家完成同等任务的用时。模型实际可能更快，也可能失败。测试以软件工程和研究任务为主，换成其他工作，成功率还要单独验证。' },
+            { q: '怎样用 CSV 复现图中的实线？', a: '按发布日期排序，选对应成功率的「刷新或追平纪录」列，连接标为 true 的点。时长追平此前最高值时也入选。原有的「当时前沿」（sota）列在这批记录中只标记 50% 成功率下严格刷新纪录的模型。' },
             { q: '为什么图上的最后一个点比基准更新日期早？', a: `横轴按模型发布日排列，最后一款模型发布于 ${dotDate(last.date)}。METR 于 ${dotDate(metrics.horizon.asOf)} 更新了基准页面，并已停止常规更新。` },
           ]
         : [
             { q: 'Can I leave a model to work for three hours?', a: 'The hours refer to how long an expert needs. A model may finish sooner or fail. The tests focus on software engineering and research, so other kinds of work require their own checks.' },
+            { q: 'How can I reproduce the line from the CSV?', a: 'Sort by release date. Connect rows marked true in p80_record_or_tie or p50_record_or_tie for the threshold you chose. Ties count. In this sample the legacy sota field marks only outright records at 50% success.' },
             { q: 'Why does the last point predate the benchmark update?', a: `The x-axis uses model release dates. The last model here launched on ${dotDate(last.date)}. METR last updated the benchmark page on ${dotDate(metrics.horizon.asOf)} and no longer maintains it actively.` },
           ],
       relatedEvents: related(pts, p => p.model,
         p => zh ? `80% 成功率 · 专家耗时 ${fmtDur(p.p80)}` : `80% success · ${fmtDur(p.p80)} of expert time`,
         [[10, 'GPT-4'], [86, 'o1-preview'], [203, 'Claude Mythos Preview']]),
-      csvHead: zh ? ['发布日期', '厂商', '模型', '50%时长（分钟）', '80%时长（分钟）', '当时前沿', '来源', '测量说明'] : ['date', 'vendor', 'model', 'p50_minutes', 'p80_minutes', 'sota', 'source', 'measurement_note'],
-      csvRows: pts.map(p => [p.date, p.vendor, p.model, p.p50, p.p80, String(!!p.sota), p.source, p.sourceNote ?? '']),
+      csvHead: zh
+        ? ['发布日期', '厂商', '模型', '50%时长（分钟）', '80%时长（分钟）', '当时前沿', '来源', '测量说明', '50%刷新或追平纪录', '80%刷新或追平纪录']
+        : ['date', 'vendor', 'model', 'p50_minutes', 'p80_minutes', 'sota', 'source', 'measurement_note', 'p50_record_or_tie', 'p80_record_or_tie'],
+      csvRows: pts.map(p => [
+        p.date, p.vendor, p.model, p.p50, p.p80, String(!!p.sota), p.source, p.sourceNote ?? '',
+        String(records50.includes(p)), String(records80.includes(p)),
+      ]),
     };
   }
 
@@ -432,6 +445,8 @@ export function getDatasetView(slug: DatasetSlug, lang: Lang): DatasetView {
   const last = pts[pts.length - 1];
   const peak = pts.reduce((m, p) => (p.tokens > m.tokens ? p : m), pts[0]);
   const lastYear = last.date.slice(0, 4);
+  const recent = pts.filter(p => p.date.startsWith(lastYear));
+  const million = recent.filter(p => p.tokens === 1000);
   return {
     ...meta,
     heading: zh ? '模型一次能装下多少内容？' : 'LLM Context Window Size History',
@@ -458,12 +473,12 @@ export function getDatasetView(slug: DatasetSlug, lang: Lang): DatasetView {
       ? [
           '2023 年 11 月，GPT-4 Turbo 把窗口扩到 128K。到 2024 年 2 月，Gemini 1.5 Pro 已开始实验性支持 1M。',
           `${dotDate(peak.date)}，Meta 公布 ${peak.model} 的 ${fmtCtx(peak.tokens)} 窗口。这是本表收录的最大值。`,
-          '窗口大小没有沿时间单向增长。2026 年收录的 Grok 4.7 是 500K，Gemini 4 Neon 是 1M。',
+          `${lastYear} 年收录的 ${recent.length} 款模型中，${million.length} 款的窗口是 1M。同样的容量，各家给输入、思考和输出留的空间可能不同。`,
         ]
       : [
           'GPT-4 Turbo offered 128K in November 2023. By February 2024, Gemini 1.5 Pro was testing a 1M window.',
           `On ${dotDate(peak.date)}, Meta announced ${fmtCtx(peak.tokens)} for ${peak.model}, the largest window in this sample.`,
-          'Later releases can have smaller windows. In 2026 the sample includes Grok 4.7 at 500K and Gemini 4 Neon at 1M.',
+          `${million.length} of the ${recent.length} models in the ${lastYear} sample have a 1M window. How much of it is available for input, reasoning and output varies by model.`,
         ],
     faqs: zh
       ? [

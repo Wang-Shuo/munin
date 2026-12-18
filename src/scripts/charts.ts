@@ -1,6 +1,8 @@
-// 鼠标悬停用浮层，键盘、触屏逐点翻读共用图外的读数栏。
+// 悬停只作预览。点按、滑块、键盘同时更新读数、来源表与可分享的选择。
 import { placeLabels } from './chart-layout';
+import { bindChartLinks } from './chart-links';
 import { bindMetric } from './chart-metric';
+import { bindChartTable } from './chart-table';
 
 interface HoverPoint {
   x: number;
@@ -10,6 +12,37 @@ interface HoverPoint {
   l: string;
   s: string;
   g?: string;
+  row: number;
+  month?: string;
+  measure?: 'complete';
+}
+
+function readPoints(svg: SVGSVGElement) {
+  const points: HoverPoint[] = JSON.parse(svg.dataset.points || '[]');
+  points.forEach((point, i) => { point.row ??= svg.classList.contains('cap-svg') ? Math.floor(i / 3) : i; });
+  if (!svg.hasAttribute('data-row-order')) points.sort((a, b) => a.x - b.x);
+  return points;
+}
+
+function nearest(svg: SVGSVGElement, points: HoverPoint[], e: PointerEvent) {
+  const matrix = svg.getScreenCTM();
+  if (!matrix) return null;
+  const pt = svg.createSVGPoint();
+  pt.x = e.clientX;
+  pt.y = e.clientY;
+  const loc = pt.matrixTransform(matrix.inverse());
+  let best: HoverPoint | null = null;
+  let bestD = e.pointerType === 'touch' ? 36 : 46;
+  for (const p of points) {
+    // 同一个月有多条曲线时，任一曲线都能唤起该月的联合读数。
+    const dy = p.ys ? Math.min(...p.ys.map(y => Math.abs(y - loc.y))) : p.y - loc.y;
+    const d = Math.hypot(p.x - loc.x, dy * 0.6);
+    if (d < bestD) {
+      bestD = d;
+      best = p;
+    }
+  }
+  return best;
 }
 
 export function initCharts() {
@@ -17,29 +50,44 @@ export function initCharts() {
   const narrow = matchMedia('(max-width: 600px)');
   const nav = document.querySelector('.nav');
   const index = document.querySelector('.dt-toc');
-  const topEdge = () => Math.max(nav?.getBoundingClientRect().bottom ?? 0,
-    index && getComputedStyle(index).position === 'sticky' ? index.getBoundingClientRect().bottom : 0);
+  const topEdge = () => Math.max(nav?.getBoundingClientRect().bottom ?? 0, index?.getBoundingClientRect().bottom ?? 0);
 
   document.querySelectorAll<HTMLElement>('[data-chart]').forEach((chart) => {
     if (chart.dataset.ready) return;
     chart.dataset.ready = '1';
+    bindChartLinks(chart);
+    const syncTable = bindChartTable(chart);
     const tip = chart.querySelector<HTMLElement>('[data-chart-tip]')!;
+    const tableHint = tip.querySelector<HTMLElement>('[data-tip-table]')!;
     const body = chart.querySelector<HTMLElement>('.chart-body')!;
     const probe = chart.querySelector<HTMLElement>('.chart-probe')!;
+    const steps = probe.querySelectorAll<HTMLButtonElement>('[data-chart-step]');
+    const status = probe.querySelector<HTMLElement>('[role=status]')!;
     const range = chart.querySelector<HTMLInputElement>('[data-chart-range]');
+    const jumps = chart.querySelectorAll<HTMLButtonElement>('[data-chart-jump]');
+    const metric = chart.querySelector<HTMLElement>('[data-metric]')?.dataset.metric;
+    const section = chart.closest('.dt-sec');
     const ns = 'http://www.w3.org/2000/svg';
     const ring = document.createElementNS(ns, 'g');
     ring.setAttribute('class', 'c-hover-ring');
-    let active: HoverPoint | null = null;
-    let touch: PointerEvent | null = null;
-
-    const clear = () => {
-      active = null;
-      touch = null;
-      tip.hidden = true;
-      tip.removeAttribute('data-floating');
-      ring.remove();
+    ring.setAttribute('aria-hidden', 'true');
+    const views = [...chart.querySelectorAll<SVGSVGElement>('svg[data-points]')].map(svg => {
+      let all = readPoints(svg);
+      return {
+        svg,
+        reload: () => { all = readPoints(svg); },
+        points: () => all.filter(p => !p.g || p.g === chart.dataset.group),
+      };
+    });
+    const visible = () => views.find(v => v.svg.getClientRects().length);
+    const layout = () => {
+      const view = visible();
+      if (view) placeLabels(view.svg);
     };
+    let selected: HoverPoint | null = null;
+    let active: HoverPoint | null = null;
+    let dismissed = false;
+    let tableOnly = false;
 
     const positionTip = () => {
       if (!active || !tip.hasAttribute('data-floating')) return;
@@ -57,103 +105,153 @@ export function initCharts() {
       tip.style.top = `${Math.max(min, Math.min(top, max)) - b.top}px`;
     };
 
-    const show = (svg: SVGSVGElement, point: HoverPoint | null, floating = false) => {
-      if (!point) return clear();
-      if (point === active && floating === tip.hasAttribute('data-floating')) return;
+    const draw = (svg: SVGSVGElement, point: HoverPoint | null, floating = false) => {
+      const offPlot = tableOnly && point === selected;
+      if (point === active && floating === tip.hasAttribute('data-floating') && offPlot === !tableHint.hidden) return;
       active = point;
-      // 月度图同列的每条线都参与读数，点中哪一条都能看到完整的一组。
-      ring.replaceChildren(...(point.ys ?? [point.y]).map(y => {
+      tip.toggleAttribute('data-floating', floating);
+      tip.hidden = !point;
+      if (!point) return ring.remove();
+      const ys = point.ys ?? [point.y];
+      ring.replaceChildren(...ys.map(y => {
         const circle = document.createElementNS(ns, 'circle');
         circle.setAttribute('cx', String(point.x));
         circle.setAttribute('cy', String(y));
         circle.setAttribute('r', '8');
         return circle;
       }));
-      if (range) {
-        range.value = String(visible()!.points().indexOf(point));
-        range.setAttribute('aria-valuetext', [point.v, point.l, point.s].join(' · '));
+      if (svg.dataset.baseline) {
+        const line = document.createElementNS(ns, 'line');
+        line.setAttribute('x1', String(point.x));
+        line.setAttribute('x2', String(point.x));
+        line.setAttribute('y1', String(Math.min(...ys)));
+        line.setAttribute('y2', svg.dataset.baseline);
+        ring.append(line);
       }
-      svg.appendChild(ring);
+      tableHint.hidden = !offPlot;
+      if (offPlot) ring.remove();
+      else svg.appendChild(ring);
       tip.querySelector('[data-tip-v]')!.textContent = point.v;
       tip.querySelector('[data-tip-l]')!.textContent = point.l;
       tip.querySelector('[data-tip-s]')!.textContent = point.s;
-      tip.toggleAttribute('data-floating', floating);
-      tip.hidden = false;
       positionTip();
     };
 
-    const views = [...chart.querySelectorAll<SVGSVGElement>('svg[data-points]')].map(svg => {
-      const all: HoverPoint[] = JSON.parse(svg.dataset.points || '[]');
-      // 多条曲线按横轴合并，同一时刻仍能逐条查看。
-      // 条形图从上到下读，时间序列从左到右读。
-      if (!svg.hasAttribute('data-row-order')) all.sort((a, b) => a.x - b.x);
-      const points = () => all.filter(p => !p.g || p.g === chart.dataset.group);
-      const findNearest = (e: PointerEvent) => {
-        const pt = svg.createSVGPoint();
-        pt.x = e.clientX;
-        pt.y = e.clientY;
-        const loc = pt.matrixTransform(svg.getScreenCTM()!.inverse());
-        let best: HoverPoint | null = null;
-        let bestD = e.pointerType === 'touch' ? 36 : 46;
-        for (const p of points()) {
-          // 同一个月有多条曲线时，任一曲线都能唤起该月的联合读数。
-          const dy = p.ys ? Math.min(...p.ys.map(y => Math.abs(y - loc.y))) : p.y - loc.y;
-          const d = Math.hypot(p.x - loc.x, dy * 0.6);
-          if (d < bestD) {
-            bestD = d;
-            best = p;
-          }
-        }
-        return best;
-      };
-
-      // 等手指离开才选点。滑动、捏合和被浏览器接管的手势都不触发。
-      svg.addEventListener('pointerdown', e => {
-        if (e.pointerType !== 'touch') return;
-        if (!e.isPrimary || (e.target as Element).closest('a')) return clear();
-        touch = e;
-      });
-      svg.addEventListener('pointermove', e => {
-        if (e.pointerType !== 'touch') return show(svg, findNearest(e), !inline.matches);
-        if (touch && Math.hypot(e.clientX - touch.clientX, e.clientY - touch.clientY) > 8) clear();
-      });
-      svg.addEventListener('pointerup', e => {
-        if (!touch || touch.pointerId !== e.pointerId) return;
-        const origin = touch;
-        touch = null;
-        if (Math.hypot(e.clientX - origin.clientX, e.clientY - origin.clientY) > 8) return clear();
-        const hit = findNearest(e);
-        show(svg, hit === active ? null : hit);
-      });
-      svg.addEventListener('pointercancel', clear);
-      svg.addEventListener('pointerleave', () => { if (tip.hasAttribute('data-floating')) clear(); });
-      return { svg, points };
-    });
-    const visible = () => views.find(v => v.svg.getClientRects().length);
-    const layout = () => {
-      const view = visible();
-      if (view) placeLabels(view.svg);
-    };
-    const step = (direction: number | 'Home' | 'End') => {
+    const select = (point: HoverPoint | null, write = true) => {
       const view = visible();
       if (!view) return;
+      selected = point;
+      dismissed = false;
       const list = view.points();
-      if (!list.length) return;
-      const i = active ? list.indexOf(active) : -1;
+      const i = point ? list.indexOf(point) : -1;
+      tableOnly = !!point && i === -1;
+      const reading = point && [point.v, point.l, point.s].filter(Boolean).join(' · ');
+      if (range && reading) {
+        range.value = String(i);
+        range.setAttribute('aria-valuetext', reading);
+        steps.forEach(button => {
+          const next = i + Number(button.dataset.chartStep);
+          button.setAttribute('aria-disabled', String(next < 0 || next >= list.length));
+        });
+      }
+      jumps.forEach(button => button.setAttribute('aria-pressed', String(Number(button.dataset.chartJump) === i)));
+      if (point) chart.dataset.row = String(point.row);
+      else delete chart.dataset.row;
+      if (point?.month) chart.dataset.month = point.month;
+      else delete chart.dataset.month;
+      draw(view.svg, point);
+      syncTable(point?.row ?? (metric === 'computer' ? list[0]?.row : undefined), list, tableOnly);
+      chart.dispatchEvent(new CustomEvent('munin:chart-select', {
+        bubbles: true,
+        detail: { row: point?.row ?? -1, month: point?.month, measure: point?.measure, reading, write },
+      }));
+    };
+
+    // month 在年鉴中仅属于用途图。通用 point 从 1 开始，且只对地址所指的图有效。
+    const restore = () => {
+      const list = visible()?.points();
+      if (!list) return;
+      const params = new URLSearchParams(location.search);
+      let point: HoverPoint | undefined;
+      if (range) {
+        point = list.find(p => p.month && p.month === params.get('month'));
+      } else if (!section || location.hash === '#' + section.id) {
+        const row = Number(params.get('point')) - 1;
+        const match = (p: HoverPoint) => p.row === row && (metric !== 'computer' ||
+          p.measure === (params.get('measure') === 'complete' ? 'complete' : undefined));
+        // 宽屏独有的交易在窄屏只列入表中。保留原来的读数与出处，不在空白处画圈。
+        point = list.find(match) ?? views.flatMap(view => view.points()).find(match);
+      }
+      const initial = range ? list[Number(range.defaultValue)] : null;
+      select(point ?? initial, false);
+    };
+    const refresh = () => {
+      const points = visible()?.points();
+      if (!points) return;
+      const prior = selected;
+      const same = prior && (points.find(p => p.row === prior.row && p.v === prior.v)
+        ?? points.find(p => p.row === prior.row) ?? prior);
+      if (same) select(same, false);
+      else restore();
+      layout();
+    };
+    for (const { svg, points } of views) {
+      let origin: PointerEvent | null = null;
+      const reset = () => {
+        origin = null;
+        draw(svg, dismissed ? null : selected);
+      };
+      // 等手指离开才选点。滑动、捏合和被浏览器接管的手势都不触发。
+      svg.addEventListener('pointerdown', e => {
+        if (!e.isPrimary || e.button !== 0 || (e.target as Element).closest('a')) return reset();
+        origin = e;
+      });
+      svg.addEventListener('pointermove', e => {
+        if (origin && Math.hypot(e.clientX - origin.clientX, e.clientY - origin.clientY) > 8) origin = null;
+        if (e.pointerType === 'touch') return;
+        const hit = nearest(svg, points(), e);
+        if (hit) draw(svg, hit, !inline.matches);
+        else draw(svg, dismissed ? null : selected);
+      });
+      svg.addEventListener('pointerup', e => {
+        if (!origin || origin.pointerId !== e.pointerId) return;
+        const start = origin;
+        origin = null;
+        if (Math.hypot(e.clientX - start.clientX, e.clientY - start.clientY) > 8) return reset();
+        const hit = nearest(svg, points(), e);
+        if (hit) select(hit);
+        else reset();
+      });
+      svg.addEventListener('pointercancel', reset);
+      svg.addEventListener('pointerleave', reset);
+    }
+    const step = (direction: number | 'Home' | 'End') => {
+      const list = visible()?.points();
+      if (!list?.length) return;
+      const i = selected ? list.indexOf(selected) : -1;
       const next = direction === 'Home' ? 0 : direction === 'End' ? list.length - 1
-        : i === -1 ? (direction > 0 ? 0 : list.length - 1) : (i + direction + list.length) % list.length;
-      show(view.svg, list[next]);
+        : i === -1 ? (direction > 0 ? 0 : list.length - 1)
+        : range ? Math.min(list.length - 1, Math.max(0, i + direction)) : (i + direction + list.length) % list.length;
+      if (range && i === next && typeof direction === 'number') return;
+      select(list[next]);
     };
     const jump = (i: number) => {
-      const view = visible();
-      if (view) show(view.svg, view.points()[i]);
+      const point = visible()?.points()[i];
+      if (point) select(point);
     };
     range?.addEventListener('input', () => jump(range.valueAsNumber));
-    range?.addEventListener('focus', () => jump(range.valueAsNumber));
-    chart.querySelectorAll<HTMLButtonElement>('[data-chart-jump]').forEach(button => {
-      button.addEventListener('click', () => jump(Number(button.dataset.chartJump)));
+    range?.addEventListener('focus', () => {
+      // 范围控件自带 aria-valuetext，读屏时避免状态栏再播报一遍。
+      status.setAttribute('aria-live', 'off');
+      const view = visible();
+      if (view && selected) {
+        dismissed = false;
+        draw(view.svg, selected);
+      }
     });
-    probe.querySelectorAll<HTMLButtonElement>('[data-chart-step]').forEach(button => {
+    range?.addEventListener('blur', () => status.removeAttribute('aria-live'));
+    jumps.forEach(button => button.addEventListener('click', () => jump(Number(button.dataset.chartJump))));
+    steps.forEach(button => {
       button.addEventListener('click', () => step(Number(button.dataset.chartStep)));
     });
     probe.addEventListener('keydown', e => {
@@ -163,11 +261,12 @@ export function initCharts() {
       else return;
       e.preventDefault();
     });
-
-    document.addEventListener('pointerdown', e => {
-      if ((active || touch) && !body.contains(e.target as Node)) clear();
+    chart.addEventListener('keydown', e => {
+      if (e.key !== 'Escape') return;
+      dismissed = true;
+      const view = visible();
+      if (view) draw(view.svg, null);
     });
-    chart.addEventListener('keydown', e => { if (e.key === 'Escape') clear(); });
     chart.addEventListener('focusin', e => {
       // 某些浏览器在 Tab 反向进入滚动表格时会忽略根元素的 scroll-padding。
       const target = e.target as Element;
@@ -176,11 +275,19 @@ export function initCharts() {
       const edge = topEdge() + 10;
       if (top < edge) window.scrollBy({ top: top - edge, behavior: 'instant' });
     });
+    chart.addEventListener('munin:chart-refresh', () => {
+      views.forEach(view => view.reload());
+      refresh();
+    });
     document.addEventListener('scroll', positionTip, { passive: true });
     window.addEventListener('resize', positionTip);
-    narrow.addEventListener('change', () => { clear(); layout(); });
-    inline.addEventListener('change', clear);
-    bindMetric(chart, () => { clear(); layout(); });
+    narrow.addEventListener('change', refresh);
+    inline.addEventListener('change', refresh);
+    if (metric) bindMetric(chart, () => { restore(); layout(); });
+    else {
+      restore();
+      window.addEventListener('popstate', restore);
+    }
     document.fonts.ready.then(layout);
   });
 }

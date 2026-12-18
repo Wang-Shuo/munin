@@ -71,10 +71,11 @@ async function exportChartPng(figure: HTMLElement) {
   const group = figure.dataset.group;
   const key = figure.querySelector<HTMLElement>('[data-metric]')?.dataset.metric;
   const label = figure.querySelector('[data-group-btn][aria-pressed="true"]')?.textContent?.trim();
-  const title = [figure.dataset.exportTitle, label].filter(Boolean).join(' · ');
+  const title = [figure.dataset.exportTitle, label, figure.dataset.compareLabel].filter(Boolean).join(' · ');
   const unit = figure.dataset.exportUnit;
   const note = figure.dataset.exportNote;
-  const query = key && group ? `?${key}=${group}` : '';
+  const query = figure.dataset.exportQuery ? '?' + figure.dataset.exportQuery : key && group ? `?${key}=${group}` : '';
+  const reading = figure.dataset.exportReading;
   const svg = figure.querySelector<SVGSVGElement>('.chart-svg--wide') ?? figure.querySelector<SVGSVGElement>('.chart-svg');
   if (!svg) return;
   const vb = svg.viewBox.baseVal;
@@ -115,7 +116,7 @@ async function exportChartPng(figure: HTMLElement) {
   const noteH = note ? 22 : 0;
   let lineY = 82 + noteH;
   const keys = [...figure.querySelectorAll<HTMLElement>('[data-legend]')].map(item => {
-    const text = item.textContent!.trim();
+    const text = item.dataset.legendLabel ?? item.textContent!.trim();
     const width = ctx.measureText(text).width + 26;
     if (nextX > padX && nextX + width > padX + svgW) {
       nextX = padX;
@@ -126,7 +127,7 @@ async function exportChartPng(figure: HTMLElement) {
     return marker;
   });
   const headH = keys.length ? lineY + 16 : 68 + noteH;
-  const footH = 44;
+  const footH = reading ? 68 : 44;
   const totalW = svgW + padX * 2;
   const totalH = svgH + headH + footH;
   const scale = 2;
@@ -193,7 +194,13 @@ async function exportChartPng(figure: HTMLElement) {
     ctx.fillStyle = ink3;
     ctx.font = `400 12px ${serif}`;
     ctx.textBaseline = 'middle';
-    ctx.fillText(credit, padX, totalH - footH / 2 + 4, svgW);
+    if (reading) {
+      ctx.fillStyle = ink;
+      ctx.font = legendFont;
+      ctx.fillText(reading, padX, totalH - 40, svgW);
+      ctx.fillStyle = ink3;
+    }
+    ctx.fillText(credit, padX, totalH - 18, svgW);
 
     const pngUrl = canvas.toDataURL('image/png');
     const a = document.createElement('a');

@@ -16,8 +16,40 @@ export async function checkYearbook(page, prefix, activate) {
   const directory = find('.dt-index [data-preview]');
   assert.deepEqual(await directory.evaluateAll(links => links.map(a => a.hash)),
     await find('.dt-sec:has([data-chart])').evaluateAll(sections => sections.map(s => '#' + s.id)));
-  assert.ok(await directory.evaluateAll(links => links.every(a => a.getBoundingClientRect().height >= 44)));
+  const compact = await find('.dt-picker').isVisible();
+  assert.equal(await find('.dt-downloads a[download]').count(), 10);
+  const pressVisible = async selector => {
+    // 在当前视口点按吸顶控件，避免 locator.tap 先滚动页面而改变正在读的图。
+    const button = await find(selector).boundingBox();
+    assert.ok(button.y >= 0 && button.y + button.height <= page.viewportSize().height);
+    const center = [button.x + button.width / 2, button.y + button.height / 2];
+    if (compact) await page.touchscreen.tap(...center);
+    else await page.mouse.click(...center);
+  };
+  await activate('[data-finding][href*="#usage"]');
+  await find('.usage-rank[open]').waitFor();
+  assert.equal(await find('#usage [data-chart-range]').inputValue(), await find('#usage [data-chart-range]').getAttribute('max'));
+  assert.equal(await find('#usage:focus').count(), 1);
+  if (compact) {
+    await pressVisible('[data-move="1"]');
+    await find('#users:focus').waitFor();
+    await find('.dt-index [data-preview="users"][aria-current]').waitFor({ state: 'attached' });
+    await pressVisible('[data-move="-1"]');
+    await find('#usage:focus').waitFor();
+    await pressVisible('.dt-picker');
+    await find('.dt-index').waitFor();
+    assert.ok(await find('.dt-index').evaluate(el => el.getBoundingClientRect().bottom <= innerHeight));
+    await page.keyboard.press('Escape');
+    await find('.dt-picker:focus[aria-expanded=false]').waitFor();
+  }
+  await page.goto(base);
+  await activate('[data-finding][href*="#computer"]');
+  await find('#computer:focus [data-group="xhigh"]').waitFor();
+  assert.equal(await find('#computer [data-effort-base]').inputValue(), 'high');
+  await page.goto(base);
   for (const [key, slug] of charts) {
+    if (compact) await activate('.dt-picker');
+    assert.ok(await directory.evaluateAll(links => links.every(a => a.getBoundingClientRect().height >= 44)));
     await activate(`[data-preview="${key}"]`);
     await page.waitForURL(base + '#' + key);
     await page.waitForFunction(key => {
@@ -55,7 +87,7 @@ export async function checkYearbook(page, prefix, activate) {
     await page.waitForURL(url => url.pathname === base + slug + '/' && url.hash === '#chart' && url.searchParams.get(key) === selected);
     await find('#chart [data-ready]').waitFor();
     assert.equal(await find('.ds-head .ds-stat:visible').innerText(), stat);
-    assert.ok(await find('.chart-table[open] .chart-src a').first().isVisible());
+    assert.ok(await find('.chart-table[open] :is(.chart-src, .chart-common-source) a:visible').first().isVisible());
     for (const kind of ['citation', 'embed']) {
       const copy = await find(`[data-copy-kind="${kind}"]`).getAttribute('data-copy');
       assert.ok(copy.includes('/' + slug + '/' + (selected ? '?' + key + '=' + selected : '')), copy);
@@ -81,8 +113,38 @@ export async function checkYearbook(page, prefix, activate) {
     await page.goto(base);
   }
 
+  // 读到第七张再切换语言，锚点跟随当前图，不把前一张的行号带过去。
+  await page.goto(base + '?month=2025-03#usage');
+  await page.locator('#arc').evaluate(el => el.scrollIntoView());
+  await page.waitForFunction(() => document.querySelector('[data-lang-switch]').dataset.readingAnchor === '#arc');
+  await pressVisible('[data-lang-switch]');
+  await page.waitForURL(url => url.hash === '#arc' && url.searchParams.get('month') === '2025-03');
+  await page.goto(base + '?event=102&thread=open&story=reasoning.102&arc=90#usage');
+  await activate('#usage [data-chart-step="1"]');
+  await activate('#usage .dt-links [data-chart-link]');
+  await find('#chart [data-ready]').waitFor();
+  const cite = await find('[data-copy-kind=citation]').getAttribute('data-copy');
+  assert.match(cite, /month=2025-04/);
+  assert.match(cite, /openai\.com\/signals\/data-download\//);
+  assert.match(cite, /(?:访问日期|Accessed) \d{4}\.\d{2}\.\d{2}/);
+  assert.doesNotMatch(cite, /event=|thread=|story=|arc=/);
+  await activate('[data-lang-switch]');
+  await page.waitForURL(url => url.pathname === (prefix ? '' : '/en') + '/data/chatgpt-usage/' && url.searchParams.get('month') === '2025-04');
+  await find('#chart [data-ready]').waitFor();
+  await activate('.ds-chart-key [data-chart-link]');
+  await find('[data-marked-date]:visible').waitFor();
+  assert.deepEqual(Object.fromEntries(new URL(page.url()).searchParams),
+    { event: '102', thread: 'open', story: 'reasoning.102', arc: '90', month: '2025-04' });
+  assert.equal(await find('#usage [data-chart]').getAttribute('data-month'), '2025-04');
+  assert.equal(await find('#arc [data-chart]').getAttribute('data-group'), '90');
+  await page.goto(base);
   await activate('[data-search-open]');
   const input = find('[data-search-dialog] input');
+  for (const [q, slug] of [['中国生成式 AI 普及率', 'china-generative-ai'], ['ARC 成本', 'arc-agi-cost'],
+    ['部分得分', 'computer-task-completion'], ['模型上下文长度', 'model-context-windows'], ['CNNIC 用户数', 'china-generative-ai']]) {
+    await input.fill(q);
+    await find(`[data-search-dialog] li:first-child [data-result="chart-${slug}"]`).waitFor();
+  }
   for (const [, slug, term] of charts) {
     await input.fill(term);
     const result = find(`[data-result="chart-${slug}"]`);

@@ -10,7 +10,7 @@ import { HTML_LANG, i18n, localePath } from '../i18n';
 import { breadcrumbNode, buildGraph, orgId, websiteId } from '../lib/schema';
 
 const { lang, t, href } = i18n(Astro.url);
-const { eras, events, LAST_EVENT, threads, threadBySlug } = getData(lang);
+const { eras, events, LAST_EVENT, threads, threadBySlug, metrics } = getData(lang);
 const verifyCount = events.filter((e) => e.verify).length;
 const dateNoteCount = events.filter((e) => e.dateNote).length;
 const videoCount = events.filter((e) => e.video).length;
@@ -47,6 +47,24 @@ const files = [
   { file: 'events.json', zh: `${events.length} 件事：日期、类别、所属年轮、线索、来源`, en: `${events.length} events: date, category, ring, threads, sources` },
   { file: 'threads.json', zh: `${threads.length} 条线索与各自收录的事件`, en: `${threads.length} threads and their events` },
   { file: 'metrics.json', zh: '数据年鉴的十组记录，包含统计口径和逐条出处。图表详情另有 CSV', en: 'Ten series from the data yearbook with definitions and sources. Each chart also has a CSV file.' },
+];
+
+const sample = metrics.usage.points.at(-1)!;
+const sampleChart = new URL(href(`/data/chatgpt-usage/?month=${sample.month}#chart`), site).href;
+const example = t({
+  zh: `${SITE.name}（${SITE.nameEn}），《${metrics.usage.title}》。${dotDate(sample.month)}，个人版样本中实用建议占消息总量的 ${sample.guidance}%。原始来源为 Chatterji 等，${metrics.usage.version}。图表 ${sampleChart} 原始数据 ${sample.source} 访问日期 ${today}。`,
+  en: `${SITE.nameEn} (${SITE.name}), “${metrics.usage.title}.” Practical guidance accounted for ${sample.guidance}% of sampled messages on personal plans in ${dotDate(sample.month)}. Source Chatterji et al., ${metrics.usage.version}. Chart ${sampleChart} Original data ${sample.source} Accessed ${today}.`,
+});
+const metricFields: [string, string, string][] = [
+  ['points · source', '每组记录在 points 中。每行的 source 指向原始出处，sourceNote 补充限制条件。图中可能只显示部分系列，CSV 保留整组。', 'Each series stores its rows in points. Each source links to the original record. Check sourceNote for limits. CSV includes all series even when a chart is filtered.'],
+  ['coverage · sourceDate · checkedOn', 'coverage 记录样本起止期。sourceDate 标明最新一笔的公告、文件更新或榜单快照日期。checkedOn 表示本站核对记录与导出文件的日期。', 'Coverage gives the first and last observations. sourceDate dates the release, file revision or benchmark snapshot. checkedOn records when Munin checked its records against the exports.'],
+  ['month · date · quarter', '按统计月或日期读取。英伟达的 date 是财季截止日，quarter 沿用公司财年。ARC 按模型发布月回算，asOf 是评测榜单快照日。', 'Observations use a month or date. Nvidia dates mark quarter ends and quarter follows its fiscal calendar. ARC groups by release month, using the leaderboard snapshot at asOf.'],
+  ['qualifier · method', 'over 表示超过所列数值，forecast 表示预告。中国普及率的 survey 来自调查，estimate 来自平台测算。用户数以百万为单位。', 'over gives a lower bound and forecast marks a projection. For China, survey indicates survey data and estimate indicates platform data. User counts are in millions.'],
+  ['guidance · writing · information', '用途的七项数值是当月个人版样本的百分比。直接相减得到百分点变化，四舍五入后合计可能略偏离 100%。', 'All seven topics are percentages of sampled messages on personal plans. Subtract them for a difference in percentage points. Rounding can affect the sum.'],
+  ['partial · complete · outputTokensPerTask', '按要求逐项得分与整项任务完成率都用百分数。输出量是平均每题 token 数。对照时固定题集、工具配置和步数上限。', 'Partial credit and full completion are percentages. Output is measured in tokens per task. Compare settings under the same task set, tools and step limit.'],
+  ['p50 · p80 · sota', '任务时长以专家分钟计。p50RecordOrTie 和 p80RecordOrTie 分别表示达到或追平当时最高值。旧标记 sota 在本组里只标出 50% 门槛下的严格新高，缺省为否。', 'Horizon values are expert minutes. p50RecordOrTie and p80RecordOrTie include ties at each threshold. The legacy sota flag marks strictly higher 50% records in this sample. Missing means false.'],
+  ['threshold · cost · tierLimit', 'ARC 的 threshold 是最低得分百分比，cost 是平均每题美元费用。API 价格按每百万 token 计，tierLimit 记录起步价适用的单次输入上限。上下文容量 tokens 的单位为千。', 'ARC uses a minimum score percentage and mean USD cost per task. API rates are per million tokens. tierLimit caps input at the base rate. Context sizes are in thousands of tokens.'],
+  ['currency · basis · yoy', '估值按十亿计，默认美元，港元另标。basis 区分交易口径。营收以十亿美元计，share 是当季数据中心占比，yoy 是该业务同比变化百分比，缺少上年同期则留空。', 'Valuations are in billions of USD unless marked HKD. basis identifies the deal type. Revenue is in USD billions. share and yoy give the Data Center percentage and year-on-year growth. Missing comparables have no growth rate.'],
 ];
 
 const fields: [string, string, string][] = [
@@ -331,6 +349,21 @@ const aboutJsonLd = buildGraph(site, lang, [
         }
       </p>
       <p class="ab-note">{t({ zh: '引用单件事时，链接写到这件事（/chronicle/#e 加编号）；引用整理过的数据，写数据文件的地址。', en: 'When citing a single event, link to it (/chronicle/#e plus its id); when citing the compiled data, give the data file’s address.' })}</p>
+
+      <h3 class="ab-h3" id="metrics-h">{t({ zh: '怎样引用一条数据', en: 'Citing one observation' })}</h3>
+      <p class="ab-cite">{example}</p>
+      <div class="ab-metric-links">
+        <button class="link" type="button" data-copy={example} data-done={t({ zh: '已复制', en: 'Copied' })}>
+          {t({ zh: '复制引用示例', en: 'Copy example' })}
+        </button>
+        <a class="link" href={href('/data/#open-data')}>{t({ zh: '按图下载 CSV →', en: 'Get CSV by chart →' })}</a>
+      </div>
+      <h3 class="ab-h3">{t({ zh: 'metrics.json 的字段', en: 'Fields in metrics.json' })}</h3>
+      <dl class="ab-fields">
+        {metricFields.map(([name, zh, en]) => (
+          <div><dt><code>{name}</code></dt><dd>{t({ zh, en })}</dd></div>
+        ))}
+      </dl>
 
       <h3 class="ab-h3">{t({ zh: 'events.json 的字段', en: 'Fields in events.json' })}</h3>
       <dl class="ab-fields">
@@ -659,6 +692,9 @@ const aboutJsonLd = buildGraph(site, lang, [
     line-height: 1.7;
     overflow-wrap: anywhere;
   }
+  .ab-metric-links { display: flex; gap: 0 20px; flex-wrap: wrap; font-size: var(--fs-ui) }
+  .ab-metric-links > * { display: inline-flex; min-height: 44px; align-items: center }
+  @media (scripting: none) { .ab-metric-links button { display: none } }
   .ab-fields {
     display: grid;
     margin: 16px 0 0;
@@ -681,6 +717,7 @@ const aboutJsonLd = buildGraph(site, lang, [
     font-variant-numeric: tabular-nums;
   }
   .ab-fields code {
+    overflow-wrap: anywhere;
     font-weight: 500;
   }
 

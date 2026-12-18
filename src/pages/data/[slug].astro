@@ -11,6 +11,7 @@ import DatasetChart from '../../components/DatasetChart.astro';
 import { SITE } from '../../config';
 import { getData } from '../../lib/data';
 import { DATASETS, getDatasetView, type DatasetSlug } from '../../lib/datasets';
+import { edition } from '../../lib/yearbook';
 import { dotDate } from '../../lib/dates';
 import { HTML_LANG, i18n } from '../../i18n';
 import { breadcrumbNode, buildGraph, orgId, websiteId } from '../../lib/schema';
@@ -26,15 +27,15 @@ const view = getDatasetView(slug, lang);
 const reading = pair ?? (slug === 'llm-api-pricing' || slug === 'model-context-windows'
   ? pairByKey('token-bill') : slug === 'computer-task-completion' ? pairByKey('shopping-agent')
     : slug === 'arc-agi-cost' ? pairByKey('imo-cutoffs') : undefined);
-const dateLabel = view.anchor === 'arc' && view.benchmarkUpdated
-  ? t({ zh: `榜单快照 ${dotDate(view.benchmarkUpdated)}`, en: `Leaderboard as of ${dotDate(view.benchmarkUpdated)}` })
-  : view.benchmarkUpdated
-  ? t({ zh: `基准页更新于 ${dotDate(view.benchmarkUpdated)}`, en: `Benchmark updated ${dotDate(view.benchmarkUpdated)}` })
-  : t({ zh: `数据截至 ${dotDate(view.temporalEnd)}`, en: `Data through ${dotDate(view.temporalEnd)}` });
+const issue = edition(view, lang);
+const dateLabel = view.anchor === 'arc'
+  ? t({ zh: '纪录模型发布月', en: 'Record models released' })
+  : view.anchor === 'computer' ? t({ zh: '评测更新', en: 'Benchmark update' })
+  : t({ zh: '收录期', en: 'Coverage' });
 const { threadBySlug, metrics } = getData(lang);
 const readings = view.variants ?? (view.alternate ? [
-  { ...view, value: view.anchor === 'price' ? 'input' : 'p50' },
-  { ...view.alternate, value: view.anchor === 'price' ? 'output' : 'p80' },
+  { ...view, value: view.anchor === 'price' ? 'input' : 'p80' },
+  { ...view.alternate, value: view.anchor === 'price' ? 'output' : 'p50' },
 ] : [{ ...view, value: undefined }]);
 const references = [...new Set([...metrics[view.metricKey].points.map(p => p.source), ...citations(pair)])];
 const thread = threadBySlug.get(view.threadSlug);
@@ -117,7 +118,9 @@ const jsonLd = buildGraph(siteBase, lang, [
           ))}
         </div>
         <p class="ds-meta num">
-          {t({ zh: `${view.pointCount} 条记录 · ${dateLabel}`, en: `${view.pointCount} entries · ${dateLabel}` })}
+          {t({ zh: `${view.pointCount} 条记录`, en: `${view.pointCount} entries` })} · {dateLabel} {issue.period}
+          <span>{view.anchor === 'computer' ? issue.version : issue.source}</span>
+          <span>{t({ zh: '本站核对', en: 'Records checked' })} <time datetime={issue.checked}>{dotDate(issue.checked)}</time></span>
         </p>
         {
           thread && (
@@ -321,6 +324,7 @@ const jsonLd = buildGraph(siteBase, lang, [
     font-size: var(--fs-small);
     color: var(--ink-3);
   }
+  .ds-meta span { display: block; margin-top: 3px }
   .ds-thread {
     margin-top: 14px;
     font-size: var(--fs-small);

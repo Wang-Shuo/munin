@@ -128,18 +128,18 @@ export async function checkPairs(page, prefix, activate) {
   await visit('two-clocks');
   const times = () => find('#opus-dials .value span:visible b').allTextContents();
   const chart = () => find('[data-metric=horizon] [aria-pressed=true]').getAttribute('data-group-btn');
+  assert.deepEqual(await times(), ['7', '20.4']);
+  assert.equal(await chart(), 'p80');
+  await find('[name=opus-success]:checked').press('ArrowLeft');
   assert.deepEqual(await times(), ['7', '100.4']);
   assert.equal(await chart(), 'p50');
-  await find('[name=opus-success]:checked').press('ArrowRight');
-  assert.deepEqual(await times(), ['7', '20.4']);
-  assert.equal(await chart(), 'p80');
-  await reopen('two-clocks', { horizon: 'p80' });
-  assert.equal(await chart(), 'p80');
-  assert.deepEqual(await times(), ['7', '20.4']);
-  await activate('[data-group-btn=p50]');
+  await reopen('two-clocks', { horizon: 'p50' });
+  assert.equal(await chart(), 'p50');
   assert.deepEqual(await times(), ['7', '100.4']);
+  await activate('[data-group-btn=p80]');
+  assert.deepEqual(await times(), ['7', '20.4']);
   await reopen('two-clocks', {});
-  assert.deepEqual(await times(), ['7', '100.4']);
+  assert.deepEqual(await times(), ['7', '20.4']);
 
   await visit('quarter-vs-year');
   const quarter = () => find('.quarter-reading:visible time').getAttribute('datetime');

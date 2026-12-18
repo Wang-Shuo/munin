@@ -2,6 +2,7 @@ import type { Lang } from '../i18n';
 import type { ChronicleEvent } from './data';
 import type { DatasetMeta, DatasetView } from './datasets';
 import { dotDate } from './dates';
+import { compareEffort } from './chart-readings';
 import results from '../data/capability-results.json';
 
 // 从公开评测快照中复算，更新方法见 scripts/curate-capability.mjs。
@@ -35,8 +36,8 @@ export function capabilityMetrics(lang: Lang) {
       title: zh ? 'OSWorld 电脑操作 · Claude Opus 5' : 'OSWorld computer use · Claude Opus 5',
       unit: zh ? 'v2.1 全集 · 最多 500 步 · 批量工具调用' : 'v2.1 full set · 500-step limit · batched tools',
       note: zh
-        ? '部分得分按各项要求分别给分。完整完成率统计整件事都办妥的任务占比。切换推理强度时，模型、题集和步数上限保持不变。'
-        : 'Partial credit rewards individual requirements. Full completion counts tasks that met all requirements. Changing reasoning effort keeps the model, task set and step limit fixed.',
+        ? '部分得分按各项要求分别给分。完整完成率统计整件事都办妥的任务占比。输出量按每题平均 token 数计算。两档使用同一模型、题集、工具和步数上限，结果仅适用于这次测试。'
+        : 'Partial credit rewards individual requirements. Full completion counts tasks that met all requirements. Output tokens are averaged per task. The model, tasks, tools and step limit are fixed. Results apply to this test alone.',
       source: workflows,
       points: computer.points.map(p => ({ ...p, source: official })),
     },
@@ -61,11 +62,11 @@ export function capabilityView(meta: DatasetMeta, lang: Lang, events: Map<number
         stat: arcPrice(last.cost),
         sub: zh ? `每题 · 得分至少 ${threshold}% · ${arcModel(last)}` : `Per task at ${threshold}% or higher · ${arcModel(last)}`,
         tldr: zh ? [
-          `门槛设在 ${threshold}% 时，最早达标的是 ${dotDate(first.month)} 发布的 ${arcModel(first)}，平均每题 ${arcPrice(first.cost)}。`,
+          `按模型发布月计算，${dotDate(first.month)} 首次有配置得分达到 ${threshold}% 或更高。当月达标配置中，${arcModel(first)} 最省钱，平均每题 ${arcPrice(first.cost)}。`,
           `到 ${dotDate(last.month)}，${arcModel(last)} 得到 ${last.score.toFixed(2)}%，每题约 ${arcPrice(last.cost)}。起初的费用约为这笔钱的 ${factor} 倍。`,
           '费用按所有测试题平均，答错的题也计入。模型按发布月份排列，评测可能在后来才进行。',
         ] : [
-          `The first model to clear ${threshold}% was ${arcModel(first)}, released in ${dotDate(first.month)}. It averaged ${arcPrice(first.cost)} per task.`,
+          `The first release month with a score of at least ${threshold}% was ${dotDate(first.month)}. The cheapest qualifying setting that month was ${arcModel(first)} at ${arcPrice(first.cost)} per task.`,
           `By ${dotDate(last.month)}, ${arcModel(last)} scored ${last.score.toFixed(2)}% at about ${arcPrice(last.cost)} per task. The first qualifying cost was about ${factor} times as high.`,
           'The average includes failed attempts. Dates refer to model releases. Testing may have taken place later.',
         ],
@@ -100,6 +101,9 @@ export function capabilityView(meta: DatasetMeta, lang: Lang, events: Map<number
     };
   }
 
+  const high = computer.points.find(p => p.effort === 'high')!;
+  const xhigh = computer.points.find(p => p.effort === 'xhigh')!;
+  const [part, done, tokens] = compareEffort(high, xhigh, lang);
   const variants = efforts.map(value => {
     const point = computer.points.find(p => p.effort === value)!;
     const setting = effortName(value), partial = point.partial.toFixed(2), complete = point.complete.toFixed(2);
@@ -109,11 +113,15 @@ export function capabilityView(meta: DatasetMeta, lang: Lang, events: Map<number
       tldr: zh ? [
         `${setting} 档按各项要求分别评分，部分得分为 ${partial}%。只有全部要求都满足才算办完，完整完成率为 ${complete}%。`,
         `这批电脑任务每题最多允许 500 步。模型在这一档平均每题输出 ${point.outputTokensPerTask.toLocaleString('en-US')} 个 token。`,
-        '从 High 调到 XHigh，部分得分上升，完整完成率反而下降。多做对几个步骤，仍可能漏掉关键的一步。',
+        value === 'high' || value === 'xhigh'
+          ? `本次测试从 High 到 XHigh，部分得分 ${part.delta}，完整完成率 ${done.delta}，每题输出量 ${tokens.delta}。这两档的差异不能推及其他任务或模型。`
+          : `在 ${setting} 档，部分得分与完整完成率相差 ${(point.partial - point.complete).toFixed(2)} 个百分点。这个差值无法告诉我们有多少任务只差一步就能办完。`,
       ] : [
         `At ${setting} effort, the model earned ${partial}% partial credit. It met every requirement on ${complete}% of tasks.`,
         `The benchmark allows up to 500 steps per task. At this setting the model averaged ${point.outputTokensPerTask.toLocaleString('en-US')} output tokens per task.`,
-        'Moving from High to XHigh raised partial credit while full completion fell. The model can get more steps right and still miss a critical one.',
+        value === 'high' || value === 'xhigh'
+          ? `From High to XHigh, partial credit changed by ${part.delta}, full completion by ${done.delta}, and output tokens per task by ${tokens.delta}. These results apply to this model and benchmark only.`
+          : `At ${setting}, the gap between partial credit and full completion was ${(point.partial - point.complete).toFixed(2)} percentage points. That gap cannot tell us how many tasks fell one step short.`,
       ],
     };
   });

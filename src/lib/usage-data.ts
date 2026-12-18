@@ -6,6 +6,7 @@ import type { Lang } from '../i18n';
 import type { ChronicleEvent } from './data';
 import type { DatasetMeta, DatasetView } from './datasets';
 import { dotDate } from './dates';
+import type { Shares } from './chart-readings';
 
 const signalsVersion = 'OpenAI Signals v3.0';
 const signalsSource = 'https://openai.com/signals/data-download/';
@@ -13,15 +14,14 @@ const topicKeys = {
   'Practical Guidance': 'guidance', Writing: 'writing', Multimedia: 'multimedia',
   'Seeking information': 'information', 'Technical help': 'technical',
   'Self-expression': 'expression', 'Other/Unknown': 'other',
-} as const;
-type TopicShares = Record<typeof topicKeys[keyof typeof topicKeys], number>;
+} as const satisfies Record<string, keyof Shares>;
 
 // The published file uses unquoted fields and thousandths. Reject changes in
 // schema rather than silently dropping new categories or interpreting a blank as 0.
 function readSignals(csv: string) {
   const [header, ...lines] = csv.trim().split(/\r?\n/);
   if (header !== 'month,topic,share_of_messages' || !lines.length) throw new Error('OpenAI Signals: invalid CSV header or empty release');
-  const months = new Map<string, Partial<TopicShares>>();
+  const months = new Map<string, Partial<Shares>>();
   for (const line of lines) {
     const match = /^(\d{4}-(?:0[1-9]|1[0-2]))-01,([^,]+),(0\.\d{3}|1\.000)$/.exec(line);
     if (!match || !Object.hasOwn(topicKeys, match[2])) throw new Error(`OpenAI Signals: invalid row ${line}`);
@@ -41,7 +41,7 @@ function readSignals(csv: string) {
     if ((previous && current !== previous + 1) || shares.length !== Object.keys(topicKeys).length || Math.abs(total - 100) > 0.35)
       throw new Error(`OpenAI Signals: check sequence, topics and total at ${month}`);
     previous = current;
-    return { month, ...row as TopicShares, source: signalsSource };
+    return { month, ...row as Shares, source: signalsSource };
   });
 }
 const topics = readSignals(signalsCsv);
@@ -105,7 +105,10 @@ export function usageView(meta: DatasetMeta, lang: Lang, events: Map<number, Chr
     const first = topics[0];
     const cross = topics.find(p => p.guidance > p.writing)!;
     const last = topics.at(-1)!;
-    const gap = (p: typeof first) => (p.guidance - p.writing).toFixed(1);
+    const gap = (p: typeof first) => Math.abs(p.guidance - p.writing).toFixed(1);
+    const gapChange = (last.guidance - first.guidance - (last.writing - first.writing)).toFixed(1);
+    const writingDrop = (first.writing - last.writing).toFixed(1);
+    const reversed = first.guidance < first.writing && last.guidance > last.writing && first.writing > last.writing;
     const search = topics.find(p => p.month === '2024-10')!;
     const images = topics.find(p => p.month === '2025-04')!;
     return {
@@ -120,7 +123,7 @@ export function usageView(meta: DatasetMeta, lang: Lang, events: Map<number, Chr
         ? '“帮我写一封求职信”和“第一次面试该怎么准备”，一个请它动笔，一个向它讨教。哪一种请求更常见？'
         : '“Write me a cover letter” and “How should I prepare for my first interview?” One asks for a draft, the other for advice. Which shows up more often?',
       stat: `${last.guidance}%`,
-      sub: zh ? `${dotDate(last.month)} · 寻求实用建议的消息占比` : `${dotDate(last.month)} · Messages seeking practical guidance`,
+      sub: zh ? `最近一期 ${dotDate(last.month)} · 实用建议占比` : `Latest · ${dotDate(last.month)} · Messages seeking advice`,
       pointCount: topics.length,
       temporalStart: first.month,
       temporalEnd: last.month,
@@ -129,18 +132,22 @@ export function usageView(meta: DatasetMeta, lang: Lang, events: Map<number, Chr
       tldr: zh ? [
         `${dotDate(first.month)}，写作占 ${first.writing}%，实用建议占 ${first.guidance}%。`,
         `${dotDate(cross.month)}，实用建议以 ${cross.guidance}% 首次超过写作的 ${cross.writing}%。两者只差 ${gap(cross)} 个百分点，抽样和分类都可能影响这样小的差距。`,
-        `到 ${dotDate(last.month)}，两者相差 ${gap(last)} 个百分点。实用建议占 ${last.guidance}%，写作占 ${last.writing}%。`,
+        reversed
+          ? `到 ${dotDate(last.month)}，实用建议占 ${last.guidance}%，写作占 ${last.writing}%。实用建议从落后 ${gap(first)} 个百分点到领先 ${gap(last)} 个百分点。这 ${gapChange} 个百分点的变化里，${writingDrop} 个点来自写作占比下降。`
+          : `到 ${dotDate(last.month)}，实用建议占 ${last.guidance}%，写作占 ${last.writing}%，两者相差 ${gap(last)} 个百分点。`,
       ] : [
         `In ${dotDate(first.month)}, writing accounted for ${first.writing}% of messages and practical guidance for ${first.guidance}%.`,
         `Practical guidance first edged ahead in ${dotDate(cross.month)}, at ${cross.guidance}% versus ${cross.writing}%. A gap of ${gap(cross)} percentage points can be sensitive to sampling and classification.`,
-        `By ${dotDate(last.month)}, guidance led by ${gap(last)} percentage points, at ${last.guidance}% versus ${last.writing}% for writing.`,
+        reversed
+          ? `By ${dotDate(last.month)}, guidance led by ${gap(last)} percentage points, at ${last.guidance}% versus ${last.writing}% for writing. Of the ${gapChange}-point swing, ${writingDrop} points came from a drop in writing’s share.`
+          : `In ${dotDate(last.month)}, practical guidance accounted for ${last.guidance}% and writing ${last.writing}%, a gap of ${gap(last)} percentage points.`,
       ],
       faqs: zh ? [
         { q: '同一个人连问十次，算几条？', a: '每发一条消息就多一条记录。OpenAI 从 Free、Go、Plus 和 Pro 个人账户的消息中抽样，排除了企业版和 Codex。同一个人可以贡献多条不同用途的消息。' },
-        { q: '写作占比下滑，意味着请它写作的人变少了吗？', a: '仅凭占比无法判断人数。如果其他用途的消息增长更快，写作消息即使增加，在总量里占的份额也会下降。' },
+        { q: '写作占比下滑，意味着请它写作的人变少了吗？', a: '这些比例只描述个人版样本中各类消息的构成，无法推算写作人数或消息总量。如果其他用途的消息增长更快，写作消息即使增加，在总量里占的份额也会下降。' },
       ] : [
         { q: 'How does the sample count someone who sends ten messages?', a: 'Each message is a separate observation. OpenAI samples Free, Go, Plus and Pro messages, excluding Enterprise and Codex. One person can contribute messages on several topics.' },
-        { q: 'Does a falling share mean fewer people ask for writing help?', a: 'Message shares alone cannot tell us how many people use a feature. Writing messages can grow in number and still lose share if other topics grow faster.' },
+        { q: 'Does a falling share mean fewer people ask for writing help?', a: 'Shares alone cannot tell us how many people sent writing requests or how many messages they sent. Writing messages can grow in number and still lose share if other topics grow faster.' },
       ],
       relatedEvents: [
         related(92, zh ? `搜索在月底上线。整个 10 月，信息查询占 ${search.information}%。` : `Search arrived on the last day of October. Information seeking made up ${search.information}% of messages that month.`, search.source),

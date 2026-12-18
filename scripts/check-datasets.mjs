@@ -30,6 +30,36 @@ function checkMeasures(key, metric, rows, stats, en, displayed) {
   const { points, asOf } = metric;
   const last = points.at(-1);
   const checkRows = fields => assert.deepEqual(rows, points.map(p => fields(p).map(String)), key + ' CSV 和 JSON 的字段不一致');
+  if (key === 'wau') checkRows(p => [p.month, p.value, p.source, p.qualifier ?? '']);
+  if (key === 'context') checkRows(p => [p.date, p.vendor, p.model, p.tokens, p.sourceNote ?? '', p.source]);
+  if (key === 'prices') checkRows(p => [p.date, p.vendor, p.model, p.input, p.output, p.sourceNote ?? '', p.source, p.tierLimit ?? '']);
+  if (key === 'valuations') {
+    const basis = { closed: 'post_money', reported: 'unspecified', secondary: 'secondary', pending: 'pre_money' };
+    checkRows(p => {
+      const status = ['pending', 'secondary', 'reported'].find(flag => p[flag]) ?? 'closed';
+      return [p.date, p.company, p.value, p.currency ?? 'USD', status, p.sourceNote ?? '', p.source, p.basis ?? basis[status]];
+    });
+  }
+  if (key === 'horizon') {
+    let max50 = -Infinity, max80 = -Infinity;
+    for (const p of points) {
+      assert.equal(p.p50RecordOrTie, p.p50 >= max50, p.model + ' 50% 纪录');
+      assert.equal(p.p80RecordOrTie, p.p80 >= max80, p.model + ' 80% 纪录');
+      assert.equal(!!p.sota, p.p50 > max50, p.model + ' 前沿标记的口径需要复核');
+      max50 = Math.max(max50, p.p50);
+      max80 = Math.max(max80, p.p80);
+    }
+    checkRows(p => [p.date, p.vendor, p.model, p.p50, p.p80, !!p.sota, p.source,
+      p.sourceNote ?? '', p.p50RecordOrTie, p.p80RecordOrTie]);
+  }
+  if (key === 'compute') {
+    for (const [i, p] of points.entries()) {
+      const prior = points[i - 4];
+      assert.equal(p.share, Math.round(1000 * p.datacenter / p.total) / 10);
+      assert.equal(p.yoy, prior ? Math.round(1000 * (p.datacenter / prior.datacenter - 1)) / 10 : null);
+    }
+    checkRows(p => [p.quarter, p.date, p.datacenter, p.total, p.share, p.source, p.yoy ?? '']);
+  }
   if (key === 'usage') {
     const shares = p => [p.guidance, p.writing, p.multimedia, p.information, p.technical, p.expression, p.other];
     checkRows(p => [p.month, ...shares(p), p.source, metric.version]);
@@ -111,6 +141,7 @@ export function checkDatasets({ pages, read, origin, elements, attr, text, llms,
     assert.deepEqual(values(nodes, 'dt-meta')[0]?.match(/\d+/g)?.map(Number).slice(0, 2), [previews.length, total],
       base + ' 目录图表或记录数有误');
     assert(page.distribution.some(d => d.contentUrl === origin + base + 'metrics.json'), base + ' 缺少 JSON 下载');
+    const downloads = hrefs([...elements(nodes.find(n => attr(n, 'id') === 'open-data'))]);
     const listed = new Map();
     for (const [i, part] of page.hasPart.entries()) {
       const key = byTitle.get(part.name);
@@ -133,6 +164,15 @@ export function checkDatasets({ pages, read, origin, elements, attr, text, llms,
           path + ' 下载地址与结构化数据不一致 ' + url);
       }
       const metric = metrics[key];
+      assert(downloads.includes(csv) && page.distribution.some(item => item.contentUrl === origin + csv),
+        path + ' 下载目录或结构化数据缺少 CSV');
+      const dates = metric.points.map(p => p.month ?? p.date ?? metric.asOf).sort();
+      assert.deepEqual(metric.coverage, { first: dates[0], last: dates.at(-1) }, path + ' 收录期有误');
+      for (const date of [metric.checkedOn, metric.sourceDate]) {
+        assert.equal(new Date(date).toISOString().slice(0, 10), date, path + ' 日期有误');
+        assert(metric.checkedOn >= date, path + ' 来源已更新，请复核');
+        assert(values(detail.nodes, 'ds-meta')[0].includes(date.replaceAll('-', '.')), path + ' 详情缺少日期');
+      }
       const [head, ...rows] = parseCsv(read(csv), csv);
       const src = head.indexOf(en ? 'source' : '来源');
       const urls = metric.points.map(p => p.source);

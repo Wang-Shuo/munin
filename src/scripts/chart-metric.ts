@@ -4,17 +4,8 @@ export function bindMetric(chart: HTMLElement, onChange: () => void) {
   const buttons = [...chart.querySelectorAll<HTMLButtonElement>('[data-group-btn]')];
   if (!key || !buttons.length) return;
   const scope = chart.closest('.dt-sec, .ds, .emb, [data-thread-chart]');
-  const links = scope?.querySelectorAll<HTMLAnchorElement>('[data-chart-link]');
-  const copies = [...chart.querySelectorAll<HTMLButtonElement>('[data-copy-url]')].map(button => ({
-    button, url: button.dataset.copyUrl!, template: button.dataset.copy!,
-  }));
   const select = (button: HTMLButtonElement, write: boolean) => {
     const value = button.dataset.groupBtn!;
-    const update = (url: URL) => {
-      if (button === buttons[0]) url.searchParams.delete(key);
-      else url.searchParams.set(key, value);
-      return url;
-    };
     chart.dataset.group = value;
     scope?.querySelectorAll<HTMLElement>('[data-reading]').forEach(el => {
       el.hidden = el.dataset.reading !== value;
@@ -25,18 +16,8 @@ export function bindMetric(chart: HTMLElement, onChange: () => void) {
       });
     }
     buttons.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
-    links?.forEach(link => { link.href = update(new URL(link.href)).href; });
-    for (const { button: copy, url, template } of copies) {
-      const title = chart.dataset.exportTitle!;
-      copy.dataset.copy = template.replace(url, update(new URL(url)).href)
-        .replace(title, `${title} · ${button.textContent?.trim()}`);
-    }
-    if (write && scope) {
-      const url = update(new URL(location.href));
-      if (scope.matches('.dt-sec')) url.hash = scope.id;
-      history.replaceState(history.state, '', url);
-      window.dispatchEvent(new Event('munin:metric-change'));
-    }
+    chart.dispatchEvent(new CustomEvent('munin:group-change', { detail: { write } }));
+    if (write && scope) window.dispatchEvent(new Event('munin:metric-change'));
     onChange();
   };
   const restore = () => {

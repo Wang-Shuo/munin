@@ -36,8 +36,9 @@ const siteBase = Astro.site ?? new URL('https://aimunin.com');
 const exportUrl = exportSlug ? new URL(href(`/data/${exportSlug}/`), siteBase).href : '';
 const embedUrl = exportSlug ? new URL(href(`/embed/${exportSlug}/`), siteBase).href : '';
 // 预留两行图例、逐点读数栏和双语署名。条形图更矮，长图例需要多一行。
-const embedHeight = exportSlug === 'computer-task-completion' ? 640
-  : ['llm-api-pricing', 'ai-valuations', 'chatgpt-usage'].includes(exportSlug ?? '') ? 780 : 720;
+const embedHeight = exportSlug === 'computer-task-completion' ? 730
+  : exportSlug === 'chatgpt-usage' ? 840
+  : ['llm-api-pricing', 'ai-valuations'].includes(exportSlug ?? '') ? 780 : 720;
 const embedCode = exportSlug
   ? `<iframe src="${embedUrl}" width="100%" height="${embedHeight}" style="border:0;" loading="lazy" title="${title.replace(/"/g, '&quot;')}"></iframe>`
   : '';
@@ -47,6 +48,10 @@ const exportCite = exportSlug
     : `${SITE.name}（${SITE.nameEn}），《${title}》。${citationNote ?? ''}${exportUrl}`
   : '';
 const isUrl = (v: unknown) => typeof v === 'string' && /^https?:\/\//.test(v);
+// 保留静态逐行出处。仅在所有记录共用一份原文、且没有单独注释时合并显示。
+const sources = table.rows.map(row => row.at(-1)).map(cell =>
+  typeof cell === 'object' && !cell.label && !cell.note && isUrl(cell.href) ? cell.href : undefined);
+const sharedSource = sources.length > 1 && sources.every(source => source === sources[0]) ? sources[0] : undefined;
 ---
 
 <figure class="chart" data-chart data-export-slug={exportSlug} data-export-title={exportSlug && title} data-export-unit={exportSlug && unit} data-export-note={exportSlug && citationNote}>
@@ -86,6 +91,7 @@ const isUrl = (v: unknown) => typeof v === 'string' && /^https?:\/\//.test(v);
           <b data-tip-v></b>
           <span data-tip-l></span>
           <span class="num" data-tip-s></span>
+          <span hidden data-tip-table>{t({ zh: '仅列于来源表', en: 'In the source table only' })}</span>
         </div>
       </div>
       <button type="button" data-chart-step="-1" aria-label={t({ zh: '上一个数据点', en: 'Previous data point' })}><Icon name="back" size={17} /></button>
@@ -97,7 +103,7 @@ const isUrl = (v: unknown) => typeof v === 'string' && /^https?:\/\//.test(v);
     exportSlug && (
       <div class="chart-actions" data-chart-actions>
         <a class="chart-act" href={href(`/data/${exportSlug}.csv`)} download={`${exportSlug}.csv`}>
-          {t({ zh: '下载 CSV', en: 'Download CSV' })}
+          {t({ zh: '下载完整 CSV', en: 'Full CSV' })}
         </a>
         <a class="chart-act" href={href('/data/metrics.json')}>
           JSON
@@ -111,8 +117,27 @@ const isUrl = (v: unknown) => typeof v === 'string' && /^https?:\/\//.test(v);
       </div>
     )
   }
+  {note && <p class="chart-note">
+    {note}
+    {methodology && <a class="link" href={methodology.href} target="_blank" rel="noopener">{methodology.label} ↗</a>}
+  </p>}
   <details class="chart-table" open={openTable || undefined}>
-    <summary class="num">{t({ zh: `数据表与来源（${table.rows.length}）`, en: `Data and sources (${table.rows.length})` })}</summary>
+    <summary class="num">
+      {t({ zh: '数据表与来源', en: 'Data and sources' })}
+      <span data-table-count>{table.rows.length}</span>
+    </summary>
+    <div class="chart-table-tools">
+      {sharedSource && (
+        <span class="chart-common-source">
+          {t({ zh: '全表来源', en: 'All rows' })}
+          <a class="link" data-original href={sharedSource} target="_blank" rel="noopener">
+            {publisherName(hostOf(sharedSource))} ↗
+          </a>
+        </span>
+      )}
+      <button type="button" data-locate-row hidden>{t({ zh: '定位选中行', en: 'Go to row' })}</button>
+      <button type="button" data-table-toggle hidden></button>
+    </div>
     <div class="chart-table-scroll">
       {/* 小屏下行列改用弹性布局，显式角色保留 WebKit 的表格导航。 */}
       <table role="table" class:list={{ 'chart-milestones': milestones, 'chart-by-period': table.layout === 'period', 'chart-simple': table.head.length === 3 }}>
@@ -122,8 +147,8 @@ const isUrl = (v: unknown) => typeof v === 'string' && /^https?:\/\//.test(v);
         </thead>
         <tbody role="rowgroup">
           {
-            table.rows.map((r) => (
-              <tr role="row">
+            table.rows.map((r, index) => (
+              <tr role="row" data-table-row={index}>
                 {r.map((c, i) => {
                   const source = typeof c === 'object' ? c : isUrl(c) ? { href: String(c) } : undefined;
                   const external = source && !source.label;
@@ -156,10 +181,6 @@ const isUrl = (v: unknown) => typeof v === 'string' && /^https?:\/\//.test(v);
       </table>
     </div>
   </details>
-  {note && <p class="chart-note">
-    {note}
-    {methodology && <a class="link" href={methodology.href} target="_blank" rel="noopener">{methodology.label} ↗</a>}
-  </p>}
 </figure>
 
 <script>
@@ -411,6 +432,11 @@ const isUrl = (v: unknown) => typeof v === 'string' && /^https?:\/\//.test(v);
     stroke-width: 1.5;
     pointer-events: none;
   }
+  .c-hover-ring line {
+    stroke: var(--ink-3);
+    stroke-width: 1;
+    stroke-dasharray: 3 3;
+  }
   .chart-field, .chart-src .link svg, .chart-touch-hint { display: none }
   .chart-probe {
     display: grid;
@@ -433,6 +459,7 @@ const isUrl = (v: unknown) => typeof v === 'string' && /^https?:\/\//.test(v);
     touch-action: manipulation;
   }
   .chart-probe button:is(:active, :hover) { color: var(--accent-ink); background: var(--paper-2) }
+  .chart-probe button[aria-disabled="true"] { opacity: .36; cursor: default; color: var(--ink); background: none }
   .chart-hint { padding-right: 6px; color: var(--ink-3) }
   .chart-reading:has(.chart-tip:not([hidden], [data-floating])) .chart-hint { display: none }
   .chart-tip {
@@ -501,6 +528,31 @@ const isUrl = (v: unknown) => typeof v === 'string' && /^https?:\/\//.test(v);
   .chart-table summary:hover {
     color: var(--ink);
   }
+  .chart-table [data-table-count] {
+    margin-inline-start: .65em;
+    font: 400 13px/1.45 var(--sans);
+    color: var(--ink-3);
+  }
+  .chart-table-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 0 18px; font: 500 13px/1.5 var(--sans) }
+  .chart-table-tools button, .chart-common-source .link {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    color: var(--accent-ink);
+    outline-offset: -2px;
+  }
+  .chart-table-tools button:hover { text-decoration: underline; text-underline-offset: 4px }
+  .chart-table-tools button[data-table-toggle] { margin-inline-start: auto }
+  .chart-common-source { color: var(--ink-3); margin-inline-end: auto }
+  .chart-common-source .link { margin-inline-start: .5em }
+  .chart:not([data-ready]) .chart-common-source { display: none }
+  .chart[data-ready] .chart-table:has(.chart-common-source) :is(th:last-child, td.chart-src) { display: none }
+  .chart-table [aria-current="true"] {
+    background: var(--paper-2);
+    outline-offset: -2px;
+  }
+  .chart-table [aria-current="true"] .chart-key { color: var(--accent-ink); font-weight: 600 }
+  .chart-table [aria-current="true"] .chart-key::before { content: ''; border-inline-start: 3px solid; margin-inline-end: 6px }
   .chart-table-scroll {
     overflow-x: auto;
   }
@@ -525,6 +577,7 @@ const isUrl = (v: unknown) => typeof v === 'string' && /^https?:\/\//.test(v);
     font: 500 13px var(--text);
     color: var(--ink-3);
   }
+  .chart-table .chart-src { white-space: normal; overflow-wrap: anywhere }
   /* 窄屏仍用同一份表格。首行是条目和日期，下一行让数值和来源按内容自动换行。 */
   @media (max-width: 760px), (pointer: coarse) and (max-width: 970px) {
     .chart-table table:not(.chart-simple), .chart-table table:not(.chart-simple) tbody { display: block }
@@ -610,7 +663,7 @@ const isUrl = (v: unknown) => typeof v === 'string' && /^https?:\/\//.test(v);
   }
   .chart-note a { display: inline-block; margin-inline-start: .5em; color: var(--ink-2) }
   .chart-note {
-    max-width: 54ch;
+    max-width: 80ch;
     margin-top: 10px;
     font-size: 13px;
     line-height: 1.7;
@@ -670,5 +723,11 @@ const isUrl = (v: unknown) => typeof v === 'string' && /^https?:\/\//.test(v);
     .chart-act {
       height: 44px;
     }
+  }
+  @media (max-width: 422px) {
+    .chart-actions .chart-act { padding-inline: 9px; flex: 1 0 auto; justify-content: center }
+  }
+  @media (max-width: 359px) {
+    .chart-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) }
   }
 </style>

@@ -62,7 +62,14 @@ export function initBase() {
   if (langLink) {
     const baseHref = langLink.getAttribute('href') ?? '/';
     const syncLangHref = () => {
-      langLink.setAttribute('href', `${baseHref}${location.search}${location.hash}`);
+      const url = new URL(baseHref, location.origin);
+      url.search = location.search;
+      url.hash = langLink.dataset.readingAnchor ?? location.hash;
+      if (url.hash !== location.hash) {
+        url.searchParams.delete('point');
+        url.searchParams.delete('measure');
+      }
+      langLink.setAttribute('href', url.pathname + url.search + url.hash);
     };
     langLink.addEventListener('pointerenter', syncLangHref);
     langLink.addEventListener('focus', syncLangHref);

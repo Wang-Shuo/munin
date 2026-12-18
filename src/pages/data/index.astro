@@ -7,8 +7,9 @@ import { SITE } from '../../config';
 import { getData } from '../../lib/data';
 import { CHAPTERS, DATASETS, getDatasetView, type ChartAnchor } from '../../lib/datasets';
 import { dayOf, dotDate, parseDate } from '../../lib/dates';
+import { edition } from '../../lib/yearbook';
 import { arcPrice } from '../../lib/capability-data';
-import { formatHorizon, formatWau, horizonRecords, priceTier, yiFromBillions, linear, linePath } from '../../lib/chart';
+import { formatHorizon, formatWau, horizonRecords, revenueQuarters, priceTier, yiFromBillions, linear, linePath } from '../../lib/chart';
 import { HTML_LANG, i18n, monthShort } from '../../i18n';
 import { breadcrumbNode, buildGraph, orgId, websiteId } from '../../lib/schema';
 
@@ -33,7 +34,7 @@ const confirmed = valPts.filter((p) => !p.pending && !p.reported && !p.secondary
 const ipo = confirmed.find(p => p.company === 'Anthropic' && p.basis === 'ipo')!;
 const latestPend = valPts.filter((p) => p.pending).pop();
 
-const compPts = [...metrics.compute.points].sort((a, b) => dayOf(a.date) - dayOf(b.date));
+const compPts = revenueQuarters(metrics.compute.points);
 const compFirst = compPts[0];
 const compLast = compPts[compPts.length - 1];
 const compRatio = Number((compLast.datacenter / compFirst.datacenter).toFixed(1));
@@ -67,7 +68,7 @@ const monthLabel = (m: string) => {
   return lang === 'zh' ? `${year} 年 ${month} 月` : `${monthShort('en', month)} ${year}`;
 };
 
-const share = Math.round(100 * compLast.datacenter / compLast.total);
+const share = compLast.share;
 const latestYear = ctxPts[ctxPts.length - 1].date.slice(0, 4);
 const recent = ctxPts.filter((p) => p.date.startsWith(latestYear));
 const million = recent.filter((p) => p.tokens === 1000).length;
@@ -79,7 +80,7 @@ function priceReading(field: 'input' | 'output') {
   const [first, min, last] = [series[0], Math.min(...series), series[series.length - 1]].map(usdPrice);
   return {
     stat: usdPrice(low[field]),
-    caption: (field === 'input' ? t({ zh: '每百万输入 token', en: 'per million input tokens' })
+    caption: t({ zh: '样本最低价 · ', en: 'Sample low · ' }) + (field === 'input' ? t({ zh: '每百万输入 token', en: 'per million input tokens' })
                                : t({ zh: '每百万输出 token', en: 'per million output tokens' })) + tier,
     sub: t({
       zh: `${low.model} 在这组数据中起步价最低。只看 OpenAI 旗舰，标价从 ${first} 一度降到 ${min}，最近一款为 ${last}。`,
@@ -152,10 +153,10 @@ const summaries = {
   horizon: {
     toc: t({ zh: '任务时长', en: 'Task length' }),
     heading: t({ zh: 'AI 能独立完成多长的任务？', en: 'How long a task can AI handle on its own?' }),
-    ...horizonReading('p50'), value: 'p50', alternate: { ...horizonReading('p80'), value: 'p80' },
-    altPreview: sample(horizons.p80.map(p => [p.date, p.p80]),
+    ...horizonReading('p80'), value: 'p80', alternate: { ...horizonReading('p50'), value: 'p50' },
+    preview: sample(horizons.p80.map(p => [p.date, p.p80]),
       t({ zh: '80% 成功率下的任务长度估计', en: 'Estimated task length at 80% success' }), true),
-    preview: sample(horizons.p50.map(p => [p.date, p.p50]),
+    altPreview: sample(horizons.p50.map(p => [p.date, p.p50]),
       t({ zh: '50% 成功率下的任务长度估计', en: 'Estimated task length at 50% success' }), true),
   },
   context: {
@@ -241,8 +242,10 @@ function previewFor(anchor: ChartAnchor, value?: string): Preview {
   return { path, label: metrics.arc.title, lastX: 54, lastY: y(Math.log10(records.at(-1)!.cost)) };
 }
 
-const sections = DATASETS.map(({ anchor, slug, threadSlug }, i) => {
-  const base = { id: anchor, slug, thread: threadOf(threadSlug), number: String(i + 1).padStart(2, '0') };
+const sections = DATASETS.map((meta, i) => {
+  const { anchor, slug, threadSlug } = meta;
+  const issue = edition(meta, lang);
+  const base = { id: anchor, slug, issue, count: metrics[meta.metricKey].points.length, thread: threadOf(threadSlug), number: String(i + 1).padStart(2, '0') };
   if (anchor === 'usage' || anchor === 'china' || anchor === 'computer' || anchor === 'arc') {
     const view = getDatasetView(slug, lang);
     const readings: Reading[] = (view.variants ?? [{ ...view, value: undefined }]).map(r => ({
@@ -264,6 +267,27 @@ const chapters = CHAPTERS.map(({ zh, en, anchors }, i) => ({
   charts: anchors.map(anchor => sections.find(s => s.id === anchor)!),
 }));
 
+const usageFirst = metrics.usage.points[0];
+const usageLast = metrics.usage.points.at(-1)!;
+const high = metrics.computer.points.find(p => p.effort === 'high')!;
+const xhigh = metrics.computer.points.find(p => p.effort === 'xhigh')!;
+const completionDelta = Math.abs(xhigh.complete - high.complete).toFixed(2);
+const moreCredit = xhigh.partial > high.partial && xhigh.complete < high.complete;
+const highlights = [
+  {
+    href: href(`/data/?month=${usageLast.month}#usage`),
+    label: `ChatGPT · ${dotDate(usageFirst.month)} – ${dotDate(usageLast.month)}`,
+    text: t({ zh: '写作请求占比', en: 'Writing’s share of messages' }),
+    figure: `${usageFirst.writing}% → ${usageLast.writing}%`,
+  },
+  {
+    href: href('/data/?computer=xhigh#computer'),
+    label: `OSWorld ${metrics.computer.releaseVersion} · High → XHigh`,
+    text: moreCredit ? t({ zh: '部分得分上升，完成率', en: 'More partial credit, completion' })
+      : t({ zh: '两档完整完成率相差', en: 'Full completion differed by' }),
+    figure: (moreCredit ? t({ zh: '下降 ', en: 'fell ' }) : '') + completionDelta + t({ zh: ' 个百分点', en: ' pp' }),
+  },
+];
 const files = [
   {
     file: 'metrics.json',
@@ -323,13 +347,16 @@ const dataJsonLd = buildGraph(siteBase, lang, [
       name: metrics[d.metricKey].title,
       url: new URL(href(`/data/${d.slug}/`), siteBase).href,
     })),
-    distribution: files.map((f) => ({
+    distribution: [...sections.map(s => ({
+      '@type': 'DataDownload', encodingFormat: 'text/csv', name: s.slug + '.csv',
+      contentUrl: new URL(href(`/data/${s.slug}.csv`), siteBase).href,
+    })), ...files.map((f) => ({
       '@type': 'DataDownload',
       encodingFormat: 'application/json',
       name: f.file,
       description: t(f),
       contentUrl: new URL(href(`/data/${f.file}`), siteBase).href,
-    })),
+    }))],
   },
 ]);
 ---
@@ -356,19 +383,39 @@ const dataJsonLd = buildGraph(siteBase, lang, [
       </div>
     </header>
 
+    <aside class="dt-highlights" aria-labelledby="dt-highlights-h">
+      <h2 id="dt-highlights-h">{t({ zh: '本期发现', en: 'In this edition' })}</h2>
+      {highlights.map(item => (
+        <a href={item.href} data-finding>
+          <span>{item.label}</span>
+          <strong>{item.text} <b>{item.figure}</b></strong>
+          <Icon name="arrow" size={17} />
+        </a>
+      ))}
+    </aside>
+
+    <div class="dt-nav">
     <nav class="dt-toc" aria-label={t({ zh: '年鉴章节', en: 'Chapters' })}>
+      <button class="dt-picker" type="button" aria-controls="dt-charts" aria-expanded="false">
+        <span class="dt-pos">01 / {sections.length}</span>
+        <b>{sections[0].toc}</b>
+        <span class="dt-list-label">{t({ zh: '全目录', en: 'All charts' })}</span>
+        <Icon name="down" size={15} />
+      </button>
+      <button class="dt-turn" type="button" data-move="-1" aria-label={t({ zh: '上一张图', en: 'Previous chart' })}><Icon name="back" size={17} /></button>
+      <button class="dt-turn" type="button" data-move="1" aria-label={t({ zh: '下一张图', en: 'Next chart' })}><Icon name="arrow" size={17} /></button>
       {chapters.map(c => (
         <a href={`#${c.charts[0].id}`}>
           <span aria-hidden="true">{c.numeral}</span>{c.title}
         </a>
       ))}
     </nav>
-    <nav class="dt-index" aria-label={t({ zh: '图表索引', en: 'Chart index' })}>
+    <nav id="dt-charts" class="dt-index" aria-label={t({ zh: '图表索引', en: 'Chart index' })}>
       {chapters.map(c => (
         <div role="group" aria-label={c.title}>
           <h2><span aria-hidden="true">{c.numeral}</span>{c.title}</h2>
           {c.charts.map(s => (
-            <a href={`#${s.id}`} data-preview={s.id}>
+            <a href={`#${s.id}`} data-preview={s.id} data-label={s.toc}>
               <span class="dt-no">{s.number}</span>
               <span>{s.toc}{s.id === 'horizon' && <small>{t({ zh: '历史', en: 'Archive' })}</small>}</span>
               {s.readings.map(({ value, preview: p }, i) => (
@@ -383,9 +430,10 @@ const dataJsonLd = buildGraph(siteBase, lang, [
         </div>
       ))}
     </nav>
+    </div>
     {
       sections.map(s => (
-        <section class="dt-sec" id={s.id} aria-labelledby={`${s.id}-h`}>
+        <section class="dt-sec" id={s.id} tabindex="-1" aria-labelledby={`${s.id}-h`}>
           <div class="dt-copy">
             <div class="dt-kicker">
               <span>{s.number}</span>{s.toc}{s.id === 'horizon' && t({ zh: ' · 已停更', en: ' · Archive' })}
@@ -406,7 +454,7 @@ const dataJsonLd = buildGraph(siteBase, lang, [
           <div class="dt-main"><DatasetChart anchor={s.id} /></div>
           <div class="dt-links">
             <a href={href(`/data/${s.slug}.csv`)} download={`${s.slug}.csv`}>
-              {t({ zh: '下载 CSV', en: 'Download CSV' })}<Icon name="arrow" size={15} />
+              {s.id === 'arc' ? t({ zh: '下载全部门槛 CSV', en: 'CSV · all cutoffs' }) : t({ zh: '下载 CSV', en: 'Download CSV' })}<Icon name="arrow" size={15} />
             </a>
             <a data-chart-link href={href(`/data/${s.slug}/#chart`)}>
               {t({ zh: '图表详情与 PNG', en: 'Chart details & PNG' })}<Icon name="arrow" size={15} />
@@ -423,7 +471,7 @@ const dataJsonLd = buildGraph(siteBase, lang, [
     <section class="dt-sec" id="open-data" aria-labelledby="open-data-h">
       <div class="dt-copy">
         <div class="dt-kicker">
-          <span>JSON</span>{t({ zh: '开放数据', en: 'Open data' })}
+          <span>CSV · JSON</span>{t({ zh: '开放数据', en: 'Open data' })}
           <a href="#chart-index">{t({ zh: '图表索引', en: 'All charts' })}<Icon name="arrow" size={14} /></a>
         </div>
         <h2 id="open-data-h">{t({ zh: '下载与引用', en: 'Download and cite' })}</h2>
@@ -436,6 +484,27 @@ const dataJsonLd = buildGraph(siteBase, lang, [
         </p>
       </div>
       <div class="dt-main">
+        <div class="dt-downloads">
+          {chapters.map(c => (
+            <section>
+              <h3><span>{c.numeral}</span>{c.title}</h3>
+              {c.charts.map(s => (
+                <div class="dt-file-row">
+                  <a href={`#${s.id}`}>{s.toc}</a>
+                  <div>
+                    <span>{s.issue.period} · {t({ zh: `${s.count} 条`, en: `${s.count} rows` })}</span>
+                    <small>{s.issue.unit}{s.issue.version && ' · ' + s.issue.version}</small>
+                  </div>
+                  <a href={href(`/data/${s.slug}.csv`)} download={`${s.slug}.csv`}
+                    aria-label={t({ zh: `下载${s.toc} CSV`, en: `Download ${s.toc} CSV` })}>
+                    CSV <Icon name="arrow" size={15} />
+                  </a>
+                </div>
+              ))}
+            </section>
+          ))}
+        </div>
+        <h3 class="dt-json-h">{t({ zh: '整站数据', en: 'Complete collections' })}</h3>
         <ul class="dt-files">
           {files.map((r) => (
             <li>
@@ -449,49 +518,21 @@ const dataJsonLd = buildGraph(siteBase, lang, [
         </ul>
       </div>
       <div class="dt-links">
-        <a href={href('/about/#data-h')}>{t({ zh: '引用格式与字段说明', en: 'Citation guide and fields' })}<Icon name="arrow" /></a>
+        <a href={href('/about/#metrics-h')}>{t({ zh: '引用格式与字段说明', en: 'Citation guide and fields' })}<Icon name="arrow" /></a>
         <a href="#chart-index">{t({ zh: '回到图表索引', en: 'Back to charts' })}<Icon name="arrow" size={15} /></a>
       </div>
     </section>
   </div>
   <script is:inline type="application/json" id="chart-dates" set:html={JSON.stringify(chartDates).replace(/</g, '\\u003c')} />
   <script>
+    import { initYearbook } from '../../scripts/yearbook';
     import { markChartDate } from '../../scripts/chart-date';
     markChartDate();
 
     // 日期标线画在数据点和文字后面，避免穿过标签。
     document.querySelectorAll('[data-time-axis]:not([display])').forEach(marker => marker.parentElement!.prepend(marker));
 
-    // 锚点本身负责跳转和分享。滚动阅读时，仅更新索引里当前图表的标记。
-    const toc = document.querySelector<HTMLElement>('.dt-toc')!;
-    const chapters = [...toc.querySelectorAll('a')];
-    const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-preview]')];
-    const charts = links.map(a => document.getElementById(a.hash.slice(1))!);
-    let last = -1;
-    let frame = 0;
-    function syncIndex() {
-      frame = 0;
-      const threshold = Math.max(toc.getBoundingClientRect().bottom + 8, innerHeight * .25);
-      let current = 0;
-      for (let i = 1; i < charts.length; i++) {
-        if (charts[i].getBoundingClientRect().top > threshold) break;
-        current = i;
-      }
-      if (current === last) return;
-      links[last]?.removeAttribute('aria-current');
-      links[current].setAttribute('aria-current', 'location');
-      const group = links[current].parentElement!;
-      chapters.forEach(a => {
-        if (a.hash === group.querySelector('a')!.hash) a.setAttribute('aria-current', 'location');
-        else a.removeAttribute('aria-current');
-      });
-      last = current;
-    }
-    const schedule = () => { if (!frame) frame = requestAnimationFrame(syncIndex); };
-    document.addEventListener('scroll', schedule, { passive: true });
-    window.addEventListener('resize', schedule);
-    document.addEventListener('toggle', schedule, true);
-    syncIndex();
+    initYearbook();
   </script>
 </Base>
 
@@ -690,5 +731,124 @@ const dataJsonLd = buildGraph(siteBase, lang, [
     .dt-index:lang(en) a { font-size: 12px }
     .dt-index:lang(en) small { display: block; margin: 0 }
     .dt-index h2 span { display: none }
+  }
+  .dt-highlights {
+    display: grid;
+    grid-template-columns: auto 1fr 1fr;
+    align-items: stretch;
+    gap: var(--aisle);
+    border-top: 1px solid var(--rule);
+    padding-block: 16px;
+  }
+  .dt-highlights h2 { font: 600 15px/1.5 var(--sans); color: var(--brand-red); align-self: center }
+  .dt-highlights a {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    column-gap: 14px;
+    border-inline-start: 1px solid var(--rule);
+    padding-inline-start: var(--aisle);
+    min-height: 48px;
+  }
+  .dt-highlights a span { color: var(--ink-3); font-size: 13px }
+  .dt-highlights strong { grid-column: 1; font: 550 clamp(16px,1.29vw,20px)/1.5 var(--display-face); text-wrap: balance }
+  .dt-highlights b { font-weight: inherit; white-space: nowrap }
+  .dt-highlights :global(svg) { grid-column: 2; grid-row: 1/3; color: var(--brand-red) }
+  .dt-nav { display: contents }
+  .dt-toc button { display: none }
+  .dt-sec:focus { outline: none }
+  .dt-sec:focus-visible .dt-kicker span { text-decoration: underline; text-underline-offset: 4px }
+  .dt-downloads section { margin-bottom: 26px }
+  .dt-downloads h3, .dt-json-h {
+    font: 600 18px/1.35 var(--display-face);
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--ink-2);
+  }
+  .dt-downloads h3 span { display: inline-block; font-size: 15px; color: var(--brand-red); width: 32px }
+  .dt-file-row {
+    display: grid;
+    grid-template-columns: minmax(120px, 1fr) minmax(0, 2fr) auto;
+    align-items: center;
+    column-gap: 14px;
+    border-bottom: 1px solid var(--rule);
+    padding-block: 9px;
+  }
+  .dt-file-row small { display: block; color: var(--ink-3); overflow-wrap: anywhere; font-size: 12px }
+  .dt-file-row span { font-size: 13px; color: var(--ink-2) }
+  .dt-file-row a { display: flex; gap: 6px; align-items: center; font-weight: 500; min-height: 44px }
+  .dt-file-row a[download] { color: var(--brand-red); font-size: 14px }
+  .dt-json-h { border: 0 }
+  @media (max-width: 970px) {
+    .dt-highlights { grid-template-columns: 1fr 1fr; padding-block: 11px 14px; row-gap: 8px }
+    .dt-highlights h2 { grid-column: 1 / -1; font-size: 13px }
+    .dt-highlights a { padding: 0; border: 0 }
+    .dt-nav[data-ready] {
+      display: block;
+      position: sticky;
+      top: var(--nav-h);
+      z-index: 20;
+      background: var(--paper);
+    }
+    .dt-guide:has(.dt-nav[data-ready]) { --index-height: 48px }
+    .dt-nav[data-ready] .dt-toc {
+      display: flex;
+      position: static;
+      align-items: center;
+      gap: 0;
+    }
+    .dt-nav .dt-toc a, .dt-nav[data-ready] ~ .dt-sec:not(#open-data) .dt-kicker { display: none }
+    .dt-nav[data-ready] .dt-index {
+      display: none;
+      position: absolute;
+      inset: 100% 0 auto;
+      max-height: calc(100dvh - var(--nav-h) - var(--index-height) - 12px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 0 0 12px;
+      background: var(--paper);
+      border-bottom: 1px solid var(--ink);
+    }
+    .dt-nav[data-ready][data-open] .dt-index { display: grid }
+    .dt-nav[data-open]::before {
+      content: '';
+      position: absolute;
+      top: 100%;
+      inset-inline: calc(-1 * var(--reader-pad));
+      height: 100vh;
+      background: color-mix(in srgb, var(--ink) 12%, transparent);
+      touch-action: none;
+    }
+    .dt-nav button { -webkit-tap-highlight-color: transparent }
+    .dt-nav[data-ready] .dt-index h2 { border-top: 0 }
+    .dt-toc button { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 }
+    .dt-toc button:disabled { opacity: .36; cursor: default }
+    .dt-turn { width: 44px; flex: none }
+    .dt-picker { flex: 1; gap: 7px; min-width: 0; margin-right: 10px }
+    .dt-picker b { font: 550 14px/1.35 var(--sans); text-overflow: ellipsis; overflow: hidden; white-space: nowrap; margin-right: auto }
+    .dt-picker span { white-space: nowrap; font-size: 12px }
+    .dt-picker .dt-list-label { color: var(--ink-3) }
+    .dt-picker :global(svg) { flex-shrink: 0 }
+    .dt-picker[aria-expanded=true] :global(svg) { rotate: 180deg }
+    .dt-index a[aria-current] { color: var(--brand-red) }
+    .dt-nav[data-ready] ~ .dt-sec { padding-top: 20px }
+  }
+  @media (max-width: 620px) {
+    .dt-highlights { grid-template-columns: auto 1fr; gap: 3px 14px; padding-block: 9px }
+    .dt-highlights h2 { grid-column: 1; grid-row: 1 / 3; align-self: start; margin-top: 3px; font-size: 12px }
+    .dt-highlights a { min-height: 44px; gap: 0 6px }
+    .dt-highlights strong { font: 500 14px/1.45 var(--sans) }
+    .dt-highlights a span { font-size: 12px }
+    .dt-highlights a + a { padding-top: 6px; border-top: 1px solid var(--rule-2) }
+    .dt-file-row { grid-template-columns: minmax(0, 1fr) auto; padding-block: 4px 12px }
+    .dt-file-row div { grid-area: 2 / 1 / 3 / 3 }
+    .dt-file-row small { margin-top: 2px }
+    .dt-picker:lang(en) .dt-list-label { position: absolute; clip-path: inset(50%) }
+    .dt-downloads h3 { font-size: 17px }
+  }
+  @media (max-width: 374px) {
+    .dt-picker .dt-list-label { position: absolute; clip-path: inset(50%) }
+    .dt-highlights { grid-template-columns: 1fr; gap: 4px }
+    .dt-highlights h2 { grid-row: auto }
+    .dt-highlights strong { font-size: 13px }
   }
 </style>

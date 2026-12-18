@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { preview } from 'astro';
 import YAML from 'yaml';
+import { checkChartComparisons } from './check-chart-comparisons.mjs';
+import { checkChartReading } from './check-chart-reading.mjs';
 import { checkYearbook } from './check-yearbook.mjs';
 import { checkPairs } from './check-pairs.mjs';
 import { checkDesktop } from './check-desktop.mjs';
@@ -399,8 +401,9 @@ async function checkMobileCharts(page, activate) {
   assert.equal(await tables.count(), 10);
   for (const table of await tables.all()) {
     await activate(table.locator('summary'));
-    assert.ok(await table.locator('.chart-table-scroll').evaluate(el =>
-      el.scrollWidth <= el.clientWidth && [...el.querySelectorAll('.chart-src a')].every(link => {
+    assert.ok(await table.locator('.chart-table-scroll').evaluate(el => el.scrollWidth <= el.clientWidth));
+    assert.ok(await table.locator('.chart-src a:visible, .chart-common-source a:visible').evaluateAll(links =>
+      links.length > 0 && links.every(link => {
         const r = link.getBoundingClientRect();
         return r.left >= 0 && r.right <= innerWidth && r.height >= 44;
       })));
@@ -563,6 +566,8 @@ try {
     await checkArchiveReturn(page, prefix, activate);
     await checkDirectory(page, prefix, activate);
     await checkYearbook(page, prefix, activate);
+    await checkChartReading(page, prefix, activate);
+    await checkChartComparisons(page, prefix, activate);
 
     await page.goto('/');
     assert.equal(await find('.moment').count(), 3);

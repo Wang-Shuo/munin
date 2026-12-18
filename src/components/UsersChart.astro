@@ -53,7 +53,7 @@ const views = SIZES.map((s) => {
     launchX: r1(x(0)),
     gapMid: r1((x(0) + first[0]) / 2),
     gapY: r1(y(yScale.domainMax * 0.25)),
-    hover: pts.map((p, i) => ({ x: r1(xy[i][0]), y: r1(xy[i][1]), v: formatWau(p, lang), l: p.month.replace('-', '.'), s: '' })),
+    hover: pts.map((p, i) => ({ row: i, x: r1(xy[i][0]), y: r1(xy[i][1]), v: formatWau(p, lang), l: p.month.replace('-', '.'), s: '' })),
   };
 });
 ---

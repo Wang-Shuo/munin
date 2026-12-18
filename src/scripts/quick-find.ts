@@ -7,6 +7,14 @@ import { indexText, normSearch, parseSearchQuery } from '../lib/search-query';
 
 interface SearchPosition { query: string; top: number; selected?: string }
 interface ChartEntry { slug: string; title: Text; index: string }
+// 先找完整短语，再找组合词。只在同一张图里匹配，不把单个汉字拆成任意子串。
+function matchCharts(charts: ChartEntry[], term: string, raw: string) {
+  const exact = charts.filter(c => c.index.includes(term));
+  const parts = raw.normalize('NFKC').replace(/(?:图表|charts?)$/i, '')
+    .match(/[a-z0-9]+(?:[-.][a-z0-9]+)*|[\p{Script=Han}]+/giu)?.map(normSearch) ?? [];
+  if (parts.length < 2 || parts.some(word => word.length < 2)) return exact;
+  return [...exact, ...charts.filter(c => !exact.includes(c) && parts.every(word => c.index.includes(word)))];
+}
 const arrivalKey = 'munin:search-arrival';
 
 // 只传递一次性的站内到达标记，不把查询词、选中项或来路拼进分享地址。
@@ -47,6 +55,7 @@ export function initQuickFind() {
   });
   let questions: Awaited<ReturnType<typeof loadQuestions>> = [];
   let charts: ChartEntry[] = [];
+  const inYearbook = !!document.querySelector('.dt-guide, .ds #chart');
   let toDirectory = false;
   let singleReading: HTMLAnchorElement | null = null;
   let entries: { event: RawEvent; index: string; title: string }[] | undefined;
@@ -82,7 +91,8 @@ export function initQuickFind() {
     const count = comparisons.length;
     const term = key.replace(/(?:图表|charts?)$/, '');
     const searchCharts = query.needsIndex && suggestedId === null && term.length >= 2 && !/^[a-z]{2}$/.test(term);
-    const chartHits = allCharts ? charts : searchCharts ? charts.filter(({ index }) => index.includes(term)) : [];
+    const chartHits = allCharts ? charts : searchCharts ? matchCharts(charts, term, q.value) : [];
+    const preferChart = inYearbook && chartHits.length === 1;
     const onlyCharts = chartHits.length > 0 && !matches.length && !count;
     toDirectory = onlyCharts && chartHits.length > 1;
     suggestions.hidden = !!key && !!(matches.length || count || chartHits.length);
@@ -99,13 +109,16 @@ export function initQuickFind() {
         : (zh ? `查看全部 ${total}` : `View all ${total}`);
     }
     if (toDirectory) submit.textContent = zh ? `查看全部 ${charts.length} 张图` : `View all ${charts.length} charts`;
-    else if (onlyCharts) submit.textContent = zh ? '打开这张图' : 'Open chart';
+    else if (preferChart || onlyCharts) submit.textContent = zh ? '打开这张图' : 'Open chart';
     const found = [];
     if (matches.length) found.push(zh ? `找到 ${matches.length} 件事` : `${matches.length} event${matches.length === 1 ? '' : 's'}`);
     if (count) found.push(total);
     if (chartHits.length) found.push(zh ? `${chartHits.length} 张图` : `${chartHits.length} chart${chartHits.length === 1 ? '' : 's'}`);
     if (query.invalidDate) status.textContent = zh ? '日期无效，请检查月份和日期。' : 'Invalid date. Check the month and day.';
     else if (!key) status.textContent = zh ? '最近收录' : 'Recent additions';
+    else if (inYearbook && !found.length) status.textContent = zh
+      ? '没有匹配的记录。试试「普及率」「任务时长」或「API 价格」。'
+      : 'No matches. Try “adoption”, “task length” or “API prices”.';
     else status.textContent = found.join(' · ') || (zh ? '没有匹配的记录，试试型号或日期。' : 'No matches. Try a model or date.');
     const reading = (title: string, url: string, id: string, kind: string) => {
       const item = document.createElement('li');
@@ -158,9 +171,10 @@ export function initQuickFind() {
     // 型号和事件名的前两条保留在原位。问题词只命中事件正文时，先给读者看题目。
     const at = matches[0]?.title.includes(key) ? 2 : 0;
     preview.splice(at, 0, ...related);
-    // 图表排在前两条事件与原创对读之后，不占用原有六个预览位置。
-    preview.splice(2 + related.length, 0, ...chartLinks);
-    singleReading = !toDirectory && !matches.length && (count === 1 || onlyCharts) ? preview[0].querySelector('a') : null;
+    // 年鉴内先给指标入口，其他页面优先保留事件和对读的顺序。
+    preview.splice(inYearbook ? 0 : 2 + related.length, 0, ...chartLinks);
+    singleReading = preferChart || (!toDirectory && !matches.length && (count === 1 || onlyCharts))
+      ? preview[0].querySelector('a') : null;
     results.replaceChildren(...preview);
     results.scrollTop = 0;
   }
@@ -275,7 +289,7 @@ export function initQuickFind() {
     if (!links.length) return;
     // 若唯一的事件或对读同时命中了图表，回车仍打开原来的结果。
     const originals = links.filter(link => !link.dataset.result?.startsWith('chart-'));
-    const primary = originals.length ? originals : links;
+    const primary = inYearbook && singleReading ? [singleReading] : originals.length ? originals : links;
     if (!toDirectory && ev.key === 'Enter' && ev.target === q && q.value.trim() && (primary.length === 1 || primary[0].querySelector('[data-id-match]'))) {
       ev.preventDefault();
       primary[0].click();

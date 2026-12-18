@@ -2,6 +2,7 @@
 import ChartFrame from './ChartFrame.astro';
 import { getData } from '../lib/data';
 import { effortName, efforts } from '../lib/capability-data';
+import { compareEffort } from '../lib/chart-readings';
 import { r1, SIZES } from '../lib/chart';
 import { dotDate } from '../lib/dates';
 import { i18n } from '../i18n';
@@ -12,28 +13,31 @@ const { lang, t } = i18n(Astro.url);
 const { computer } = getData(lang).metrics;
 const { points } = computer;
 const pct = (v: number) => v.toFixed(2) + '%';
-const partial = t({ zh: '部分得分', en: 'Partial credit' });
-const complete = t({ zh: '完整完成率', en: 'Full completion' });
+const base = points.find(p => p.effort === 'high')!;
+const selected = points.find(p => p.effort === efforts[0])!;
+const comparison = compareEffort(base, selected, lang);
+const measures = ['partial', 'complete'] as const;
 const views = SIZES.map(({ name, w }) => {
   const wide = name === 'wide';
-  const h = wide ? 295 : 242;
-  const left = wide ? 21 : 9;
+  const h = wide ? 318 : 273;
+  const left = wide ? 20 : 4;
   const right = w - left;
   const x = (v: number) => r1(left + (right - left) * v / 100);
   const ticks = [0, 20, 40, 60, 80, 100].map(n => ({
     x: x(n), label: n + '%', anchor: n === 0 ? 'start' : n === 100 ? 'end' : 'middle',
   }));
-  const groups = points.map(p => ({
-    key: p.effort,
-    bars: [
-      { label: partial, x: x(p.partial), y: wide ? 78 : 64, value: pct(p.partial) },
-      { label: complete, x: x(p.complete), y: wide ? 197 : 155, value: pct(p.complete) },
-    ],
+  const rows = measures.map((key, i) => ({
+    y: wide ? 84 + 100 * i : 74 + 84 * i, width: x(selected[key]) - left, ref: x(base[key]) - left,
   }));
-  const hover = groups.flatMap(g => g.bars.map(b => ({
-    x: b.x, y: b.y, v: b.value, l: b.label, s: effortName(g.key), g: g.key,
+  const hover = points.flatMap((point, row) => measures.map((key, i) => ({
+    x: x(point[key]), y: rows[i].y, v: pct(point[key]), l: comparison[i].label,
+    s: effortName(point.effort), g: point.effort, row, measure: i === 1 ? 'complete' : undefined,
   })));
-  return { name, w, h, wide, left, right, ticks, groups, hover, barHeight: wide ? 30 : 23 };
+  return {
+    name, w, h, wide, left, right, rows, ticks, hover,
+    baseX: wide ? 338 : lang === 'zh' ? 161 : 171, selectedX: wide ? 505 : lang === 'zh' ? 232 : 242,
+    end: h - 82, bar: wide ? 19 : 15,
+  };
 });
 ---
 
@@ -43,69 +47,104 @@ const views = SIZES.map(({ name, w }) => {
   note={computer.note}
   methodology={{ href: computer.source, label: t({ zh: '任务与评分', en: 'Scoring rules' }) }}
   citationNote={t({
-    zh: `OSWorld 2.0 · ${dotDate(computer.asOf)}。完整完成率只计算满足全部要求的任务。`,
-    en: `OSWorld 2.0 · ${dotDate(computer.asOf)}. Full completion requires meeting every requirement.`,
+    zh: `OSWorld 2.0 · 题集 ${computer.releaseVersion} · ${dotDate(computer.asOf)}。完整完成率只计算满足全部要求的任务。`,
+    en: `OSWorld 2.0 · ${computer.releaseVersion} full set · ${dotDate(computer.asOf)}. Full completion requires meeting every requirement.`,
   })}
   openTable={openTable}
   exportSlug={exportSlug}
   table={{
     layout: 'period',
-    head: [t({ zh: '推理强度', en: 'Effort' }), partial, complete,
+    head: [t({ zh: '推理强度', en: 'Effort' }), comparison[0].label, comparison[1].label,
       t({ zh: '每题输出 token', en: 'Output tokens/task' }), t({ zh: '来源', en: 'Source' })],
     rows: points.map(p => [effortName(p.effort), pct(p.partial), pct(p.complete),
       p.outputTokensPerTask.toLocaleString('en-US'), { href: p.source }]),
   }}
 >
-  <div class="seg computer-selector" data-metric="computer" slot="controls" role="group"
-    aria-label={t({ zh: '推理强度', en: 'Reasoning effort' })}>
-    {efforts.map((value, i) => (
-      <button class="seg-btn" type="button" data-group-btn={value} aria-pressed={i === 0 ? 'true' : 'false'}>{effortName(value)}</button>
-    ))}
+  <div class="computer-controls" slot="controls">
+    <div class="seg computer-selector" data-metric="computer" role="group"
+      aria-label={t({ zh: '推理强度', en: 'Reasoning effort' })}>
+      {efforts.map((value, i) => (
+        <button class="seg-btn" type="button" data-group-btn={value} aria-pressed={i === 0 ? 'true' : 'false'}>{effortName(value)}</button>
+      ))}
+    </div>
+    <label class="computer-base">
+      {t({ zh: '对照档', en: 'Compare with' })}
+      <select data-effort-base data-efforts={JSON.stringify(points.map(({ source, ...p }) => p))}>
+        {efforts.map(value => <option value={value} selected={value === base.effort}>{effortName(value)}</option>)}
+      </select>
+    </label>
   </div>
   {views.map(v => (
     <svg class={`chart-svg chart-svg--${v.name}`} viewBox={`0 0 ${v.w} ${v.h}`}
-      data-points={JSON.stringify(v.hover)} data-row-order role="img"
+      data-points={JSON.stringify(v.hover)} data-row-order data-chart-left={v.left} role="img"
       aria-label={t({
-        zh: 'Claude Opus 5 的部分得分和完整完成率。两行均从 0 到 100%，表中可查五档推理强度。',
-        en: 'Partial credit and full completion for Claude Opus 5, each on a 0–100% scale. The table lists all five effort settings.',
+        zh: `Claude Opus 5。由 High 到 ${effortName(selected.effort)}，部分得分 ${comparison[0].delta}，完整完成率 ${comparison[1].delta}，每题输出量 ${comparison[2].delta}。`,
+        en: `Claude Opus 5. High to ${effortName(selected.effort)}. Partial credit ${comparison[0].delta}, full completion ${comparison[1].delta}, output per task ${comparison[2].delta}.`,
       })}>
+      <text class="effort-heading" x={v.left} y="20">{t({ zh: '推理强度', en: 'Effort' })}</text>
+      <line x1={v.baseX - 58} x2={v.baseX} y1="32" y2="32" stroke="var(--ink-4)" stroke-width="2" />
+      <line x1={v.selectedX - 58} x2={v.selectedX} y1="31" y2="31" stroke="var(--ink)" stroke-width="4" />
+      <text class="effort-heading effort-ref" x={v.baseX} y="20" text-anchor="end" data-base-name>{effortName(base.effort)}</text>
+      <text class="effort-heading effort-active" x={v.selectedX} y="20" text-anchor="end" data-current-name>{effortName(selected.effort)}</text>
+      <text class="effort-heading" x={v.right} y="20" text-anchor="end">{t({ zh: '较对照档变化', en: 'Change' })}</text>
+      <line class="c-axis" x1={v.left} x2={v.right} y1="34" y2="34" />
       {v.ticks.map(tick => (
-        <g>
-          <line class="c-grid" x1={tick.x} x2={tick.x} y1={v.wide ? 53 : 43} y2={v.h - 47} />
-          <text class="c-tick" x={tick.x} y={v.h - 26} text-anchor={tick.anchor}>{tick.label}</text>
+        <text class="c-tick" x={tick.x} y={v.end + 19} text-anchor={tick.anchor}>{tick.label}</text>
+      ))}
+      {comparison.map((row, i) => (
+        <g class="effort-row">
+          {i < 2 && (
+            <g>
+              <rect x={v.left} y={v.rows[i].y - v.bar / 2} width={v.right - v.left} height={v.bar} fill="var(--paper-2)" />
+              <rect data-current-bar x={v.left} y={v.rows[i].y - v.bar / 2} width={v.rows[i].width} height={v.bar} fill="var(--ink)" />
+              <rect data-base-bar x={v.left} y={v.rows[i].y + v.bar / 2 + 4} width={v.rows[i].ref} height="6" fill="var(--ink-4)" />
+              <circle class="c-dot computer-end" cx={v.left + v.rows[i].width} cy={v.rows[i].y} r="4.5" />
+            </g>
+          )}
+          <g transform={`translate(0 ${i < 2 ? v.rows[i].y - (v.wide ? 27 : 22) : v.h - 16})`}>
+            <text x={v.left}>{row.label}</text>
+            <text class="effort-ref" x={v.baseX} text-anchor="end" data-base-value>{row.base}</text>
+            <text class="effort-active" x={v.selectedX} text-anchor="end" data-current-value>{row.current}</text>
+            <text class="effort-change" x={v.right} text-anchor="end" data-effort-change>{row.delta}</text>
+          </g>
         </g>
       ))}
-      {v.groups.map(group => (
-        <g class={`effort-plot effort-plot--${group.key}`}>
-          {group.bars.map((bar, i) => (
-            <>
-              <text class="c-label c-label--strong" x={v.left} y={bar.y - (v.wide ? 43 : 34)}>{bar.label}</text>
-              <text class="c-label computer-value" x={v.right} y={bar.y - (v.wide ? 43 : 34)} text-anchor="end">{bar.value}</text>
-              <rect x={v.left} y={bar.y - v.barHeight / 2} width={v.right - v.left} height={v.barHeight} fill="var(--paper-2)" />
-              <rect x={v.left} y={bar.y - v.barHeight / 2} width={bar.x - v.left} height={v.barHeight} fill={i ? 'var(--accent)' : 'var(--ink)'} />
-              <circle class="c-dot computer-end" cx={bar.x} cy={bar.y} r="4.5" />
-            </>
-          ))}
-        </g>
-      ))}
+      <line class="c-grid" x1={v.left} x2={v.right} y1={v.h - 39} y2={v.h - 39} />
     </svg>
   ))}
+  <span class="visually-hidden" data-effort-status role="status" aria-atomic="true"></span>
 </ChartFrame>
 
-<style is:global>
-  [data-chart]:is([data-group='low'],[data-group='medium'],[data-group='high'],[data-group='xhigh']) .effort-plot--max,
-  [data-chart]:not([data-group='low']) .effort-plot--low,
-  [data-chart]:not([data-group='medium']) .effort-plot--medium,
-  [data-chart]:not([data-group='high']) .effort-plot--high,
-  [data-chart]:not([data-group='xhigh']) .effort-plot--xhigh { display: none }
-  .computer-selector { gap: 2px; max-width: 100% }
+<script>
+  import { initEffortComparison } from '../scripts/chart-comparisons';
+  initEffortComparison();
+</script>
+
+<style>
+  .computer-controls { display: flex; align-items: center; gap: 4px 10px; flex-wrap: wrap; margin-left: auto; max-width: 100% }
+  :global(.chart[data-export-slug]) .computer-controls { order: 1; flex: 1 1 100%; margin-left: 0 }
+  .computer-controls .computer-selector { margin-left: 0; gap: 2px; max-width: 100% }
   .computer-selector .seg-btn { padding-inline: clamp(6px,1vw,13px); font-variant-numeric: tabular-nums }
-  .computer-value { font-size: 24px; font-weight: 600; fill: var(--ink) }
-  .chart-svg--narrow .computer-value { font-size: 20px }
-  .computer-end { stroke-width: 2.5px; fill: var(--ink) }
-  [data-chart]:has(.computer-selector) :is(th,td):last-child { padding-right: 0 }
-  @media (max-width: 400px) {
-    .computer-selector { width: 100% }
+  .computer-base { display: inline-flex; align-items: center; gap: 7px; font: 500 13px/1.4 var(--sans,system-ui,sans-serif); color: var(--ink-2) }
+  .computer-base select { color: var(--ink); font: inherit; cursor: pointer; background: var(--paper-2); padding: 0 5px; min-height: 36px; border: 0 }
+  :global(.chart:not([data-ready])) .computer-controls { display: none }
+  .effort-row text, .effort-heading { font-size: 16px; fill: var(--ink-2); dominant-baseline: middle; font-variant-numeric: tabular-nums }
+  .effort-heading { font-size: 14px }
+  .effort-row .effort-change { fill: var(--accent-ink); font-weight: 500 }
+  .effort-row .effort-ref, .effort-heading.effort-ref { fill: var(--ink-3) }
+  .effort-row .effort-active, .effort-heading.effort-active { fill: var(--ink); font-weight: 600 }
+  .chart-svg--narrow .effort-row text, .chart-svg--narrow .effort-heading { font-size: 14.5px }
+  .computer-end { stroke-width: 2px; fill: var(--ink) }
+  :global([data-chart]:has(.computer-selector) :is(th,td):last-child) { padding-right: 0 }
+  @media (max-width: 760px), (pointer: coarse) {
+    .computer-base select { min-height: 44px }
+    .computer-controls { margin-left: 0 }
+  }
+  @media (max-width: 440px) {
+    .computer-controls { flex: 1 1 100%; justify-content: space-between }
+    .computer-selector { flex: 1 1 212px }
     .computer-selector .seg-btn { padding-inline: 3px; flex: 1 1 auto; font-size: 12px }
+    .computer-base { font-size: 12px; gap: 5px }
+    .computer-base select { padding: 0 2px }
   }
 </style>

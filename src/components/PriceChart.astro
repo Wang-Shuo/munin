@@ -1,5 +1,5 @@
 ---
-// API 标价（对数轴）：强调色只用于 GPT-4 与 GPT-5 的同口径对照。
+// API 标价（对数轴）：同一旗舰系列的起点、低点和最新标价。
 import ChartDate from './ChartDate.astro';
 import ChartFrame from './ChartFrame.astro';
 import { getData } from '../lib/data';
@@ -29,7 +29,7 @@ const SHORT: Record<string, string> = {
 // 标签位置微调：r 右、l 左、a 上、b 下、al 左上、bl 左下；新增模型在宽屏默认放右侧
 const PLACE_WIDE: Record<string, string> = {
   'GPT-4 (8K)': 'r', 'GPT-4 Turbo': 'bl', 'GPT-4o': 'a', 'GPT-4o mini': 'b', 'GPT-5': 'a', 'GPT-5.4': 'b', 'GPT-5.5': 'al',
-  'GPT-6 Astra': 'al', 'GPT-6.2 Astra': 'b', 'GPT-6.3 Astra': 'r', 'GPT-4.5': 'r', 'Claude 3 Opus': 'a', 'Claude Opus 4': 'a', 'Claude Opus 4.5': 'l',
+  'GPT-6 Astra': 'al', 'GPT-6.2 Astra': 'b', 'GPT-6.3 Astra': 'r', 'GPT-4.5': 'r', 'Claude 3 Opus': 'a', 'Claude Opus 4': 'r', 'Claude Opus 4.5': 'l',
   'Grok 4.7': 'b', 'Claude Opus 5.5': 'l', 'Gemini 4 Neon': 'r', 'Claude 3 Haiku': 'a', 'Claude Haiku 4.5': 'r', 'Claude Haiku 5.5': 'r', 'DeepSeek-V3': 'a',
 };
 const PLACE_NARROW: Record<string, string> = { 'GPT-4 (8K)': 'r', 'GPT-4o mini': 'r', 'GPT-6.3 Astra': 'l', 'Claude Haiku 5.5': 'l' };
@@ -47,12 +47,7 @@ const yearList = yearRange(2023, d1, dayOf);
 const allPrices = pts.flatMap((p) => [p.input, p.output]);
 const yScale = logDecadeScale(Math.min(...allPrices), Math.max(...allPrices));
 
-// 唯一的一笔强调：旗舰对旗舰（GPT-4 → GPT-5），同一档位比，不拿旗舰去比小模型
-const gpt4 = pts.find((p) => p.model === 'GPT-4 (8K)');
-const gpt5 = pts.find((p) => p.model === 'GPT-5');
-const months = gpt4 && gpt5 ? Math.round((gpt5.day - gpt4.day) / 30.4) : 0;
-// 数据表按发布日期排
-const tablePts = pts;
+const usd = (amount: number) => `$${amount < 1 ? amount.toFixed(2) : amount}`;
 
 const views = SIZES.map((s) => {
   const x = linear(d0, d1, s.m.l, s.w - s.m.r);
@@ -60,28 +55,27 @@ const views = SIZES.map((s) => {
   const place = s.name === 'wide' ? PLACE_WIDE : PLACE_NARROW;
   const groups = (['input', 'output'] as Key[]).map((k) => {
     const xyOf = (p: (typeof pts)[number]) => [x(p.day), y(p[k])] as [number, number];
-    const a = gpt4 ? xyOf(gpt4) : null;
-    const b = gpt5 ? xyOf(gpt5) : null;
+    const low = flagshipPts.reduce((a, b) => a[k] <= b[k] ? a : b);
+    const milestones = [...new Set([flagshipPts[0], low, flagshipPts.at(-1)!])];
+    const prices = milestones.map(p => usd(p[k])).join(' → ');
     return {
       k,
       flagship: linePath(flagshipPts.map(xyOf)),
       opus: linePath(opusPts.map(xyOf)),
       haiku: linePath(haikuPts.map(xyOf)),
-      // 两个端点各套一个强调色的圈，说明写在 GPT-4 上方的空白里；不再画一条长弧线（看着像又一条数据线）
-      annoRings: a && b ? [a, b].map(([px, py]) => ({ x: r1(px), y: r1(py) })) : [],
-      annoText: a && b && gpt4 && gpt5 ? {
-        x: r1(a[0] + 12), y: r1(a[1] - 22),
-        t: t({ zh: `${months} 个月，旗舰价 $${gpt4[k]} → $${gpt5[k]}`, en: `Flagship $${gpt4[k]} → $${gpt5[k]} in ${months} months` }),
-      } : null,
+      annoRings: milestones.map(xyOf).map(([px, py]) => ({ x: r1(px), y: r1(py) })),
+      annoText: s.name === 'wide' && milestones.length === 3
+        ? t({ zh: `OpenAI 旗舰 · 起点、低点和最新标价  ${prices}`, en: `OpenAI flagship · first, low and latest  ${prices}` })
+        : t({ zh: `OpenAI 旗舰  ${prices}`, en: `OpenAI flagship  ${prices}` }),
       dots: pts.map((p) => {
         const [px, py] = xyOf(p);
         const kind = p.series === 'flagship' ? 'flag' : p.series ?? 'other';
         const pl = place[p.model] ?? (s.name === 'wide' ? 'r' : undefined);
         const left = pl === 'l' || pl === 'al' || pl === 'bl';
-        const ringPad = p.model === 'GPT-4 (8K)' || p.model === 'GPT-5' ? 4 : 0;
+        const ringPad = milestones.includes(p) ? 4 : 0;
         const lab = pl
           ? {
-              // 套了强调圈的两个点（GPT-4、GPT-5），标签再让出圈的半径
+              // 套了强调圈的点，标签再让出圈的半径
               x: r1((pl === 'r' ? px + 10 : left ? px - (pl === 'l' ? 10 : 4) : px) + (pl === 'r' ? ringPad : pl === 'l' ? -ringPad : 0)),
               y: r1(pl === 'a' || pl === 'al' ? py - 14 - ringPad : pl === 'b' || pl === 'bl' ? py + 16 + ringPad : py),
               anchor: pl === 'r' ? 'start' : left ? 'end' : 'middle',
@@ -97,10 +91,11 @@ const views = SIZES.map((s) => {
     ticks: yScale.ticks.map((v) => ({ v, y: r1(y(v)), label: `$${v}` })),
     years: yearList.map((yy) => ({ yy, x: r1(x(dayOf(`${yy}-01-01`))) })),
     hover: groups.flatMap((g) =>
-      g.dots.map((d) => ({
+      g.dots.map((d, row) => ({
+        row,
         x: d.px,
         y: d.py,
-        v: `$${d.p[g.k]}`,
+        v: usd(d.p[g.k]),
         l: `${d.p.model} · ${g.k === 'input' ? t({ zh: '输入', en: 'input' }) : t({ zh: '输出', en: 'output' })}`,
         s: d.p.tierLimit ? `${dotDate(d.p.date)} · ${priceTier(d.p.tierLimit, lang)}` : dotDate(d.p.date),
         g: g.k,
@@ -125,7 +120,7 @@ const views = SIZES.map((s) => {
   ]}
   table={{
     head: t({ zh: ['发布', '模型', '输入', '输出', '来源'], en: ['Released', 'Model', 'Input', 'Output', 'Source'] }),
-    rows: tablePts.map((p) => [dotDate(p.date), p.model, `$${p.input}`, `$${p.output}`, { href: p.source, note: p.sourceNote }]),
+    rows: pts.map((p) => [dotDate(p.date), p.model, usd(p.input), usd(p.output), { href: p.source, note: p.sourceNote }]),
   }}
 >
   <div class="seg" data-metric="price" slot="controls" role="group" aria-label={t({ zh: '价格类型', en: 'Price type' })}>
@@ -154,11 +149,7 @@ const views = SIZES.map((s) => {
             {g.annoRings.map((r) => (
               <circle class="c-anno" cx={r.x} cy={r.y} r="8" />
             ))}
-            {g.annoText && (
-              <text class="c-anno-text" x={g.annoText.x} y={g.annoText.y}>
-                {g.annoText.t}
-              </text>
-            )}
+            <text class="c-anno-text" x={v.s.m.l} y={v.s.m.t - 7}>{g.annoText}</text>
             <path class="c-line c-line--faint" d={g.haiku} />
             <path class="c-line c-line--muted" d={g.opus} />
             <path class="c-line" d={g.flagship} />
@@ -168,7 +159,7 @@ const views = SIZES.map((s) => {
               ) : d.kind === 'haiku' ? (
                 <rect class="c-dot c-dot--hollow" x={d.px - 4} y={d.py - 4} width="8" height="8" rx="1" />
               ) : (
-                <circle class:list={['c-dot', { 'c-dot--hollow': d.kind === 'other' }]} cx={d.px} cy={d.py} r={d.kind === 'other' ? 4.5 : 4.5} />
+                <circle class:list={['c-dot', { 'c-dot--hollow': d.kind === 'other' }]} cx={d.px} cy={d.py} r="4.5" />
               ),
             )}
             {g.dots.map(

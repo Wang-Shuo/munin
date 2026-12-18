@@ -44,7 +44,7 @@ const views = SIZES.map(s => {
     return { threshold, dots, last, path };
   });
   const hover = groups.flatMap(g => g.dots.map(({ x, y, p }) => ({
-    x, y, g: String(g.threshold), v: arcPrice(p.cost),
+    x, y, row: points.indexOf(p), g: String(g.threshold), v: arcPrice(p.cost),
     l: arcModel(p), s: `${dotDate(p.month)} · ${p.score.toFixed(2)}%`,
   })));
   return { s, wide, right, base, ticks, months, groups, hover };

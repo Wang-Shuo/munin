@@ -41,6 +41,20 @@ export function horizonRecords<T extends { p50: number; p80: number }>(points: T
   return records;
 }
 
+/** 用同一财季对齐上年，缺一期时也不会错拿相邻季度。占比和同比均以百分数返回。 */
+export function revenueQuarters(points: Metrics['compute']['points']) {
+  const byQuarter = new Map(points.map(p => [p.quarter, p]));
+  return [...points].sort((a, b) => a.date.localeCompare(b.date)).map(p => {
+    const label = /^FY(\d+) (Q[1-4])$/.exec(p.quarter);
+    const prior = label && byQuarter.get(`FY${Number(label[1]) - 1} ${label[2]}`);
+    return {
+      ...p,
+      share: r1(100 * p.datacenter / p.total),
+      yoy: prior?.datacenter ? r1(100 * (p.datacenter / prior.datacenter - 1)) : null,
+    };
+  });
+}
+
 export function formatHorizon(minutes: number, lang: Lang) {
   if (minutes < 1) return Math.round(minutes * 60) + (lang === 'zh' ? ' 秒' : 's');
   if (minutes < 60) {

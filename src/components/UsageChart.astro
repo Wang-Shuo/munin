@@ -5,6 +5,7 @@ import { getData } from '../lib/data';
 import { dayOf, dotDate, parseDate } from '../lib/dates';
 import { linear, linePath, r1, SIZES } from '../lib/chart';
 import { i18n } from '../i18n';
+import { rankedTopics, share as pct, topicLabel, topics, writingChange } from '../lib/chart-readings';
 
 interface Props {
   openTable?: boolean;
@@ -14,7 +15,6 @@ const { openTable = false, exportSlug } = Astro.props;
 const { lang, t } = i18n(Astro.url);
 const { usage } = getData(lang).metrics;
 const pts = usage.points;
-const pct = (v: number) => `${v.toFixed(1)}%`;
 const crossing = pts.findIndex(p => p.guidance > p.writing);
 const cross = pts[crossing];
 const last = pts.at(-1)!;
@@ -23,16 +23,19 @@ const start = dayOf(pts[0].month);
 const { y: finalYear, m: finalMonth } = parseDate(last.month);
 const end = dayOf(`${finalYear}-${finalMonth + 1}-01`);
 const series = [
-  { key: 'guidance', style: 'accent', label: t({ zh: '实用建议', en: 'Practical guidance' }) },
-  { key: 'writing', style: 'line', label: t({ zh: '写作', en: 'Writing' }) },
-  { key: 'multimedia', style: 'line-faint', label: t({ zh: '多媒体', en: 'Multimedia' }) },
+  { key: 'guidance', style: 'accent' },
+  { key: 'writing', style: 'line' },
+  { key: 'multimedia', style: 'line-faint' },
 ] as const;
+const shares = pts.map(({ month, source, ...values }) => values);
+const peak = Math.max(38, Math.ceil(Math.max(...shares.flatMap(p => Object.values(p))) + 3));
+const alternatives = topics.filter(key => key !== 'guidance' && key !== 'writing');
 const views = SIZES.map(s => {
   const wide = s.name === 'wide';
-  const right = s.w - (wide ? 78 : 46);
+  const right = s.w - (wide ? 78 : 53);
   const x = linear(start, end, s.m.l, right);
-  const y = linear(0, 38, s.h - s.m.b, s.m.t);
-  const ticks = [0, 10, 20, 30].map(n => ({ py: r1(y(n)), label: n + '%' }));
+  const y = linear(0, peak, s.h - s.m.b, s.m.t);
+  const ticks = Array.from({ length: Math.ceil(peak / 10) }, (_, i) => i * 10).map(n => ({ py: r1(y(n)), label: n + '%' }));
   // A month represents a sample over the whole period, placed at its midpoint.
   const xs = pts.map(p => r1(x(dayOf(p.month + '-15'))));
   const months = pts.flatMap((p, i) => {
@@ -46,16 +49,16 @@ const views = SIZES.map(s => {
   });
   const hover = pts.map((p, i) => ({
     x: xs[i], y: r1(y(p.guidance)), ys: lines.map(l => l.xy[i][1]),
-    v: dotDate(p.month),
+    row: i, month: p.month, v: dotDate(p.month),
     l: t({
       zh: `建议 ${pct(p.guidance)} · 写作 ${pct(p.writing)}`,
       en: `Advice ${pct(p.guidance)} · Writing ${pct(p.writing)}`,
     }),
-    s: t({ zh: `多媒体 ${pct(p.multimedia)}`, en: `Media ${pct(p.multimedia)}` }),
+    s: `${topicLabel('multimedia', lang)} ${pct(p.multimedia)}`,
   }));
   return {
     s, right, wide, ticks, months, lines, hover, base: r1(y(0)),
-    crossX: xs[crossing], crossY: r1(y(cross.guidance)), noteY: r1(y(15)), lastX: xs.at(-1)!,
+    crossX: xs[crossing], crossY: r1(y(cross.guidance)), noteY: r1(y(peak - 2)), lastX: xs.at(-1)!,
   };
 });
 const rail = views.map(v => {
@@ -75,22 +78,27 @@ const rail = views.map(v => {
   })}
   openTable={openTable}
   exportSlug={exportSlug}
-  legend={series.map(({ style: kind, label }) => ({ kind, label }))}
+  legend={series.map(({ style: kind, key }) => ({
+    kind, label: lang === 'en' && key === 'guidance' ? 'Advice' : topicLabel(key, lang),
+  }))}
   table={{
     layout: 'period',
-    head: [t({ zh: '月份', en: 'Month' }), ...series.map(l => l.label), t({ zh: '来源', en: 'Source' })],
+    head: [t({ zh: '月份', en: 'Month' }), ...series.map(l => topicLabel(l.key, lang)), t({ zh: '来源', en: 'Source' })],
     rows: pts.map(p => [dotDate(p.month), ...series.map(l => pct(p[l.key])), { href: p.source }]),
   }}
 >
+  <select hidden data-usage-topic aria-label={t({ zh: '替换第三条线的用途', en: 'Choose the third topic to show' })}>
+    {alternatives.map(key => <option value={key}>{topicLabel(key, lang)}</option>)}
+  </select>
   {views.map(v => (
     <svg
       class={`chart-svg chart-svg--${v.s.name}`}
       viewBox={`0 0 ${v.s.w} ${v.s.h}`}
-      data-points={JSON.stringify(v.hover)}
+      data-points={JSON.stringify(v.hover)} data-baseline={v.base} data-scale={(v.base - v.s.m.t) / peak}
       role="img"
       aria-label={t({
-        zh: `${dotDate(cross.month)}，实用建议占 ${pct(cross.guidance)}，在这组记录中首次超过写作的 ${pct(cross.writing)}。至 ${dotDate(last.month)}，多媒体占 ${pct(last.multimedia)}。`,
-        en: `Guidance first passed writing in ${dotDate(cross.month)}, ${pct(cross.guidance)} to ${pct(cross.writing)}. Multimedia accounted for ${pct(last.multimedia)} in ${dotDate(last.month)}.`,
+        zh: `${dotDate(cross.month)}，实用建议占 ${pct(cross.guidance)}，在这组记录中首次超过写作的 ${pct(cross.writing)}。`,
+        en: `Guidance first passed writing in ${dotDate(cross.month)}, ${pct(cross.guidance)} to ${pct(cross.writing)}.`,
       })}
     >
       {v.ticks.map(tick => (
@@ -102,16 +110,16 @@ const rail = views.map(v => {
       {v.months.map(m => <text class="c-tick" x={m.px} y={v.base + 21} text-anchor="middle">{m.label}</text>)}
       <line class="c-axis" x1={v.s.m.l} x2={v.right} y1={v.base} y2={v.base} />
       {v.lines.map(l => (
-        <g>
+        <g data-topic-line={l.key === 'multimedia' ? '' : undefined}>
           <path class:list={['c-line', { 'c-line--accent': l.key === 'guidance', 'c-line--faint': l.key === 'multimedia' }]} d={l.path} />
           {l.xy.map(([px, py]) => l.key === 'multimedia'
             ? <rect class="c-dot c-dot--muted" x={px - 3} y={py - 3} width="6" height="6" rx=".8" />
             : <circle class:list={['c-dot', {'c-dot--accent': l.key === 'guidance'}]} cx={px} cy={py} r={v.wide ? 4 : 3.3} />)}
-          <text class:list={['c-label', { 'c-label--strong': l.key === 'guidance' }]} x={v.lastX + 8} y={l.labelY}>{l.label}</text>
+          <text class:list={['c-label', { 'c-label--strong': l.key === 'guidance' }]} x={v.lastX + 13} y={l.labelY}>{l.label}</text>
         </g>
       ))}
       <circle class="c-anno" cx={v.crossX} cy={v.crossY} r="8" />
-      <line class="c-marker-line" x1={v.crossX} x2={v.crossX} y1={v.crossY + 9} y2={v.noteY - 5} />
+      <line class="c-marker-line" x1={v.crossX} x2={v.crossX} y1={v.crossY - 9} y2={v.noteY - 6} />
       <text class="c-anno-text" x={v.crossX + 6} y={v.noteY - 14}>{dotDate(cross.month)}</text>
       <text class="c-anno-text" x={v.crossX + 6} y={v.noteY + 2}>
         {t({ zh: `建议首次领先 ${gap} 个百分点`, en: `Advice leads by ${gap} pp` })}
@@ -119,7 +127,7 @@ const rail = views.map(v => {
       <ChartDate size={v.s} start={start} end={end} right={v.right} />
     </svg>
   ))}
-  <div class="usage-rail" style={rail}>
+  <div class="usage-rail" style={rail} data-topic-shares={JSON.stringify(shares)}>
     <input type="range" min="0" max={pts.length - 1} value={crossing} data-chart-range
       aria-label={t({ zh: '按月查看消息用途', en: 'Read message shares by month' })} aria-valuetext={dotDate(cross.month)} />
   </div>
@@ -128,9 +136,75 @@ const rail = views.map(v => {
     <button type="button" data-chart-jump={crossing}>{t({ zh: '首次交叉', en: 'First crossover' })}</button>
     <button type="button" data-chart-jump={pts.length - 1}>{t({ zh: '最近一期', en: 'Latest' })}</button>
   </div>
+  <details class="usage-rank">
+    <summary>
+      <span data-topic-date>{dotDate(cross.month)}</span>
+      <span>{t({ zh: '七类用途排行', en: 'All seven topics' })}</span>
+      <span class="usage-rank-hint">{writingChange(pts[0], cross, lang)}</span>
+    </summary>
+    <table>
+      <caption class="visually-hidden">{t({ zh: '七类用途的消息占比，按所选月份降序排列', en: 'Shares of messages by topic, ranked by selected month' })}</caption>
+      <thead>
+        <tr>
+          <th scope="col">{t({ zh: '消息用途', en: 'Topic' })}</th>
+          <th scope="col">{dotDate(pts[0].month)}</th>
+          <th scope="col" data-topic-date>{dotDate(cross.month)}</th>
+          <th scope="col">{t({ zh: '变化（百分点）', en: 'Change (pp)' })}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rankedTopics(pts[0], cross, lang).map(r => (
+          <tr data-topic-row={r.key}>
+            <th scope="row">{r.label}</th><td>{r.initial}</td><td>{r.current}</td><td>{r.delta}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <p>{t({ zh: '按当月消息占比排序。消息占比下降，不一定意味着人数或消息条数减少。', en: 'Sorted by monthly share of messages. A lower share can coincide with more messages or more users.' })}</p>
+  </details>
 </ChartFrame>
 
+<script>
+  import { initUsageComparison } from '../scripts/chart-comparisons';
+  initUsageComparison();
+</script>
+
 <style>
+  [data-usage-topic] {
+    color: var(--ink);
+    background: var(--paper-2);
+    cursor: pointer;
+    font: inherit;
+    border: 0;
+    padding: 0 4px;
+    min-height: 34px;
+    field-sizing: content;
+  }
+  :global(.emb) .usage-rank { display: none }
+  .usage-rank { margin-top: 12px; font: 400 13px/1.5 var(--sans,system-ui,sans-serif); font-variant-numeric: tabular-nums }
+  .usage-rank summary { display: flex; align-items: center; gap: 8px; min-height: 46px; cursor: pointer; border-block: 1px solid var(--rule); list-style: none }
+  .usage-rank summary::-webkit-details-marker { display: none }
+  .usage-rank summary::before { content: '+'; color: var(--accent-ink) }
+  .usage-rank[open] summary::before { content: '−' }
+  .usage-rank summary [data-topic-date] { font-weight: 600 }
+  .usage-rank-hint { color: var(--ink-3); margin-left: auto; font-size: 12px; text-align: right }
+  .usage-rank table { width: 100%; text-align: right; border-collapse: collapse }
+  .usage-rank th, .usage-rank td { padding: 8px 2px; text-align: right; border-bottom: 1px solid var(--rule-2); color: var(--ink-2); font-weight: 400 }
+  .usage-rank th:first-child { text-align: left }
+  .usage-rank thead th { color: var(--ink-3); font-size: 12px }
+  .usage-rank th[data-topic-date], .usage-rank td:nth-child(3) { color: var(--ink); font-weight: 600 }
+  .usage-rank [data-topic-row="guidance"] th { color: var(--accent-ink) }
+  .usage-rank p { color: var(--ink-3); margin: 8px 0 0; font-size: 12px }
+  @media (max-width: 760px), (pointer: coarse) {
+    [data-usage-topic] { min-height: 44px }
+    :global(.chart:has([data-usage-topic]) .chart-legend) { column-gap: 12px }
+    .usage-rank summary { font-size: 13px; column-gap: 6px }
+    .usage-rank td, .usage-rank [scope=row] { font-size: 12px }
+    .usage-rank [scope=col]:last-child { max-width: 7.5em }
+  }
+  @media (max-width: 374px) {
+    .usage-rank-hint { display: none }
+  }
   .usage-rail {
     --left: var(--wide-left);
     --right: var(--wide-right);
@@ -157,6 +231,7 @@ const rail = views.map(v => {
   :global(.chart:not([data-ready])) .usage-rail { display: none }
   .usage-jumps { display: flex; flex-wrap: wrap; gap: 2px; justify-content: center; margin: 4px 0 }
   .usage-jumps button { font: 500 13px/1.4 var(--sans); min-height: 40px; color: var(--ink-2); background: var(--paper-2); padding: 0 12px }
+  .usage-jumps button[aria-pressed=true] { background: var(--ink); color: var(--paper) }
   .usage-jumps button:hover { background: var(--paper-3); color: var(--ink) }
   :global(.chart:not([data-ready])) .usage-jumps { display: none }
   @media (max-width: 760px), (pointer: coarse) {

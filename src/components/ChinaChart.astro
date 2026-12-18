@@ -39,17 +39,18 @@ const views = SIZES.map(s => {
       py: r1(y(n)),
       label: !n ? '0' : rate ? `${n}%` : lang === 'zh' ? `${n / 100} 亿` : `${n}M`,
     }));
-    const bars = pts.map(p => ({
+    const bars = pts.map((p, i) => ({
       px: r1(x(midpoint(p.month))), py: r1(y(p[key])),
       date: dotDate(p.month), value: formatChina(p, key, lang),
       estimate: p.qualifier === 'over', method: method(p),
+      startsEstimate: p.method === 'estimate' && pts[i - 1]?.method === 'survey',
     }));
     return { key, ticks, bars };
   });
   return {
     s, base, width, right, groups,
-    hover: groups.flatMap(g => g.bars.map(b => ({
-      x: b.px, y: b.py, v: b.value, l: `${labels[g.key]} · ${b.method}`, s: b.date, g: g.key,
+    hover: groups.flatMap(g => g.bars.map((b, row) => ({
+      row, x: b.px, y: b.py, v: b.value, l: `${labels[g.key]} · ${b.method}`, s: b.date, g: g.key,
     }))),
   };
 });
@@ -99,6 +100,11 @@ const views = SIZES.map(s => {
                 <path d={`M${b.px} ${b.py + 14} v-25 m-6 6 l6 -6 6 6`} fill="none" stroke="var(--accent)" stroke-width="2" />
               )}
               <circle class:list={['c-dot', { 'c-dot--accent': b.estimate }]} cx={b.px} cy={b.py} r="3.5" />
+              {b.startsEstimate && (
+                <text class="c-anno-text" text-anchor="end" x={b.px + v.width / 2} y={b.py - 44}>
+                  {t({ zh: '调查 → 平台测算', en: 'Survey → platform estimate' })}
+                </text>
+              )}
               <text class:list={['c-label', { 'c-label--strong': b.estimate }]} text-anchor="middle" x={b.px} y={b.py - (b.estimate ? 25 : 15)}>{b.value}</text>
               <text class="c-tick" text-anchor="middle" x={b.px} y={v.base + 20}>{b.date}</text>
             </g>

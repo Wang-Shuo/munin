@@ -27,8 +27,8 @@ const readings = [
   <legend class="visually-hidden">{t({ zh: '选择 METR 预测的模型成功率', en: 'Choose the predicted model success rate in METR’s study' })}</legend>
   <div class="probability">
     <span>{t({ zh: 'METR 预测的模型成功率', en: 'Predicted success rate (METR)' })}</span>
-    {targets.map(({ key, chance }, i) => (
-      <label><input type="radio" name="opus-success" value={key} aria-controls="opus-dials" checked={i === 0} />{chance}</label>
+    {targets.map(({ key, chance }) => (
+      <label><input type="radio" name="opus-success" value={key} aria-controls="opus-dials" checked={key === 'p80'} />{chance}</label>
     ))}
   </div>
   <div id="opus-dials" aria-live="polite" aria-atomic="true">

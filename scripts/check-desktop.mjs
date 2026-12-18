@@ -84,7 +84,7 @@ async function charts(page) {
     assert.ok(tip.y >= edge && tip.y + tip.height <= height);
     assert.ok(tip.y > point.y + point.height || tip.y + tip.height < point.y);
   }
-  for (const [key, value] of [['price', 'output'], ['horizon', 'p80']]) {
+  for (const [key, value] of [['price', 'output'], ['horizon', 'p50']]) {
     const section = page.locator('#' + key);
     await section.locator(`[data-group-btn="${value}"]`).click();
     const stat = await section.locator('.dt-stat:visible').innerText();

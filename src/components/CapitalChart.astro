@@ -24,24 +24,30 @@ const amount = (point: (typeof metrics.valuations.points)[number]) => {
 };
 
 // 数据表按日期排
-const all = metrics.valuations.points.map((p) => ({ ...p, day: dayOf(p.date) })).sort((a, b) => a.day - b.day);
+const all = [...metrics.valuations.points].sort((a, b) => a.date.localeCompare(b.date))
+  .map((p, row) => ({ ...p, day: dayOf(p.date), row }));
 const usdPts = all.filter((p) => p.currency !== 'HKD');
-const oa = usdPts.filter((p) => p.company === 'OpenAI');
-const an = usdPts.filter((p) => p.company === 'Anthropic');
-const others = usdPts.filter((p) => !['OpenAI', 'Anthropic'].includes(p.company));
+const isMain = (p: typeof all[number]) => p.company === 'OpenAI' || p.company === 'Anthropic';
+const mainPts = usdPts.filter(isMain);
+const others = usdPts.filter(p => !isMain(p));
+const extraCompanies = [...new Set(others.map(p => p.company))].join(lang === 'zh' ? '、' : ', ');
 const d0 = dayOf('2024-07-01');
 const d1 = Math.max(...usdPts.map((p) => p.day)) + 20;
-const anLast = an[an.length - 1];
+const anLast = mainPts.filter(p => p.company === 'Anthropic').at(-1)!;
 const yScale = niceLinearScale(Math.max(...usdPts.map((p) => p.value)));
 const yearList = yearRange(2025, d1, dayOf);
 
 const views = SIZES.map((s) => {
+  const wide = s.name === 'wide';
+  // 图形和逐点读数共用一份列表。窄屏只标两条主线，其他交易仍按原顺序留在来源表。
+  const visible = wide ? usdPts : mainPts;
+  const oa = visible.filter(p => p.company === 'OpenAI');
+  const an = visible.filter(p => p.company === 'Anthropic');
   const x = linear(d0, d1, s.m.l, s.w - s.m.r);
   const y = linear(0, yScale.domainMax, s.h - s.m.b, s.m.t);
   const xy = (p: { day: number; value: number }) => [r1(x(p.day)), r1(y(p.value))] as [number, number];
   const oaDone = oa.filter((p) => !p.pending);
   const oaPend = oa.filter((p) => p.pending);
-  const wide = s.name === 'wide';
   return {
     s,
     wide,
@@ -50,10 +56,11 @@ const views = SIZES.map((s) => {
     anLine: linePath(an.map(xy)),
     oaDots: oa.map((p) => ({ p, c: xy(p) })),
     anDots: an.map((p) => ({ p, c: xy(p) })),
-    otherDots: others.map((p) => ({ p, c: xy(p) })),
+    otherDots: visible.filter(p => !isMain(p)).map((p) => ({ p, c: xy(p) })),
     ticks: yScale.ticks.map((v) => ({ y: r1(y(v)), label: v ? yiFromBillions(v) : '0' })),
     years: yearList.map((yy) => ({ yy, x: r1(x(dayOf(`${yy}-01-01`))) })),
-    hover: usdPts.map((p) => ({
+    hover: visible.map((p) => ({
+      row: p.row,
       x: xy(p)[0],
       y: xy(p)[1],
       v: amount(p),
@@ -70,14 +77,11 @@ const views = SIZES.map((s) => {
   citationNote={t({ zh: 'IPO 按发行价估算。洽谈中的投前估值和融资投后估值口径不同。', en: 'IPO values use the offer price. Figures in talks are pre-money. Funding rounds are post-money.' })}
   openTable={openTable}
   exportSlug={exportSlug}
-  note={t({
-    zh: `${metrics.valuations.note}图中不含以港元计的智谱（开盘市值 528.3 亿港元），见数据表。`,
-    en: `${metrics.valuations.note} The chart leaves out Zhipu AI, valued in HK dollars (HK$52.83 billion at the open); see the data table.`,
-  })}
+  note={metrics.valuations.note}
   legend={[
     { label: 'OpenAI', kind: 'line' },
     { label: 'Anthropic', kind: 'line-muted' },
-    { label: t({ zh: 'Cursor、Perplexity', en: 'Cursor, Perplexity' }), kind: 'dot-muted', wideOnly: true },
+    { label: extraCompanies, kind: 'dot-muted', wideOnly: true },
     { label: t({ zh: '空心：据报道或洽谈中', en: 'Hollow: reported or in talks' }), kind: 'hollow' },
     { label: t({ zh: '菱形：员工老股转让', en: 'Diamond: employee share sale' }), kind: 'diamond' },
   ]}
@@ -112,20 +116,15 @@ const views = SIZES.map((s) => {
         <path class="c-line c-line--muted" d={v.anLine} />
         <path class="c-line" d={v.oaLine} />
         {v.oaPendLine && <path class="c-line c-line--pending" d={v.oaPendLine} />}
-        {/* 其他公司：小一号的浅色实心点；据报道的是空心 */}
-        {/* 其他公司：只在宽图上画（窄图上它们挤在零线上，放不下名字；数据表里都有） */}
-        {v.wide &&
-          v.otherDots.map((d) => (
-            <circle class:list={['c-dot', d.p.reported ? 'c-dot--hollow' : 'c-dot--muted']} cx={d.c[0]} cy={d.c[1]} r="3.5" />
-          ))}
-        {/* 宽图上给其他公司的点标上名字和金额：它们离零线很近，不标会被读成 0 */}
-        {v.wide &&
-          v.otherDots.map((d, k) => (
-            // 第一个在零线下方偏左，其余在点的上方错开，避开年份刻度；“据报道”由空心点和图例说明
-            <text class="c-label" x={d.c[0] + (k === 1 ? 6 : -6)} y={d.c[1] + (k === 0 ? 14 : -10)} text-anchor={k === 1 ? 'start' : 'end'}>
-              {`${d.p.company}${d.p.basis === 'acquisition' ? t({ zh: ' 收购', en: ' sale' }) : ''} ${t({ zh: yiOf(d.p.value, 'zh'), en: `$${yiOf(d.p.value, 'en')}` })}`}
-            </text>
-          ))}
+        {/* 其余公司的点只在宽图上显示，距零线近，须标出金额。 */}
+        {v.otherDots.map((d) => (
+          <circle class:list={['c-dot', d.p.reported ? 'c-dot--hollow' : 'c-dot--muted']} cx={d.c[0]} cy={d.c[1]} r="3.5" />
+        ))}
+        {v.otherDots.map((d, k) => (
+          <text class="c-label" x={d.c[0] + (k === 1 ? 6 : -6)} y={d.c[1] + (k === 0 ? 14 : -10)} text-anchor={k === 1 ? 'start' : 'end'}>
+            {`${d.p.company}${d.p.basis === 'acquisition' ? t({ zh: ' 收购', en: ' sale' }) : ''} ${t({ zh: yiOf(d.p.value, 'zh'), en: `$${yiOf(d.p.value, 'en')}` })}`}
+          </text>
+        ))}
         {v.anDots.map((d) => (
           <rect class:list={['c-dot', d.p.reported ? 'c-dot--hollow' : 'c-dot--muted']} x={d.c[0] - 4.5} y={d.c[1] - 4.5} width="9" height="9" rx="1" />
         ))}
@@ -167,4 +166,22 @@ const views = SIZES.map((s) => {
       </svg>
     ))
   }
+  <p class="chart-note capital-scope">
+    <span>{t({
+      zh: '另见表中以港元计的智谱开盘市值。',
+      en: 'The table also lists Zhipu AI’s opening market cap in HKD.',
+    })}</span>
+    <span>{t({
+      zh: `图中列出两家公司共 ${mainPts.length} 笔交易。另 ${all.length - mainPts.length} 笔见表，涉及 ${extraCompanies} 和以港元计的智谱。`,
+      en: `${mainPts.length} entries for two companies. The table has ${all.length - mainPts.length} more covering ${extraCompanies} and Zhipu AI (HKD).`,
+    })}</span>
+  </p>
 </ChartFrame>
+
+<style>
+  .capital-scope span + span { display: none }
+  @media (max-width: 600px) {
+    .capital-scope span:first-child { display: none }
+    .capital-scope span + span { display: inline }
+  }
+</style>
