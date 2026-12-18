@@ -4,7 +4,7 @@ import sharp from 'sharp';
 import { categoryLabel, SITE } from '../../config';
 import { LANGS, localePath, type Lang } from '../../i18n';
 import { getData, type ChronicleEvent } from '../../lib/data';
-import { DATASETS, type DatasetSlug, getDatasetView } from '../../lib/datasets';
+import { CHAPTERS, DATASETS, type DatasetSlug, getDatasetView } from '../../lib/datasets';
 import { dotDate } from '../../lib/dates';
 import { ENTITIES, getEntityView } from '../../lib/entities';
 import { getMilestoneSlugs } from '../../lib/milestones';
@@ -95,12 +95,31 @@ function cardFor(path: string, lang: Lang): Card {
       items: [e],
     };
   }
+  if (type === 'data' && !slug) {
+    // 年鉴封面按目录印出各章。每个小圆点代表一张图，沿用该图关联线索的颜色。
+    const records = DATASETS.reduce((sum, d) => sum + getData(lang).metrics[d.metricKey].points.length, 0);
+    const chart = CHAPTERS.map((chapter, i) => {
+      const y = 201 + 84 * i;
+      const dots = chapter.anchors.map((anchor, j) => {
+        const item = DATASETS.find(d => d.anchor === anchor)!;
+        return `<circle cx="${1130 - (chapter.anchors.length - 1 - j) * 26}" cy="${y - 11}" r="8" fill="${color(item.threadSlug)}"/>`;
+      }).join('');
+      return (i ? `<path d="M626 ${y - 54}H1140" stroke="#c7ccc2"/>` : '') +
+        text(String(i + 1).padStart(2, '0'), 626, y, 29, gray, 48) +
+        text(chapter[lang], 690, y, 33, ink, 345) + dots;
+    }).join('');
+    return {
+      section: t('数据', 'Data'), title: t('AI 数据年鉴', 'AI Data Yearbook'),
+      kicker: t(`${CHAPTERS.length} 章  ·  ${DATASETS.length} 张图`, `${CHAPTERS.length} chapters  ·  ${DATASETS.length} charts`),
+      foot: t(`${records} 条记录  ·  逐条可查来源`, `${records} records  ·  Sources for every observation`), chart,
+    };
+  }
   if (type === 'data' && slug) {
     const view = getDatasetView(slug as DatasetSlug, lang);
     const accent = color(view.threadSlug);
     const chart = shareChart(view.metricKey, lang, accent);
     return {
-      section: t('开放数据', 'Open data'), title: chart.title, kicker: view.shortLabel,
+      section: t('AI 数据年鉴', 'AI Data Yearbook'), title: chart.title, kicker: view.shortLabel,
       foot: chart.source, chart: chart.svg, accent,
     };
   }
@@ -125,12 +144,10 @@ function cardFor(path: string, lang: Lang): Card {
     rings: t('AI 的年轮', 'The rings of AI'),
     threads: t(`${threads.length} 条 AI 线索`, `${threads.length} threads in AI`),
     entities: t('公司与模型', 'Companies and models'),
-    data: t('开放数据与图表', 'Open data and charts'),
     about: t('关于 AI 纪年', 'About Munin'),
   };
   const totals: Record<string, string> = {
     entities: t(`${ENTITIES.length} 组时间线`, `${ENTITIES.length} timelines`),
-    data: t(`${DATASETS.length} 组开放数据`, `${DATASETS.length} open datasets`),
   };
   if (!titles[type]) throw new Error(`未配置分享图：${path}`);
   return {

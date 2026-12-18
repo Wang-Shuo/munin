@@ -46,7 +46,7 @@ const toc = [
 const files = [
   { file: 'events.json', zh: `${events.length} 件事：日期、类别、所属年轮、线索、来源`, en: `${events.length} events: date, category, ring, threads, sources` },
   { file: 'threads.json', zh: `${threads.length} 条线索与各自收录的事件`, en: `${threads.length} threads and their events` },
-  { file: 'metrics.json', zh: '周活、API 标价、估值、NVIDIA 数据中心营收、METR 自主时长与上下文窗口六组数据，每个数据点附来源', en: 'Six datasets (weekly users, API prices, valuations, Nvidia Data Center revenue, METR time horizon and context windows), each point sourced' },
+  { file: 'metrics.json', zh: '数据年鉴的十组记录，包含统计口径和逐条出处。图表详情另有 CSV', en: 'Ten series from the data yearbook with definitions and sources. Each chart also has a CSV file.' },
 ];
 
 const fields: [string, string, string][] = [
@@ -73,8 +73,8 @@ const aboutTitle = t({
   en: `About ${SITE.nameEn}: AI Timeline Methodology, Open Data & RSS`,
 });
 const aboutDesc = t({
-  zh: `了解 ${SITE.name} 如何核实 ${events.length} 件 AI 大事、标注争议和说明日期。查看年轮读图指南、勘误入口、CC BY 4.0 开放数据和双语 RSS 订阅方式。`,
-  en: `Learn how ${SITE.nameEn} checks ${events.length} AI events and flags uncertainty. Find a guide to the rings, CC BY 4.0 datasets, bilingual RSS feeds and a way to report errors.`,
+  zh: `了解 ${SITE.name} 如何核实 ${events.length} 件 AI 大事、标注争议和说明日期。查看年轮读图指南、勘误入口、数据复用条款和双语 RSS 订阅方式。`,
+  en: `Learn how ${SITE.nameEn} checks ${events.length} AI events and flags uncertainty. Find a guide to the rings, data reuse terms, bilingual RSS feeds and a way to report errors.`,
 });
 const aboutJsonLd = buildGraph(site, lang, [
   breadcrumbNode([
@@ -286,14 +286,18 @@ const aboutJsonLd = buildGraph(site, lang, [
         {
           lang === 'zh' ? (
             <p>
-              本站的文字和数据以 <a class="link" href={ccUrl} target="_blank" rel="noopener">CC BY 4.0</a> 许可发布：可以复制、改编，也可以商用，注明来源即可。图片各有自己的许可，见下面的“图片来源”；来源链接指向的原始页面属于各自的网站。
+              本站原创文字、图表与计算结果按 <a class="link" href={ccUrl} target="_blank" rel="noopener">CC BY 4.0</a> 发布，注明来源即可复用。第三方数据与图片沿用原作者的条款。引用时请保留图下的来源、统计范围与版本。
             </p>
           ) : (
             <p>
-              The site’s text and data are published under <a class="link" href={ccUrl} target="_blank" rel="noopener">CC BY 4.0</a>: copy, adapt and use them commercially, as long as you credit this site. Images carry their own licenses, listed under “Photo credits” below; the original pages behind source links belong to their own sites. The files below are the English edition; the Chinese edition is at the same paths without /en.
+              Munin’s original text, charts and calculations are available under <a class="link" href={ccUrl} target="_blank" rel="noopener">CC BY 4.0</a> with attribution. Third-party data and images retain their own terms. Cite the sources, scope and version listed with each chart.
             </p>
           )
         }
+        <p>
+          {lang === 'zh' ? <>ChatGPT 用途图根据 Chatterji 等人发布的 <a class="link" href="https://openai.com/signals/data-download/">OpenAI Signals v3.0</a>（CC BY 4.0），将每月消息占比换为百分数。中国普及率、推理成本与电脑任务分别参考 <a class="link" href={href('/data/china-generative-ai/#chart')}>CNNIC 各期统计</a>、<a class="link" href="https://arcprize.org/leaderboard">ARC Prize</a> 和 <a class="link" href="https://osworld-v2.xlang.ai/">OSWorld</a>。</>
+          : <>Message shares from Chatterji et al., <a class="link" href="https://openai.com/signals/data-download/">OpenAI Signals v3.0</a> (CC BY 4.0), converted to percentages. See <a class="link" href={href('/data/china-generative-ai/#chart')}>CNNIC reports</a>, <a class="link" href="https://arcprize.org/leaderboard">ARC Prize</a> and <a class="link" href="https://osworld-v2.xlang.ai/">OSWorld</a> for the underlying surveys and benchmarks.</>}
+        </p>
       </div>
       <table class="ab-files">
         <thead>
@@ -375,6 +379,7 @@ const aboutJsonLd = buildGraph(site, lang, [
       {
         lang === 'zh' ? (
           <ul class="ab-log">
+            <li class="reveal"><span class="num">2026.12.18</span>数据年鉴按四个主题编排十张图，新增 ChatGPT 用途、中国生成式 AI 普及率、推理达标成本和电脑任务完成率。</li>
             <li class="reveal"><span class="num">2026.12.17</span>故事中的里程碑可直达档案。档案补充了有出处的事实核对，区分事件日期、首发和修订日期。分享链接时可预览对应故事或图表。</li>
             <li class="reveal"><span class="num">2026.12.16</span>新增欧盟《人工智能法》故事、书店账单和两届国际奥数对读。漫游可以追踪同一件事的后续。图表补充测量条件和相关记录。</li>
             <li class="reveal"><span class="num">2026.12.15</span>首页新增三篇故事。漫游页可以在同一件事上切换线索、查看同日记录，也能把日期带到数据图上。年轮回放保留在页脚。</li>
@@ -389,6 +394,7 @@ const aboutJsonLd = buildGraph(site, lang, [
           </ul>
         ) : (
           <ul class="ab-log">
+            <li class="reveal"><span class="num">2026.12.18</span>The data yearbook adds ChatGPT topics, AI adoption in China, reasoning costs and computer task completion. Its ten charts are grouped into four chapters.</li>
             <li class="reveal"><span class="num">2026.12.17</span>Stories now link directly to milestone entries. Entries distinguish event dates from publication and revision dates, with sourced answers to selected questions. Shared links preview individual stories and charts.</li>
             <li class="reveal"><span class="num">2026.12.16</span>Added a story about the EU AI Act, a bookshop bill and a comparison of two Math Olympiads. Explore now links developments in the same story. Charts include measurement conditions and selected entries.</li>
             <li class="reveal"><span class="num">2026.12.15</span>Three stories now open the site. Explore lets you switch threads at one event, see what else happened that day and mark the date on charts. Rings and replay remain in the footer.</li>

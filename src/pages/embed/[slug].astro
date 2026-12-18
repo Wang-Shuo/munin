@@ -3,12 +3,7 @@
 import noto400Url from '@fontsource/noto-serif-sc/400.css?url';
 import noto500Url from '@fontsource/noto-serif-sc/500.css?url';
 import '../../styles/global.css';
-import UsersChart from '../../components/UsersChart.astro';
-import PriceChart from '../../components/PriceChart.astro';
-import CapitalChart from '../../components/CapitalChart.astro';
-import ComputeChart from '../../components/ComputeChart.astro';
-import HorizonChart from '../../components/HorizonChart.astro';
-import ContextChart from '../../components/ContextChart.astro';
+import DatasetChart from '../../components/DatasetChart.astro';
 import { SITE } from '../../config';
 import { DATASETS, getDatasetView, type DatasetSlug } from '../../lib/datasets';
 import { dotDate } from '../../lib/dates';
@@ -21,7 +16,9 @@ export function getStaticPaths() {
 const { lang, t, href } = i18n(Astro.url);
 const slug = Astro.params.slug as DatasetSlug;
 const view = getDatasetView(slug, lang);
-const dateLabel = view.benchmarkUpdated
+const dateLabel = view.anchor === 'arc' && view.benchmarkUpdated
+  ? t({ zh: `榜单快照 ${dotDate(view.benchmarkUpdated)}`, en: `Leaderboard as of ${dotDate(view.benchmarkUpdated)}` })
+  : view.benchmarkUpdated
   ? t({ zh: `基准页更新于 ${dotDate(view.benchmarkUpdated)}`, en: `Benchmark updated ${dotDate(view.benchmarkUpdated)}` })
   : t({ zh: `数据截至 ${dotDate(view.temporalEnd)}`, en: `Data through ${dotDate(view.temporalEnd)}` });
 const siteBase = Astro.site ?? new URL('https://aimunin.com');
@@ -48,17 +45,12 @@ const sourcePage = new URL(href(`/data/${slug}/`), siteBase).href;
   </head>
   <body class="emb-body">
     <main class="emb">
-      {slug === 'chatgpt-users' && <UsersChart />}
-      {slug === 'llm-api-pricing' && <PriceChart />}
-      {slug === 'ai-valuations' && <CapitalChart />}
-      {slug === 'nvidia-datacenter-revenue' && <ComputeChart />}
-      {slug === 'ai-time-horizon' && <HorizonChart />}
-      {slug === 'model-context-windows' && <ContextChart />}
+      <DatasetChart anchor={view.anchor} />
       <footer class="emb-foot num">
         <a data-chart-link href={sourcePage} target="_blank" rel="noopener">
           {t({ zh: `来源：${SITE.name}（aimunin.com）· 完整数据与来源表 ↗`, en: `Source: ${SITE.nameEn} (aimunin.com) · Full data & sources ↗` })}
         </a>
-        <span>{dateLabel} · CC BY 4.0</span>
+        <span>{dateLabel} · {t({ zh: "图表", en: "Chart" })} CC BY 4.0</span>
       </footer>
     </main>
   </body>
@@ -71,9 +63,18 @@ const sourcePage = new URL(href(`/data/${slug}/`), siteBase).href;
     color: var(--ink);
   }
   .emb {
-    padding: 18px 20px 14px;
+    padding: 14px clamp(12px, 3vw, 20px) 10px;
     max-width: 860px;
     margin: 0 auto;
+  }
+  .emb :global(.chart-note) { max-width: none; line-height: 1.55 }
+  .emb :global(.chart-title) { font-size: 17px }
+  /* 限制竖版图随容器等比放大，保留图下的署名和访问来源的入口。 */
+  .emb :global(.chart-svg--narrow) { max-height: 364px }
+  .emb :global(.chart-svg--wide) { max-height: 390px }
+  .emb :global(.chart-body:has([data-chart-range])) { max-width: 760px; margin-inline: auto }
+  @media (max-width: 600px) {
+    .emb :global(.chart-body:has([data-chart-range])) { max-width: 390px }
   }
   .emb :global(.chart-table) {
     display: none;
@@ -83,7 +84,8 @@ const sourcePage = new URL(href(`/data/${slug}/`), siteBase).href;
     flex-wrap: wrap;
     justify-content: space-between;
     gap: 6px 16px;
-    margin-top: 14px;
+    line-height: 1.5;
+    margin-top: 10px;
     padding-top: 10px;
     border-top: 1px solid var(--rule);
     font-size: 12px;

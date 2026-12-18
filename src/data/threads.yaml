@@ -1,6 +1,6 @@
 # 线索：穿过时间的主题。
 # 事件属于哪条线索，在 events.yaml 每条事件的 threads 字段里标注；这里只写线索本身。
-# chart 可选：price | users | capital | horizon | context，对应 metrics.yaml 里的数据。
+# chart 可选：price | users | capital | horizon | context | china，对应数据年鉴中的图表。
 
 - slug: agents
   title: 从对话框到同事
@@ -72,6 +72,7 @@
     同样是“破亿”，豆包在 2025 年底传出的是单日活跃用户数。比较两款产品前，先看各自数了几天。
 
 - slug: china
+  chart: china
   title: 中国线
   published: '2026-10-29'
   seoTitle: 中国 AI 大模型发展史（2023–2026）：DeepSeek、Qwen 与智谱上市

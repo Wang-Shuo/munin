@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { preview } from 'astro';
 import YAML from 'yaml';
+import { checkYearbook } from './check-yearbook.mjs';
 import { checkPairs } from './check-pairs.mjs';
 import { checkDesktop } from './check-desktop.mjs';
 
@@ -395,7 +396,7 @@ async function checkMobileCharts(page, activate) {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto('/data/');
   const tables = page.locator('.dt-sec .chart-table');
-  assert.equal(await tables.count(), 6);
+  assert.equal(await tables.count(), 10);
   for (const table of await tables.all()) {
     await activate(table.locator('summary'));
     assert.ok(await table.locator('.chart-table-scroll').evaluate(el =>
@@ -511,6 +512,12 @@ async function checkStaticComparisons(browser, baseURL) {
   assert.match(await find('#sv-answer').innerText(), /76 天/);
   await find('#sora-voice summary').click();
   assert.equal(await find('#sora-voice details li:visible').count(), 5);
+  await page.goto('/data/');
+  assert.equal(await find('.dt-sec .chart-svg:visible').count(), 10);
+  assert.equal(await find('.dt-sec .dt-stat:visible').count(), 10);
+  assert.equal(await find('[data-metric]:visible, [data-chart-range]:visible').count(), 0);
+  await find('#arc summary').click();
+  assert.ok(await find('#arc .chart-src a').first().isVisible());
   await page.close();
 
   // 小屏判分后，第四格的结果必须出现在当前视口，不靠读者继续往下翻。
@@ -555,6 +562,7 @@ try {
     await checkFilters(page, prefix, activate);
     await checkArchiveReturn(page, prefix, activate);
     await checkDirectory(page, prefix, activate);
+    await checkYearbook(page, prefix, activate);
 
     await page.goto('/');
     assert.equal(await find('.moment').count(), 3);
@@ -576,7 +584,8 @@ try {
     await page.keyboard.press('Escape');
     await activate('[data-compare]');
     await find('[data-marked-date]').waitFor();
-    assert.equal(await find('[data-date-legend]:visible').count(), 6);
+    assert.deepEqual(await find('[data-date-legend]:visible').evaluateAll(links => links.map(a => a.closest('section').id)),
+      ['usage', 'users', 'china', 'horizon', 'context', 'price', 'capital', 'compute']);
     await activate('[data-lang-switch]');
     await find('[data-marked-date]').waitFor();
     await activate('[data-marked-date] a:first-child');

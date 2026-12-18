@@ -36,7 +36,7 @@ export const ENTITIES: EntityDef[] = [
     slug: 'openai',
     group: 'frontier',
     match: /\b(openai|chatgpt|gpt-?\d|gpt-?4o|gpt-oss|o1-preview|\bo1\b|\bo3\b|\bo4-mini|sora|dall[·.]?e|whisper api|codex|sam altman)\b/i,
-    datasets: ['chatgpt-users', 'llm-api-pricing', 'ai-valuations', 'model-context-windows'],
+    datasets: ['chatgpt-users', 'chatgpt-usage', 'llm-api-pricing', 'arc-agi-cost', 'ai-valuations', 'model-context-windows'],
     threads: ['users', 'agents', 'reasoning', 'price'],
     zh: {
       name: 'OpenAI 与 ChatGPT',
@@ -61,7 +61,7 @@ export const ENTITIES: EntityDef[] = [
     slug: 'anthropic',
     group: 'frontier',
     match: /\b(anthropic|claude|model context protocol|\bmcp\b|dario amodei)\b/i,
-    datasets: ['ai-valuations', 'llm-api-pricing', 'ai-time-horizon', 'model-context-windows'],
+    datasets: ['ai-valuations', 'llm-api-pricing', 'ai-time-horizon', 'computer-task-completion', 'model-context-windows'],
     threads: ['agents', 'capital', 'rules', 'price'],
     zh: {
       name: 'Anthropic 与 Claude',
@@ -86,7 +86,7 @@ export const ENTITIES: EntityDef[] = [
     slug: 'google-deepmind',
     group: 'frontier',
     match: /\b(google|deepmind|gemini|bard|alphafold|alphaproof|alphageometry|alphaevolve|alphagenome|\bveo\b|\bgenie\b|notebooklm|antigravity|rt-2|demis hassabis)\b/i,
-    datasets: ['model-context-windows', 'ai-time-horizon', 'llm-api-pricing'],
+    datasets: ['model-context-windows', 'ai-time-horizon', 'llm-api-pricing', 'arc-agi-cost'],
     threads: ['science', 'entry', 'media', 'embodied'],
     zh: {
       name: 'Google DeepMind 与 Gemini',

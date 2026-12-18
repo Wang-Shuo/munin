@@ -1,4 +1,4 @@
-// 同一页可同时选择输出价和 80% 成功率，保留日期标记、语言切换与浏览历史。
+// 每张图使用自己的查询参数，同时保留日期标记、语言切换与浏览历史。
 export function bindMetric(chart: HTMLElement, onChange: () => void) {
   const key = chart.querySelector<HTMLElement>('[data-metric]')?.dataset.metric;
   const buttons = [...chart.querySelectorAll<HTMLButtonElement>('[data-group-btn]')];
@@ -16,6 +16,14 @@ export function bindMetric(chart: HTMLElement, onChange: () => void) {
       return url;
     };
     chart.dataset.group = value;
+    scope?.querySelectorAll<HTMLElement>('[data-reading]').forEach(el => {
+      el.hidden = el.dataset.reading !== value;
+    });
+    if (scope?.matches('.dt-sec')) {
+      document.querySelectorAll<SVGSVGElement>(`[data-preview="${scope.id}"] [data-series]`).forEach(svg => {
+        svg.toggleAttribute('hidden', svg.dataset.series !== value);
+      });
+    }
     buttons.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
     links?.forEach(link => { link.href = update(new URL(link.href)).href; });
     for (const { button: copy, url, template } of copies) {

@@ -31,12 +31,16 @@ for (const e of events) {
   if (e.video?.url) add(e.video.url, `event #${e.id} video`);
   if (e.echo?.source) add(e.echo.source, `event #${e.id} echo`);
 }
-for (const k of ['wau', 'prices', 'valuations', 'compute', 'horizon', 'context']) {
+for (const k of Object.keys(metrics)) {
   for (const pt of metrics[k]?.points ?? []) add(pt.source, `metrics.${k} ${pt.date ?? pt.month}`);
 }
 
-const photosSrc = readFileSync(new URL('../src/lib/photos.ts', import.meta.url), 'utf8');
-for (const m of photosSrc.matchAll(/source:\s*'(https?:\/\/[^']+)'/g)) add(m[1], 'photos.ts');
+// 新增数据有各自的快照和读入方法。外链巡检可在未构建时独立运行。
+for (const p of load('capability-results.json').arc.points) add(p.source, 'ARC ' + p.month);
+for (const file of ['lib/photos.ts', 'lib/usage-data.ts', 'lib/capability-data.ts', 'components/UsageChart.astro']) {
+  const content = readFileSync(new URL('../src/' + file, import.meta.url), 'utf8');
+  for (const m of content.matchAll(/'(https?:\/\/[^']+)'/g)) add(m[1], file);
+}
 
 const urls = [...refs.keys()].slice(0, LIMIT);
 console.log(`开始巡检 ${urls.length} 个去重外链（并发 ${CONCURRENCY}，超时 ${TIMEOUT_MS}ms）…`);

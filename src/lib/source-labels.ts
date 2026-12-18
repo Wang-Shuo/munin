@@ -89,6 +89,7 @@ const descriptions: Record<string, [string, string]> = {
 
 // 表格里留给来源的空间很小，优先显示机构名。新域名仍能直接查证。
 const names: Record<string, string> = {
+  'cnnic.net.cn': 'CNNIC', 'arcprize.org': 'ARC Prize', 'osworld-v2.xlang.ai': 'OSWorld', 'cdn.openai.com': 'OpenAI',
   'technode.com': 'TechNode', 'mashable.com': 'Mashable', 'reuters.com': 'Reuters', 'theverge.com': 'The Verge', 'axios.com': 'Axios', 'cnbc.com': 'CNBC', 'techcrunch.com': 'TechCrunch',
   'openai.com': 'OpenAI', 'developers.openai.com': 'OpenAI', 'anthropic.com': 'Anthropic',
   'deepseek.com': 'DeepSeek', 'api-docs.deepseek.com': 'DeepSeek', 'x.ai': 'xAI',

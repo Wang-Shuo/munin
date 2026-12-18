@@ -1,0 +1,216 @@
+// Aaron Chatterji et al., OpenAI Signals v3.0 (2026-10-26), CC BY 4.0.
+// Unmodified public_release_csv/share_of_messages_by_topic_month.csv from the release.
+// SHA256 0fe8bbd9de59d98868a5d1b2792e77d541ea53725c99a6ba5d65b3241257a532
+import signalsCsv from '../data/share_of_messages_by_topic_month.csv?raw';
+import type { Lang } from '../i18n';
+import type { ChronicleEvent } from './data';
+import type { DatasetMeta, DatasetView } from './datasets';
+import { dotDate } from './dates';
+
+const signalsVersion = 'OpenAI Signals v3.0';
+const signalsSource = 'https://openai.com/signals/data-download/';
+const topicKeys = {
+  'Practical Guidance': 'guidance', Writing: 'writing', Multimedia: 'multimedia',
+  'Seeking information': 'information', 'Technical help': 'technical',
+  'Self-expression': 'expression', 'Other/Unknown': 'other',
+} as const;
+type TopicShares = Record<typeof topicKeys[keyof typeof topicKeys], number>;
+
+// The published file uses unquoted fields and thousandths. Reject changes in
+// schema rather than silently dropping new categories or interpreting a blank as 0.
+function readSignals(csv: string) {
+  const [header, ...lines] = csv.trim().split(/\r?\n/);
+  if (header !== 'month,topic,share_of_messages' || !lines.length) throw new Error('OpenAI Signals: invalid CSV header or empty release');
+  const months = new Map<string, Partial<TopicShares>>();
+  for (const line of lines) {
+    const match = /^(\d{4}-(?:0[1-9]|1[0-2]))-01,([^,]+),(0\.\d{3}|1\.000)$/.exec(line);
+    if (!match || !Object.hasOwn(topicKeys, match[2])) throw new Error(`OpenAI Signals: invalid row ${line}`);
+    const [, month, name, fraction] = match;
+    const key = topicKeys[name as keyof typeof topicKeys];
+    const row = months.get(month) ?? {};
+    if (key in row) throw new Error(`OpenAI Signals: duplicate ${month} / ${name}`);
+    row[key] = Math.round(Number(fraction) * 1000) / 10;
+    months.set(month, row);
+  }
+  let previous = 0;
+  return [...months].map(([month, row]) => {
+    const [year, m] = month.split('-').map(Number);
+    const current = year * 12 + m;
+    const shares = Object.values(row);
+    const total = shares.reduce((sum, n) => sum + n, 0);
+    if ((previous && current !== previous + 1) || shares.length !== Object.keys(topicKeys).length || Math.abs(total - 100) > 0.35)
+      throw new Error(`OpenAI Signals: check sequence, topics and total at ${month}`);
+    previous = current;
+    return { month, ...row as TopicShares, source: signalsSource };
+  });
+}
+const topics = readSignals(signalsCsv);
+
+interface ChinaPoint {
+  month: string;
+  rate: number; // % of the total population
+  users: number; // millions
+  method: 'survey' | 'estimate';
+  qualifier?: 'over';
+  source: string;
+}
+
+// The report dates differ from the reference months. Footnotes 12–14 of
+// CNNIC's 2026 report distinguish the new estimate from its 2025 survey.
+const adoption: ChinaPoint[] = [
+  { month: '2024-06', rate: 16.4, users: 230, method: 'survey', source: 'https://www.cnnic.net.cn/n4/2024/1216/c88-11196.html' },
+  { month: '2024-12', rate: 17.7, users: 249, method: 'survey', source: 'https://www.cnnic.net.cn/n4/2025/0117/c88-11229.html' },
+  { month: '2025-06', rate: 36.5, users: 515, method: 'survey', source: 'https://www.cnnic.net.cn/n4/2025/1021/c88-11391.html' },
+  { month: '2025-12', rate: 42.8, users: 602, method: 'survey', source: 'https://www.cnnic.net.cn/n4/2026/0304/c88-11549.html' },
+  { month: '2026-06', rate: 50, users: 700, method: 'estimate', qualifier: 'over', source: 'https://www.cnnic.net.cn/NMediaFile/2026/1008/MAIN1791445205224NIO3ZYE5MH.pdf#page=15' },
+];
+
+export function usageMetrics(lang: Lang) {
+  const zh = lang === 'zh';
+  return {
+    usage: {
+      title: zh ? 'ChatGPT 消息用途' : 'How people use ChatGPT',
+      unit: zh ? '占当月样本消息的比例（%）' : 'Share of sampled messages each month (%)',
+      note: zh
+        ? 'OpenAI Signals v3.0 按个人版消息抽样，不含企业版和 Codex。微小差距可能受抽样和分类影响。图中选三类，CSV 收录全部七类。'
+        : 'OpenAI Signals v3.0 samples personal messages, excluding Enterprise and Codex. Sampling and classification can affect small gaps. The CSV covers all seven topics.',
+      version: signalsVersion,
+      asOf: '2026-10-26',
+      points: topics,
+    },
+    china: {
+      title: zh ? '中国生成式 AI 用户' : 'Generative AI use in China',
+      unit: zh ? '占总人口的比例（%）或用户数（百万）' : 'Share of the population (%) or users (millions)',
+      note: zh
+        ? '按统计月份排列。前四期来自中国互联网络信息中心（CNNIC）调查。2026 年 6 月改用网络数据平台测算，虚线框和箭头表示只公布了下限。'
+        : 'Dates mark the reference months. CNNIC surveyed users for the first four observations. Its June 2026 platform-based estimate gives lower bounds, shown with a dashed outline and arrow.',
+      points: adoption,
+    },
+  };
+}
+
+export function formatChina(point: ChinaPoint, key: 'rate' | 'users', lang: Lang) {
+  const value = key === 'rate' ? `${point.rate}%` : lang === 'zh' ? `${point.users / 100} 亿` : `${point.users}M`;
+  return point.qualifier === 'over' ? (lang === 'zh' ? '超 ' : 'Over ') + value : value;
+}
+
+export function usageView(meta: DatasetMeta, lang: Lang, events: Map<number, ChronicleEvent>): DatasetView {
+  const zh = lang === 'zh';
+  const related = (id: number, reading: string, source: string) => {
+    const event = events.get(id);
+    if (!event) throw new Error(`${meta.slug}: missing event #${id}`);
+    return { event, reading, source };
+  };
+  if (meta.metricKey === 'usage') {
+    const first = topics[0];
+    const cross = topics.find(p => p.guidance > p.writing)!;
+    const last = topics.at(-1)!;
+    const gap = (p: typeof first) => (p.guidance - p.writing).toFixed(1);
+    const search = topics.find(p => p.month === '2024-10')!;
+    const images = topics.find(p => p.month === '2025-04')!;
+    return {
+      ...meta,
+      heading: zh ? '人们用 ChatGPT 来做什么？' : 'What do people use ChatGPT for?',
+      shortLabel: zh ? 'ChatGPT 用途' : 'ChatGPT usage',
+      seoTitle: zh ? 'ChatGPT 用途变化（2024–2026）｜写作、实用建议与多媒体 · AI 纪年' : 'ChatGPT usage by topic, 2024–2026 · OpenAI Signals · Munin',
+      seoDescription: zh
+        ? `从 ${dotDate(first.month)} 到 ${dotDate(last.month)}，用 OpenAI Signals 的 ${topics.length} 个月度样本对照写作、实用建议与多媒体消息的占比。附七类用途的 CSV 和分类说明。`
+        : `Compare writing, practical guidance and multimedia across ${topics.length} months of personal ChatGPT messages. Download shares for all seven OpenAI Signals topics.`,
+      lede: zh
+        ? '“帮我写一封求职信”和“第一次面试该怎么准备”，一个请它动笔，一个向它讨教。哪一种请求更常见？'
+        : '“Write me a cover letter” and “How should I prepare for my first interview?” One asks for a draft, the other for advice. Which shows up more often?',
+      stat: `${last.guidance}%`,
+      sub: zh ? `${dotDate(last.month)} · 寻求实用建议的消息占比` : `${dotDate(last.month)} · Messages seeking practical guidance`,
+      pointCount: topics.length,
+      temporalStart: first.month,
+      temporalEnd: last.month,
+      keywords: zh ? ['ChatGPT 用途', 'OpenAI Signals', '实用建议', '写作', '多媒体消息'] : ['ChatGPT usage by topic', 'OpenAI Signals', 'practical guidance', 'writing', 'multimedia'],
+      variableMeasured: zh ? '个人版 ChatGPT 各类消息占当月样本消息的比例（%）' : 'Share of sampled personal ChatGPT messages by topic and month (%)',
+      tldr: zh ? [
+        `${dotDate(first.month)}，写作占 ${first.writing}%，实用建议占 ${first.guidance}%。`,
+        `${dotDate(cross.month)}，实用建议以 ${cross.guidance}% 首次超过写作的 ${cross.writing}%。两者只差 ${gap(cross)} 个百分点，抽样和分类都可能影响这样小的差距。`,
+        `到 ${dotDate(last.month)}，两者相差 ${gap(last)} 个百分点。实用建议占 ${last.guidance}%，写作占 ${last.writing}%。`,
+      ] : [
+        `In ${dotDate(first.month)}, writing accounted for ${first.writing}% of messages and practical guidance for ${first.guidance}%.`,
+        `Practical guidance first edged ahead in ${dotDate(cross.month)}, at ${cross.guidance}% versus ${cross.writing}%. A gap of ${gap(cross)} percentage points can be sensitive to sampling and classification.`,
+        `By ${dotDate(last.month)}, guidance led by ${gap(last)} percentage points, at ${last.guidance}% versus ${last.writing}% for writing.`,
+      ],
+      faqs: zh ? [
+        { q: '同一个人连问十次，算几条？', a: '每发一条消息就多一条记录。OpenAI 从 Free、Go、Plus 和 Pro 个人账户的消息中抽样，排除了企业版和 Codex。同一个人可以贡献多条不同用途的消息。' },
+        { q: '写作占比下滑，意味着请它写作的人变少了吗？', a: '仅凭占比无法判断人数。如果其他用途的消息增长更快，写作消息即使增加，在总量里占的份额也会下降。' },
+      ] : [
+        { q: 'How does the sample count someone who sends ten messages?', a: 'Each message is a separate observation. OpenAI samples Free, Go, Plus and Pro messages, excluding Enterprise and Codex. One person can contribute messages on several topics.' },
+        { q: 'Does a falling share mean fewer people ask for writing help?', a: 'Message shares alone cannot tell us how many people use a feature. Writing messages can grow in number and still lose share if other topics grow faster.' },
+      ],
+      relatedEvents: [
+        related(92, zh ? `搜索在月底上线。整个 10 月，信息查询占 ${search.information}%。` : `Search arrived on the last day of October. Information seeking made up ${search.information}% of messages that month.`, search.source),
+        related(120, zh ? `上线次月，多媒体消息占 ${images.multimedia}%。这类消息还包括分析图片等请求，无法单独算出新功能的影响。`
+          : `Multimedia reached ${images.multimedia}% the following month. This category includes image analysis, so it cannot isolate the effect of the launch.`, images.source),
+      ],
+      csvHead: zh
+        ? ['月份', '实用建议（%）', '写作（%）', '多媒体（%）', '信息查询（%）', '技术帮助（%）', '自我表达（%）', '其他或未知（%）', '来源', '版本']
+        : ['month', 'practical_guidance_pct', 'writing_pct', 'multimedia_pct', 'seeking_information_pct', 'technical_help_pct', 'self_expression_pct', 'other_unknown_pct', 'source', 'version'],
+      csvRows: topics.map(p => [p.month, p.guidance, p.writing, p.multimedia, p.information, p.technical, p.expression, p.other, p.source, signalsVersion]),
+    };
+  }
+  const first = adoption[0];
+  const last = adoption.at(-1)!;
+  const end24 = adoption.find(p => p.month === '2024-12')!;
+  const mid25 = adoption.find(p => p.month === '2025-06')!;
+  const end25 = adoption.find(p => p.month === '2025-12')!;
+  const increase = end25.users - end24.users;
+  const variants = (['rate', 'users'] as const).map(value => {
+    const rate = value === 'rate';
+    const fmt = (p: ChinaPoint) => formatChina(p, value, lang);
+    return {
+      value,
+      stat: fmt(last),
+      sub: zh ? `${dotDate(last.month)} · ${rate ? '占总人口的比例' : '用户规模'}，平台测算`
+        : `${dotDate(last.month)} · ${rate ? 'Share of total population' : 'Users'} from platform data`,
+      tldr: zh ? [
+        rate ? `${dotDate(first.month)}，中国每 100 人中约有 ${Math.round(first.rate)} 人用过生成式 AI。普及率以全国总人口为分母。`
+          : `${dotDate(first.month)}，中国有 ${fmt(first)}人用过生成式 AI。到同年底，这个数字是 ${fmt(end24)}人。`,
+        rate ? `2025 年上半年，普及率从上年底的 ${fmt(end24)} 升至 ${fmt(mid25)}，年底达到 ${fmt(end25)}。`
+          : `按两次年底调查公布的人数相减，2025 年用户增加约 ${increase / 100} 亿人。`,
+        `${dotDate(last.month)}，CNNIC 根据网络数据平台测算，${rate ? '普及率' : '用户数'}${fmt(last)}${rate ? '' : '人'}。这次只公布了下限。`,
+      ] : [
+        rate ? `In ${dotDate(first.month)}, about ${Math.round(first.rate)} in 100 people in China had used generative AI. The denominator is the total population.`
+          : `An estimated ${fmt(first)} people in China had used generative AI by ${dotDate(first.month)}, rising to ${fmt(end24)} by year-end.`,
+        rate ? `Adoption rose from ${fmt(end24)} in December 2024 to ${fmt(mid25)} in June 2025 and ${fmt(end25)} that December.`
+          : `Subtracting the two published year-end estimates gives an increase of about ${increase} million users in 2025.`,
+        `${fmt(last)}${rate ? ' of the population' : ' users'} is CNNIC’s ${dotDate(last.month)} estimate from platform data. It gives only a lower bound.`,
+      ],
+    };
+  });
+  return {
+    ...meta,
+    heading: zh ? '中国有多少人用过生成式 AI？' : 'How many people in China have used generative AI?',
+    shortLabel: zh ? '中国生成式 AI' : 'AI use in China',
+    seoTitle: zh ? '中国生成式 AI 用户规模与普及率（2024–2026）｜CNNIC 数据 · AI 纪年' : 'Generative AI users and adoption in China, 2024–2026 · CNNIC · Munin',
+    seoDescription: zh
+      ? '从 2024 年 6 月的 2.3 亿人到 2026 年上半年的超 7 亿人，对照 CNNIC 五次披露的用户规模和普及率。查阅统计方法变化、原始报告和 CSV。'
+      : 'Track generative AI adoption in China from 230 million users in June 2024 to over 700 million in June 2026. View CNNIC sources, methodology changes and CSV.',
+    lede: zh ? '用手机修过照片，或请 AI 整理过会议纪要，都可能是一个人第一次接触生成式 AI。中国有多少人已经试过？'
+      : 'Retouching a photo or turning a meeting into notes might be someone’s first encounter with generative AI. How many people in China have tried it?',
+    stat: variants[0].stat, sub: variants[0].sub, tldr: variants[0].tldr, variants,
+    pointCount: adoption.length,
+    temporalStart: first.month,
+    temporalEnd: last.month,
+    keywords: zh ? ['中国生成式人工智能用户规模', '生成式 AI 普及率', 'CNNIC', '使用人数'] : ['China generative AI users', 'AI adoption rate in China', 'CNNIC'],
+    variableMeasured: zh ? '中国生成式 AI 用户占总人口的比例（%）与人数（百万）' : 'Generative AI users in China as a share of the population (%) and a count in millions',
+    faqs: zh ? [
+      { q: '能把这个人数和 ChatGPT 的周活放在一起比吗？', a: '两者的地区、产品和时间范围都不同。CNNIC 关注中国使用过各类生成式 AI 产品的人，ChatGPT 周活只统计一周内用过这一款产品的全球用户。' },
+      { q: '能用 7 亿乘以 76%，算出有多少人拿 AI 问问题吗？', a: '两个数字来自不同时间。CNNIC 2026 年报告第 7–8 页脚注说明，“超 7 亿”是 2026 年 6 月的平台测算，76.0% 来自截至 2025 年 12 月的用户调查。两者不能直接相乘。' },
+    ] : [
+      { q: 'Can I compare this directly with ChatGPT weekly users?', a: 'The geography, product coverage and time windows differ. CNNIC covers people in China who have used generative AI products. ChatGPT counts people worldwide who used that product in one week.' },
+      { q: 'Can I multiply 700 million by 76% to estimate how many people ask AI questions?', a: 'The figures cover different dates. Footnotes on pages 7–8 of CNNIC’s 2026 report date the estimate of over 700 million to June 2026 and the 76.0% figure to a user survey through December 2025.' },
+    ],
+    relatedEvents: [
+      related(102, zh ? `R1 发布前一个月，CNNIC 调查估计有 ${formatChina(end24, 'users', lang)}人用过生成式 AI。` : `The month before R1 launched, CNNIC estimated that ${formatChina(end24, 'users', lang)} people had tried generative AI.`, end24.source),
+      related(182, zh ? `报道中的豆包日活只统计这一款应用。同月，CNNIC 统计的各类生成式 AI 用户达 ${formatChina(end25, 'users', lang)}人。`
+        : `Reports on Doubao counted daily users of one app. That month CNNIC counted ${formatChina(end25, 'users', lang)} people across generative AI products.`, end25.source),
+    ],
+    csvHead: zh ? ['统计月', '普及率（%）', '用户数（百万）', '两项数值限定', '统计方法', '来源'] : ['month', 'adoption_rate_pct', 'users_millions', 'qualifier_for_both', 'method', 'source'],
+    csvRows: adoption.map(p => [p.month, p.rate, p.users, p.qualifier ?? '', p.method, p.source]),
+  };
+}

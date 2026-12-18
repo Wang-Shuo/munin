@@ -1,11 +1,12 @@
 import { findQuestions, loadQuestions } from './comparison-search';
 import { sourceKind } from '../lib/source-labels';
-import { docLang, localePath } from '../i18n';
+import { docLang, localePath, type Text } from '../i18n';
 import type { RawEvent } from '../lib/data';
 import { dotDate } from '../lib/dates';
 import { indexText, normSearch, parseSearchQuery } from '../lib/search-query';
 
 interface SearchPosition { query: string; top: number; selected?: string }
+interface ChartEntry { slug: string; title: Text; index: string }
 const arrivalKey = 'munin:search-arrival';
 
 // 只传递一次性的站内到达标记，不把查询词、选中项或来路拼进分享地址。
@@ -45,9 +46,12 @@ export function initQuickFind() {
     viewport?.removeEventListener('scroll', fitKeyboard);
   });
   let questions: Awaited<ReturnType<typeof loadQuestions>> = [];
+  let charts: ChartEntry[] = [];
+  let toDirectory = false;
+  let singleReading: HTMLAnchorElement | null = null;
   let entries: { event: RawEvent; index: string; title: string }[] | undefined;
-  const load = async <T>(file: string): Promise<T> => {
-    const res = await fetch(localePath(lang, '/data/' + file));
+  const load = async <T>(file: string, language = lang): Promise<T> => {
+    const res = await fetch(localePath(language, '/data/' + file));
     if (!res.ok) throw new Error(file);
     return res.json();
   };
@@ -59,7 +63,8 @@ export function initQuickFind() {
     }
     const query = parseSearchQuery(q.value);
     const { key, suggestedId } = query;
-    const matches = entries.filter(({ event, index }) => query.matches(event.id, event.date, index));
+    const allCharts = charts.length > 0 && /^(图表|图表索引|数据图表|数据目录|年鉴|数据年鉴|ai数据年鉴|charts?|chartindex|allcharts|datasets?|(?:ai)?(?:data)?yearbook)$/.test(key);
+    const matches = allCharts ? [] : entries.filter(({ event, index }) => query.matches(event.id, event.date, index));
     if (key) {
       // 版本号后面紧接发布动作的标题排在同系列衍生版本前，避免 GPT-4o、GPT-4.5 挤掉 GPT-4。
       const model = /\d/.test(key);
@@ -73,9 +78,14 @@ export function initQuickFind() {
       matches.sort((a, b) => rank(a) - rank(b)
         || (a.title.includes(key) ? Number(!!b.event.core) - Number(!!a.event.core) : 0));
     }
-    const comparisons = findQuestions(questions, query, q.value);
+    const comparisons = allCharts ? [] : findQuestions(questions, query, q.value);
     const count = comparisons.length;
-    suggestions.hidden = !!key && !!(matches.length || count);
+    const term = key.replace(/(?:图表|charts?)$/, '');
+    const searchCharts = query.needsIndex && suggestedId === null && term.length >= 2 && !/^[a-z]{2}$/.test(term);
+    const chartHits = allCharts ? charts : searchCharts ? charts.filter(({ index }) => index.includes(term)) : [];
+    const onlyCharts = chartHits.length > 0 && !matches.length && !count;
+    toDirectory = onlyCharts && chartHits.length > 1;
+    suggestions.hidden = !!key && !!(matches.length || count || chartHits.length);
     if (!suggestions.hidden) {
       const month = query.suggestedMonth;
       dateSample.textContent = month && entries.some(({ event }) => event.date.startsWith(month))
@@ -88,23 +98,30 @@ export function initQuickFind() {
       submit.textContent = count === 1 ? (zh ? '打开这组对读' : 'Open comparison')
         : (zh ? `查看全部 ${total}` : `View all ${total}`);
     }
+    if (toDirectory) submit.textContent = zh ? `查看全部 ${charts.length} 张图` : `View all ${charts.length} charts`;
+    else if (onlyCharts) submit.textContent = zh ? '打开这张图' : 'Open chart';
     const found = [];
     if (matches.length) found.push(zh ? `找到 ${matches.length} 件事` : `${matches.length} event${matches.length === 1 ? '' : 's'}`);
     if (count) found.push(total);
+    if (chartHits.length) found.push(zh ? `${chartHits.length} 张图` : `${chartHits.length} chart${chartHits.length === 1 ? '' : 's'}`);
     if (query.invalidDate) status.textContent = zh ? '日期无效，请检查月份和日期。' : 'Invalid date. Check the month and day.';
     else if (!key) status.textContent = zh ? '最近收录' : 'Recent additions';
     else status.textContent = found.join(' · ') || (zh ? '没有匹配的记录，试试型号或日期。' : 'No matches. Try a model or date.');
-    const related = comparisons.slice(0, 2).map(({ title, url }) => {
+    const reading = (title: string, url: string, id: string, kind: string) => {
       const item = document.createElement('li');
       const link = document.createElement('a');
-      link.dataset.result = url.split('#')[1];
+      link.dataset.result = id;
       link.href = url;
       const label = document.createElement('span');
-      label.textContent = zh ? '原创对读' : 'Comparison';
+      label.textContent = kind;
       link.append(label, document.createTextNode(title));
       item.append(link);
       return item;
-    });
+    };
+    const related = comparisons.slice(0, 2).map(({ title, url }) =>
+      reading(title, url, url.split('#')[1], zh ? '原创对读' : 'Comparison'));
+    const chartLinks = chartHits.map(({ slug, title }) =>
+      reading(title[lang], localePath(lang, `/data/${slug}/#chart`), 'chart-' + slug, zh ? '数据图表' : 'Chart'));
     const preview = matches.slice(0, 6 - related.length).map(({ event }) => {
       const item = document.createElement('li');
       const date = document.createElement('time');
@@ -141,6 +158,9 @@ export function initQuickFind() {
     // 型号和事件名的前两条保留在原位。问题词只命中事件正文时，先给读者看题目。
     const at = matches[0]?.title.includes(key) ? 2 : 0;
     preview.splice(at, 0, ...related);
+    // 图表排在前两条事件与原创对读之后，不占用原有六个预览位置。
+    preview.splice(2 + related.length, 0, ...chartLinks);
+    singleReading = !toDirectory && !matches.length && (count === 1 || onlyCharts) ? preview[0].querySelector('a') : null;
     results.replaceChildren(...preview);
     results.scrollTop = 0;
   }
@@ -159,12 +179,14 @@ export function initQuickFind() {
     if (!entries) {
       status.textContent = zh ? '正在读取档案…' : 'Loading archive…';
       try {
-        const [events, index, comparisons] = await Promise.all([
+        const [events, index, comparisons, chartIndex] = await Promise.all([
           load<RawEvent[]>('events.json'),
           load<Record<string, string>>('search-index.json'),
           loadQuestions(),
+          load<ChartEntry[]>('chart-index.json', 'zh').catch(() => []),
         ]);
         questions = comparisons;
+        charts = chartIndex;
         entries = events.reverse().map((event) => ({ event, index: index[event.id] ?? indexText(event.title), title: normSearch(event.title) }));
         update();
       } catch {
@@ -207,10 +229,21 @@ export function initQuickFind() {
   dialog.addEventListener('cancel', dismiss);
   const form = dialog.querySelector('form')!;
   form.addEventListener('submit', ev => {
-    const only = results.querySelector<HTMLAnchorElement>('li:only-child a:only-child');
-    if (only) {
+    if (toDirectory) {
       ev.preventDefault();
-      return only.click();
+      const url = new URL(localePath(lang, '/data/#chart-index'), location.origin);
+      if (url.href === location.href) {
+        dismiss();
+        document.getElementById('chart-index')?.scrollIntoView();
+      } else {
+        remember();
+        location.assign(url);
+      }
+      return;
+    }
+    if (singleReading) {
+      ev.preventDefault();
+      return singleReading.click();
     }
     const dest = new URL(form.action);
     dest.searchParams.set('q', q.value);
@@ -240,9 +273,12 @@ export function initQuickFind() {
     }
     const links = [...results.querySelectorAll<HTMLAnchorElement>('li > a:first-child')];
     if (!links.length) return;
-    if (ev.key === 'Enter' && ev.target === q && q.value.trim() && (links.length === 1 || links[0].querySelector('[data-id-match]'))) {
+    // 若唯一的事件或对读同时命中了图表，回车仍打开原来的结果。
+    const originals = links.filter(link => !link.dataset.result?.startsWith('chart-'));
+    const primary = originals.length ? originals : links;
+    if (!toDirectory && ev.key === 'Enter' && ev.target === q && q.value.trim() && (primary.length === 1 || primary[0].querySelector('[data-id-match]'))) {
       ev.preventDefault();
-      links[0].click();
+      primary[0].click();
       return;
     }
     if (ev.key !== 'ArrowDown' && ev.key !== 'ArrowUp') return;

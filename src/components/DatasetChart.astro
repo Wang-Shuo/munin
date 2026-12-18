@@ -1,0 +1,23 @@
+---
+import type { ChartAnchor, DatasetSlug } from '../lib/datasets';
+import UsersChart from './UsersChart.astro';
+import UsageChart from './UsageChart.astro';
+import ChinaChart from './ChinaChart.astro';
+import PriceChart from './PriceChart.astro';
+import CapitalChart from './CapitalChart.astro';
+import ComputeChart from './ComputeChart.astro';
+import HorizonChart from './HorizonChart.astro';
+import ContextChart from './ContextChart.astro';
+import ArcChart from './ArcChart.astro';
+import ComputerChart from './ComputerChart.astro';
+
+interface Props { anchor: ChartAnchor; openTable?: boolean; exportSlug?: DatasetSlug }
+const { anchor, openTable, exportSlug } = Astro.props;
+const charts = {
+  usage: UsageChart, users: UsersChart, china: ChinaChart,
+  computer: ComputerChart, horizon: HorizonChart, context: ContextChart,
+  arc: ArcChart, price: PriceChart, capital: CapitalChart, compute: ComputeChart,
+};
+const Chart = charts[anchor];
+---
+<Chart openTable={openTable} exportSlug={exportSlug} />

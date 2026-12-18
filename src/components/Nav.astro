@@ -78,11 +78,11 @@ const search = t({ zh: '搜索', en: 'Search' });
   }
 })();
 </script>
-<dialog class="quick-find" data-search-dialog aria-label={t({ zh: '搜索大事记和原创对读', en: 'Search the archive and comparisons' })}>
+<dialog class="quick-find" data-search-dialog aria-label={t({ zh: '搜索大事记、原创对读和数据图表', en: 'Search events, comparisons and charts' })}>
   <form action={href('/chronicle/')} method="get" role="search">
     <div class="quick-field">
       <Icon name="search" size={21} />
-      <input name="q" type="search" placeholder={t({ zh: '问题、事件、日期或编号', en: 'Question, event, date or ID' })} aria-label={search} enterkeyhint="search" autocomplete="off" />
+      <input name="q" type="search" placeholder={t({ zh: '搜事件、对读和图表', en: 'Events, charts, Q&A' })} aria-label={search} enterkeyhint="search" autocomplete="off" />
       <button type="button" data-close aria-label={t({ zh: '关闭', en: 'Close' })}><Icon name="close" size={20} /></button>
     </div>
     <div class="quick-suggest" data-suggestions>
@@ -90,6 +90,7 @@ const search = t({ zh: '搜索', en: 'Search' });
       <button type="button">DeepSeek-R1</button>
       <button type="button" data-suggest-date>2025.01.20</button>
       <button type="button">#86</button>
+      <button type="button">{t({ zh: '图表', en: 'Charts' })}</button>
     </div>
     <p role="status" data-search-count></p>
     <ul data-search-results></ul>
@@ -99,3 +100,9 @@ const search = t({ zh: '搜索', en: 'Search' });
     </div>
   </form>
 </dialog>
+<style>
+  @media (max-width: 360px) {
+    .quick-suggest { column-gap: 9px }
+    .quick-suggest > span { display: none }
+  }
+</style>

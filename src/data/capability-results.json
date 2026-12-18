@@ -1,0 +1,137 @@
+{
+  "arc": {
+    "asOf": "2026-12-18",
+    "points": [
+      {
+        "month": "2026-02",
+        "threshold": 80,
+        "model": "Gemini 3 Deep Think",
+        "effort": "",
+        "score": 84.58,
+        "cost": 13.6213,
+        "source": "https://arcprize.org/leaderboard"
+      },
+      {
+        "month": "2026-04",
+        "threshold": 80,
+        "model": "GPT-5.5",
+        "effort": "High",
+        "score": 83.33,
+        "cost": 1.45,
+        "source": "https://arcprize.org/leaderboard"
+      },
+      {
+        "month": "2026-07",
+        "threshold": 80,
+        "model": "GPT-5.6 Sol",
+        "effort": "High",
+        "score": 85.42,
+        "cost": 0.73574025,
+        "source": "https://arcprize.org/results/openai-gpt-5-6-sol"
+      },
+      {
+        "month": "2026-08",
+        "threshold": 80,
+        "model": "Gemini 3.7 Flash",
+        "effort": "High",
+        "score": 84.58,
+        "cost": 0.24944951875,
+        "source": "https://arcprize.org/results/google-gemini-3-7-flash"
+      },
+      {
+        "month": "2026-09",
+        "threshold": 80,
+        "model": "GPT-6.1 Sol",
+        "effort": "Medium",
+        "score": 86.67,
+        "cost": 0.10037736666666666,
+        "source": "https://arcprize.org/results/openai-gpt-6-1-sol"
+      },
+      {
+        "month": "2026-04",
+        "threshold": 85,
+        "model": "GPT-5.5",
+        "effort": "XHigh",
+        "score": 85,
+        "cost": 1.87,
+        "source": "https://arcprize.org/leaderboard"
+      },
+      {
+        "month": "2026-07",
+        "threshold": 85,
+        "model": "GPT-5.6 Sol",
+        "effort": "High",
+        "score": 85.42,
+        "cost": 0.73574025,
+        "source": "https://arcprize.org/results/openai-gpt-5-6-sol"
+      },
+      {
+        "month": "2026-09",
+        "threshold": 85,
+        "model": "GPT-6.1 Sol",
+        "effort": "Medium",
+        "score": 86.67,
+        "cost": 0.10037736666666666,
+        "source": "https://arcprize.org/results/openai-gpt-6-1-sol"
+      },
+      {
+        "month": "2026-07",
+        "threshold": 90,
+        "model": "GPT-5.6 Sol",
+        "effort": "XHigh",
+        "score": 90,
+        "cost": 1.0419059583333334,
+        "source": "https://arcprize.org/results/openai-gpt-5-6-sol"
+      },
+      {
+        "month": "2026-09",
+        "threshold": 90,
+        "model": "GPT-6.1 Sol",
+        "effort": "High",
+        "score": 91.67,
+        "cost": 0.1346867,
+        "source": "https://arcprize.org/results/openai-gpt-6-1-sol"
+      }
+    ]
+  },
+  "computer": {
+    "asOf": "2026-12-01",
+    "model": "Claude Opus 5",
+    "releaseVersion": "v2.1",
+    "datasetScope": "full",
+    "stepBudget": 500,
+    "toolSetting": "batch tool",
+    "points": [
+      {
+        "effort": "low",
+        "partial": 59.09,
+        "complete": 18.81,
+        "outputTokensPerTask": 29242
+      },
+      {
+        "effort": "medium",
+        "partial": 64.85,
+        "complete": 33.01,
+        "outputTokensPerTask": 48645
+      },
+      {
+        "effort": "high",
+        "partial": 68.92,
+        "complete": 36.89,
+        "outputTokensPerTask": 65555
+      },
+      {
+        "effort": "xhigh",
+        "partial": 73.11,
+        "complete": 33.33,
+        "outputTokensPerTask": 88387
+      },
+      {
+        "effort": "max",
+        "partial": 77.67,
+        "complete": 44.33,
+        "outputTokensPerTask": 107919
+      }
+    ]
+  }
+}

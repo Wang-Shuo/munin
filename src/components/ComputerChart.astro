@@ -1,0 +1,111 @@
+---
+import ChartFrame from './ChartFrame.astro';
+import { getData } from '../lib/data';
+import { effortName, efforts } from '../lib/capability-data';
+import { r1, SIZES } from '../lib/chart';
+import { dotDate } from '../lib/dates';
+import { i18n } from '../i18n';
+
+interface Props { openTable?: boolean; exportSlug?: string }
+const { openTable = false, exportSlug } = Astro.props;
+const { lang, t } = i18n(Astro.url);
+const { computer } = getData(lang).metrics;
+const { points } = computer;
+const pct = (v: number) => v.toFixed(2) + '%';
+const partial = t({ zh: '部分得分', en: 'Partial credit' });
+const complete = t({ zh: '完整完成率', en: 'Full completion' });
+const views = SIZES.map(({ name, w }) => {
+  const wide = name === 'wide';
+  const h = wide ? 295 : 242;
+  const left = wide ? 21 : 9;
+  const right = w - left;
+  const x = (v: number) => r1(left + (right - left) * v / 100);
+  const ticks = [0, 20, 40, 60, 80, 100].map(n => ({
+    x: x(n), label: n + '%', anchor: n === 0 ? 'start' : n === 100 ? 'end' : 'middle',
+  }));
+  const groups = points.map(p => ({
+    key: p.effort,
+    bars: [
+      { label: partial, x: x(p.partial), y: wide ? 78 : 64, value: pct(p.partial) },
+      { label: complete, x: x(p.complete), y: wide ? 197 : 155, value: pct(p.complete) },
+    ],
+  }));
+  const hover = groups.flatMap(g => g.bars.map(b => ({
+    x: b.x, y: b.y, v: b.value, l: b.label, s: effortName(g.key), g: g.key,
+  })));
+  return { name, w, h, wide, left, right, ticks, groups, hover, barHeight: wide ? 30 : 23 };
+});
+---
+
+<ChartFrame
+  title={computer.title}
+  unit={computer.unit}
+  note={computer.note}
+  methodology={{ href: computer.source, label: t({ zh: '任务与评分', en: 'Scoring rules' }) }}
+  citationNote={t({
+    zh: `OSWorld 2.0 · ${dotDate(computer.asOf)}。完整完成率只计算满足全部要求的任务。`,
+    en: `OSWorld 2.0 · ${dotDate(computer.asOf)}. Full completion requires meeting every requirement.`,
+  })}
+  openTable={openTable}
+  exportSlug={exportSlug}
+  table={{
+    layout: 'period',
+    head: [t({ zh: '推理强度', en: 'Effort' }), partial, complete,
+      t({ zh: '每题输出 token', en: 'Output tokens/task' }), t({ zh: '来源', en: 'Source' })],
+    rows: points.map(p => [effortName(p.effort), pct(p.partial), pct(p.complete),
+      p.outputTokensPerTask.toLocaleString('en-US'), { href: p.source }]),
+  }}
+>
+  <div class="seg computer-selector" data-metric="computer" slot="controls" role="group"
+    aria-label={t({ zh: '推理强度', en: 'Reasoning effort' })}>
+    {efforts.map((value, i) => (
+      <button class="seg-btn" type="button" data-group-btn={value} aria-pressed={i === 0 ? 'true' : 'false'}>{effortName(value)}</button>
+    ))}
+  </div>
+  {views.map(v => (
+    <svg class={`chart-svg chart-svg--${v.name}`} viewBox={`0 0 ${v.w} ${v.h}`}
+      data-points={JSON.stringify(v.hover)} data-row-order role="img"
+      aria-label={t({
+        zh: 'Claude Opus 5 的部分得分和完整完成率。两行均从 0 到 100%，表中可查五档推理强度。',
+        en: 'Partial credit and full completion for Claude Opus 5, each on a 0–100% scale. The table lists all five effort settings.',
+      })}>
+      {v.ticks.map(tick => (
+        <g>
+          <line class="c-grid" x1={tick.x} x2={tick.x} y1={v.wide ? 53 : 43} y2={v.h - 47} />
+          <text class="c-tick" x={tick.x} y={v.h - 26} text-anchor={tick.anchor}>{tick.label}</text>
+        </g>
+      ))}
+      {v.groups.map(group => (
+        <g class={`effort-plot effort-plot--${group.key}`}>
+          {group.bars.map((bar, i) => (
+            <>
+              <text class="c-label c-label--strong" x={v.left} y={bar.y - (v.wide ? 43 : 34)}>{bar.label}</text>
+              <text class="c-label computer-value" x={v.right} y={bar.y - (v.wide ? 43 : 34)} text-anchor="end">{bar.value}</text>
+              <rect x={v.left} y={bar.y - v.barHeight / 2} width={v.right - v.left} height={v.barHeight} fill="var(--paper-2)" />
+              <rect x={v.left} y={bar.y - v.barHeight / 2} width={bar.x - v.left} height={v.barHeight} fill={i ? 'var(--accent)' : 'var(--ink)'} />
+              <circle class="c-dot computer-end" cx={bar.x} cy={bar.y} r="4.5" />
+            </>
+          ))}
+        </g>
+      ))}
+    </svg>
+  ))}
+</ChartFrame>
+
+<style is:global>
+  [data-chart]:is([data-group='low'],[data-group='medium'],[data-group='high'],[data-group='xhigh']) .effort-plot--max,
+  [data-chart]:not([data-group='low']) .effort-plot--low,
+  [data-chart]:not([data-group='medium']) .effort-plot--medium,
+  [data-chart]:not([data-group='high']) .effort-plot--high,
+  [data-chart]:not([data-group='xhigh']) .effort-plot--xhigh { display: none }
+  .computer-selector { gap: 2px; max-width: 100% }
+  .computer-selector .seg-btn { padding-inline: clamp(6px,1vw,13px); font-variant-numeric: tabular-nums }
+  .computer-value { font-size: 24px; font-weight: 600; fill: var(--ink) }
+  .chart-svg--narrow .computer-value { font-size: 20px }
+  .computer-end { stroke-width: 2.5px; fill: var(--ink) }
+  [data-chart]:has(.computer-selector) :is(th,td):last-child { padding-right: 0 }
+  @media (max-width: 400px) {
+    .computer-selector { width: 100% }
+    .computer-selector .seg-btn { padding-inline: 3px; flex: 1 1 auto; font-size: 12px }
+  }
+</style>

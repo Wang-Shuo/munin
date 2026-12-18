@@ -1,0 +1,116 @@
+---
+import ChartDate from './ChartDate.astro';
+import ChartFrame from './ChartFrame.astro';
+import { getData } from '../lib/data';
+import { dayOf, dotDate } from '../lib/dates';
+import { linear, r1, SIZES } from '../lib/chart';
+import { formatChina } from '../lib/usage-data';
+import { i18n } from '../i18n';
+
+interface Props {
+  openTable?: boolean;
+  exportSlug?: string;
+}
+const { openTable = false, exportSlug } = Astro.props;
+const { lang, t } = i18n(Astro.url);
+const { china } = getData(lang).metrics;
+const pts = china.points;
+const keys = ['rate', 'users'] as const;
+const method = (p: typeof pts[number]) => p.method === 'survey'
+  ? t({ zh: '调查', en: 'Survey' }) : t({ zh: '平台测算', en: 'Platform data' });
+const labels = t({ zh: { rate: '普及率', users: '用户数' }, en: { rate: 'Adoption', users: 'Users' } });
+const first = pts[0];
+const last = pts.at(-1)!;
+// Center each column on its reference month, allowing half a reporting interval on each side.
+const midpoint = (month: string) => dayOf(month + '-15');
+const start = midpoint(first.month) - 92;
+const end = midpoint(last.month) + 92;
+const views = SIZES.map(s => {
+  const wide = s.name === 'wide';
+  const right = s.w - (wide ? 36 : 22);
+  const x = linear(start, end, s.m.l, right);
+  const base = s.h - s.m.b;
+  const width = wide ? 58 : 28;
+  const groups = keys.map(key => {
+    const rate = key === 'rate';
+    const steps = [0, 1, 2, 3, 4].map(i => i * (rate ? 15 : 200));
+    const y = linear(0, steps.at(-1)!, base, s.m.t + 24);
+    const ticks = steps.map(n => ({
+      py: r1(y(n)),
+      label: !n ? '0' : rate ? `${n}%` : lang === 'zh' ? `${n / 100} 亿` : `${n}M`,
+    }));
+    const bars = pts.map(p => ({
+      px: r1(x(midpoint(p.month))), py: r1(y(p[key])),
+      date: dotDate(p.month), value: formatChina(p, key, lang),
+      estimate: p.qualifier === 'over', method: method(p),
+    }));
+    return { key, ticks, bars };
+  });
+  return {
+    s, base, width, right, groups,
+    hover: groups.flatMap(g => g.bars.map(b => ({
+      x: b.px, y: b.py, v: b.value, l: `${labels[g.key]} · ${b.method}`, s: b.date, g: g.key,
+    }))),
+  };
+});
+---
+
+<ChartFrame
+  title={china.title}
+  unit={t({ zh: 'CNNIC · 每半年', en: 'CNNIC · every six months' })}
+  note={china.note}
+  citationNote={t({
+    zh: 'CNNIC 以总人口计算普及率。2026.06 为网络平台测算，只公布下限。',
+    en: 'CNNIC measures adoption across the population. June 2026 platform data gives lower bounds.',
+  })}
+  openTable={openTable}
+  exportSlug={exportSlug}
+  table={{
+    layout: 'period',
+    head: t({ zh: ['统计月', '普及率', '用户数', '统计方法', '来源'], en: ['Month', 'Adoption', 'Users', 'Method', 'Source'] }),
+    rows: pts.map(p => [dotDate(p.month), formatChina(p, 'rate', lang), formatChina(p, 'users', lang), method(p), { href: p.source }]),
+  }}
+>
+  <div class="seg" data-metric="china" slot="controls" role="group" aria-label={t({ zh: '查看普及率或用户数', en: 'Select a measure' })}>
+    {keys.map(key => <button type="button" class="seg-btn" data-group-btn={key} aria-pressed={key === 'rate' ? 'true' : 'false'}>{labels[key]}</button>)}
+  </div>
+  {views.map(v => (
+    <svg class={`chart-svg chart-svg--${v.s.name}`} viewBox={`0 0 ${v.s.w} ${v.s.h}`}
+      data-points={JSON.stringify(v.hover)} role="img"
+      aria-label={t({
+        zh: `中国生成式 AI 普及率与用户数。${dotDate(first.month)} 调查为 ${formatChina(first, 'rate', lang)}、${formatChina(first, 'users', lang)}人。${dotDate(last.month)} 平台测算为${formatChina(last, 'rate', lang)}、${formatChina(last, 'users', lang)}人。`,
+        en: `Generative AI in China. Survey in ${dotDate(first.month)}: ${formatChina(first, 'rate', lang)}, ${formatChina(first, 'users', lang)} users. Platform estimate in ${dotDate(last.month)}: over ${last.rate}%, over ${last.users}M users.`,
+      })}>
+      {v.groups.map(g => (
+        <g class={`adoption-${g.key}`}>
+          {g.ticks.map(tick => (
+            <g>
+              <line class="c-grid" x1={v.s.m.l} x2={v.right} y1={tick.py} y2={tick.py} />
+              <text class="c-tick" text-anchor="end" x={v.s.m.l - 8} y={tick.py}>{tick.label}</text>
+            </g>
+          ))}
+          <line class="c-axis" x1={v.s.m.l} x2={v.right} y1={v.base} y2={v.base} />
+          {g.bars.map(b => (
+            <g>
+              <rect x={b.px - v.width / 2} y={b.py} width={v.width} height={v.base - b.py}
+                fill={b.estimate ? 'var(--accent)' : 'var(--ink)'} fill-opacity={b.estimate ? '.09' : '.8'}
+                stroke={b.estimate ? 'var(--accent)' : 'none'} stroke-dasharray="4 3" stroke-width="1.5" />
+              {b.estimate && (
+                <path d={`M${b.px} ${b.py + 14} v-25 m-6 6 l6 -6 6 6`} fill="none" stroke="var(--accent)" stroke-width="2" />
+              )}
+              <circle class:list={['c-dot', { 'c-dot--accent': b.estimate }]} cx={b.px} cy={b.py} r="3.5" />
+              <text class:list={['c-label', { 'c-label--strong': b.estimate }]} text-anchor="middle" x={b.px} y={b.py - (b.estimate ? 25 : 15)}>{b.value}</text>
+              <text class="c-tick" text-anchor="middle" x={b.px} y={v.base + 20}>{b.date}</text>
+            </g>
+          ))}
+        </g>
+      ))}
+      <ChartDate size={v.s} start={start} end={end} right={v.right} />
+    </svg>
+  ))}
+</ChartFrame>
+
+<style is:global>
+  [data-chart]:not([data-group='users']) .adoption-users,
+  [data-chart][data-group='users'] .adoption-rate { display: none }
+</style>

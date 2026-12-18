@@ -1,6 +1,8 @@
 // 构建时读取 src/data/*.yaml，并派生出页面需要的字段（纪元天数、年轮分期、线索索引等）。
 // 英文版把 src/data/en/*.yaml 的译文合并上去；两种语言各算一份，由 getData(lang) 取用。
 import YAML from 'yaml';
+import { usageMetrics } from './usage-data';
+import { capabilityMetrics } from './capability-data';
 import eventsYaml from '../data/events.yaml?raw';
 import threadsYaml from '../data/threads.yaml?raw';
 import metricsYaml from '../data/metrics.yaml?raw';
@@ -100,7 +102,7 @@ export interface Thread {
   titleBreak?: string;
   dek: string;
   intro: string;
-  chart?: 'price' | 'users' | 'capital' | 'horizon' | 'context';
+  chart?: 'price' | 'users' | 'capital' | 'horizon' | 'context' | 'china';
   /** 专题页真实首次发布日期（YYYY-MM-DD，用于 Article JSON-LD 的 datePublished） */
   published?: string;
   /** 可选：面向搜索引擎的独立 <title>（不改变页面视觉 h1） */
@@ -114,7 +116,9 @@ export interface ThreadWithEvents extends Thread {
   events: ChronicleEvent[];
 }
 
-export interface Metrics {
+export type Metrics = ArchiveMetrics & ReturnType<typeof usageMetrics> & ReturnType<typeof capabilityMetrics>;
+
+interface ArchiveMetrics {
   wau: { title: string; unit: string; note: string; points: { month: string; value: number; qualifier?: 'over' | 'forecast'; source: string }[] };
   prices: {
     title: string;
@@ -245,7 +249,7 @@ function translateEvent(e: RawEvent): RawEvent {
   };
 }
 
-function translateMetrics(m: Metrics): Metrics {
+function translateMetrics(m: ArchiveMetrics): ArchiveMetrics {
   const t = en.metrics;
   return {
     wau: { ...m.wau, ...t.wau },
@@ -292,7 +296,7 @@ function translateMetrics(m: Metrics): Metrics {
 }
 
 const rawThreads = load<Thread[]>(threadsYaml);
-const rawMetrics = load<Metrics>(metricsYaml);
+const rawMetrics = load<ArchiveMetrics>(metricsYaml);
 
 function build(lang: Lang) {
   const eras = makeEras(Math.max(BUILD_DAY, lastDataDay), lang);
@@ -341,7 +345,11 @@ function build(lang: Lang) {
   });
   const threadBySlug = new Map(threads.map((t) => [t.slug, t]));
 
-  const metrics = lang === 'en' ? translateMetrics(rawMetrics) : rawMetrics;
+  const metrics: Metrics = {
+    ...(lang === 'en' ? translateMetrics(rawMetrics) : rawMetrics),
+    ...usageMetrics(lang),
+    ...capabilityMetrics(lang),
+  };
 
   const capabilities: Capability[] = eraDefs.capabilities.map((c) => {
     const t = lang === 'en' ? en.eras.capabilities.find((x) => x.key === c.key) : undefined;

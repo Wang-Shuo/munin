@@ -1,35 +1,43 @@
-// 六组核心量化指标的元数据、摘要事实（TL;DR）、FAQ 与 CSV 导出定义。
-// 图表读数、相关事件和下载文件共用 metrics.yaml 与 events.yaml。
+// 年鉴目录、详情翻页、来源表与数据导出共用同一套顺序和统计口径。
+import { usageView } from './usage-data';
+import { capabilityView } from './capability-data';
 import { getData, type ChronicleEvent } from './data';
 import { dayOf, dotDate } from './dates';
 import { formatHorizon, formatWau, horizonRecords, priceTier, valuationBasis, valuationLabel, yiFromBillions } from './chart';
 import { type Lang } from '../i18n';
 
-export type DatasetSlug =
-  | 'chatgpt-users'
-  | 'llm-api-pricing'
-  | 'ai-valuations'
-  | 'nvidia-datacenter-revenue'
-  | 'ai-time-horizon'
-  | 'model-context-windows';
+export const CHAPTERS = [
+  { id: 'people', zh: '谁在用 AI', en: 'Who uses AI?', anchors: ['usage', 'users', 'china'] },
+  { id: 'skills', zh: 'AI 能做什么', en: 'What can AI do?', anchors: ['computer', 'horizon', 'context'] },
+  { id: 'cost', zh: '用 AI 要花多少钱', en: 'What does AI cost?', anchors: ['arc', 'price'] },
+  { id: 'industry', zh: '算力与资本', en: 'Computing and capital', anchors: ['capital', 'compute'] },
+] as const;
 
-export type MetricKey = 'wau' | 'prices' | 'valuations' | 'compute' | 'horizon' | 'context';
+export type ChartAnchor = typeof CHAPTERS[number]['anchors'][number];
+const catalog = {
+  usage: { slug: 'chatgpt-usage', metricKey: 'usage', threadSlug: 'users' },
+  users: { slug: 'chatgpt-users', metricKey: 'wau', threadSlug: 'users' },
+  china: { slug: 'china-generative-ai', metricKey: 'china', threadSlug: 'china' },
+  computer: { slug: 'computer-task-completion', metricKey: 'computer', threadSlug: 'agents' },
+  horizon: { slug: 'ai-time-horizon', metricKey: 'horizon', threadSlug: 'agents' },
+  context: { slug: 'model-context-windows', metricKey: 'context', threadSlug: 'reasoning' },
+  arc: { slug: 'arc-agi-cost', metricKey: 'arc', threadSlug: 'price' },
+  price: { slug: 'llm-api-pricing', metricKey: 'prices', threadSlug: 'price' },
+  capital: { slug: 'ai-valuations', metricKey: 'valuations', threadSlug: 'capital' },
+  compute: { slug: 'nvidia-datacenter-revenue', metricKey: 'compute', threadSlug: 'capital' },
+} as const satisfies Record<ChartAnchor, { slug: string; metricKey: keyof import('./data').Metrics; threadSlug: string }>;
 
+export type DatasetSlug = typeof catalog[ChartAnchor]['slug'];
+export type MetricKey = typeof catalog[ChartAnchor]['metricKey'];
 export interface DatasetMeta {
   slug: DatasetSlug;
   metricKey: MetricKey;
-  anchor: 'users' | 'price' | 'capital' | 'compute' | 'horizon' | 'context';
+  anchor: ChartAnchor;
   threadSlug: string;
 }
 
-export const DATASETS: DatasetMeta[] = [
-  { slug: 'chatgpt-users', metricKey: 'wau', anchor: 'users', threadSlug: 'users' },
-  { slug: 'llm-api-pricing', metricKey: 'prices', anchor: 'price', threadSlug: 'price' },
-  { slug: 'ai-valuations', metricKey: 'valuations', anchor: 'capital', threadSlug: 'capital' },
-  { slug: 'nvidia-datacenter-revenue', metricKey: 'compute', anchor: 'compute', threadSlug: 'capital' },
-  { slug: 'ai-time-horizon', metricKey: 'horizon', anchor: 'horizon', threadSlug: 'agents' },
-  { slug: 'model-context-windows', metricKey: 'context', anchor: 'context', threadSlug: 'reasoning' },
-];
+export const DATASETS: DatasetMeta[] = CHAPTERS.flatMap(chapter =>
+  chapter.anchors.map(anchor => ({ ...catalog[anchor], anchor })));
 
 export const DATASET_BY_SLUG = new Map(DATASETS.map((d) => [d.slug, d]));
 
@@ -55,6 +63,7 @@ export interface DatasetView extends DatasetMeta {
   variableMeasured: string;
   tldr: string[];
   alternate?: Pick<DatasetView, 'stat' | 'sub' | 'tldr'>;
+  variants?: { value: string; stat: string; sub: string; tldr: string[] }[];
   faqs: DatasetFaq[];
   relatedEvents: { event: ChronicleEvent; reading: string; source: string }[];
   csvHead: string[];
@@ -73,6 +82,8 @@ export function toCsv(head: string[], rows: (string | number)[][]): string {
 export function getDatasetView(slug: DatasetSlug, lang: Lang): DatasetView {
   const meta = DATASET_BY_SLUG.get(slug)!;
   const { metrics, eventById } = getData(lang);
+  if (meta.metricKey === 'usage' || meta.metricKey === 'china') return usageView(meta, lang, eventById);
+  if (meta.metricKey === 'arc' || meta.metricKey === 'computer') return capabilityView(meta, lang, eventById);
   const zh = lang === 'zh';
   const moneyLabel = (b: number) => (zh ? `${yiFromBillions(b, 'zh')}美元` : `$${yiFromBillions(b, 'en')}`);
   const usdPrice = (v: number) => `$${v < 1 ? v.toFixed(2) : v}`;

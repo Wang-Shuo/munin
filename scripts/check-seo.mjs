@@ -6,6 +6,7 @@ import { parse } from 'parse5';
 import sax from 'sax';
 import sharp from 'sharp';
 import YAML from 'yaml';
+import { checkDatasets } from './check-datasets.mjs';
 
 const origin = 'https://' + readFileSync('dist/CNAME', 'utf8').trim();
 const read = path => readFileSync('dist' + path, 'utf8');
@@ -62,6 +63,7 @@ const titles = new Map(), descriptions = new Map(), cards = new Map(), outgoing 
 const ids = new Map(), anchors = [];
 const records = new Map(), moments = [];
 const directories = new Map(), pairs = new Map();
+const datasetPages = new Map();
 const llms = read('/llms.txt');
 const notes = read('/llms-full.txt').split(/^### /m);
 const downloads = ['summaries.json', 'per-event.csv', 'measure.py'].map(file => '/data/token-study/' + file);
@@ -188,6 +190,7 @@ for (const file of readdirSync('dist', { recursive: true }).filter(f => f.endsWi
   if (page['@type'] === 'Dataset') {
     assert(page.license && page.distribution?.length, path + ' 数据缺少许可或下载链接');
     for (const d of page.distribution) assert(existsSync('dist' + new URL(d.contentUrl).pathname), d.contentUrl);
+    if (zhPath.startsWith('/data/')) datasetPages.set(path, { page, nodes });
   }
   if (zhPath === '/') {
     const directory = nodes.find(n => attr(n, 'id') === 'comparisons');
@@ -268,6 +271,7 @@ for (const file of readdirSync('dist', { recursive: true }).filter(f => f.endsWi
   outgoing.set(path, targets);
 }
 assert.equal(outgoing.size, sitemap.size, '站点地图和可索引文件数量不一致');
+checkDatasets({ pages: datasetPages, read, origin, elements, attr, text, llms, notes });
 assert.equal(records.size, milestoneIds.size * 2, '里程碑档案数量与双语事件库不一致');
 for (const [anchor, url] of moments) assert.equal(records.get(anchor), url, '故事链接到错误档案 ' + anchor);
 for (const [from, to, id] of anchors) assert(ids.get(to)?.has(id), from + ' 锚点不存在 ' + to + '#' + id);

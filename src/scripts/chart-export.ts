@@ -188,8 +188,8 @@ async function exportChartPng(figure: HTMLElement) {
     const lang = docLang();
     const credit =
       lang === 'en'
-        ? `Source: Munin (aimunin.com/en/data/${slug}/${query}) · CC BY 4.0`
-        : `来源：AI 纪年 Munin（aimunin.com/data/${slug}/${query}）· CC BY 4.0`;
+        ? `Source: Munin (aimunin.com/en/data/${slug}/${query}) · Chart CC BY 4.0`
+        : `来源：AI 纪年 Munin（aimunin.com/data/${slug}/${query}）· 图表 CC BY 4.0`;
     ctx.fillStyle = ink3;
     ctx.font = `400 12px ${serif}`;
     ctx.textBaseline = 'middle';

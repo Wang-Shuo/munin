@@ -10,7 +10,7 @@ const eras = load('eras.yaml');
 const CATEGORIES = ['模型', '产品', '公司与融资', '政策与安全', '硬件与算力', '论文与技术', '人物'];
 const PRICE_SERIES = ['flagship', 'opus', 'haiku'];
 const CONTEXT_SERIES = ['openai', 'anthropic'];
-const THREAD_CHARTS = ['price', 'users', 'capital', 'horizon', 'context'];
+const THREAD_CHARTS = ['price', 'users', 'capital', 'horizon', 'context', 'china'];
 const HAN = /\p{Script=Han}/u;
 const isValidDate = (s, allowMonthOnly = false) => {
   if (typeof s !== 'string') return false;

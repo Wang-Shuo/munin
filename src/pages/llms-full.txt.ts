@@ -7,7 +7,7 @@ import { milestoneSlugOf } from '../lib/milestones';
 import { getClarifications } from '../lib/clarifications';
 import { comparisonFor, codeComparison, mediaComparison, hourlyUSD, v3, r1 } from '../lib/comparisons';
 
-// 面向 AI 检索与深度研究的事件与数据摘要（llms-full.txt），包含六组完整数据表、全部核心里程碑与十三条线索导语。
+// 面向 AI 检索与深度研究的事件与数据摘要，收录年鉴的完整数据表、核心里程碑和线索导语。
 export const GET: APIRoute = ({ site }) => {
   const base = (site ?? new URL('https://aimunin.com')).href.replace(/\/$/, '');
   const en = getData('en');
@@ -23,12 +23,17 @@ export const GET: APIRoute = ({ site }) => {
 
   const datasetsSection = DATASETS.map((d) => {
     const v = getDatasetView(d.slug, 'en');
+    const coverage = v.temporalStart === v.temporalEnd
+      ? `Snapshot: ${v.temporalStart}`
+      : `Coverage: ${v.temporalStart} to ${v.temporalEnd}${v.benchmarkUpdated ? ` (benchmark updated ${v.benchmarkUpdated})` : ''}`;
     return `### ${v.heading}
 
 - URL: ${base}/en/data/${d.slug}/
+- 中文: ${base}/data/${d.slug}/
 - CSV: ${base}/en/data/${d.slug}.csv
 - Selected figure: ${v.stat} (${v.sub})
-- ${v.benchmarkUpdated ? 'Benchmark updated' : 'Data through'}: ${v.benchmarkUpdated ?? v.temporalEnd}
+- ${coverage}
+- Method: ${en.metrics[d.metricKey].note}
 
 ${v.tldr.map((x) => `- ${x}`).join('\n')}
 
@@ -76,11 +81,12 @@ ${mdTable(v.csvHead, v.csvRows)}`;
   const body = `# ${SITE.nameEn} (${SITE.name}) — Full Sourced AI Reference
 
 > Continuously updated sourced archive of artificial intelligence since ChatGPT launched on November 30, 2022.
-> Canonical site: ${base}/en/ | Chinese reference edition: ${base}/ | License: CC BY 4.0 | Latest event date: ${en.LAST_EVENT.date}
+> Canonical site: ${base}/en/ | Chinese reference edition: ${base}/ | Latest event date: ${en.LAST_EVENT.date}
+> Munin's original work is licensed under CC BY 4.0. Third-party data and media retain their own terms. See ${base}/en/about/#data-h for citation guidance.
 
 ---
 
-## 1. Six Sourced Quantitative Datasets
+## 1. AI Data Yearbook (${DATASETS.length} sourced datasets)
 
 ${datasetsSection}
 

@@ -1,0 +1,125 @@
+---
+import ChartDate from './ChartDate.astro';
+import ChartFrame from './ChartFrame.astro';
+import { i18n } from '../i18n';
+import { getData } from '../lib/data';
+import { arcModel, arcPrice, cutoffs } from '../lib/capability-data';
+import { linear, log, r1, SIZES } from '../lib/chart';
+import { dayOf, dotDate, isoOfDay, parseDate } from '../lib/dates';
+
+interface Props { openTable?: boolean; exportSlug?: string }
+const { openTable = false, exportSlug } = Astro.props;
+const { lang, t } = i18n(Astro.url);
+const { arc } = getData(lang).metrics;
+const { points } = arc;
+const end = dayOf(arc.asOf);
+// 纪录是在月底回算的。最后一个尚未结束的月只算到取样日。
+const monthEnd = (month: string) => {
+  const { y, m } = parseDate(month);
+  return Math.min(end, dayOf(`${y}-${m + 1}-01`) - 1);
+};
+const start = dayOf(points[0].month);
+const startMonth = parseDate(points[0].month);
+const views = SIZES.map(s => {
+  const wide = s.name === 'wide';
+  const right = s.w - (wide ? 37 : 23);
+  const base = s.h - s.m.b;
+  const x = linear(start, end, s.m.l, right);
+  const y = log(0.065, 24, base, s.m.t);
+  const ticks = [0.1, 0.3, 1, 3, 10].map(value => ({ label: '$' + value, y: r1(y(value)) }));
+  const months: { x: number; label: string }[] = [];
+  const span = end - start;
+  const step = Math.max(1, Math.ceil(span / 30.44 / (wide ? 9 : 4)));
+  for (let i = 0; ; i += step) {
+    const month = isoOfDay(dayOf(`${startMonth.y}-${startMonth.m + i}-01`)).slice(0, 7);
+    if (dayOf(month) > end) break;
+    months.push({ x: r1(x(monthEnd(month))), label: dotDate(month) });
+  }
+  const groups = cutoffs.map(threshold => {
+    const dots = points.filter(p => p.threshold === threshold).map(p => ({
+      x: r1(x(monthEnd(p.month))), y: r1(y(p.cost)), p,
+    }));
+    const last = dots.at(-1)!;
+    const path = dots.map((d, i) => i ? `H${d.x}V${d.y}` : `M${d.x} ${d.y}`).join('') + `H${right}`;
+    return { threshold, dots, last, path };
+  });
+  const hover = groups.flatMap(g => g.dots.map(({ x, y, p }) => ({
+    x, y, g: String(g.threshold), v: arcPrice(p.cost),
+    l: arcModel(p), s: `${dotDate(p.month)} · ${p.score.toFixed(2)}%`,
+  })));
+  return { s, wide, right, base, ticks, months, groups, hover };
+});
+---
+
+<ChartFrame
+  title={arc.title}
+  unit={arc.unit}
+  note={arc.note}
+  methodology={{ href: arc.source, label: t({ zh: '官方榜单', en: 'Leaderboard' }) }}
+  citationNote={t({
+    zh: `ARC Prize 官方榜 · ${dotDate(arc.asOf)} 快照，按模型发布月回算最低平均每题费用。`,
+    en: `ARC Prize · ${dotDate(arc.asOf)} snapshot. Lowest average cost per task by model release month.`,
+  })}
+  openTable={openTable}
+  exportSlug={exportSlug}
+  table={{
+    head: t({ zh: ['发布月', '模型与配置', '门槛', '得分', '每题费用', '来源'], en: ['Release', 'Model & setting', 'Target', 'Score', 'USD/task', 'Source'] }),
+    rows: points.map(p => [dotDate(p.month), arcModel(p), `≥ ${p.threshold}%`, p.score.toFixed(2) + '%', arcPrice(p.cost), { href: p.source }]),
+  }}
+>
+  <div slot="controls" class="seg arc-selector" data-metric="arc" role="group" aria-label={t({ zh: '最低得分', en: 'Target score' })}>
+    {cutoffs.map((threshold, i) => (
+      <button type="button" class="seg-btn" data-group-btn={threshold} aria-pressed={i === 0 ? 'true' : 'false'}>≥ {threshold}%</button>
+    ))}
+  </div>
+  {views.map(v => (
+    <svg class={`chart-svg chart-svg--${v.s.name}`} viewBox={`0 0 ${v.s.w} ${v.s.h}`}
+      role="img" data-points={JSON.stringify(v.hover)}
+      aria-label={t({
+        zh: '按模型发布月回算的最低平均每题费用。纵轴为对数刻度，阶梯下降处标出新的达标低价。',
+        en: 'Lowest average cost per task by model release month, on a log scale. Each step down marks a new minimum.',
+      })}>
+      {v.ticks.map(tick => (
+        <g>
+          <line class="c-grid" x1={v.s.m.l} x2={v.right} y1={tick.y} y2={tick.y} />
+          <text class="c-tick" x={v.s.m.l - 10} y={tick.y} text-anchor="end">{tick.label}</text>
+        </g>
+      ))}
+      <line class="c-axis" x1={v.s.m.l} x2={v.right} y1={v.base} y2={v.base} />
+      {v.months.map(m => <text class="c-tick" x={m.x} y={v.base + 22} text-anchor="middle">{m.label}</text>)}
+      {v.groups.map(g => (
+        <g class={`arc-plot arc-plot--${g.threshold}`}>
+          <path class="c-line" d={g.path} />
+          <circle class="c-anno" cx={g.last.x} cy={g.last.y} r="8" />
+          {g.dots.map((d, i) => (
+            <>
+              <circle class:list={['c-dot', { 'c-dot--accent': d === g.last }]} cx={d.x} cy={d.y} r="4.6" />
+              <text class:list={['c-label', { 'c-label--strong': i === 0 || d === g.last }]} x={d.x + 5} y={d.y - 15}>
+                {arcPrice(d.p.cost)}
+              </text>
+              {v.wide && (i === 0 || d === g.last) && (
+                <text class="c-label" x={d.x + 5} y={d.y + 17}>{arcModel(d.p)}</text>
+              )}
+            </>
+          ))}
+          <text class="c-anno-text" x={v.right} y={v.s.m.t - 4} text-anchor="end">
+            {t({ zh: `得分 ≥ ${g.threshold}%`, en: `Score ≥ ${g.threshold}%` })}
+          </text>
+        </g>
+      ))}
+      <ChartDate size={v.s} start={start} end={end} right={v.right} />
+    </svg>
+  ))}
+</ChartFrame>
+
+<style is:global>
+  [data-chart]:is([data-group='85'],[data-group='90']) .arc-plot--80,
+  [data-chart]:not([data-group='85']) .arc-plot--85,
+  [data-chart]:not([data-group='90']) .arc-plot--90 { display: none }
+  [data-chart]:has(.arc-selector) .chart-table :is(th,td):nth-child(2) { white-space: normal }
+  [data-chart]:has(.arc-selector) td:last-child { padding-right: 0 }
+  .arc-selector .seg-btn { padding-inline: clamp(8px, 2.5vw, 14px); white-space: nowrap }
+  @media (max-width: 600px) {
+    [data-chart]:has(.arc-selector) .chart-probe { min-height: 74px }
+  }
+</style>

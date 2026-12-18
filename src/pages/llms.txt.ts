@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { SITE } from '../config';
 import { getData } from '../lib/data';
-import { DATASETS, getDatasetView } from '../lib/datasets';
+import { CHAPTERS, DATASETS, getDatasetView } from '../lib/datasets';
 import { ENTITIES, getEntityView } from '../lib/entities';
 import { getMilestoneSlugs, getMilestoneView } from '../lib/milestones';
 import { getCalendarYears } from '../lib/years';
@@ -14,10 +14,14 @@ export const GET: APIRoute = ({ site }) => {
   const years = getCalendarYears();
   const sourceCount = new Set(en.events.flatMap((e) => e.sources)).size;
 
-  const datasetLines = DATASETS.map((d) => {
-    const v = getDatasetView(d.slug, 'en');
-    return `- [${v.heading}](${base}/en/data/${d.slug}/): ${v.stat} — ${v.sub} ([CSV](${base}/en/data/${d.slug}.csv))`;
-  }).join('\n');
+  const datasetLines = CHAPTERS.map(chapter => {
+    const lines = chapter.anchors.map(anchor => {
+      const d = DATASETS.find(item => item.anchor === anchor)!;
+      const v = getDatasetView(d.slug, 'en');
+      return `- [${v.heading}](${base}/en/data/${d.slug}/): ${v.stat} — ${v.sub} ([CSV](${base}/en/data/${d.slug}.csv) · [中文](${base}/data/${d.slug}/))`;
+    });
+    return `### ${chapter.en}\n\n${lines.join('\n')}`;
+  }).join('\n\n');
 
   const yearLines = years
     .map((y) => {
@@ -47,9 +51,9 @@ export const GET: APIRoute = ({ site }) => {
 > A continuously updated, sourced bilingual (English & Chinese) AI chronicle and quantitative dataset tracking major artificial intelligence milestones since ChatGPT launched on November 30, 2022.
 
 - Canonical domain: ${base}
-- Archive scale: ${en.events.length} events, ${en.events.filter((e) => e.core).length} milestone dossiers, ${ENTITIES.length} company/model timelines, ${en.threads.length} story threads, 6 quantitative datasets, ${sourceCount} source pages
+- Archive scale: ${en.events.length} events, ${en.events.filter((e) => e.core).length} milestone dossiers, ${ENTITIES.length} company/model timelines, ${en.threads.length} story threads, ${DATASETS.length} quantitative datasets, ${sourceCount} event sources
 - Latest event date: ${en.LAST_EVENT.date}
-- License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+- Reuse: Munin's original work is licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Third-party data and media retain their own terms.
 - Full machine-readable digest: ${base}/llms-full.txt
 
 ## Core Pages
@@ -60,7 +64,7 @@ export const GET: APIRoute = ({ site }) => {
 - [Chinese Home (中文首页)](${base}/): 中文底本首页
 - [Complete AI Timeline](${base}/en/chronicle/): Full searchable, filterable archive of all ${en.events.length} events
 - [Companies & Models Directory](${base}/en/entities/): ${ENTITIES.length} dedicated entity timelines
-- [AI Data & Charts Hub](${base}/en/data/): Overview of all six sourced quantitative curves
+- [AI Data Yearbook](${base}/en/data/): ${DATASETS.length} charts in ${CHAPTERS.length} chapters with sources, methods and downloads
 - [Methodology & Citation](${base}/en/about/): Sourcing standards, field definitions & RSS feeds
 
 ## Sourced Comparisons
@@ -87,7 +91,7 @@ ${threadLines}
 
 ${milestoneLines}
 
-## Open Data & Feeds (CC BY 4.0)
+## Data & Feeds
 
 - [events.json (EN)](${base}/en/data/events.json) · [events.json (ZH)](${base}/data/events.json)
 - [metrics.json (EN)](${base}/en/data/metrics.json) · [metrics.json (ZH)](${base}/data/metrics.json)

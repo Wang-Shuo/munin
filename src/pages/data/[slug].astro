@@ -7,12 +7,7 @@ import { citations, pairElement, pairByKey, pairForPage } from '../../lib/pairs'
 import Base from '../../layouts/Base.astro';
 import { pageDates } from '../../lib/page-dates';
 import { milestoneSlugOf } from '../../lib/milestones';
-import UsersChart from '../../components/UsersChart.astro';
-import PriceChart from '../../components/PriceChart.astro';
-import CapitalChart from '../../components/CapitalChart.astro';
-import ComputeChart from '../../components/ComputeChart.astro';
-import HorizonChart from '../../components/HorizonChart.astro';
-import ContextChart from '../../components/ContextChart.astro';
+import DatasetChart from '../../components/DatasetChart.astro';
 import { SITE } from '../../config';
 import { getData } from '../../lib/data';
 import { DATASETS, getDatasetView, type DatasetSlug } from '../../lib/datasets';
@@ -29,11 +24,19 @@ const pair = pairForPage(Astro.url);
 const slug = Astro.params.slug as DatasetSlug;
 const view = getDatasetView(slug, lang);
 const reading = pair ?? (slug === 'llm-api-pricing' || slug === 'model-context-windows'
-  ? pairByKey('token-bill') : undefined);
-const dateLabel = view.benchmarkUpdated
+  ? pairByKey('token-bill') : slug === 'computer-task-completion' ? pairByKey('shopping-agent')
+    : slug === 'arc-agi-cost' ? pairByKey('imo-cutoffs') : undefined);
+const dateLabel = view.anchor === 'arc' && view.benchmarkUpdated
+  ? t({ zh: `榜单快照 ${dotDate(view.benchmarkUpdated)}`, en: `Leaderboard as of ${dotDate(view.benchmarkUpdated)}` })
+  : view.benchmarkUpdated
   ? t({ zh: `基准页更新于 ${dotDate(view.benchmarkUpdated)}`, en: `Benchmark updated ${dotDate(view.benchmarkUpdated)}` })
   : t({ zh: `数据截至 ${dotDate(view.temporalEnd)}`, en: `Data through ${dotDate(view.temporalEnd)}` });
-const { threadBySlug } = getData(lang);
+const { threadBySlug, metrics } = getData(lang);
+const readings = view.variants ?? (view.alternate ? [
+  { ...view, value: view.anchor === 'price' ? 'input' : 'p50' },
+  { ...view.alternate, value: view.anchor === 'price' ? 'output' : 'p80' },
+] : [{ ...view, value: undefined }]);
+const references = [...new Set([...metrics[view.metricKey].points.map(p => p.source), ...citations(pair)])];
 const thread = threadBySlug.get(view.threadSlug);
 
 const idx = DATASETS.findIndex((d) => d.slug === slug);
@@ -63,12 +66,12 @@ const jsonLd = buildGraph(siteBase, lang, [
     creator: { '@id': orgId(siteBase) },
     publisher: { '@id': orgId(siteBase) },
     isPartOf: { '@id': websiteId(siteBase) },
-    license: 'https://creativecommons.org/licenses/by/4.0/',
+    license: new URL(href('/about/#data-h'), siteBase).href,
     isAccessibleForFree: true,
     temporalCoverage: `${view.temporalStart}/${view.temporalEnd}`,
     ...pageDates(Astro.url.pathname),
     hasPart: pairElement(pair, pageUrl, lang),
-    citation: pair ? citations(pair) : undefined,
+    citation: references,
     keywords: view.keywords,
     variableMeasured: view.variableMeasured,
     distribution: [
@@ -106,8 +109,8 @@ const jsonLd = buildGraph(siteBase, lang, [
     <header class="ds-head axis">
       <div class="side ds-side">
         <div aria-live="polite" aria-atomic="true">
-          {[view, view.alternate].map((reading, i) => reading && (
-            <div class:list={['ds-reading', { 'ds-alt': i === 1 }]}>
+          {readings.map((reading, i) => (
+            <div class="ds-reading" data-reading={reading.value} hidden={i !== 0}>
               <p class="ds-stat num">{reading.stat}</p>
               <p class="ds-sub num">{reading.sub}</p>
             </div>
@@ -147,8 +150,8 @@ const jsonLd = buildGraph(siteBase, lang, [
       <p class="side ds-side-k">{t({ zh: '关键事实', en: 'Key facts' })}</p>
       <div class="ds-main">
         <h2 class="visually-hidden" id="ds-tldr-h">{t({ zh: '核心摘要', en: 'Key takeaways' })}</h2>
-        {[view, view.alternate].map((reading, i) => reading && (
-          <ul class:list={['ds-tldr', { 'ds-alt': i === 1 }]}>
+        {readings.map((reading, i) => (
+          <ul class="ds-tldr" data-reading={reading.value} hidden={i !== 0}>
             {reading.tldr.map((line) => <li>{line}</li>)}
           </ul>
         ))}
@@ -157,26 +160,21 @@ const jsonLd = buildGraph(siteBase, lang, [
 
     <section class="ds-sec axis" aria-labelledby="ds-chart-h">
       <div class="side ds-side-k ds-chart-key">
-        {t({ zh: '曲线与原始表', en: 'Chart & table' })}
-        <span class="ds-side-sub">{t({ zh: 'CC BY 4.0 开放复用', en: 'CC BY 4.0 open data' })}</span>
+        {t({ zh: '图表与来源', en: 'Chart & table' })}
+        <a class="ds-side-sub link" href={href('/about/#data-h')}>{t({ zh: '引用与复用说明', en: 'Citation and reuse' })}</a>
         <div class="ds-summary" aria-hidden="true">
-          {[view, view.alternate].map((reading, i) => reading && (
-            <div class:list={['ds-reading', { 'ds-alt': i === 1 }]}>
+          {readings.map((reading, i) => (
+            <div class="ds-reading" data-reading={reading.value} hidden={i !== 0}>
               <p class="ds-value num">{reading.stat}</p>
               <p class="ds-sub num">{reading.sub}</p>
             </div>
           ))}
         </div>
-        <a class="link" data-chart-link href={href(`/data/#${view.anchor}`)}>{t({ zh: '← 回到数据总览', en: '← Back to all charts' })}</a>
+        <a class="link" data-chart-link href={href(`/data/#${view.anchor}`)}>{t({ zh: '← 回到数据年鉴', en: '← Back to all charts' })}</a>
       </div>
       <div class="ds-main" id="chart">
         <h2 class="visually-hidden" id="ds-chart-h">{t({ zh: '交互图表与来源表', en: 'Interactive chart and source table' })}</h2>
-        {slug === 'chatgpt-users' && <UsersChart openTable exportSlug={slug} />}
-        {slug === 'llm-api-pricing' && <PriceChart openTable exportSlug={slug} />}
-        {slug === 'ai-valuations' && <CapitalChart openTable exportSlug={slug} />}
-        {slug === 'nvidia-datacenter-revenue' && <ComputeChart openTable exportSlug={slug} />}
-        {slug === 'ai-time-horizon' && <HorizonChart openTable exportSlug={slug} />}
-        {slug === 'model-context-windows' && <ContextChart openTable exportSlug={slug} />}
+        <DatasetChart anchor={view.anchor} openTable exportSlug={slug} />
       </div>
     </section>
 
@@ -244,7 +242,7 @@ const jsonLd = buildGraph(siteBase, lang, [
 
     <section class="ds-sec axis">
       <p class="side ds-side-k">
-        <a class="link" data-chart-link href={href(`/data/#${view.anchor}`)}>{t({ zh: '← 全部六组数据', en: '← All six datasets' })}</a>
+        <a class="link" data-chart-link href={href(`/data/#${view.anchor}`)}>{t({ zh: '← 回到数据年鉴', en: '← Data yearbook' })}</a>
       </p>
       <nav class="ds-pager ds-main" aria-label={t({ zh: '其他数据曲线', en: 'Other datasets' })}>
         <a href={href(`/data/${prev.slug}/`)}>
@@ -342,6 +340,7 @@ const jsonLd = buildGraph(siteBase, lang, [
     color: var(--ink-3);
   }
   .ds-chart-key { font-family: var(--sans); font-size: 14px }
+  .ds-chart-key > a.ds-side-sub { margin: 0; font-size: 13px; min-height: 32px; display: flex; justify-content: flex-end }
   .ds-chart-key > a { display: inline-flex; align-items: center; min-height: 44px; margin-top: 14px }
   .ds-value {
     margin-top: 24px;
@@ -368,9 +367,6 @@ const jsonLd = buildGraph(siteBase, lang, [
     font-size: var(--fs-body);
     line-height: 1.75;
   }
-  .ds-alt,
-  .ds:has([data-group="output"], [data-group="p80"]) :is(.ds-reading, .ds-tldr):not(.ds-alt) { display: none }
-  .ds:has([data-group="output"], [data-group="p80"]) .ds-alt { display: grid }
   .ds-tldr li {
     position: relative;
     padding-left: 16px;
@@ -483,7 +479,8 @@ const jsonLd = buildGraph(siteBase, lang, [
       max-width: none;
     }
     .ds-chart-key { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px }
-    .ds-chart-key > a { margin: 0 0 0 auto }
+    .ds-chart-key > a.ds-side-sub { margin: 0; font-size: 13px; min-height: 32px; display: flex; justify-content: flex-end }
+  .ds-chart-key > a { margin: 0 0 0 auto }
     .ds-chart-key .ds-side-sub { margin: 0 }
     .ds-summary { display: none }
     .ds-side-k {

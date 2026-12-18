@@ -12,6 +12,7 @@ interface Props {
   note?: string;
   /** 独立传播时和图表一起保留的口径说明。 */
   citationNote?: string;
+  methodology?: { href: string; label: string };
   /** wideOnly：只在宽图上出现的标记，窄屏上图例也不列 */
   legend?: { label: string; kind: 'line' | 'line-muted' | 'line-faint' | 'hollow' | 'square' | 'accent' | 'dash' | 'thick' | 'dot-muted' | 'diamond'; wideOnly?: boolean }[];
   /** 站内记录提供 label，外部来源优先显示机构名。没有网址的照原文写，并注明“未附链接”。 */
@@ -19,23 +20,26 @@ interface Props {
     head: string[];
     rows: (string | number | { href: string; label?: string; note?: string })[][];
     /** 窄屏首行的内容。默认印模型或公司名、日期，其余列带字段名换行排印。 */
-    layout?: 'quarter' | 'milestones';
+    layout?: 'quarter' | 'milestones' | 'period';
   };
   /** 独立指标页默认展开原始数据表，提升 Featured Snippet / AI Overviews 可抽取性 */
   openTable?: boolean;
   /** 可选：提供导出工具条（下载带版权水印 PNG、CSV 与复制引用） */
   exportSlug?: string;
 }
-const { title, unit, note, citationNote, legend = [], table, openTable = false, exportSlug } = Astro.props;
+const { title, unit, note, citationNote, methodology, legend = [], table, openTable = false, exportSlug } = Astro.props;
 const { lang, t, href } = i18n(Astro.url);
 const milestones = table.layout === 'milestones';
-const nameColumn = table.layout === 'quarter' || milestones ? 0 : 1;
-const dateColumn = milestones ? -1 : 1 - nameColumn;
+const nameColumn = table.layout ? 0 : 1;
+const dateColumn = milestones || table.layout === 'period' ? -1 : 1 - nameColumn;
 const siteBase = Astro.site ?? new URL('https://aimunin.com');
 const exportUrl = exportSlug ? new URL(href(`/data/${exportSlug}/`), siteBase).href : '';
 const embedUrl = exportSlug ? new URL(href(`/embed/${exportSlug}/`), siteBase).href : '';
+// 预留两行图例、逐点读数栏和双语署名。条形图更矮，长图例需要多一行。
+const embedHeight = exportSlug === 'computer-task-completion' ? 640
+  : ['llm-api-pricing', 'ai-valuations', 'chatgpt-usage'].includes(exportSlug ?? '') ? 780 : 720;
 const embedCode = exportSlug
-  ? `<iframe src="${embedUrl}" width="100%" height="520" style="border:0;" loading="lazy" title="${title.replace(/"/g, '&quot;')}"></iframe>`
+  ? `<iframe src="${embedUrl}" width="100%" height="${embedHeight}" style="border:0;" loading="lazy" title="${title.replace(/"/g, '&quot;')}"></iframe>`
   : '';
 const exportCite = exportSlug
   ? lang === 'en'
@@ -111,7 +115,7 @@ const isUrl = (v: unknown) => typeof v === 'string' && /^https?:\/\//.test(v);
     <summary class="num">{t({ zh: `数据表与来源（${table.rows.length}）`, en: `Data and sources (${table.rows.length})` })}</summary>
     <div class="chart-table-scroll">
       {/* 小屏下行列改用弹性布局，显式角色保留 WebKit 的表格导航。 */}
-      <table role="table" class:list={{ 'chart-milestones': milestones, 'chart-simple': table.head.length === 3 }}>
+      <table role="table" class:list={{ 'chart-milestones': milestones, 'chart-by-period': table.layout === 'period', 'chart-simple': table.head.length === 3 }}>
         <caption class="visually-hidden">{title}</caption>
         <thead role="rowgroup">
           <tr role="row">{table.head.map((h) => <th scope="col" role="columnheader">{h}</th>)}</tr>
@@ -152,7 +156,10 @@ const isUrl = (v: unknown) => typeof v === 'string' && /^https?:\/\//.test(v);
       </table>
     </div>
   </details>
-  {note && <p class="chart-note">{note}</p>}
+  {note && <p class="chart-note">
+    {note}
+    {methodology && <a class="link" href={methodology.href} target="_blank" rel="noopener">{methodology.label} ↗</a>}
+  </p>}
 </figure>
 
 <script>
@@ -416,8 +423,8 @@ const isUrl = (v: unknown) => typeof v === 'string' && /^https?:\/\//.test(v);
     font-variant-numeric: tabular-nums;
     -webkit-tap-highlight-color: transparent;
   }
-  .chart:not([data-ready]) .chart-probe { visibility: hidden }
-  @media (scripting: none) { .chart:not([data-ready]) .chart-probe { display: none } }
+  .chart:not([data-ready]) :is(.chart-probe, .seg, button.chart-act) { visibility: hidden }
+  @media (scripting: none) { .chart:not([data-ready]) :is(.chart-probe, .seg, button.chart-act) { display: none } }
   .chart-probe button {
     display: grid;
     place-items: center;
@@ -553,6 +560,7 @@ const isUrl = (v: unknown) => typeof v === 'string' && /^https?:\/\//.test(v);
       font-size: 15px;
       font-weight: 600;
     }
+    .chart-table .chart-by-period .chart-key { flex-basis: 100%; padding-bottom: 5px }
     .chart-table .chart-period {
       flex: 0 0 var(--date-width);
       font-size: inherit;
@@ -600,6 +608,7 @@ const isUrl = (v: unknown) => typeof v === 'string' && /^https?:\/\//.test(v);
     .chart-table .chart-milestones td { flex-basis: 100%; padding: 0 }
     .chart-milestones td:last-child { padding-bottom: 10px }
   }
+  .chart-note a { display: inline-block; margin-inline-start: .5em; color: var(--ink-2) }
   .chart-note {
     max-width: 54ch;
     margin-top: 10px;
@@ -607,7 +616,7 @@ const isUrl = (v: unknown) => typeof v === 'string' && /^https?:\/\//.test(v);
     line-height: 1.7;
     color: var(--ink-3);
   }
-  /* 图表控件切换（输入 / 输出、50% / 80%）：和筛选按钮一样方角，两块紧挨 */
+  /* 同一张图的多种统计口径共用分段按钮。 */
   .seg {
     display: inline-flex;
     gap: 2px;

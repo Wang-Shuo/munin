@@ -11,12 +11,7 @@ import { mediaComparison } from '../../lib/comparisons';
 import { pageDates } from '../../lib/page-dates';
 import Spiral from '../../components/Spiral.astro';
 import EventRow from '../../components/EventRow.astro';
-import PriceChart from '../../components/PriceChart.astro';
-import UsersChart from '../../components/UsersChart.astro';
-import CapitalChart from '../../components/CapitalChart.astro';
-import ComputeChart from '../../components/ComputeChart.astro';
-import HorizonChart from '../../components/HorizonChart.astro';
-import ContextChart from '../../components/ContextChart.astro';
+import DatasetChart from '../../components/DatasetChart.astro';
 import { SITE } from '../../config';
 import { shareImagePath } from '../../lib/share-image';
 import { DATASETS } from '../../lib/datasets';
@@ -40,8 +35,8 @@ const i = threads.findIndex((th) => th.slug === Astro.params.slug);
 const th = threads[i];
 const comparison = th.slug === 'media' ? mediaComparison(lang) : null;
 const story = getStories(lang).find((s) => s.slug === th.slug);
-const chartComponents = { price: PriceChart, users: UsersChart, capital: CapitalChart, compute: ComputeChart, horizon: HorizonChart, context: ContextChart };
 const chartNotes = {
+  china: t({ zh: '从第一批面向公众的大模型到手机里的 AI 助手，中国有多少人用过生成式 AI？切换普及率和人数，留意最后一期的统计方法。', en: 'From the first public models to AI assistants on phones, how many people in China have tried generative AI? The latest estimate uses a different method.' }),
   price: t({ zh: '读一段话和写一段话，价钱相同吗？切换输入价和输出价，看看哪些模型把这两笔钱分开算。', en: 'What does it cost to read a paragraph and then write one? Switch between input and output prices to compare the two charges.' }),
   users: t({ zh: '下载过一次，和每周回来用，是两件事。图里记录的是一周内使用过 ChatGPT 的人数。', en: 'A download tells you someone installed the app. This chart counts people who used ChatGPT during a week.' }),
   capital: t({ zh: '一家公司值多少钱，要先看数字来自哪笔交易。融资、老股转让和上市定价各有各的算法。', en: 'Where does a valuation come from? A funding round, an employee share sale and an IPO each put a price on a company in a different way.' }),
@@ -50,6 +45,12 @@ const chartNotes = {
   context: t({ zh: '把整本书放进一道题，模型能一次读多少？这取决于上下文窗口。至于它会花多少计算来解题，光看窗口大小还不知道。', en: 'Could you include a whole book in one question? The context window tells you how much fits. It says little about how much computation a model will spend on the answer.' }),
 };
 const charts = DATASETS.filter(d => d.anchor === th.chart || (th.chart === 'capital' && d.anchor === 'compute'));
+const companion = DATASETS.find(d => d.threadSlug === th.slug && !charts.includes(d));
+const companionLabel = {
+  usage: t({ zh: '人们用 ChatGPT 做什么？', en: 'What do people use ChatGPT for?' }),
+  arc: t({ zh: '给推理题划一条及格线，过线要花多少钱？', en: 'How much does it cost to clear a reasoning threshold?' }),
+  computer: t({ zh: 'AI 能把多少件电脑任务完整做完？', en: 'How often does AI finish the whole computer task?' }),
+};
 const prev = threads[i - 1] ?? threads[threads.length - 1];
 const next = threads[i + 1] ?? threads[0];
 const paras = th.intro.trim().split(/\n\s*\n/);
@@ -164,11 +165,10 @@ const threadJsonLd = buildGraph(siteBase, lang, [
       )}
 
       {charts.map(({ anchor, slug }) => {
-        const Chart = chartComponents[anchor];
         return (
           <section class="t-chart" data-thread-chart>
             <p>{chartNotes[anchor]}</p>
-            <Chart />
+            <DatasetChart anchor={anchor} />
             <a class="note link" data-chart-link href={href(`/data/${slug}/#chart`)}>
               {t({ zh: '查看数据口径与相关事件 →', en: 'How the figures were measured and related events →' })}
             </a>
@@ -176,6 +176,11 @@ const threadJsonLd = buildGraph(siteBase, lang, [
         );
       })}
 
+      {companion && companion.anchor in companionLabel && (
+        <a class="t-companion note link" href={href(`/data/${companion.slug}/`)}>
+          {t({ zh: '再看一张图', en: 'Another chart' })} · {companionLabel[companion.anchor as keyof typeof companionLabel]} →
+        </a>
+      )}
       <section class="t-events" aria-labelledby="t-events-h">
         <div class="t-events-h">
           <h2 id="t-events-h">{th.title} <span>{t({ zh: `${n} 件事`, en: `${n} events` })}</span></h2>
@@ -262,6 +267,7 @@ const threadJsonLd = buildGraph(siteBase, lang, [
     margin-top: 28px;
     border-top: 1px solid var(--rule);
   }
+  .t-companion { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: 12px }
   .t-chart {
     margin-top: 64px;
   }

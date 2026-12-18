@@ -23,7 +23,7 @@
 /year/2025/: { published: 2026-12-07, revised: 2026-12-18 }
 /year/2026/: { published: 2026-12-07, revised: 2026-12-18 }
 
-/threads/: { revised: 2026-12-16 }
+/threads/: { revised: 2026-12-18 }
 
 # 线索首发沿用 threads.yaml 及 en/threads.yaml 中的 published。仅补标署期时不重置修订日期。
 /threads/agents/: { revised: 2026-12-18 }
@@ -58,7 +58,11 @@
 /entities/zhipu-glm/: { published: 2026-12-07, revised: 2026-12-17 }
 /entities/baidu-ernie/: { published: 2026-12-07, revised: 2026-12-17 }
 
-/data/: { revised: 2026-12-16 }
+/data/: { revised: 2026-12-18 }
+/data/chatgpt-usage/: { revised: 2026-12-18 }
+/data/china-generative-ai/: { revised: 2026-12-18 }
+/data/computer-task-completion/: { revised: 2026-12-18 }
+/data/arc-agi-cost/: { revised: 2026-12-18 }
 
 /data/chatgpt-users/: { published: 2026-12-07, revised: 2026-12-17 }
 /data/llm-api-pricing/: { published: 2026-12-07, revised: 2026-12-18 }
@@ -106,4 +110,4 @@
 /events/openai-anthropic-cryptography-joint-statement/: { published: 2026-12-12, revised: 2026-12-17 }
 /events/anthropic-model-7-automated-rd-delay/: { published: 2026-12-12, revised: 2026-12-17 }
 
-/about/: { revised: 2026-12-17 }
+/about/: { revised: 2026-12-18 }

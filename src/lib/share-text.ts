@@ -80,14 +80,15 @@ function balanced(title: string, limit: number) {
 }
 
 export function headline(value: string, width: number, maxSize: number, color: string, accent: string, emphasis?: string) {
-  // 中文故事沿用封面的语义断点。其余标题按字形宽度调整字号，始终保留原文。
+  // 图表可显式换行以保留完整型号。中文故事沿用封面的语义断点。
+  const fixedLines = value.includes('\n') ? value.split('\n') : undefined;
   const split = emphasis && value.includes('？')
     ? value.indexOf('，') + 1 || value.indexOf(emphasis)
     : 0;
   for (let size = maxSize; size >= 24; size -= 2) {
     const limit = width / size;
-    if (measure(value) > limit * 5) continue;
-    const lines = split > 0 ? [value.slice(0, split), value.slice(split)] : balanced(value, limit);
+    if (!fixedLines && measure(value) > limit * 5) continue;
+    const lines = fixedLines ?? (split > 0 ? [value.slice(0, split), value.slice(split)] : balanced(value, limit));
     const step = size * 1.2;
     if (!lines[0] || lines.length * step > 290 || lines.some(line => measure(line) > limit)) continue;
     return lines.map((line, i) => {

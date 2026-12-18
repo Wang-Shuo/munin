@@ -2,15 +2,12 @@
 import Base from '../../layouts/Base.astro';
 import { pageDates } from '../../lib/page-dates';
 import Icon from '../../components/Icon.astro';
-import UsersChart from '../../components/UsersChart.astro';
-import PriceChart from '../../components/PriceChart.astro';
-import CapitalChart from '../../components/CapitalChart.astro';
-import ComputeChart from '../../components/ComputeChart.astro';
-import HorizonChart from '../../components/HorizonChart.astro';
-import ContextChart from '../../components/ContextChart.astro';
+import DatasetChart from '../../components/DatasetChart.astro';
 import { SITE } from '../../config';
 import { getData } from '../../lib/data';
-import { dayOf, dotDate } from '../../lib/dates';
+import { CHAPTERS, DATASETS, getDatasetView, type ChartAnchor } from '../../lib/datasets';
+import { dayOf, dotDate, parseDate } from '../../lib/dates';
+import { arcPrice } from '../../lib/capability-data';
 import { formatHorizon, formatWau, horizonRecords, priceTier, yiFromBillions, linear, linePath } from '../../lib/chart';
 import { HTML_LANG, i18n, monthShort } from '../../i18n';
 import { breadcrumbNode, buildGraph, orgId, websiteId } from '../../lib/schema';
@@ -24,7 +21,7 @@ const usdPrice = (v: number) => `$${v < 1 ? v.toFixed(2) : v}`;
 const fmtDur = (min: number) => formatHorizon(min, lang);
 const fmtCtx = (k: number) => (k >= 1000 ? `${Number((k / 1000).toFixed(1))}M` : `${k}K`);
 
-// 各曲线左侧旁注摘要（全部由 metrics.yaml 实时派生）
+// 总览的导读和缩略图与详情页共用同一批记录。
 const wauPts = [...metrics.wau.points].sort((a, b) => dayOf(a.month) - dayOf(b.month));
 const wauFirst = wauPts[0];
 const wauLast = wauPts[wauPts.length - 1];
@@ -49,8 +46,7 @@ const ctxPts = [...metrics.context.points].sort((a, b) => dayOf(a.date) - dayOf(
 const ctxFirst = ctxPts[0];
 const ctxPeak = ctxPts.reduce((m, p) => (p.tokens > m.tokens ? p : m), ctxPts[0]);
 
-const totalPoints =
-  wauPts.length + pricePts.length + metrics.valuations.points.length + compPts.length + horPts.length + ctxPts.length;
+const totalPoints = Object.values(metrics).reduce((sum, group) => sum + group.points.length, 0);
 
 const threadOf = (slug: string) => {
   const th = threadBySlug.get(slug);
@@ -111,9 +107,8 @@ function horizonReading(field: 'p50' | 'p80') {
   };
 }
 
-const sections = [
-  {
-    id: 'users', slug: 'chatgpt-users', Chart: UsersChart,
+const summaries = {
+  users: {
     toc: t({ zh: 'ChatGPT 周活', en: 'Weekly users' }),
     heading: t({ zh: '每周有多少人用 ChatGPT？', en: 'How many people use ChatGPT each week?' }),
     stat: formatWau(wauLast, lang),
@@ -123,19 +118,15 @@ const sections = [
       en: `OpenAI reported ${formatWau(wauFirst, lang)} weekly users in ${monthLabel(wauFirst.month)}. Dots mark disclosures at irregular intervals. The August 2025 figure was a forecast.`,
     }),
     preview: sample(wauPts.map(p => [p.month, p.value]), metrics.wau.title),
-    thread: threadOf('users'),
   },
-  {
-    id: 'price', slug: 'llm-api-pricing', Chart: PriceChart,
+  price: {
     toc: t({ zh: 'API 标价', en: 'API prices' }),
     heading: t({ zh: '用 AI 越来越便宜了吗？', en: 'Is using AI getting cheaper?' }),
-    ...priceReading('input'), alternate: priceReading('output'),
+    ...priceReading('input'), value: 'input', alternate: { ...priceReading('output'), value: 'output' },
     altPreview: sample(flagPts.map(p => [p.date, p.output]), t({ zh: 'OpenAI 旗舰模型输出价', en: 'OpenAI flagship output prices' }), true),
     preview: sample(flagPts.map(p => [p.date, p.input]), t({ zh: 'OpenAI 旗舰模型输入价', en: 'OpenAI flagship input prices' }), true),
-    thread: threadOf('price'),
   },
-  {
-    id: 'capital', slug: 'ai-valuations', Chart: CapitalChart,
+  capital: {
     toc: t({ zh: '公司估值', en: 'Valuations' }),
     heading: t({ zh: 'AI 公司的估值有多高？', en: 'How much are AI companies worth?' }),
     stat: t({ zh: `约 ${moneyLabel(ipo.value)}`, en: `~${moneyLabel(ipo.value)}` }),
@@ -146,10 +137,8 @@ const sections = [
     }),
     preview: sample(confirmed.filter(p => p.company === ipo.company).map(p => [p.date, p.value]),
       t({ zh: `${ipo.company} 已完成交易的估值`, en: `${ipo.company} closed valuations` })),
-    thread: threadOf('capital'),
   },
-  {
-    id: 'compute', slug: 'nvidia-datacenter-revenue', Chart: ComputeChart,
+  compute: {
     toc: t({ zh: '英伟达营收', en: 'Nvidia revenue' }),
     heading: t({ zh: '英伟达的营收，有多少来自数据中心？', en: 'How much revenue does Nvidia get from data centers?' }),
     stat: moneyLabel(compLast.datacenter),
@@ -159,21 +148,17 @@ const sections = [
       en: `Data centers accounted for ${share}% of Nvidia’s revenue that quarter. The division brought in about ${compRatio} times the ${moneyLabel(compFirst.datacenter)} it earned in ${compFirst.quarter}.`,
     }),
     preview: sample(compPts.map(p => [p.date, p.datacenter]), metrics.compute.title),
-    thread: threadOf('capital'),
   },
-  {
-    id: 'horizon', slug: 'ai-time-horizon', Chart: HorizonChart,
-    toc: t({ zh: '任务时长', en: 'Task duration' }),
+  horizon: {
+    toc: t({ zh: '任务时长', en: 'Task length' }),
     heading: t({ zh: 'AI 能独立完成多长的任务？', en: 'How long a task can AI handle on its own?' }),
-    ...horizonReading('p50'), alternate: horizonReading('p80'),
+    ...horizonReading('p50'), value: 'p50', alternate: { ...horizonReading('p80'), value: 'p80' },
     altPreview: sample(horizons.p80.map(p => [p.date, p.p80]),
       t({ zh: '80% 成功率下的任务长度估计', en: 'Estimated task length at 80% success' }), true),
     preview: sample(horizons.p50.map(p => [p.date, p.p50]),
       t({ zh: '50% 成功率下的任务长度估计', en: 'Estimated task length at 50% success' }), true),
-    thread: threadOf('agents'),
   },
-  {
-    id: 'context', slug: 'model-context-windows', Chart: ContextChart,
+  context: {
     toc: t({ zh: '上下文窗口', en: 'Context size' }),
     heading: t({ zh: '一个窗口能装下多少内容？', en: 'How much fits in one context window?' }),
     stat: fmtCtx(ctxPeak.tokens),
@@ -184,15 +169,106 @@ const sections = [
     }),
     preview: sample(ctxPts.filter(p => p.series === 'openai').map(p => [p.date, p.tokens]),
       t({ zh: 'OpenAI 模型的上下文窗口', en: 'OpenAI context windows' }), true),
-    thread: threadOf('reasoning'),
   },
-];
+};
+
+// 目录先回答问题，详情页再展开给出计算过程和适用范围。
+function overview(anchor: ChartAnchor, value?: string) {
+  if (anchor === 'usage') {
+    const { points } = metrics.usage;
+    const cross = points.find(p => p.guidance > p.writing)!;
+    const later = points.slice(points.indexOf(cross) + 1);
+    const stayedAhead = later.length && later.every(p => p.guidance > p.writing);
+    const last = points.at(-1)!;
+    const gap = (p: typeof last) => (p.guidance - p.writing).toFixed(1);
+    return t({
+      zh: `${monthLabel(cross.month)}，实用建议的消息占比首次超过写作，只高出 ${gap(cross)} 个百分点。${stayedAhead ? `此后连续 ${later.length} 个月，实用建议都排在写作前面。` : ''}到 ${monthLabel(last.month)}，两者相差 ${gap(last)} 个百分点。`,
+      en: `Requests for advice first overtook writing in ${monthLabel(cross.month)} by just ${gap(cross)} percentage points.${stayedAhead ? ` Advice stayed ahead for the next ${later.length} months.` : ''} In ${monthLabel(last.month)} the gap was ${gap(last)} points.`,
+    });
+  }
+  if (anchor === 'china') {
+    const [first, last] = ['2024-12', '2025-12'].map(month => metrics.china.points.find(p => p.month === month)!);
+    return value === 'rate' ? t({
+      zh: `按全国总人口计算，2024 年底每 100 人里约有 ${Math.round(first.rate)} 人用过生成式 AI。一年后，这个数字升到了 ${Math.round(last.rate)} 人。`,
+      en: `About ${Math.round(first.rate)} out of every 100 people in China had used generative AI by the end of 2024. A year later, that figure had risen to ${Math.round(last.rate)}.`,
+    }) : t({
+      zh: `两次年底调查显示，用户从 2024 年的 ${first.users / 100} 亿人增至 2025 年的 ${last.users / 100} 亿人。一年间增加了约 ${(last.users - first.users) / 100} 亿人。`,
+      en: `The two year-end surveys put the number of users at ${first.users} million in 2024 and ${last.users} million in 2025, an increase of about ${last.users - first.users} million.`,
+    });
+  }
+  if (anchor === 'computer') {
+    const p = metrics.computer.points.find(p => p.effort === value)!;
+    return t({
+      zh: `比如，AI 找到发票、填好报销单，却忘了提交。它能拿到部分分数。在这档推理强度下，模型拿到了 ${p.partial.toFixed(2)}% 的分数，完整办妥的任务约占 ${Math.round(p.complete)}%。`,
+      en: `An agent can find a receipt and fill in a form, yet forget to submit it. At this setting the model earned ${p.partial.toFixed(2)}% partial credit and finished about ${Math.round(p.complete)}% of tasks.`,
+    });
+  }
+  const records = metrics.arc.points.filter(p => String(p.threshold) === value);
+  const first = records[0], last = records.at(-1)!;
+  const factor = Number((first.cost / last.cost).toPrecision(3));
+  return t({
+    zh: `在同一套找规律的题目上，${monthLabel(first.month)} 达标的最低费用是每题 ${arcPrice(first.cost)}，约为 ${monthLabel(last.month)} 的 ${factor} 倍。费用分摊到每一道题，包括答错的题。`,
+    en: `At this score threshold, the lowest cost in ${monthLabel(first.month)} was ${arcPrice(first.cost)} per puzzle, about ${factor} times the ${monthLabel(last.month)} figure. The average includes incorrect attempts.`,
+  });
+}
+
+type Preview = { label: string; path: string; lastX?: number; lastY?: number; weight?: number };
+type Reading = { value?: string; stat: string; caption: string; sub: string; preview: Preview };
+
+function previewFor(anchor: ChartAnchor, value?: string): Preview {
+  if (anchor === 'usage') {
+    return sample(metrics.usage.points.map(p => [p.month, p.guidance]),
+      t({ zh: '寻求实用建议的消息占比', en: 'Share of messages asking for advice' }));
+  }
+  if (anchor === 'computer') {
+    const p = metrics.computer.points.find(p => p.effort === value)!;
+    return { label: metrics.computer.title, weight: 5, path: `M3 7h${.52 * p.partial}M3 17h${.52 * p.complete}` };
+  }
+  if (anchor === 'china') {
+    // 只画调查期。最新一期平台估算只有下限。
+    const rows = metrics.china.points.filter(p => p.method === 'survey');
+    const path = rows.map((p, i) => `M${6 + i * 15} 21v-${18 * (value === 'rate' ? p.rate / 50 : p.users / 700)}`).join('');
+    return { label: metrics.china.title, weight: 6, path };
+  }
+  const records = metrics.arc.points.filter(p => String(p.threshold) === value);
+  const x = linear(dayOf(metrics.arc.points[0].month), dayOf(metrics.arc.asOf), 2, 54);
+  const y = linear(Math.log10(.065), Math.log10(24), 21, 3);
+  const path = records.map((p, i) => {
+    const { y: year, m } = parseDate(p.month);
+    const px = x(Math.min(dayOf(`${year}-${m + 1}-01`) - 1, dayOf(metrics.arc.asOf))), py = y(Math.log10(p.cost));
+    return i ? `H${px}V${py}` : `M${px} ${py}`;
+  }).join('') + 'H54';
+  return { path, label: metrics.arc.title, lastX: 54, lastY: y(Math.log10(records.at(-1)!.cost)) };
+}
+
+const sections = DATASETS.map(({ anchor, slug, threadSlug }, i) => {
+  const base = { id: anchor, slug, thread: threadOf(threadSlug), number: String(i + 1).padStart(2, '0') };
+  if (anchor === 'usage' || anchor === 'china' || anchor === 'computer' || anchor === 'arc') {
+    const view = getDatasetView(slug, lang);
+    const readings: Reading[] = (view.variants ?? [{ ...view, value: undefined }]).map(r => ({
+      value: r.value, stat: r.stat, caption: r.sub, preview: previewFor(anchor, r.value),
+      sub: overview(anchor, r.value),
+    }));
+    const heading = anchor === 'usage'
+      ? t({ zh: '人们更常问办法，还是请它写作？', en: 'Which is more common, advice or writing help?' })
+      : view.heading;
+    return { ...base, toc: view.shortLabel, heading, readings };
+  }
+  const summary = summaries[anchor];
+  const readings: Reading[] = [summary];
+  if ('alternate' in summary) readings.push({ ...summary.alternate, preview: summary.altPreview });
+  return { ...base, toc: summary.toc, heading: summary.heading, readings };
+});
+const chapters = CHAPTERS.map(({ zh, en, anchors }, i) => ({
+  title: t({ zh, en }), numeral: ['I', 'II', 'III', 'IV'][i],
+  charts: anchors.map(anchor => sections.find(s => s.id === anchor)!),
+}));
 
 const files = [
   {
     file: 'metrics.json',
-    zh: `六组曲线的全部数据点（共 ${totalPoints} 条，每条附出处）`,
-    en: `All ${totalPoints} sourced points across the six curves`,
+    zh: `全部 ${sections.length} 组数据，共 ${totalPoints} 条记录，每条附出处`,
+    en: `All ${totalPoints} sourced records across ${sections.length} charts`,
   },
   {
     file: 'events.json',
@@ -210,12 +286,12 @@ const siteBase = Astro.site ?? new URL('https://aimunin.com');
 const lastYear = Number(LAST_EVENT.date.slice(0, 4));
 const dataUrl = new URL(href('/data/'), siteBase).href;
 const dataTitle = t({
-  zh: `AI 核心数据与趋势图表（2022–${lastYear}）：周活、标价与估值 · ${SITE.name}`,
-  en: `AI Statistics & Charts (2022–${lastYear}): Users, Pricing & Data · ${SITE.nameEn}`,
+  zh: `AI 数据年鉴（2022–${lastYear}）｜用途、能力、成本与资本 · ${SITE.name}`,
+  en: `AI Data Yearbook (2022–${lastYear}) · Adoption, Capabilities & Costs · ${SITE.nameEn}`,
 });
 const dataDesc = t({
-  zh: `六组可逐条查证的 AI 数据（共 ${totalPoints} 点）：ChatGPT 周活、API 标价、公司估值、NVIDIA 营收、METR 自主时长与上下文窗口，开放 JSON。`,
-  en: `Six sourced AI charts (${totalPoints} points, 2022–${lastYear}): ChatGPT users, LLM API pricing, AI valuations, Nvidia revenue, METR horizon & context windows.`,
+  zh: `从 ChatGPT 用途、周活和中国生成式 AI 普及率，到 OSWorld 电脑任务、ARC-AGI-2 达标成本、API 价格与公司估值。十张图，${totalPoints} 条记录，附来源、CSV 与 JSON。`,
+  en: `Ten AI charts with ${totalPoints} sourced records on ChatGPT usage, adoption in China, OSWorld, ARC-AGI-2, API prices, valuations and computing. Download CSV or JSON.`,
 });
 const dataJsonLd = buildGraph(siteBase, lang, [
   breadcrumbNode([
@@ -225,29 +301,28 @@ const dataJsonLd = buildGraph(siteBase, lang, [
   {
     '@type': 'Dataset',
     '@id': `${dataUrl}#dataset`,
-    name: t({ zh: `${SITE.name} · AI 六组量化曲线与开放数据集`, en: `${SITE.nameEn} · AI Quantitative Curves & Open Dataset (2022–${lastYear})` }),
+    name: t({ zh: `${SITE.name} · AI 数据年鉴`, en: `${SITE.nameEn} · AI Data Yearbook (2022–${lastYear})` }),
     description: dataDesc,
     url: dataUrl,
     inLanguage: HTML_LANG[lang],
     creator: { '@id': orgId(siteBase) },
     publisher: { '@id': orgId(siteBase) },
     isPartOf: { '@id': websiteId(siteBase) },
-    license: 'https://creativecommons.org/licenses/by/4.0/',
+    license: new URL(href('/about/#data-h'), siteBase).href,
     isAccessibleForFree: true,
     temporalCoverage: '2022-11-30/..',
     ...pageDates(Astro.url.pathname),
     keywords: t({
-      zh: ['AI 数据', 'ChatGPT 周活跃用户', '大模型 API 价格', 'OpenAI 估值', 'Anthropic 估值', 'NVIDIA 数据中心营收', 'METR 自主任务时长', '上下文窗口'],
-      en: ['AI statistics', 'ChatGPT weekly active users', 'LLM API pricing history', 'OpenAI valuation', 'Anthropic valuation', 'Nvidia Data Center revenue', 'METR time horizon', 'LLM context window'],
+      zh: ['AI 数据', 'ChatGPT 用途', '中国生成式 AI 普及率', 'OSWorld', 'ARC-AGI-2', 'ChatGPT 周活跃用户', '大模型 API 价格', 'OpenAI 估值', 'Anthropic 估值', 'NVIDIA 数据中心营收', 'METR 自主任务时长', '上下文窗口'],
+      en: ['AI statistics', 'ChatGPT use cases', 'Generative AI in China', 'OSWorld', 'ARC-AGI-2', 'ChatGPT weekly active users', 'LLM API pricing history', 'OpenAI valuation', 'Anthropic valuation', 'Nvidia Data Center revenue', 'METR time horizon', 'LLM context window'],
     }),
-    variableMeasured: [
-      metrics.wau.title,
-      metrics.prices.title,
-      metrics.valuations.title,
-      metrics.compute.title,
-      metrics.horizon.title,
-      metrics.context.title,
-    ],
+    variableMeasured: DATASETS.map(d => metrics[d.metricKey].title),
+    hasPart: DATASETS.map(d => ({
+      '@type': 'Dataset',
+      '@id': new URL(href(`/data/${d.slug}/#dataset`), siteBase).href,
+      name: metrics[d.metricKey].title,
+      url: new URL(href(`/data/${d.slug}/`), siteBase).href,
+    })),
     distribution: files.map((f) => ({
       '@type': 'DataDownload',
       encodingFormat: 'application/json',
@@ -266,11 +341,11 @@ const dataJsonLd = buildGraph(siteBase, lang, [
   jsonLd={dataJsonLd}
 >
   <div class="dt-guide">
-    <header class="dt-head">
-      <h1>{t({ zh: '六张图读 AI', en: 'AI in six charts' })}</h1>
+    <header class="dt-head" id="chart-index">
+      <h1>{t({ zh: 'AI 数据年鉴', en: 'AI Data Yearbook' })}</h1>
       <p class="dt-meta">{t({
-        zh: `${totalPoints} 个数据点，图下可逐条查阅来源。`,
-        en: `${totalPoints} data points, each with a source below the chart.`,
+        zh: `${sections.length} 张图 · ${totalPoints} 条记录，每条都能查到出处。`,
+        en: `${sections.length} charts · ${totalPoints} records, each linked to its source.`,
       })}</p>
       <a class="dt-download" href="#open-data">
         {t({ zh: '下载数据', en: 'Get the data' })}<Icon name="arrow" size={17} />
@@ -281,32 +356,45 @@ const dataJsonLd = buildGraph(siteBase, lang, [
       </div>
     </header>
 
-    <nav class="dt-toc" id="chart-index" aria-label={t({ zh: '图表索引', en: 'Chart index' })}>
-      {sections.map(({ id, toc, preview, altPreview }) => (
-        <a href={`#${id}`}>
-          {[preview, altPreview].map((curve, i) => curve && (
-            <svg class:list={{ 'dt-alt': i === 1 }} viewBox="0 0 58 24" width="58" height="24" fill="none" aria-hidden="true">
-              <title>{curve.label}</title>
-              <path d={curve.path} stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" />
-              <circle cx={curve.lastX} cy={curve.lastY} r="2.6" fill="currentColor" />
-            </svg>
-          ))}
-          {toc}
+    <nav class="dt-toc" aria-label={t({ zh: '年鉴章节', en: 'Chapters' })}>
+      {chapters.map(c => (
+        <a href={`#${c.charts[0].id}`}>
+          <span aria-hidden="true">{c.numeral}</span>{c.title}
         </a>
       ))}
     </nav>
+    <nav class="dt-index" aria-label={t({ zh: '图表索引', en: 'Chart index' })}>
+      {chapters.map(c => (
+        <div role="group" aria-label={c.title}>
+          <h2><span aria-hidden="true">{c.numeral}</span>{c.title}</h2>
+          {c.charts.map(s => (
+            <a href={`#${s.id}`} data-preview={s.id}>
+              <span class="dt-no">{s.number}</span>
+              <span>{s.toc}{s.id === 'horizon' && <small>{t({ zh: '历史', en: 'Archive' })}</small>}</span>
+              {s.readings.map(({ value, preview: p }, i) => (
+                <svg viewBox="0 0 58 24" width="58" height="24" fill="none" aria-hidden="true" data-series={value} hidden={i !== 0}>
+                  <title>{p.label}</title>
+                  <path d={p.path} stroke="currentColor" stroke-width={p.weight ?? 1.7} stroke-linejoin="round" stroke-linecap={p.weight ? 'butt' : 'round'} />
+                  {p.lastX != null && <circle cx={p.lastX} cy={p.lastY} r="2.6" fill="currentColor" />}
+                </svg>
+              ))}
+            </a>
+          ))}
+        </div>
+      ))}
+    </nav>
     {
-      sections.map(({ Chart, ...s }, index) => (
+      sections.map(s => (
         <section class="dt-sec" id={s.id} aria-labelledby={`${s.id}-h`}>
           <div class="dt-copy">
             <div class="dt-kicker">
-              <span>{String(index + 1).padStart(2, '0')}</span>{s.toc}
+              <span>{s.number}</span>{s.toc}{s.id === 'horizon' && t({ zh: ' · 已停更', en: ' · Archive' })}
               <a href="#chart-index">{t({ zh: '图表索引', en: 'All charts' })}<Icon name="arrow" size={14} /></a>
             </div>
             <h2 id={`${s.id}-h`}><a data-chart-link href={href(`/data/${s.slug}/`)}>{s.heading}</a></h2>
             <div aria-live="polite">
-              {[s, s.alternate].map((r, i) => r && (
-                <div class:list={['dt-reading', { 'dt-alt': i === 1 }]}>
+              {s.readings.map((r, i) => (
+                <div class="dt-reading" data-reading={r.value} hidden={i !== 0}>
                   <p class="dt-stat">{r.stat}</p>
                   <p class="dt-caption">{r.caption}</p>
                   <p class="dt-sub">{r.sub}</p>
@@ -315,7 +403,7 @@ const dataJsonLd = buildGraph(siteBase, lang, [
             </div>
             <a class="dt-date" data-date-legend href={href('/explore/')} hidden></a>
           </div>
-          <div class="dt-main"><Chart /></div>
+          <div class="dt-main"><DatasetChart anchor={s.id} /></div>
           <div class="dt-links">
             <a href={href(`/data/${s.slug}.csv`)} download={`${s.slug}.csv`}>
               {t({ zh: '下载 CSV', en: 'Download CSV' })}<Icon name="arrow" size={15} />
@@ -341,9 +429,9 @@ const dataJsonLd = buildGraph(siteBase, lang, [
         <h2 id="open-data-h">{t({ zh: '下载与引用', en: 'Download and cite' })}</h2>
         <p class="dt-sub">
           {lang === 'zh' ? (
-            <>注明来源即可复用或商用。文件随每次构建更新，采用 <a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hans" target="_blank" rel="noopener">CC BY 4.0</a> 许可。</>
+            <>本站原创图文与数据编排采用 <a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hans" target="_blank" rel="noopener">CC BY 4.0</a> 许可。引用第三方数据时，请同时注明原始出处并遵守来源方的条款。</>
           ) : (
-            <>Rebuilt on each update. You can reuse the data, including commercially, with attribution under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</>
+            <>Original charts, text and arrangement by Munin are licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Cite the original sources and check their terms when reusing third-party data.</>
           )}
         </p>
       </div>
@@ -376,7 +464,8 @@ const dataJsonLd = buildGraph(siteBase, lang, [
 
     // 锚点本身负责跳转和分享。滚动阅读时，仅更新索引里当前图表的标记。
     const toc = document.querySelector<HTMLElement>('.dt-toc')!;
-    const links = [...toc.querySelectorAll('a')];
+    const chapters = [...toc.querySelectorAll('a')];
+    const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-preview]')];
     const charts = links.map(a => document.getElementById(a.hash.slice(1))!);
     let last = -1;
     let frame = 0;
@@ -391,6 +480,11 @@ const dataJsonLd = buildGraph(siteBase, lang, [
       if (current === last) return;
       links[last]?.removeAttribute('aria-current');
       links[current].setAttribute('aria-current', 'location');
+      const group = links[current].parentElement!;
+      chapters.forEach(a => {
+        if (a.hash === group.querySelector('a')!.hash) a.setAttribute('aria-current', 'location');
+        else a.removeAttribute('aria-current');
+      });
       last = current;
     }
     const schedule = () => { if (!frame) frame = requestAnimationFrame(syncIndex); };
@@ -403,7 +497,8 @@ const dataJsonLd = buildGraph(siteBase, lang, [
 
 <style>
   .dt-guide {
-    --index-height: 67px;
+    --index-height: 54px;
+    --aisle: clamp(22px, 3.15vw, 50px);
     --text: var(--sans);
     max-width: var(--reader-width);
     margin-inline: auto;
@@ -421,6 +516,7 @@ const dataJsonLd = buildGraph(siteBase, lang, [
     padding: clamp(26px, 3.4vw, 50px) 0 clamp(22px, 2.25vw, 36px);
   }
   .dt-head h1 { font: 600 clamp(42px, 4.25vw, 68px)/1.15 var(--display-face); letter-spacing: -.033em }
+  .dt-caption { text-wrap: pretty }
   .dt-meta, .dt-caption { color: var(--ink-3); font-size: 14px }
   .dt-download, .dt-kicker a, .dt-links a, .dt-files a, .dt-marker a {
     display: inline-flex;
@@ -438,31 +534,38 @@ const dataJsonLd = buildGraph(siteBase, lang, [
   .dt-date { display: inline-block; color: var(--brand-red); overflow-wrap: anywhere; font-size: 14px }
   .dt-date::before { content: ''; display: inline-block; height: 7px; width: 7px; border-radius: 50%; background: currentColor; margin-right: 5px; vertical-align: 2px; flex: none }
   .dt-copy .dt-date { margin-top: 15px }
+  .dt-toc, .dt-index {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: var(--aisle);
+    border-bottom: 1px solid var(--rule);
+  }
   .dt-toc {
     position: sticky;
     top: var(--nav-h);
     z-index: 20;
     background: var(--paper);
-    display: grid;
-    grid-template-columns: repeat(6, 1fr);
     border-top: 1px solid var(--ink-2);
-    border-bottom: 1px solid var(--rule);
     height: var(--index-height);
   }
-  .dt-toc a {
+  .dt-toc a, .dt-index h2 {
     display: flex;
     position: relative;
     align-items: center;
-    justify-content: center;
-    gap: clamp(7px, 1vw, 16px);
-    font-size: clamp(13px, 1.08vw, 16px);
-    font-weight: 500;
-    color: var(--ink-2);
+    gap: 12px;
+    font: 600 clamp(16px, 1.36vw, 21px)/1.3 var(--display-face);
+    letter-spacing: -.015em;
   }
-  .dt-toc a + a::before { content: ''; position: absolute; left: 0; height: 22px; width: 1px; background: var(--rule) }
-  .dt-toc svg { width: clamp(36px, 4vw, 60px); flex: none; color: var(--ink-3) }
-  .dt-toc a[aria-current], .dt-toc a:is([aria-current], :hover) svg { color: var(--brand-red) }
+  .dt-toc span, .dt-index h2 span { color: var(--brand-red); font-size: .88em; min-width: 18px }
+  .dt-toc a[aria-current] { color: var(--brand-red) }
   .dt-toc a[aria-current]::after { content: ''; position: absolute; inset: auto 0 -1px; height: 2px; background: currentColor }
+  .dt-index { padding: 8px 0 13px }
+  .dt-index h2 { display: none }
+  .dt-index a { display: flex; align-items: center; gap: 12px; min-height: 44px; color: var(--ink-2); font-size: clamp(14px, 1.12vw, 16px) }
+  .dt-no { color: var(--ink-3); font: 500 12px/1 var(--sans); min-width: 18px; letter-spacing: .04em }
+  .dt-index svg { width: clamp(36px, 3.6vw, 56px); margin-left: auto; flex: none; color: var(--ink-3) }
+  .dt-index small { white-space: nowrap; color: var(--ink-3); font-size: 11px; margin-left: 6px }
+  .dt-index a:is([aria-current], :hover, :focus-visible) :is(svg, .dt-no) { color: var(--brand-red) }
 
   .dt-sec {
     display: grid;
@@ -480,7 +583,7 @@ const dataJsonLd = buildGraph(siteBase, lang, [
   .dt-kicker { display: flex; align-items: center; gap: 12px; font-size: 14px; color: var(--ink-3) }
   .dt-kicker span { font-weight: 650; letter-spacing: .055em; color: var(--brand-red) }
   .dt-kicker span::after { content: ''; display: inline-block; width: 22px; border-bottom: 1px solid currentColor; vertical-align: middle; margin-left: 12px }
-  .dt-kicker a { display: none; margin-left: auto; font-size: 13px; font-weight: 400 }
+  .dt-kicker a { display: inline-flex; min-height: 24px; margin-left: auto; font-size: 13px; font-weight: 400 }
   .dt-sec h2 { font: 600 clamp(29px, 2.5vw, 39px)/1.36 var(--display-face); letter-spacing: -.022em; text-wrap: balance; margin-top: 14px }
   .dt-sec:lang(en) h2 { line-height: 1.13 }
   .dt-copy h2 a { color: inherit }
@@ -492,13 +595,6 @@ const dataJsonLd = buildGraph(siteBase, lang, [
   }
   .dt-sub { color: var(--ink-2); line-height: 1.85; margin-top: 17px; font-size: clamp(15px, 1.15vw, 17px); overflow-wrap: anywhere }
   .dt-sub a { text-decoration: underline; text-underline-offset: 3px }
-  .dt-alt { display: none }
-  .dt-guide:has([data-group="output"]) a[href="#price"] svg:not(.dt-alt),
-  .dt-guide:has([data-group="p80"]) a[href="#horizon"] svg:not(.dt-alt),
-  .dt-sec:has([data-group="output"], [data-group="p80"]) .dt-reading:not(.dt-alt) { display: none }
-  .dt-guide:has([data-group="output"]) a[href="#price"] .dt-alt,
-  .dt-guide:has([data-group="p80"]) a[href="#horizon"] .dt-alt,
-  .dt-sec:has([data-group="output"], [data-group="p80"]) .dt-alt { display: block }
   .dt-links {
     grid-area: links;
     display: flex;
@@ -532,8 +628,7 @@ const dataJsonLd = buildGraph(siteBase, lang, [
   .dt-files .dt-view { color: var(--ink-3); font-size: 13px }
 
   @media (max-width: 1080px) {
-    .dt-toc a { font-size: 13px }
-    .dt-toc svg { width: 33px }
+    .dt-index a { gap: 6px }
     .dt-sec { column-gap: 4%; grid-template-columns: 33fr minmax(0, 63fr) }
     .dt-links { gap: 0 12px; font-size: 13px }
   }
@@ -542,12 +637,12 @@ const dataJsonLd = buildGraph(siteBase, lang, [
     .dt-head { grid-template-columns: 1fr auto; gap: 10px }
     .dt-download { grid-row: 1; grid-column: 2 }
     .dt-meta { grid-row: 2; grid-column: 1 / -1 }
-    .dt-toc { height: auto; position: static; grid-template-columns: repeat(3, 1fr); padding-block: 5px }
-    .dt-toc a { justify-content: start; gap: 12px; font-size: 14px; min-height: 44px }
-    .dt-toc svg { width: 42px }
-    .dt-toc a + a::before, .dt-toc a[aria-current]::after { display: none }
+    .dt-toc { display: none }
+    .dt-index { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-top: 0; row-gap: 10px }
+    .dt-index h2 { display: flex; min-height: 42px; border-top: 1px solid var(--ink-2); font-size: 17px }
+    .dt-kicker a { min-height: 44px }
+    .dt-index a { scroll-margin-block-start: 10px }
     .dt-sec { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'copy' 'chart' 'links'; grid-template-rows: auto auto auto; padding-block: 22px 36px }
-    .dt-kicker a { display: inline-flex }
     .dt-copy h2 { margin-top: 5px; font-size: clamp(24px, 4vw, 32px) }
     .dt-copy h2:lang(en) { line-height: 1.2 }
     .dt-stat { display: inline-block; font-size: 33px; margin: 14px 14px 0 0 }
@@ -561,11 +656,14 @@ const dataJsonLd = buildGraph(siteBase, lang, [
   @media (max-width: 620px) {
     .dt-head { padding-block: 22px 15px; row-gap: 5px }
     .dt-head h1 { font-size: clamp(28px, 8.55vw, 40px) }
-    .dt-download { font-size: 13px; min-height: 38px; gap: 3px }
+    .dt-download { font-size: 13px; min-height: 44px; gap: 3px }
     .dt-meta, .dt-kicker { font-size: 13px }
-    .dt-toc { grid-template-columns: repeat(2, 1fr); column-gap: 12px }
-    .dt-toc a { font-size: 13px; gap: 10px }
-    .dt-toc svg { width: clamp(35px, 10.5vw, 46px) }
+    .dt-index { column-gap: 18px; row-gap: 4px; padding-bottom: 5px }
+    .dt-index a { gap: 5px; font-size: 13px }
+    .dt-index h2 { font-size: 15px; gap: 5px; min-height: 39px }
+    .dt-index h2 span, .dt-no { min-width: 15px; font-size: 11px }
+    .dt-index small { margin-left: 4px }
+    .dt-index svg { width: 32px }
     .dt-sec { padding-block: 10px 22px }
     .dt-copy h2 { font-size: clamp(22px, 6.1vw, 28px); margin-top: 1px }
     .dt-copy .dt-stat { font-size: 31px }
@@ -579,9 +677,18 @@ const dataJsonLd = buildGraph(siteBase, lang, [
     .dt-files span { grid-column: 1 / -1; grid-row: 2 }
     .dt-links { gap: 0 14px; font-size: 13px }
   }
+  @media (max-width: 440px) {
+    .dt-index:lang(en) svg { display: none }
+    .dt-index:lang(zh) svg { width: 29px }
+    .dt-index { column-gap: 14px }
+    .dt-index h2:lang(en) { font-size: 14px }
+  }
   @media (max-width: 370px) {
     .dt-head h1:lang(en) { font-size: 25px }
-    .dt-toc a { gap: 6px }
-    .dt-toc svg { width: 30px }
+    .dt-index h2 { font-size: 14px }
+    .dt-index:lang(zh) svg { display: none }
+    .dt-index:lang(en) a { font-size: 12px }
+    .dt-index:lang(en) small { display: block; margin: 0 }
+    .dt-index h2 span { display: none }
   }
 </style>
