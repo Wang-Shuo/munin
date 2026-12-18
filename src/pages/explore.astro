@@ -127,16 +127,19 @@ const jsonLd = buildGraph(site, lang, [{
             <span>{t({ zh: `同日 ${sameDay.length} 件`, en: `${sameDay.length} events` })}</span><Icon name="arrow" size={14} />
           </button>
         </div>
-        <div class="neighbors">
-          {[previous, next].map((entry, i) => (
-            <a href={entry ? href(`/chronicle/#e${entry.id}`) : href('/threads/')} class="neighbor">
-              <span class="gap">{!i && <Icon name="back" size={18} />}<span>{entry && gapText(entry.day - event.day, lang)}</span>{!!i && <Icon name="arrow" size={18} />}</span>
-              <strong>{entry?.title}</strong>
-            </a>
-          ))}
+        <div class="thread-steps">
+          <h2 id="nearby-heading">{t({ zh: `沿「${title}」看相邻事件`, en: `Adjacent events · ${title}` })}</h2>
+          <nav class="neighbors" aria-labelledby="nearby-heading">
+            {[previous, next].map((entry, i) => (
+              <a href={entry ? href(`/chronicle/#e${entry.id}`) : href('/threads/')} class="neighbor">
+                <span class="gap">{!i && <Icon name="back" size={18} />}<span>{entry && gapText(entry.day - event.day, lang)}</span>{!!i && <Icon name="arrow" size={18} />}</span>
+                <strong>{entry?.title}</strong>
+              </a>
+            ))}
+          </nav>
         </div>
         <div class="switches" role="group" aria-label={t({ zh: '选择阅读线索', en: 'Choose a thread' })}>
-          <span>{t({ zh: '换条线读', en: 'Read along' })}</span>
+          <span>{t({ zh: '换条线看这件事', en: 'Switch threads at this event' })}</span>
           <div>
             {routes.map((s) => <a href={href(`/threads/${s}/`)}>{archive.titles[s]}</a>)}
           </div>
@@ -166,7 +169,10 @@ const jsonLd = buildGraph(site, lang, [{
           <svg aria-hidden="true"></svg>
           <output hidden></output>
         </div>
-        <nav class="event-chain" aria-label={t({zh: '同一件事的进展', en: 'Follow this development'})} hidden></nav>
+        <nav class="event-chain" aria-labelledby="chain-heading" hidden>
+          <h2 id="chain-heading">{t({ zh: '追踪这件事', en: 'Follow this event' })}</h2>
+          <div class="chain-links"></div>
+        </nav>
         <div class="references">
           <a data-archive href={href(`/chronicle/#e${event.id}`)}>{t({ zh: '在大事记中查看', en: 'View in archive' })}<Icon name="arrow" /></a>
           <a data-comparison hidden><span></span><Icon name="arrow" /></a>

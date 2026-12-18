@@ -5,7 +5,7 @@ import { dayOf } from './dates';
 import { recordPath } from './milestones';
 
 // 三篇早期对读保留原锚点及专用版式。一个事件可以关联多组对读。
-export const comparisons = [
+const entries = [
   ...pairs.map(({ ids, path, title, thread }) => ({ ids, path, title, thread })),
   {
     ids: [59, 71, 96], thread: 'media', path: '/threads/media/#sora-voice',
@@ -20,6 +20,38 @@ export const comparisons = [
     title: { zh: 'Claude Code 正式发布时多了什么？', en: 'What changed when Claude Code launched?' },
   },
 ];
+
+// 同一份顺序生成目录、结构化数据、搜索索引和篇末的下一题。每组最后一题回到目录。
+const sections = [
+  {
+    title: { zh: '怎样才算做到了？', en: 'What counts as success?' },
+    keys: ['laundry-score', 'shopping-agent', 'two-clocks', 'imo-cutoffs'],
+  },
+  {
+    title: { zh: '钱花在哪儿，谁收到了？', en: 'Where did the money go?' },
+    keys: ['token-bill', 'training-costs', 'funding-flows', 'quarter-vs-year'],
+  },
+  {
+    title: { zh: '哪一天才算数？', en: 'Which date counts?' },
+    keys: ['sora-voice', 'claude-code-release', 'two-roles'],
+  },
+  {
+    title: { zh: '能商用吗，能当真吗？', en: 'Rights and authenticity' },
+    keys: ['qwen-licenses', 'image-signals'],
+  },
+];
+const remaining = new Map(entries.map(item => [item.path.split('#')[1], item]));
+export const comparisonGroups = sections.map(({ title, keys }) => ({
+  title,
+  items: keys.map(key => {
+    const item = remaining.get(key);
+    if (!item) throw new Error(`Missing or repeated comparison: ${key}`);
+    remaining.delete(key);
+    return { ...item, key };
+  }),
+}));
+export const comparisons = comparisonGroups.flatMap(group => group.items);
+if (remaining.size || comparisons.length !== entries.length) throw new Error('Check comparison directory coverage');
 
 export function comparisonsFor(id: number, lang: Lang) {
   return comparisons.filter(c => c.ids.includes(id)).map(c => ({ path: c.path, title: c.title[lang] }));

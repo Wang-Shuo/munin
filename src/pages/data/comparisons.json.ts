@@ -4,7 +4,7 @@ import { indexText } from '../../lib/search-query';
 
 // 题名之外，收录读者可能记住的事物、用词和两边比较的对象。两种语言共用这一小份索引。
 const aliases: Record<string, string> = {
-  'token-bill': '分词器|分词账单|分词实验|词元|中文摘要|tokenizer|tokenization|token bill|GPT-4 Turbo|GPT-4o|tiktoken',
+  'token-bill': '书店|书店账单|bookshop|bookstore|分词器|分词账单|分词实验|词元|中文摘要|tokenizer|tokenization|token bill|GPT-4 Turbo|GPT-4o|tiktoken',
   'laundry-score': '叠衣服|叠衣机器人|折衣服|叠T恤|衣篮|归位|具身智能|π0|pi0|Physical Intelligence|folding clothes|laundry|shirt',
   'funding-flows': 'OpenAI融资|估值|员工卖股|老股转让|132亿美元|OpenAI funding|share sale|valuation|secondary shares',
   'imo-cutoffs': '奥数金牌线|IMO|Gemini Deep Think|DeepMind|AlphaProof|AlphaGeometry|gold medal|cutoff',

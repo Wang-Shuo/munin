@@ -64,6 +64,7 @@ const ids = new Map(), anchors = [];
 const records = new Map(), moments = [];
 const directories = new Map(), pairs = new Map();
 const datasetPages = new Map();
+const evidence = new Map();
 const llms = read('/llms.txt');
 const notes = read('/llms-full.txt').split(/^### /m);
 const downloads = ['summaries.json', 'per-event.csv', 'measure.py'].map(file => '/data/token-study/' + file);
@@ -180,9 +181,13 @@ for (const file of readdirSync('dist', { recursive: true }).filter(f => f.endsWi
       const source = attr(anchor, 'href');
       assert(source && !records.has(source), path + ' 大事记定位链接缺失或重复');
       records.set(source, loc);
+      const observations = byTag('a').filter(n => attr(n, 'class') === 'ms-observation');
+      evidence.set(path, observations.map(link => new URL(attr(link, 'href'), origin)));
     }
     for (const dd of qa ? [...elements(qa)].filter(n => n.tagName === 'dd') : []) {
-      const sources = [...elements(dd)].filter(n => n.tagName === 'a').map(a => attr(a, 'href'));
+      // 同一组问答末尾还有站内接读链接。所有原文都须进入结构化引用。
+      const sources = [...elements(dd)].filter(n => n.tagName === 'a').map(a => attr(a, 'href'))
+        .filter(url => !url?.startsWith('/'));
       assert(sources.length && sources.every(url => page.citation.includes(url)), path + ' 事实核对缺少出处');
       questions++;
     }
@@ -272,6 +277,52 @@ for (const file of readdirSync('dist', { recursive: true }).filter(f => f.endsWi
 }
 assert.equal(outgoing.size, sitemap.size, '站点地图和可索引文件数量不一致');
 checkDatasets({ pages: datasetPages, read, origin, elements, attr, text, llms, notes });
+// 图表中精选的里程碑必须能返回同一图。同主题的泛链接不能替代这条回路。
+let journeys = 0;
+for (const [path, { nodes }] of datasetPages) {
+  const related = nodes.find(n => attr(n, 'class') === 'ds-events');
+  if (!related) continue;
+  for (const a of elements(related)) {
+    if (a.tagName !== 'a') continue;
+    const record = attr(a, 'href');
+    if (!/^\/(en\/)?events\//.test(record)) continue;
+    const back = evidence.get(record)?.find(link => link.pathname === path && link.hash === '#chart');
+    assert(back, record + ' 缺少精选图表回链 ' + path);
+    const id = back.searchParams.get('point');
+    if (id) assert(nodes.some(n => attr(n, 'data-point-id') === id), '图表回链缺少对应样本 ' + back.href);
+    journeys++;
+  }
+}
+assert(journeys > 0 && journeys % 2 === 0, '精选图表回链缺失');
+console.log('✓ 已核对 ' + journeys + ' 条双语里程碑与图表回链');
+
+const updates = YAML.parse(readFileSync('src/data/updates.yaml', 'utf8')).slice(0, 60);
+for (const lang of ['zh', 'en']) {
+  const prefix = lang === 'en' ? '/en' : '';
+  const feed = sax.parser(true, { trim: true });
+  const items = [];
+  let item, tag;
+  feed.onopentag = ({ name }) => {
+    tag = name;
+    if (name === 'item') item = {};
+  };
+  feed.ontext = value => { if (item) item[tag] = (item[tag] ?? '') + value; };
+  feed.onclosetag = name => {
+    if (name === 'item') { items.push(item); item = undefined; }
+  };
+  feed.write(read(prefix + '/updates.xml')).close();
+  assert.equal(items.length, updates.length);
+  updates.forEach((note, i) => {
+    const entry = items[i];
+    assert.equal(entry.guid, 'munin-' + lang + '-update-' + note.id);
+    assert.equal(entry.title, note.title[lang]);
+    assert.equal(entry.description, note.body[lang]);
+    const target = new URL(entry.link);
+    assert.equal(entry.link, origin + prefix + (note.path ?? '/about/#update-' + note.id));
+    assert(ids.has(target.pathname) && (!target.hash || ids.get(target.pathname).has(target.hash.slice(1))), entry.link);
+    assert(ids.get(prefix + '/about/').has('update-' + note.id));
+  });
+}
 assert.equal(records.size, milestoneIds.size * 2, '里程碑档案数量与双语事件库不一致');
 for (const [anchor, url] of moments) assert.equal(records.get(anchor), url, '故事链接到错误档案 ' + anchor);
 for (const [from, to, id] of anchors) assert(ids.get(to)?.has(id), from + ' 锚点不存在 ' + to + '#' + id);

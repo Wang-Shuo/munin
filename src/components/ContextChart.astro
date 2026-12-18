@@ -125,6 +125,7 @@ const views = SIZES.map((s) => {
 ---
 
 <ChartFrame
+  datasetSlug="model-context-windows"
   title={metrics.context.title}
   unit={t({ zh: '窗口容量（token）· 对数轴', en: 'window size in tokens · log scale' })}
   citationNote={t({ zh: '部分窗口由输入、思考和输出共享。容量无法衡量阅读效果。', en: 'Some windows span input, reasoning and output. Size alone cannot measure comprehension.' })}

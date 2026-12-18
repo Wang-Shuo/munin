@@ -396,3 +396,54 @@
   .shelf a:hover img { transform: none }
   .shelf img, .turn-page { transition: none }
 }
+
+/* 后续与三段原叙事分开，日期标明取自哪一天的材料。 */
+.story-afterword {
+  --gap: clamp(28px, 4.2vw, 72px);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  column-gap: var(--gap);
+  margin-top: clamp(24px,2.6vw,42px);
+  padding-top: clamp(20px,2vw,32px);
+  border-top: 1px solid var(--rule);
+}
+.afterword-caption, .afterword-links, .afterword-links a { display: flex; align-items: center; flex-wrap: wrap }
+.afterword-caption { gap: 2px 10px; color: var(--ink-3); font-size: 13px; margin-bottom: 8px }
+.afterword-caption > span:first-child { color: var(--story-ink); font-weight: 600; letter-spacing: .04em }
+.afterword-caption time { font-variant-numeric: tabular-nums }
+.story-afterword h2 { font: 600 clamp(21px,1.82vw,28px)/1.42 var(--titles); text-wrap: pretty; letter-spacing: -.022em }
+.afterword-text {
+  grid-column: span 2;
+  max-width: 43em;
+  font-size: clamp(16px,1.22vw,19px);
+  line-height: 1.82;
+  color: var(--ink-2);
+}
+.afterword-text:lang(en) { line-height: 1.63 }
+.afterword-links { gap: 0 22px; margin-top: 6px; font-size: 14px; color: var(--story-ink); font-weight: 550 }
+.afterword-links a, .afterword-links button { min-height: 44px; gap: 5px }
+.afterword-links button { color: var(--ink-3); font-weight: 450 }
+.afterword-links a:hover, .afterword-links button:hover { text-decoration: underline; text-underline-offset: .23em }
+@media (scripting:none) { .afterword-links button { display: none } }
+@media (max-width: 1060px) { .story-afterword { --gap: 3vw } }
+@media (max-width: 760px) {
+  .edition + .episode { padding-top: 0; border-top: 0 }
+  .story-afterword { display: block; margin-top: 20px }
+  .afterword-text { margin-top: 9px; font-size: 15.5px }
+  .afterword-links { gap: 0 16px; font-size: 13px }
+}
+.byline .purpose { letter-spacing: 0; color: var(--ink-2); font-weight: 500; line-height: 1.45 }
+.story-period { display: inline-block; margin-left: 15px; font: 450 14px/1.4 var(--sans); letter-spacing: .02em; color: var(--ink-3); vertical-align: middle }
+.afterword-return { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; color: var(--story-ink); font: 500 13px/1.45 var(--sans) }
+.afterword-return:hover { text-decoration: underline; text-underline-offset: .2em }
+@container (max-width: 345px) {
+  .byline .purpose { font-size: 12px }
+  .byline .purpose::before { display: none }
+}
+@media (max-width: 760px) {
+  .story-period { display: none }
+  .story-afterword header { display: grid; grid-template-columns: 1fr auto; align-items: center }
+  .afterword-caption { margin-bottom: 0 }
+  .afterword-return { grid-column: 2; grid-row: 1; margin-block: -8px }
+  .story-afterword h2 { grid-column: 1 / -1; margin-top: 4px }
+}

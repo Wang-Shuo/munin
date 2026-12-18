@@ -461,6 +461,15 @@ const ariaLabel =
       <button type="button" data-sp-step="1">{t({ zh: '下一件 →', en: 'Next →' })}</button>
     </div>
   )}
+  {interactive && (
+    <dialog class="sp-choices" data-sp-choices aria-label={t({ zh: '选择要查阅的事件', en: 'Choose an event' })}>
+      <header>
+        <p tabindex="-1" class="num" data-sp-heading></p>
+        <button type="button" data-sp-dismiss>{t({ zh: '关闭', en: 'Close' })}</button>
+      </header>
+      <ol data-sp-options></ol>
+    </dialog>
+  )}
   {interactive && <p class="visually-hidden" aria-live="polite" data-sp-live></p>}
   {interactive && emitBeads && <script is:inline type="application/json" id={beadsId} data-sp-beads set:html={beadJson} />}
 </figure>

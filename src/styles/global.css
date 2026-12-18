@@ -1078,6 +1078,49 @@ blockquote {
   font-variant-numeric: tabular-nums;
 }
 
+.sp-choices {
+  width: min(460px, calc(100% - 32px));
+  max-height: 72dvh;
+  margin: auto;
+  padding: 8px 22px 16px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  text-align: start;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.sp-choices::backdrop { background: rgb(20 22 18 / 42%) }
+.sp-choices header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--ink-2);
+  font: 500 var(--fs-ui) / 1.5 var(--sans);
+}
+.sp-choices header button { min-width: 44px; min-height: 44px; color: var(--accent-ink) }
+.sp-choices ol { margin: 0; padding: 0; list-style: none }
+.sp-choices li { border-top: 1px solid var(--rule) }
+.sp-choices li button {
+  display: block;
+  width: 100%;
+  padding-block: 14px;
+  text-align: start;
+  font: 500 var(--fs-lead) / 1.42 var(--serif);
+  overflow-wrap: anywhere;
+}
+.sp-choices li button:hover { color: var(--accent-ink) }
+.sp-choices li span {
+  display: block;
+  margin-bottom: 5px;
+  font: 400 var(--fs-small) / 1.5 var(--sans);
+  color: var(--ink-3);
+}
+@media (max-width: 600px) {
+  .sp-choices { margin: auto 0 0; width: 100%; max-width: 100%; padding-bottom: max(18px, env(safe-area-inset-bottom)) }
+}
+
 /* 详情卡：宽屏贴在珠子旁边，窄屏是底部抽屉 */
 .sp-card {
   position: absolute;

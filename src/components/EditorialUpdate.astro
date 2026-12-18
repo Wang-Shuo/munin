@@ -1,0 +1,92 @@
+---
+import { i18n } from '../i18n';
+import { dotDate } from '../lib/dates';
+import { updatePath, updates } from '../lib/updates';
+import Icon from './Icon.astro';
+
+const { t, href } = i18n(Astro.url);
+const latest = updates[0];
+const feed = new URL(href('/updates.xml'), Astro.site ?? 'https://aimunin.com').href;
+const heading = t({ zh: '编辑更新', en: 'Updates' });
+---
+<aside class="edition" aria-label={heading}>
+  <div class="lead">
+    <a class="history" href={href('/about/#log-h')} aria-label={t({ zh: '查看全部编辑更新', en: 'View all editorial updates' })}>
+      {heading}
+    </a>
+    <a class="teaser" href={href(updatePath(latest))}>
+      <time datetime={latest.date}>{dotDate(latest.date).slice(5)}</time>
+      <span>{latest.teaser && <span class="issue">{t(latest.title)}　</span>}{t(latest.teaser ?? latest.title)}</span>
+      <Icon name="arrow" size={15} />
+    </a>
+  </div>
+  <details>
+    <summary>{t({ zh: '订阅', en: 'RSS' })}<Icon name="down" size={14}/></summary>
+    <div class="details">
+      <p>{t({
+        zh: '订阅新故事、图表和重要修订。复制地址，加到你的 RSS 阅读器里。',
+        en: 'For new stories, charts and major revisions, add this address to your RSS reader.',
+      })}</p>
+      <a id="updates-feed" href={feed} type="application/rss+xml">{feed}</a>
+      <button type="button" data-copy={feed} data-copy-target="updates-feed" data-done={t({ zh: '已复制', en: 'Copied' })}>
+        {t({ zh: '复制地址', en: 'Copy address' })}
+      </button>
+      <a class="archive" href={href('/about/#log-h')}>{t({ zh: '历次更新', en: 'Past updates' })}<Icon name="arrow" size={14} /></a>
+      <span class="visually-hidden" role="status" />
+    </div>
+  </details>
+</aside>
+
+<style>
+  .edition {
+    position: relative;
+    border-block: 1px solid var(--rule);
+    margin: -4px 0 clamp(22px,2.5vw,40px);
+    padding-block: 2px;
+    font-size: 14px;
+    color: var(--ink-2);
+  }
+  .lead { display: flex; gap: clamp(14px,1.6vw,24px); align-items: center; padding-inline-end: 66px }
+  .edition a, summary, button { display: inline-flex; gap: 6px; align-items: center; min-height: 44px; width: fit-content }
+  a:hover, summary:hover, button:hover { text-decoration: underline; text-underline-offset: .22em }
+  .history { flex: none; color: var(--brand-red); font-weight: 550 }
+  time { font-variant-numeric: tabular-nums; color: var(--ink-3); font-size: .94em; margin-right: 6px }
+  .teaser { font-weight: 500; padding-block: 5px }
+  .teaser :global(svg) { color: var(--ink-3) }
+  .teaser > span { text-wrap: pretty }
+  .issue { color: var(--ink-3) }
+  summary { cursor: pointer; list-style: none; position: absolute; top: 2px; right: 0; padding-inline-start: 8px }
+  summary::-webkit-details-marker { display: none }
+  [open] summary svg { transform: rotate(180deg) }
+  .details {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 16px;
+    border-top: 1px solid var(--rule);
+    padding-block: 13px 4px;
+  }
+  .details p { width: 100%; line-height: 1.65 }
+  .details button, .archive { color: var(--brand-red); font-weight: 550 }
+  #updates-feed { user-select: all; overflow-wrap: anywhere; color: var(--ink-3) }
+  .archive { margin-inline-start: auto }
+  @media (max-width: 760px) {
+    .edition { font-size: 13px; margin-block: -12px 18px; padding-block: 0 }
+    .lead { gap: 12px; padding-inline-end: 54px }
+    summary { top: 0 }
+    .teaser { gap: 4px }
+    .issue { display: none }
+    time { margin-right: 3px }
+    .details { gap: 0 10px }
+    #updates-feed { width: 100% }
+  }
+  @media (max-width: 440px) {
+    time:lang(en) { display: none }
+  }
+  @media (max-width: 388px) {
+    .lead { gap: 10px }
+    time { display: none }
+  }
+  @media (max-width: 350px) { .teaser :global(svg) { display: none } }
+  @media (scripting: none) { .details button { display: none } }
+</style>

@@ -3,9 +3,11 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { preview } from 'astro';
 import YAML from 'yaml';
+import { checkEvidence, checkRingChoices } from './check-evidence.mjs';
 import { checkChartComparisons } from './check-chart-comparisons.mjs';
 import { checkChartReading } from './check-chart-reading.mjs';
 import { checkYearbook } from './check-yearbook.mjs';
+import { checkSearchJourneys, checkExploreDirections } from './check-search.mjs';
 import { checkPairs } from './check-pairs.mjs';
 import { checkDesktop } from './check-desktop.mjs';
 
@@ -23,6 +25,8 @@ async function checkStories(page, prefix, activate) {
     assert.equal(await page.locator('#ending-h').textContent(), story.ending.heading[lang]);
     assert.equal(await page.locator('.ending-copy p').textContent(), story.ending.body[lang]);
     assert.deepEqual((await page.locator('.ending-links a').allTextContents()).map(s => s.trim()), (story.ending.links ?? []).map(l => l.label[lang]));
+    assert.equal(await page.locator('#afterword-h').textContent(), story.afterword.heading[lang]);
+    assert.match(await page.locator('#afterword [data-original]').getAttribute('href'), /^https:\/\//);
     assert.equal(await page.locator('.shelf a').count(), stories.length - 1);
     assert.ok(await page.locator('.cover-plate img').evaluate(img => img.naturalWidth > 0));
   };
@@ -251,7 +255,7 @@ async function checkSearch(page, prefix) {
   const menu = page.locator('.nav-menu');
   if (await menu.isVisible()) {
     await menu.click();
-    assert.equal(await page.locator('.nav-links a:visible').count(), 6);
+    assert.equal(await page.locator('.nav-links a:visible').count(), 8);
     await page.keyboard.press('Escape');
     assert.equal(await menu.getAttribute('aria-expanded'), 'false');
     assert.ok(await menu.evaluate(el => document.activeElement === el));
@@ -558,6 +562,8 @@ try {
     page.setDefaultTimeout(7000);
     const prefix = mobile ? '/en' : '';
     await checkStories(page, prefix, activate);
+    await checkEvidence(page, prefix, activate);
+    await checkRingChoices(page, prefix, activate);
     await checkRecordLinks(page, prefix, activate);
     await checkComparisons(page, prefix, activate);
     await checkPairs(page, prefix, activate);
@@ -701,6 +707,8 @@ try {
       await requested;
     }
     await checkSearch(page, prefix);
+    await checkSearchJourneys(page, prefix);
+    await checkExploreDirections(page, prefix);
     if (!mobile) await checkDesktop(page, stories);
     await checkReadingContext(page, prefix, activate);
     await checkFallbacks(page, prefix);

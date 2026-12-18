@@ -6,6 +6,7 @@ import { dotDate } from '../../lib/dates';
 import { ink } from '../../lib/ribbons';
 import Icon from '../Icon.astro';
 import Question from './Question.astro';
+import ReadNext from './ReadNext.astro';
 
 interface Props { pair: ReadingPair }
 const { pair } = Astro.props;
@@ -57,10 +58,7 @@ const title = `${pair.key}-title`;
         {t({zh: '复制本节链接', en: 'Copy section link'})}
       </button>
     </div>
-    <a class="related" href={href(pair.related.path)}>
-      <span>{t({ zh: '接着读', en: 'Read next' })}</span>
-      <strong>{t(pair.related.title)}</strong><Icon name="arrow" size={17} />
-    </a>
+    <ReadNext current={pair.key} />
   </div>
 </section>
 <script>
@@ -79,12 +77,7 @@ const title = `${pair.key}-title`;
     text-wrap: balance; letter-spacing: -.022em;
   }
   .archive-links { display: flex; align-items: center; flex-wrap: wrap; gap: 0 16px; border-top: 1px solid var(--rule-2) }
-  .archive-links span, .related span { font: 500 13px/1.6 var(--sans); color: var(--ink-3) }
-  .related { display: flex; align-items: center; gap: 14px; padding-block: 14px 8px; border-top: 1px solid var(--rule-2); min-height: 48px }
-  .related strong { font: 500 16px/1.55 var(--text); text-wrap: pretty }
-  .related span, .related :global(svg) { flex: none; color: var(--pair-ink) }
-  .related :global(svg) { margin-inline-start: auto }
-  .related:hover strong { color: var(--pair-ink); text-decoration: underline; text-underline-offset: 4px }
+  .archive-links span { font: 500 13px/1.6 var(--sans); color: var(--ink-3) }
   .index, .tools, .tools a { color: var(--pair-ink); font: 500 14px/1.5 var(--sans) }
   .index, summary, button, .tools a {
     cursor: pointer; display: inline-flex; align-items: center; min-height: 44px; gap: 7px;

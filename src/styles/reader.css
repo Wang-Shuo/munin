@@ -199,11 +199,18 @@ html:has(.quick-find[open]) { overflow: hidden }
 .quick-find a[data-original]::after { content: '↗'; padding-left: 4px }
 .quick-find a[data-original] { gap: 0 }
 .quick-find a:only-child { line-height: 1.55 }
-.quick-find a:only-child span { flex: none; color: var(--brand-red); font-size: 13px }
+.quick-find .result-excerpt { display: block; font-size: 13px; line-height: 1.5; margin-top: 3px; color: var(--ink-3) }
+.quick-find [data-resource-kind] { flex: none; color: var(--brand-red); font-size: 13px }
 .quick-find a:only-child::after { content: '→'; margin-left: auto; color: var(--brand-red) }
 @media (max-width: 680px) {
-  .quick-find a:only-child span { display: block; margin-bottom: 2px }
+  .quick-find [data-resource-kind] { display: block; margin-bottom: 2px }
   .quick-find a:only-child::after { margin-left: 6px }
+  [data-search-results] a:only-child:has(.result-excerpt) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 12px;
+  }
+  [data-search-results] a:has(.result-excerpt)::after { grid-area: 1 / 2 / 3 / 3 }
 }
 .quick-find li:hover { background: var(--paper-2) }
 .quick-end > span { padding-top: 7px; font-size: 12px }

@@ -43,7 +43,7 @@ capabilities:
     desc: 回答之前先推理，在数学与编程上逼近专家。
     milestones:
       - { role: 起点, id: 86, label: o1-preview }
-      - { role: 突破, id: 102, label: DeepSeek-R1 开源 }
+      - { role: 突破, id: 102, label: R1 开放权重 }
       - { role: 后续, id: 158, label: GPT-5 分批开放 }
   - key: act
     verb: 会做

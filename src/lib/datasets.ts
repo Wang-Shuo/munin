@@ -65,7 +65,7 @@ export interface DatasetView extends DatasetMeta {
   alternate?: Pick<DatasetView, 'stat' | 'sub' | 'tldr'>;
   variants?: { value: string; stat: string; sub: string; tldr: string[] }[];
   faqs: DatasetFaq[];
-  relatedEvents: { event: ChronicleEvent; reading: string; source: string }[];
+  relatedEvents: { event: ChronicleEvent; reading: string; source: string; row?: number }[];
   csvHead: string[];
   csvRows: (string | number)[][];
 }
@@ -98,7 +98,7 @@ export function getDatasetView(slug: DatasetSlug, lang: Lang): DatasetView {
       const event = eventById.get(id);
       const point = points.find(p => key(p) === observation);
       if (!event || !point) throw new Error(`${slug}: missing event #${id} or data point ${observation}`);
-      return { event, reading: reading(point), source: point.source };
+      return { event, reading: reading(point), row: points.indexOf(point), source: point.source };
     });
   }
 

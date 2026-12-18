@@ -1,5 +1,6 @@
 ---
 import Icon from './Icon.astro';
+import ReadNext from './pairs/ReadNext.astro';
 import { i18n, monthDay } from '../i18n';
 import { hostOf } from '../lib/data';
 import { dotDate, parseDate } from '../lib/dates';
@@ -88,6 +89,7 @@ const rollout = t({ zh: '向 Plus 分批开放', en: 'Wider Plus rollout' });
       en: `Munin counts calendar days in 2024, excluding the start date. The demos were ${demoDays} days apart and the wider Plus rollouts were ${rolloutDays} days apart. The lines show the order of events.`,
     })}</p>
   </details>
+  <ReadNext current="sora-voice" />
 </section>
 
 <style>

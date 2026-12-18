@@ -1,21 +1,13 @@
-import { findQuestions, loadQuestions } from './comparison-search';
+import { chartDirectory, emptyResources, findReadings, labels, loadResources, type Reading } from './comparison-search';
 import { sourceKind } from '../lib/source-labels';
-import { docLang, localePath, type Text } from '../i18n';
+import { docLang, localePath } from '../i18n';
 import type { RawEvent } from '../lib/data';
 import { dotDate } from '../lib/dates';
-import { indexText, normSearch, parseSearchQuery } from '../lib/search-query';
+import { indexText, normSearch, parseSearchQuery, releaseSubject } from '../lib/search-query';
 
 interface SearchPosition { query: string; top: number; selected?: string }
-interface ChartEntry { slug: string; title: Text; index: string }
-// 先找完整短语，再找组合词。只在同一张图里匹配，不把单个汉字拆成任意子串。
-function matchCharts(charts: ChartEntry[], term: string, raw: string) {
-  const exact = charts.filter(c => c.index.includes(term));
-  const parts = raw.normalize('NFKC').replace(/(?:图表|charts?)$/i, '')
-    .match(/[a-z0-9]+(?:[-.][a-z0-9]+)*|[\p{Script=Han}]+/giu)?.map(normSearch) ?? [];
-  if (parts.length < 2 || parts.some(word => word.length < 2)) return exact;
-  return [...exact, ...charts.filter(c => !exact.includes(c) && parts.every(word => c.index.includes(word)))];
-}
 const arrivalKey = 'munin:search-arrival';
+const types = { year: '份年度档案', mention: '处正文提及', chart: '张图表', comparison: '篇对读', story: '篇故事', entity: '条时间线', phase: '个相关日期' };
 
 // 只传递一次性的站内到达标记，不把查询词、选中项或来路拼进分享地址。
 export function fromSearchResult() {
@@ -53,8 +45,7 @@ export function initQuickFind() {
     viewport?.removeEventListener('resize', fitKeyboard);
     viewport?.removeEventListener('scroll', fitKeyboard);
   });
-  let questions: Awaited<ReturnType<typeof loadQuestions>> = [];
-  let charts: ChartEntry[] = [];
+  let resources = emptyResources;
   const inYearbook = !!document.querySelector('.dt-guide, .ds #chart');
   let toDirectory = false;
   let singleReading: HTMLAnchorElement | null = null;
@@ -71,31 +62,30 @@ export function initQuickFind() {
       return;
     }
     const query = parseSearchQuery(q.value);
-    const { key, suggestedId } = query;
-    const allCharts = charts.length > 0 && /^(图表|图表索引|数据图表|数据目录|年鉴|数据年鉴|ai数据年鉴|charts?|chartindex|allcharts|datasets?|(?:ai)?(?:data)?yearbook)$/.test(key);
+    const { key, phrase, suggestedId } = query;
+    const allCharts = resources.charts.length > 0 && chartDirectory(query);
     const matches = allCharts ? [] : entries.filter(({ event, index }) => query.matches(event.id, event.date, index));
-    if (key) {
+    if (phrase) {
       // 版本号后面紧接发布动作的标题排在同系列衍生版本前，避免 GPT-4o、GPT-4.5 挤掉 GPT-4。
-      const model = /\d/.test(key);
-      const rank = ({ event, title }: typeof matches[number]) => {
+      const model = /\d/.test(phrase);
+      const rank = ({ event, title, index }: typeof matches[number]) => {
         if (event.id === suggestedId) return 0;
-        if (title === key) return 1;
-        if (!title.startsWith(key)) return title.includes(key) ? 4 : 5;
-        if (model && /^(发布|开源|上线|公布|正式|launch|goesopensource|released|unveiled)/.test(title.slice(key.length))) return 2;
+        if (title === phrase) return 1;
+        // 英文标题可能在厂商与型号之间插入动词，双语索引仍能识别完整型号。
+        if (model && releaseSubject(index, phrase)) return 2;
+        if (!title.startsWith(phrase)) return title.includes(phrase) ? 4 : 5;
+        if (model && /^(发布|开源|上线|公布|正式|launch|goesopensource|released|unveiled)/.test(title.slice(phrase.length))) return 2;
         return 3;
       };
       matches.sort((a, b) => rank(a) - rank(b)
-        || (a.title.includes(key) ? Number(!!b.event.core) - Number(!!a.event.core) : 0));
+        || (a.title.includes(phrase) ? Number(!!b.event.core) - Number(!!a.event.core) : 0));
     }
-    const comparisons = allCharts ? [] : findQuestions(questions, query, q.value);
-    const count = comparisons.length;
-    const term = key.replace(/(?:图表|charts?)$/, '');
-    const searchCharts = query.needsIndex && suggestedId === null && term.length >= 2 && !/^[a-z]{2}$/.test(term);
-    const chartHits = allCharts ? charts : searchCharts ? matchCharts(charts, term, q.value) : [];
-    const preferChart = inYearbook && chartHits.length === 1;
-    const onlyCharts = chartHits.length > 0 && !matches.length && !count;
-    toDirectory = onlyCharts && chartHits.length > 1;
-    suggestions.hidden = !!key && !!(matches.length || count || chartHits.length);
+    const readings = findReadings(resources, query, lang);
+    const charts = readings.filter(r => r.kind === 'chart');
+    const others = readings.filter(r => r.kind !== 'chart');
+    const preferChart = inYearbook && charts.length === 1;
+    toDirectory = allCharts;
+    suggestions.hidden = !!key && !!(matches.length || readings.length);
     if (!suggestions.hidden) {
       const month = query.suggestedMonth;
       dateSample.textContent = month && entries.some(({ event }) => event.date.startsWith(month))
@@ -103,39 +93,65 @@ export function initQuickFind() {
     }
     submit.textContent = key && matches.length > 1
       ? (zh ? `在大事记中查看全部 ${matches.length} 件` : `See all ${matches.length} in the archive`) : defaultLabel;
-    const total = zh ? `${count} 组对读` : `${count} comparison${count === 1 ? '' : 's'}`;
-    if (count && !matches.length) {
-      submit.textContent = count === 1 ? (zh ? '打开这组对读' : 'Open comparison')
-        : (zh ? `查看全部 ${total}` : `View all ${total}`);
-    }
+    if (!matches.length && readings.length > 1) submit.textContent = zh ? '查看全部结果' : 'View all results';
     if (toDirectory) submit.textContent = zh ? `查看全部 ${charts.length} 张图` : `View all ${charts.length} charts`;
-    else if (preferChart || onlyCharts) submit.textContent = zh ? '打开这张图' : 'Open chart';
-    const found = [];
-    if (matches.length) found.push(zh ? `找到 ${matches.length} 件事` : `${matches.length} event${matches.length === 1 ? '' : 's'}`);
-    if (count) found.push(total);
-    if (chartHits.length) found.push(zh ? `${chartHits.length} 张图` : `${chartHits.length} chart${chartHits.length === 1 ? '' : 's'}`);
+    else if (preferChart || (!matches.length && readings.length === 1)) {
+      submit.textContent = zh ? '打开结果' : 'Open result';
+    }
+    const found: string[] = [];
+    if (matches.length) {
+      const year = query.date.length === 4 && !phrase ? query.date : '';
+      found.push(zh ? `${year ? year + ' 年发生 ' : '找到 '}${matches.length} 件事`
+        : `${matches.length} event${matches.length === 1 ? '' : 's'}${year ? ' in ' + year : ''}`);
+    }
+    for (const kind of new Set(readings.map(item => item.kind))) {
+      if (kind === 'year') continue;
+      const n = readings.filter(r => r.kind === kind).length;
+      const en = labels[kind].en.toLowerCase();
+      found.push(zh ? `${n} ${types[kind]}` : n === 1 ? '1 ' + en : n + ' ' + (kind === 'story' ? 'stories' : en + 's'));
+    }
     if (query.invalidDate) status.textContent = zh ? '日期无效，请检查月份和日期。' : 'Invalid date. Check the month and day.';
-    else if (!key) status.textContent = zh ? '最近收录' : 'Recent additions';
+    else if (!key) status.textContent = zh ? '近期发生' : 'Recent events';
     else if (inYearbook && !found.length) status.textContent = zh
       ? '没有匹配的记录。试试「普及率」「任务时长」或「API 价格」。'
       : 'No matches. Try “adoption”, “task length” or “API prices”.';
     else status.textContent = found.join(' · ') || (zh ? '没有匹配的记录，试试型号或日期。' : 'No matches. Try a model or date.');
-    const reading = (title: string, url: string, id: string, kind: string) => {
+    const sourceLink = (url: string, title: string) => {
+      const source = document.createElement('a');
+      source.href = url;
+      source.target = '_blank';
+      source.rel = 'noopener';
+      source.title = source.hostname.replace(/^www\./, '');
+      source.dataset.original = '';
+      source.textContent = sourceKind(source.href, lang);
+      source.setAttribute('aria-label', `${source.textContent} · ${title}`);
+      return source;
+    };
+    const reading = ({ title, url, id, kind, source, excerpt }: Reading) => {
       const item = document.createElement('li');
       const link = document.createElement('a');
       link.dataset.result = id;
       link.href = url;
       const label = document.createElement('span');
-      label.textContent = kind;
-      link.append(label, document.createTextNode(title));
+      label.textContent = labels[kind][lang];
+      label.dataset.resourceKind = kind;
+      const copy = document.createElement('span');
+      copy.textContent = title;
+      if (excerpt) {
+        const detail = document.createElement('span');
+        detail.className = 'result-excerpt';
+        detail.textContent = excerpt;
+        copy.append(detail);
+      }
+      link.append(label, copy);
       item.append(link);
+      if (source) item.append(sourceLink(source, title));
       return item;
     };
-    const related = comparisons.slice(0, 2).map(({ title, url }) =>
-      reading(title, url, url.split('#')[1], zh ? '原创对读' : 'Comparison'));
-    const chartLinks = chartHits.map(({ slug, title }) =>
-      reading(title[lang], localePath(lang, `/data/${slug}/#chart`), 'chart-' + slug, zh ? '数据图表' : 'Chart'));
-    const preview = matches.slice(0, 6 - related.length).map(({ event }) => {
+    // 展开目录按图表顺序显示，其余查询优先保留型号命中及不同类型的阅读入口。
+    const related = others.filter(item => item.kind === 'comparison').slice(0, 2);
+    const guides = others.filter(item => item.kind !== 'comparison');
+    const preview = matches.slice(0, 6).map(({ event }) => {
       const item = document.createElement('li');
       const date = document.createElement('time');
       date.dateTime = event.date;
@@ -157,24 +173,28 @@ export function initQuickFind() {
         title.append(flag);
       }
       link.append(date, title);
-      const source = document.createElement('a');
-      source.href = event.sources[0];
-      source.target = '_blank';
-      source.rel = 'noopener';
-      source.title = source.hostname.replace(/^www\./, '');
-      source.dataset.original = '';
-      source.textContent = sourceKind(source.href, lang);
-      source.setAttribute('aria-label', `${source.textContent} · ${event.title}`);
-      item.append(link, source);
+      item.append(link, sourceLink(event.sources[0], event.title));
       return item;
     });
-    // 型号和事件名的前两条保留在原位。问题词只命中事件正文时，先给读者看题目。
-    const at = matches[0]?.title.includes(key) ? 2 : 0;
-    preview.splice(at, 0, ...related);
-    // 年鉴内先给指标入口，其他页面优先保留事件和对读的顺序。
-    preview.splice(inYearbook ? 0 : 2 + related.length, 0, ...chartLinks);
-    singleReading = preferChart || (!toDirectory && !matches.length && (count === 1 || onlyCharts))
-      ? preview[0].querySelector('a') : null;
+    const slots = Math.max(4, 6 - preview.length);
+    const extras = [...guides, ...related, ...charts];
+    const firstOfEach = extras.filter((item, i) => extras.findIndex(r => r.kind === item.kind) === i);
+    const ordered = allCharts ? charts : [...new Set([...firstOfEach, ...extras])].slice(0, slots);
+    const first = matches[0];
+    const titleMatch = first && (first.title.includes(phrase) || releaseSubject(first.index, phrase));
+    const leading = ordered.filter(item => {
+      if (item.kind === 'year') return true;
+      if (inYearbook) return item.kind === 'chart';
+      if (item.kind === 'story') return !matches.length;
+      return item.kind === 'comparison' && !titleMatch;
+    });
+    const remaining = ordered.filter(item => !leading.includes(item));
+    // 全年结果先连续列出当年的事件，跨年提及单独放在预览末尾。
+    preview.splice(leading.some(item => item.kind === 'year') ? 4 : 2, 0, ...remaining.map(reading));
+    preview.unshift(...leading.map(reading));
+    if (!allCharts) preview.splice(6);
+    singleReading = !toDirectory && (preferChart || (!matches.length && readings.length === 1))
+      ? (preferChart ? preview.find(item => item.querySelector('[data-resource-kind="chart"]')) : preview[0])?.querySelector('a') ?? null : null;
     results.replaceChildren(...preview);
     results.scrollTop = 0;
   }
@@ -193,14 +213,12 @@ export function initQuickFind() {
     if (!entries) {
       status.textContent = zh ? '正在读取档案…' : 'Loading archive…';
       try {
-        const [events, index, comparisons, chartIndex] = await Promise.all([
+        const [events, index, documents] = await Promise.all([
           load<RawEvent[]>('events.json'),
           load<Record<string, string>>('search-index.json'),
-          loadQuestions(),
-          load<ChartEntry[]>('chart-index.json', 'zh').catch(() => []),
+          loadResources(),
         ]);
-        questions = comparisons;
-        charts = chartIndex;
+        resources = documents;
         entries = events.reverse().map((event) => ({ event, index: index[event.id] ?? indexText(event.title), title: normSearch(event.title) }));
         update();
       } catch {
@@ -317,8 +335,12 @@ export function initQuickFind() {
       question.querySelector<HTMLElement>('a, input, summary')?.focus({ preventScroll: true });
       return;
     }
-    document.querySelector<HTMLElement>('.explore h1')?.focus();
-    document.querySelector('.explore')?.scrollIntoView({ block: 'start' });
+    const heading = document.querySelector<HTMLElement>('main h1');
+    if (heading) {
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+      (heading.closest('.explore, .opening') ?? heading).scrollIntoView({ block: 'start' });
+    }
   });
   document.addEventListener('keydown', (ev) => {
     if (ev.key !== '/' || ev.ctrlKey || ev.altKey || ev.metaKey || ev.isComposing || document.querySelector('dialog[open]')) return;

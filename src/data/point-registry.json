@@ -1,0 +1,199 @@
+{
+  "ai-time-horizon": {
+    "fields": [
+      "date",
+      "vendor",
+      "model"
+    ],
+    "legacy": [
+      "2023-03-14|OpenAI|GPT-4",
+      "2024-03-04|Anthropic|Claude 3 Opus",
+      "2024-05-13|OpenAI|GPT-4o",
+      "2024-06-20|Anthropic|Claude 3.5 Sonnet",
+      "2024-09-12|OpenAI|o1-preview",
+      "2024-10-22|Anthropic|Claude 3.5 Sonnet (10-22)",
+      "2024-12-05|OpenAI|o1",
+      "2025-02-24|Anthropic|Claude 3.7 Sonnet",
+      "2025-04-16|OpenAI|o3",
+      "2025-05-22|Anthropic|Claude Opus 4",
+      "2025-08-07|OpenAI|GPT-5",
+      "2025-11-18|Google|Gemini 3 Pro",
+      "2025-11-24|Anthropic|Claude Opus 4.5",
+      "2025-12-11|OpenAI|GPT-5.2",
+      "2026-02-05|Anthropic|Claude Opus 4.6",
+      "2026-02-19|Google|Gemini 3.1 Pro",
+      "2026-03-05|OpenAI|GPT-5.4",
+      "2026-04-07|Anthropic|Claude Mythos Preview"
+    ]
+  },
+  "ai-valuations": {
+    "fields": [
+      "date",
+      "company",
+      "basis"
+    ],
+    "legacy": [
+      "2024-10-02|OpenAI|post_money",
+      "2025-03-03|Anthropic|post_money",
+      "2025-03-31|OpenAI|post_money",
+      "2025-09-02|Anthropic|post_money",
+      "2025-09-10|Perplexity|unspecified",
+      "2025-10-02|OpenAI|secondary",
+      "2025-11-13|Cursor|post_money",
+      "2025-11-18|Anthropic|unspecified",
+      "2026-01-08|Zhipu AI|opening",
+      "2026-02-12|Anthropic|post_money",
+      "2026-03-31|OpenAI|post_money",
+      "2026-05-28|Anthropic|post_money",
+      "2026-08-14|Cursor|acquisition",
+      "2026-10-22|OpenAI|pre_money",
+      "2026-11-19|Anthropic|ipo"
+    ]
+  },
+  "arc-agi-cost": {
+    "fields": [
+      "release_month",
+      "threshold_pct",
+      "model",
+      "effort",
+      "dataset"
+    ],
+    "legacy": [
+      "2026-02|80|Gemini 3 Deep Think||v2_Semi_Private",
+      "2026-04|80|GPT-5.5|High|v2_Semi_Private",
+      "2026-07|80|GPT-5.6 Sol|High|v2_Semi_Private",
+      "2026-08|80|Gemini 3.7 Flash|High|v2_Semi_Private",
+      "2026-09|80|GPT-6.1 Sol|Medium|v2_Semi_Private",
+      "2026-04|85|GPT-5.5|XHigh|v2_Semi_Private",
+      "2026-07|85|GPT-5.6 Sol|High|v2_Semi_Private",
+      "2026-09|85|GPT-6.1 Sol|Medium|v2_Semi_Private",
+      "2026-07|90|GPT-5.6 Sol|XHigh|v2_Semi_Private",
+      "2026-09|90|GPT-6.1 Sol|High|v2_Semi_Private"
+    ]
+  },
+  "chatgpt-users": {
+    "fields": [
+      "month"
+    ],
+    "legacy": [
+      "2023-11",
+      "2024-08",
+      "2024-12",
+      "2025-02",
+      "2025-03",
+      "2025-08",
+      "2025-10",
+      "2026-02",
+      "2026-07",
+      "2026-10"
+    ]
+  },
+  "china-generative-ai": {
+    "fields": [
+      "month"
+    ],
+    "legacy": [
+      "2024-06",
+      "2024-12",
+      "2025-06",
+      "2025-12",
+      "2026-06"
+    ]
+  },
+  "computer-task-completion": {
+    "fields": [
+      "model",
+      "release",
+      "scope",
+      "max_steps",
+      "tools",
+      "effort"
+    ],
+    "legacy": [
+      "Claude Opus 5|v2.1|full|500|batch tool|low",
+      "Claude Opus 5|v2.1|full|500|batch tool|medium",
+      "Claude Opus 5|v2.1|full|500|batch tool|high",
+      "Claude Opus 5|v2.1|full|500|batch tool|xhigh",
+      "Claude Opus 5|v2.1|full|500|batch tool|max"
+    ]
+  },
+  "llm-api-pricing": {
+    "fields": [
+      "date",
+      "vendor",
+      "model"
+    ],
+    "legacy": [
+      "2023-03-14|OpenAI|GPT-4 (8K)",
+      "2023-11-06|OpenAI|GPT-4 Turbo",
+      "2024-03-04|Anthropic|Claude 3 Opus",
+      "2024-03-04|Anthropic|Claude 3 Haiku",
+      "2024-05-13|OpenAI|GPT-4o",
+      "2024-07-18|OpenAI|GPT-4o mini",
+      "2024-12-26|DeepSeek|DeepSeek-V3",
+      "2025-02-27|OpenAI|GPT-4.5",
+      "2025-05-22|Anthropic|Claude Opus 4",
+      "2025-08-07|OpenAI|GPT-5",
+      "2025-10-15|Anthropic|Claude Haiku 4.5",
+      "2025-11-24|Anthropic|Claude Opus 4.5",
+      "2026-03-05|OpenAI|GPT-5.4",
+      "2026-04-23|OpenAI|GPT-5.5",
+      "2026-09-03|OpenAI|GPT-6 Astra",
+      "2026-09-21|xAI|Grok 4.7",
+      "2026-09-22|Anthropic|Claude Opus 5.5",
+      "2026-10-07|Anthropic|Claude Haiku 5.5",
+      "2026-11-17|OpenAI|GPT-6.2 Astra",
+      "2026-11-18|Google|Gemini 4 Neon",
+      "2026-12-11|OpenAI|GPT-6.3 Astra"
+    ]
+  },
+  "model-context-windows": {
+    "fields": [
+      "date",
+      "vendor",
+      "model"
+    ],
+    "legacy": [
+      "2023-03-01|OpenAI|gpt-3.5-turbo",
+      "2023-03-14|OpenAI|GPT-4",
+      "2023-07-11|Anthropic|Claude 2",
+      "2023-11-06|OpenAI|GPT-4 Turbo",
+      "2023-11-21|Anthropic|Claude 2.1",
+      "2024-02-15|Google|Gemini 1.5 Pro",
+      "2024-05-14|Google|Gemini 1.5 Pro (2M)",
+      "2025-01-15|MiniMax|MiniMax-01",
+      "2025-04-05|Meta|Llama 4 Scout",
+      "2025-08-07|OpenAI|GPT-5",
+      "2026-02-17|Anthropic|Claude Sonnet 4.6",
+      "2026-03-05|OpenAI|GPT-5.4",
+      "2026-04-24|DeepSeek|DeepSeek-V4",
+      "2026-09-21|xAI|Grok 4.7",
+      "2026-09-22|Anthropic|Claude Opus 5.5",
+      "2026-11-16|Alibaba|Qwen4-Max",
+      "2026-11-18|Google|Gemini 4 Neon"
+    ]
+  },
+  "nvidia-datacenter-revenue": {
+    "fields": [
+      "fiscal_quarter"
+    ],
+    "legacy": [
+      "FY23 Q4",
+      "FY24 Q1",
+      "FY24 Q2",
+      "FY24 Q3",
+      "FY24 Q4",
+      "FY25 Q1",
+      "FY25 Q2",
+      "FY25 Q3",
+      "FY25 Q4",
+      "FY26 Q1",
+      "FY26 Q2",
+      "FY26 Q3",
+      "FY26 Q4",
+      "FY27 Q1",
+      "FY27 Q2",
+      "FY27 Q3"
+    ]
+  }
+}

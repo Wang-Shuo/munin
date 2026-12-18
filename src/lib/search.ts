@@ -1,4 +1,4 @@
-// 大事记跨语种检索索引生成器：构建时输出为独立的 search-index.json，避免把 ~77KB 检索文本内联到 chronicle HTML DOM 中。
+// 大事记跨语种检索索引生成器：构建时输出为独立的 search-index.json，避免把检索文本内联到 chronicle HTML DOM 中。
 import { categoryLabel } from '../config';
 import { type ChronicleEvent, hostOf, type ThreadWithEvents } from './data';
 import { type Lang } from '../i18n';
@@ -13,7 +13,6 @@ export function eventSearchText(e: ChronicleEvent, lang: Lang, threadBySlug: Map
 
   return [
     e.title,
-    e.altSearch,
     e.summary,
     e.note,
     e.echo && `${echoWord} ${e.echo.who} ${e.echo.quote}`,

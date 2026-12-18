@@ -443,8 +443,9 @@ const dataJsonLd = buildGraph(siteBase, lang, [
             <div aria-live="polite">
               {s.readings.map((r, i) => (
                 <div class="dt-reading" data-reading={r.value} hidden={i !== 0}>
-                  <p class="dt-stat">{r.stat}</p>
-                  <p class="dt-caption">{r.caption}</p>
+                  <p class="dt-stat" data-usage-stat={s.id === 'usage' || undefined}>{r.stat}</p>
+                  <p class="dt-caption" data-usage-selected={s.id === 'usage' || undefined}>{r.caption}</p>
+                  {s.id === 'usage' && <p class="usage-selection num" data-usage-latest></p>}
                   <p class="dt-sub">{r.sub}</p>
                 </div>
               ))}
@@ -459,6 +460,9 @@ const dataJsonLd = buildGraph(siteBase, lang, [
             <a data-chart-link href={href(`/data/${s.slug}/#chart`)}>
               {t({ zh: '图表详情与 PNG', en: 'Chart details & PNG' })}<Icon name="arrow" size={15} />
             </a>
+            {s.id === 'computer' && <a href={href('/#afterword')}>
+              {t({ zh: '回看球拍题的后续', en: 'Back to the bat and ball follow-up' })}<Icon name="arrow" size={15} />
+            </a>}
             {s.thread && (
               <a class="dt-thread" href={s.thread.href}>
                 {t({ zh: '相关线索', en: 'Thread' })} · {s.thread.title}<Icon name="arrow" size={15} />
@@ -518,6 +522,7 @@ const dataJsonLd = buildGraph(siteBase, lang, [
         </ul>
       </div>
       <div class="dt-links">
+        <a href={href('/#comparisons')}>{t({ zh: '对照原文和数字', en: 'Compare sources and figures' })}<Icon name="arrow" size={15} /></a>
         <a href={href('/about/#metrics-h')}>{t({ zh: '引用格式与字段说明', en: 'Citation guide and fields' })}<Icon name="arrow" /></a>
         <a href="#chart-index">{t({ zh: '回到图表索引', en: 'Back to charts' })}<Icon name="arrow" size={15} /></a>
       </div>
@@ -537,6 +542,7 @@ const dataJsonLd = buildGraph(siteBase, lang, [
 </Base>
 
 <style>
+  .usage-selection:not(:empty) { color: var(--ink-2); font-size: var(--fs-small); line-height: 1.6; margin-top: 6px }
   .dt-guide {
     --index-height: 54px;
     --aisle: clamp(22px, 3.15vw, 50px);

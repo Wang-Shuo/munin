@@ -18,6 +18,7 @@ export async function checkChartReading(page, prefix, activate) {
     const { month, v } = months[i];
     assert.equal(await range.inputValue(), String(i));
     assert.equal(await find('[data-tip-v]').innerText(), v);
+    assert.ok((await page.locator('.ds-head [data-usage-selected]').textContent()).includes(v));
     assert.equal(await selected.getAttribute('data-table-row'), String(i));
     assert.ok((await selected.innerText()).includes(v));
     assert.equal(await visible.count(), 3);
@@ -55,8 +56,7 @@ export async function checkChartReading(page, prefix, activate) {
   };
   await checkTarget('90');
   await activate(next);
-  const dataRow = Number(await selected.getAttribute('data-table-row'));
-  assert.equal(query('point'), String(dataRow + 1));
+  assert.equal(query('point'), await selected.getAttribute('data-point-id'));
   const source = await selected.locator('.chart-src a').getAttribute('href');
   assert.ok((await find('[data-copy-kind=citation]').getAttribute('data-copy')).includes(source));
   await activate(find('[data-table-toggle]'));
@@ -78,7 +78,8 @@ export async function checkChartReading(page, prefix, activate) {
     JSON.parse(svg.dataset.points).find(p => p.l.includes('Perplexity')));
   const dots = await points();
   assert.equal(dots.length, await find('svg[data-points]:visible .c-dot').count());
-  await page.goto(base + 'ai-valuations/?point=' + (needle.row + 1) + '#chart');
+  const id = await find(`[data-table-row="${needle.row}"]`).getAttribute('data-point-id');
+  await page.goto(base + 'ai-valuations/?point=' + id + '#chart');
   assert.match(await selected.innerText(), /Perplexity/);
   assert.equal(await find('.c-hover-ring').count(), dots.some(p => p.row === needle.row) ? 1 : 0);
 }

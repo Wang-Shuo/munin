@@ -40,8 +40,22 @@ export function initUsageComparison() {
     const table = chart.querySelector<HTMLTableElement>('.chart-table table')!;
     const rank = chart.querySelector<HTMLTableSectionElement>('.usage-rank tbody')!;
     const dates = chart.querySelectorAll<HTMLElement>('[data-topic-date]');
+    const scope = chart.closest('.dt-sec, .ds');
     const showRank = (row: number) => {
       if (!values[row]) return;
+      const date = views[0].points[row].v;
+      const advice = share(values[row].guidance);
+      const latest = views[0].points.at(-1)!.v;
+      const lastShare = share(values.at(-1)!.guidance);
+      scope?.querySelectorAll<HTMLElement>('[data-usage-stat]').forEach(el => { el.textContent = advice; });
+      scope?.querySelectorAll<HTMLElement>('[data-usage-selected]').forEach(el => {
+        const selected = row === values.length - 1 ? (lang === 'zh' ? '最新' : 'Latest') : (lang === 'zh' ? '选中' : 'Selected');
+        el.textContent = selected + ' ' + date + (lang === 'zh' ? ' · 实用建议占比' : ' · Messages seeking advice');
+      });
+      scope?.querySelectorAll<HTMLElement>('[data-usage-latest]').forEach(el => {
+        el.textContent = row === values.length - 1 ? '' :
+          (lang === 'zh' ? '最近一期 ' : 'Latest ') + latest + ' · ' + lastShare;
+      });
       dates.forEach(el => { el.textContent = views[0].points[row].v; });
       chart.querySelector('.usage-rank-hint')!.textContent = writingChange(values[0], values[row], lang);
       rankedTopics(values[0], values[row], lang).forEach((r, i) => {

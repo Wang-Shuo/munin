@@ -5,6 +5,7 @@
   <xsl:output method="html" encoding="UTF-8" indent="no" doctype-system="about:legacy-compat" />
   <xsl:variable name="zh" select="starts-with(/rss/channel/language, 'zh')" />
   <xsl:variable name="self" select="/rss/channel/atom:link[@rel='self']/@href" />
+  <xsl:variable name="editorial" select="contains($self, '/updates.xml')" />
   <!-- pubDate 是 “Wed, 26 Oct 2026 04:00:00 GMT”，改写成站内的点分日期 2026.10.26 -->
   <xsl:template name="dot-date">
     <xsl:param name="d" />
@@ -65,8 +66,9 @@
           <h1><xsl:value-of select="/rss/channel/title" /></h1>
           <p class="lede">
             <xsl:choose>
-              <xsl:when test="$zh">这是本站的 RSS 订阅源。把本页地址加入 RSS 阅读器，新收录的大事会自动更新。</xsl:when>
-              <xsl:otherwise>This is the site’s RSS feed. Add its address to a feed reader and newly added events will arrive on their own.</xsl:otherwise>
+              <xsl:when test="$editorial"><xsl:value-of select="/rss/channel/description" /></xsl:when>
+              <xsl:when test="$zh">这是按发生日期排列的事件订阅源。把本页地址加入 RSS 阅读器，就能看到最新的大事。</xsl:when>
+              <xsl:otherwise>Add this address to a feed reader to follow the latest events by the date they happened.</xsl:otherwise>
             </xsl:choose>
           </p>
           <div class="how">
@@ -86,6 +88,8 @@
           </a>
           <h2>
             <xsl:choose>
+              <xsl:when test="$editorial and $zh">最近的编辑更新</xsl:when>
+              <xsl:when test="$editorial">Recent editorial updates</xsl:when>
               <xsl:when test="$zh">订阅里的 <xsl:value-of select="count(/rss/channel/item)" /> 件事</xsl:when>
               <xsl:otherwise>The <xsl:value-of select="count(/rss/channel/item)" /> events in the feed</xsl:otherwise>
             </xsl:choose>

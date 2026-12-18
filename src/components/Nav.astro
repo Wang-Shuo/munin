@@ -14,6 +14,8 @@ const links = [
   { key: 'threads', path: '/threads/', label: t({ zh: '线索', en: 'Threads' }) },
   { key: 'data', path: '/data/', label: t({ zh: '数据', en: 'Data' }) },
   { key: 'rings', path: '/rings/', label: t({ zh: '年轮', en: 'Rings' }) },
+  { key: 'comparisons', path: '/#comparisons', label: t({ zh: '原创对读', en: 'Comparisons' }) },
+  { key: 'entities', path: '/entities/', label: t({ zh: '公司与模型', en: 'Companies & models' }) },
 ];
 const other = lang === 'zh' ? 'en' : 'zh';
 const alternate = localePath(other, basePath(Astro.url.pathname));
@@ -52,7 +54,7 @@ const search = t({ zh: '搜索', en: 'Search' });
     <span hidden data-today-count>{BUILD_DAY}</span>
   </div>
 </header>
-<!-- 首次绘制前接管折叠菜单，脚本禁用时六个链接仍直接可用。 -->
+<!-- 首次绘制前接管折叠菜单，脚本禁用时链接仍直接可用。 -->
 <script is:inline>
 (() => {
   const menu = document.querySelector('.nav-menu');
@@ -78,11 +80,11 @@ const search = t({ zh: '搜索', en: 'Search' });
   }
 })();
 </script>
-<dialog class="quick-find" data-search-dialog aria-label={t({ zh: '搜索大事记、原创对读和数据图表', en: 'Search events, comparisons and charts' })}>
+<dialog class="quick-find" data-search-dialog aria-label={t({ zh: '搜索事件、故事、公司与模型、对读和图表', en: 'Search events, stories, companies and models, comparisons and charts' })}>
   <form action={href('/chronicle/')} method="get" role="search">
     <div class="quick-field">
       <Icon name="search" size={21} />
-      <input name="q" type="search" placeholder={t({ zh: '搜事件、对读和图表', en: 'Events, charts, Q&A' })} aria-label={search} enterkeyhint="search" autocomplete="off" />
+      <input name="q" type="search" placeholder={t({ zh: '搜事件、故事或数据', en: 'Events, stories or data' })} aria-label={search} enterkeyhint="search" autocomplete="off" />
       <button type="button" data-close aria-label={t({ zh: '关闭', en: 'Close' })}><Icon name="close" size={20} /></button>
     </div>
     <div class="quick-suggest" data-suggestions>
@@ -101,6 +103,17 @@ const search = t({ zh: '搜索', en: 'Search' });
   </form>
 </dialog>
 <style>
+  @media (min-width: 761px) {
+    .nav-links a:is([data-nav="comparisons"], [data-nav="entities"]) { display: none }
+  }
+  @media (max-width: 760px) {
+    .nav-menu:not([hidden]) + .nav-links { max-height: calc(100dvh - var(--nav-h)); overflow-y: auto }
+    .nav-menu:not([hidden]) + .nav-links a { min-width: 0; white-space: normal; line-height: 1.2 }
+    .nav-links a:is([data-nav="comparisons"], [data-nav="entities"]) { border-top: 1px solid var(--rule) }
+  }
+  @media (max-width: 390px) {
+    .nav-menu:not([hidden]) + .nav-links a:lang(en) { font-size: 15px }
+  }
   @media (max-width: 360px) {
     .quick-suggest { column-gap: 9px }
     .quick-suggest > span { display: none }

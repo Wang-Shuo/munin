@@ -2,6 +2,8 @@
 # 问题中用一对 * 包住强调的词。source 是来源的下标，默认取第一条。
 # 里程碑正文用一对 * 包住档案链接的文字，普通事件仍由日期链接到大事记。
 # ending 接回开头的问题。links 只填 event 时到档案，source 指向原文，comparison 指向相关比较。
+# afterword 只选一个后续。重复使用已有事件的日期和出处，match 选定需要的原文。
+# 首页使用 OSWorld 榜单快照，正文中的模型名和读数随该数据源更新。
 # 独立故事的搜索标题和摘要可以点出专有名词和具体答案，页面上仍使用 question 和 intro。
 - slug: reasoning
   question:
@@ -27,9 +29,9 @@
       publisher: DeepSeek
       label: { zh: R1 开发者公告, en: R1 release notes }
       source: 1
-      heading: { zh: 小模型也能跟着学, en: 'Smaller models learn, too' }
+      heading: { zh: 检查的方法能教给小模型吗？, en: Can smaller models learn to check? }
       body:
-        zh: "DeepSeek 公开了*推理模型 R1*，还用它生成的解题示范训练了六个小模型。开发者可以把它们下载下来，用自己的题目试一试。"
+        zh: "DeepSeek 让*推理模型 R1* 写出解题过程，用这些示范训练了六个小模型。它们学到了多少？开发者可以下载模型，拿自己的题目检验。"
         en: "DeepSeek released its *R1 reasoning model* along with six smaller models trained on examples it generated. Developers could download them and try their own problems."
     - id: 158
       publisher: OpenAI
@@ -41,8 +43,8 @@
   ending:
     heading: { zh: 再看那颗球, en: Back to the ball }
     body:
-      zh: 把「1 元」放回题里，球拍和球就要 12 元了。换成 5 角，刚好 11 元。多想一步，给了 AI 发现错误的机会。最后这笔账，你自己也能验。
-      en: Try a $1 ball and the total comes to $12. Try 50¢ and it comes to $11. Taking another step gives a model a chance to catch a mistake. You can still check the answer yourself.
+      zh: 球是 5 角。把它代回题里，总价和差价都对得上。多想一步，给了 AI 检查答案的机会。换成请它操作电脑，多想一会儿，能办成更多事吗？
+      en: The ball costs 50¢. Plug that back in and both the total and the difference check out. An extra step gives a model a chance to catch an error. When it’s operating a computer, does more reasoning help it finish more tasks?
     links:
       - event: 149
         comparison: true
@@ -50,6 +52,14 @@
       - event: 102
         comparison: true
         label: { zh: 训练 R1 只花了 29.4 万美元？, en: 'Did training R1 cost just $294,000?' }
+  afterword:
+    chart: computer
+    heading: { zh: 把推理强度调高一档, en: One step up in reasoning effort }
+    body:
+      zh: '报销单填对了，漏按提交，算完成吗？在 OSWorld 的 v2.1 全集上，把 {model} 从 High 调到 XHigh，按步骤给的部分得分从 {partBefore} 升到 {partAfter}，完整完成率却从 {before} 降到 {after}。再调到 Max，完成率又升到 {max}。这组结果只说明这款模型在这批任务上的表现。'
+      en: 'What if an agent fills out an expense claim but never submits it? On the full OSWorld v2.1 task set, raising {model} from High to XHigh increased partial credit from {partBefore} to {partAfter}. Full completion fell from {before} to {after}, then rose to {max} at Max. These results describe one model on this task set.'
+    label: { zh: OSWorld 原始成绩, en: OSWorld results }
+
 - slug: agents
   seoTitle:
     zh: AI 智能体如何操作电脑？从 ChatGPT 插件到 Claude Code
@@ -94,6 +104,15 @@
       - event: 148
         comparison: true
         label: { zh: 帮你买洗衣机，哪一步要你接手？, en: When does a shopping agent need you? }
+  afterword:
+    event: 235
+    match: /introducing-dots/
+    heading: { zh: 离开电脑后，谁在继续做事？, en: What happens when you step away? }
+    body:
+      zh: OpenAI 发布的 Dots 有自己的云端电脑和浏览器。现在，哪怕你合上笔记本，它也能接着干活。你会允许它整理账单，也允许它提交报销吗？
+      en: OpenAI gave Dots a computer and a browser in the cloud. It could keep working after you closed your laptop. Would you let it sort your receipts? What about submitting the expense report?
+    label: { zh: OpenAI 的 Dots 公告, en: OpenAI on Dots }
+
 - slug: media
   seoTitle:
     zh: AI 语音对话何时能被打断？从 ChatGPT 到 GPT-4o 和 Moshi
@@ -145,6 +164,15 @@
       - event: 59
         comparison: true
         label: { zh: 高级语音和 Sora，谁先开放？, en: 'Which came first, Sora or Advanced Voice?' }
+  afterword:
+    event: 210
+    match: sora-discontinuation
+    heading: { zh: 开放之后，还有一个日期, en: One more date to check }
+    body:
+      zh: 和高级语音一样，Sora 也让订阅用户等了几个月。后来，OpenAI 在 2026 年 4 月 26 日关闭了 Sora 网页和应用。今天再看到一段演示，还要查查当时的服务是否仍在运行。
+      en: Subscribers also waited months to try Sora. On April 26, 2026, OpenAI shut down the Sora website and app. When you come across an old demo, it’s worth checking whether you can still use the service.
+    label: { zh: OpenAI 停服说明, en: OpenAI’s shutdown notice }
+
 - slug: embodied
   seoTitle:
     zh: 机器人怎么学会做家务？从 RT-2、Figure 01 到 π0
@@ -193,6 +221,15 @@
       - event: 289
         source: 0
         label: { zh: 看 π₀ 叠衣服, en: Watch π₀ fold laundry }
+  afterword:
+    event: 226
+    match: gemini-robotics-2
+    heading: { zh: 衣篮在房间另一头呢？, en: What if the basket is across the room? }
+    body:
+      zh: 要走过去把衣篮端回来，手臂和双腿就得配合。Google DeepMind 发布的 Gemini Robotics 2 能协调人形机器人的全身动作。至于换件衣服还能不能叠好，得看另一项测试。
+      en: Carrying a basket across a room takes coordination between arms and legs. Google DeepMind’s Gemini Robotics 2 can control a humanoid robot’s whole body. Folding an unfamiliar shirt calls for a separate test.
+    label: { zh: DeepMind 研究博客, en: DeepMind research blog }
+
 - slug: price
   seoTitle:
     zh: 读 100 万个 token 要多少钱？从 GPT-4 到 GPT-4o mini
@@ -233,6 +270,15 @@
     body:
       zh: 书店每天发去 100 万个 token 的简介。假设 AI 写回的分类结果一共 10 万个 token，书店一天要付多少？
       en: The shop sends a million tokens of blurbs each day. Suppose the genre labels add up to 100,000 output tokens. What’s the bill for the day?
+  afterword:
+    event: 322
+    match: /introducing-gpt-6-3-astra/
+    heading: { zh: 同一套分类规则，每天都要付全价吗？, en: Full price for the same instructions every day? }
+    body:
+      zh: 假如书店每天都把同一套分类规则放在新书简介前面，规则这部分有可能命中缓存。按 GPT-6.3 Astra 发布时的标价，每百万 token，普通输入收 8 美元，命中缓存的输入只收 0.40 美元。
+      en: If the bookshop starts each batch with the same instructions, that part of the input may be cached. At launch, GPT-6.3 Astra charged $8 per million regular input tokens and just $0.40 per million cached input tokens.
+    label: { zh: OpenAI 发布价, en: OpenAI launch prices }
+
 - slug: rules
   seoTitle:
     zh: 欧盟《人工智能法》何时生效？三个关键日期
@@ -280,3 +326,11 @@
       - event: 160
         comparison: true
         label: { zh: 截图上没有 AI 标识，能当实拍吗？, en: Does a missing AI label prove a photo is real? }
+  afterword:
+    event: 221
+    match: consilium.europa.eu
+    heading: { zh: 时间表后来又改了, en: A timetable can change }
+    body:
+      zh: 2026 年 6 月，欧盟理事会批准了简化方案。部分高风险 AI 系统的规则推迟到 2027 年 12 月或 2028 年 8 月适用。查某项义务的期限时，记得核对最新修订。
+      en: In June 2026, the Council of the EU approved a change to the timetable. Rules for some high-risk AI systems would apply from December 2027 or August 2028. Check the latest amendment before relying on a deadline.
+    label: { zh: 欧盟理事会公告, en: Council of the EU announcement }

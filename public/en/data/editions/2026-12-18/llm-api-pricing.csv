@@ -1,0 +1,22 @@
+date,vendor,model,input_usd_per_1m,output_usd_per_1m,note,source,base_tier_max_input_tokens
+2023-03-14,OpenAI,GPT-4 (8K),30,60,$0.03/$0.06 per 1K tokens,https://openai.com/index/gpt-4-research/,
+2023-11-06,OpenAI,GPT-4 Turbo,10,30,archived openai.com/pricing,https://web.archive.org/web/20231107002212/https://openai.com/pricing,
+2024-03-04,Anthropic,Claude 3 Opus,15,75,,https://www.anthropic.com/news/claude-3-family,
+2024-03-04,Anthropic,Claude 3 Haiku,0.25,1.25,,https://www.anthropic.com/news/claude-3-family,
+2024-05-13,OpenAI,GPT-4o,5,15,archived openai.com/api/pricing,https://web.archive.org/web/20240514004229/https://openai.com/api/pricing/,
+2024-07-18,OpenAI,GPT-4o mini,0.15,0.6,,https://openai.com/index/gpt-4o-mini-advancing-cost-efficient-intelligence/,
+2024-12-26,DeepSeek,DeepSeek-V3,0.27,1.1,standard cache-miss price; $0.14/$0.28 promotional through 2025-02-08,https://api-docs.deepseek.com/news/news1226,
+2025-02-27,OpenAI,GPT-4.5,75,150,research preview,https://openai.com/index/introducing-gpt-4-5/,
+2025-05-22,Anthropic,Claude Opus 4,15,75,,https://www.anthropic.com/news/claude-4,
+2025-08-07,OpenAI,GPT-5,1.25,10,,https://developers.openai.com/api/docs/pricing,
+2025-10-15,Anthropic,Claude Haiku 4.5,1,5,,https://www.anthropic.com/news/claude-haiku-4-5,
+2025-11-24,Anthropic,Claude Opus 4.5,5,25,,https://www.anthropic.com/news/claude-opus-4-5,
+2026-03-05,OpenAI,GPT-5.4,2.5,15,,https://developers.openai.com/api/docs/models/gpt-5.4,
+2026-04-23,OpenAI,GPT-5.5,5,30,,https://developers.openai.com/api/docs/models/gpt-5.5,
+2026-09-03,OpenAI,GPT-6 Astra,10,50,,https://developers.openai.com/api/docs/models/gpt-6-astra,
+2026-09-21,xAI,Grok 4.7,2,6,"up to 200K input tokens per request, then $4 input and $12 output per million",https://x.ai/news/grok-4-7,200000
+2026-09-22,Anthropic,Claude Opus 5.5,4,20,,https://www.anthropic.com/claude-opus-5-5,
+2026-10-07,Anthropic,Claude Haiku 5.5,0.1,0.5,"up to 100K input tokens per request, then $0.50 input and $2.50 output per million",https://platform.claude.com/docs/en/about-claude/pricing,100000
+2026-11-17,OpenAI,GPT-6.2 Astra,8,40,,https://openai.com/index/introducing-gpt-6-2-astra-sol/,
+2026-11-18,Google,Gemini 4 Neon,3,15,,https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/,
+2026-12-11,OpenAI,GPT-6.3 Astra,8,40,,https://openai.com/index/introducing-gpt-6-3-astra/,

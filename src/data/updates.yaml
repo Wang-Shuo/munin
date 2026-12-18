@@ -1,0 +1,150 @@
+# 每次实质更新写一条，最新的放最前。id 同时用于关于页锚点和订阅标识，发布后不要改。
+# path 使用中文站内路径，英文自动加 /en。省略时订阅指向关于页的对应记录。
+- id: story-followups
+  date: 2026-12-18
+  path: /#afterword
+  teaser:
+    zh: 多想一步，能办成更多事吗？
+    en: Does more reasoning help?
+  title:
+    zh: 六个故事，后来呢？
+    en: Six stories revisited
+  body:
+    zh: 调高推理强度，AI 就能办成更多事吗？从 OSWorld 电脑任务的成绩读起，六篇故事各补了一则有出处的后续。搜索可以按故事场景和年份查找。
+    en: Does more reasoning help AI finish more tasks? Start with computer tasks on OSWorld. Each story now follows up with new evidence. Search by a scene from a story or by year.
+
+- id: court-records-and-release-scope
+  date: 2026-12-18
+  path: /events/us-government-blacklists-anthropic/#supply-chain-rulings
+  title:
+    zh: Anthropic 的两场官司，法院各自判了什么？
+    en: Why did two courts reach different decisions on Anthropic?
+  body:
+    zh: '两份判决适用的法律不同。#265 补入 8 月和 9 月的法院文书及对应页码。本次复核还更正了起诉 Suno 和 Udio 的原告身份、H200 对华出口的许可条件，以及 DeepSeek V4.1 Flash 在新架构系列中的定位。'
+    en: 'The two rulings applied different laws. Entry 265 now links to the relevant pages of both opinions. We also corrected who sued Suno and Udio, clarified which H200 exports require review and checked how DeepSeek described V4.1 Flash.'
+
+- id: evidence-review
+  date: 2026-12-18
+  path: /events/jensen-huang-returns-nvidia-ceo/
+  title:
+    zh: 黄仁勋离任和复任，两份公告说了什么？
+    en: What did Nvidia say about the CEO transition?
+  body:
+    zh: '对照两份人事公告，#304 和 #311 补全了职务变动，删去了缺乏依据的离任原因、游说经过和股价纪录。#69 改用 DeepSeek 团队的吞吐量测试，#139 依据 MiniMax 发布说明和权重仓库描述 M1，删去缺少可比依据的行业判断。'
+    en: 'Entries 304 and 311 now follow the two Nvidia announcements on changes in leadership. We removed unsupported claims about the departure, lobbying and a stock market record. Entry 69 now gives DeepSeek’s own throughput result. Entry 139 follows MiniMax’s announcement and model repository, dropping an unsupported industry comparison.'
+
+- id: yearbook-chapters
+  date: 2026-12-18
+  path: /data/
+  title:
+    zh: 数据年鉴新增四张图
+    en: Four new charts in the yearbook
+  body:
+    zh: 新图分别记录 ChatGPT 消息用途、中国生成式 AI 普及率、推理达标成本和电脑任务完成率。全书的十张图分成四章。
+    en: The new charts cover ChatGPT topics, AI adoption in China, reasoning costs and computer task completion. The yearbook now has ten charts in four chapters.
+
+- id: milestone-links
+  date: 2026-12-17
+  path: /events/deepseek-r1-open-source/
+  title:
+    zh: 从故事直达里程碑档案
+    en: Milestone records from stories
+  body:
+    zh: 档案补充了有出处的事实核对，区分事件日期、首发和修订日期。分享链接时可预览对应故事或图表。
+    en: Entries now distinguish event dates from publication and revision dates, with sourced answers to selected questions. Shared links preview individual stories and charts.
+
+- id: bookshop
+  date: 2026-12-16
+  path: /stories/price/
+  title:
+    zh: 算一算书店的 AI 账单
+    en: The bookshop’s AI bill
+  body:
+    zh: 新增书店账单、欧盟《人工智能法》故事和两届国际奥数对读。漫游可以追踪同一件事的后续。图表补充测量条件和相关记录。
+    en: We added a bookshop bill, a story about the EU AI Act and a comparison of two Math Olympiads. Explore links later developments in the same story. Charts include measurement conditions and selected records.
+
+- id: stories
+  date: 2026-12-15
+  path: /#stories
+  title:
+    zh: 首页有了三篇故事
+    en: Three stories on the home page
+  body:
+    zh: 漫游页可以在同一件事上切换线索、查看同日记录，也能把日期带到数据图上。年轮回放保留在页脚。
+    en: Explore lets you switch threads at one event, see what else happened that day and mark the date on charts. The footer still links to the replay of the rings.
+
+- id: munin
+  date: 2026-12-03
+  path: /data/
+  title:
+    zh: 英文版定名为 Munin
+    en: A new name for the English edition
+  body:
+    zh: Munin 取自北欧神话中象征记忆的渡鸦，中文名仍是 AI 纪年。新增英伟达数据中心季度营收、METR 自主任务时长与模型上下文窗口三张图。六张图有了独立的「数据」栏目。
+    en: We named the English edition Munin after the raven of memory in Norse mythology. AI 纪年 remains the Chinese name. Three new charts on Nvidia data center revenue, METR task horizons and context windows brought the total to six, now in a separate Data section.
+
+- id: volume-five
+  date: 2026-12-02
+  path: /threads/embodied/
+  title:
+    zh: 第五卷补入 41 件事
+    en: The fifth volume opens with 41 additions
+  body:
+    zh: 补齐 11 月末与前四年的 41 件事，总数达到 314 件，时间线记到 12 月 1 日。「走进物理世界」成为第 13 条线索。「当年回响」用原话取代预测栏目，连续事件可查前序与后续。大事记支持中英双语检索、正倒序切换与视频筛选。
+    en: We added 41 events from late November and earlier years, bringing the archive to 314 through December 1. “Into the physical world” became the 13th thread. Primary-source quotes replaced predictions, and links connect earlier and later events. The archive added bilingual search, date sorting and a video filter.
+
+- id: bilingual
+  date: 2026-10-31
+  title:
+    zh: 英文版上线
+    en: Munin goes bilingual
+  body:
+    zh: 全部页面、事件、线索、预测与数据有了英文版，可从导航栏切换语言。中文仍是底本。英文标语改为“Explore the milestones. Follow the threads.”
+    en: An English version of every page, event, thread, prediction and data file went live under /en/. Readers can switch languages in the navigation bar. Chinese remains the reference text. The new English tagline is “Explore the milestones. Follow the threads.”
+
+- id: clothbound
+  date: 2026-10-31
+  path: /rings/
+  title:
+    zh: 年鉴的布面封面
+    en: A clothbound yearbook
+  body:
+    zh: 每圈年轮成为一卷，首页的卷会收成书脊，大事记里每卷以封面色扉页开场。标题和正文从页面左起 42% 处起笔，日期、类别等放在左栏。字体改用 Erode 和思源宋体。
+    en: Each ring became a volume. The home page folded the volumes into book spines, and the archive introduced each volume with a title page in its cover color. Headings and text started 42% across the page, with dates and categories in the left margin. The typefaces were Erode and Source Han Serif.
+
+- id: naming
+  date: 2026-10-30
+  title:
+    zh: 中文名定为「AI 纪年」
+    en: The first names
+  body:
+    zh: 英文名为 Eraweave。标语定为“在变化中，看见脉络。”和“A living history of AI.”
+    en: We chose AI 纪年 in Chinese and Eraweave in English. The English tagline was “A living history of AI.”
+
+- id: rings
+  date: 2026-10-30
+  path: /rings/
+  title:
+    zh: 从 11 月 30 日算起的 AI 年
+    en: An AI year begins on November 30
+  body:
+    zh: 每圈年轮有了自己的主题。会说、会看会听、会想、会做改为四条可以同时读的能力线，首页新增能力线图。
+    en: Each annual ring gained a theme. A new chart on the home page let readers follow four overlapping capabilities, from talking and perceiving to reasoning and acting.
+
+- id: first-check
+  date: 2026-10-30
+  title:
+    zh: 逐条核对首批档案
+    en: Checking the first records
+  body:
+    zh: 逐条核对 242 件事、23 条预测与三组数据，修正 30 余处日期与表述，核清 6 条待核实记录。新增 31 件事，时间线记到 2026 年 10 月 26 日。补充 OpenAI 融资、Anthropic Haiku 系列价格等数据。
+    en: We checked 242 events, 23 predictions and three datasets, corrected over 30 dates and descriptions, and resolved six open questions. Another 31 entries took the archive through October 26, 2026. We added OpenAI funding figures and Anthropic Haiku prices.
+
+- id: launch
+  date: 2026-10-29
+  title:
+    zh: AI 纪年上线
+    en: The archive opens
+  body:
+    zh: 首次发布 242 件事、10 条线索、23 条预测。
+    en: The first edition included 242 events, 10 threads and 23 predictions.

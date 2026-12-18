@@ -10,6 +10,7 @@ import Icon from '../components/Icon.astro';
 import StoryInterval from '../components/StoryInterval.astro';
 import StoryBill from '../components/StoryBill.astro';
 import StoryCode from '../components/StoryCode.astro';
+import EditorialUpdate from '../components/EditorialUpdate.astro';
 import { SITE, categoryLabel } from '../config';
 import { countWord, HTML_LANG, i18n } from '../i18n';
 import { getData } from '../lib/data';
@@ -27,7 +28,7 @@ const { lang, t, href } = i18n(Astro.url);
 const pair = pairForPage(Astro.url);
 const stories = getStories(lang);
 const story = stories.find((s) => s.slug === Astro.params.slug) ?? stories[0];
-const { slug, title, intro, moments, thread, ending } = story;
+const { slug, title, intro, moments, thread, ending, afterword } = story;
 const followup = slug === 'agents' && moments[2].event.id === 114 ? codeComparison(lang) : null;
 const { events, threads } = getData(lang);
 const storyCount = countWord(lang, stories.length);
@@ -46,7 +47,7 @@ const jsonLd = buildGraph(site, lang, [{
   '@type': 'WebPage', '@id': url + '#webpage', url, name: pageTitle, description,
   inLanguage: HTML_LANG[lang], ...pageDates(Astro.url.pathname),
   isPartOf: { '@id': websiteId(site) },
-  citation: [...new Set([...moments.map(m => m.url), ...(followup ? [followup.release.sources[0]] : []), ...citations(pair)])],
+  citation: [...new Set([...moments.map(m => m.url), afterword.url, ...(followup ? [followup.release.sources[0]] : []), ...citations(pair)])],
   hasPart: home ? {
     '@type': 'WebPageElement', '@id': url + '#comparisons',
     name: t({ zh: '原创对读', en: 'Comparisons' }),
@@ -84,8 +85,13 @@ const readLabel = t({ zh: '读三个时刻', en: 'Read story' });
     <header class="opening">
       <div class="cover-copy">
         <div class="byline">
-          <a href={href(`/threads/${slug}/`)}>{thread.title}</a>
-          <span>{period(story)}</span>
+          {home ? (
+            <a class="purpose" href={href('/about/#collect-h')}>
+              {t({ zh: 'ChatGPT 发布以来的 AI 大事与出处', en: 'AI since ChatGPT, with sources' })}
+            </a>
+          ) : (
+            <><a href={href(`/threads/${slug}/`)}>{thread.title}</a><span>{period(story)}</span></>
+          )}
           <a class="read-story" href="#moments-h">{readLabel}<Icon name="arrow" size={15} /></a>
         </div>
         <h1>
@@ -124,12 +130,13 @@ const readLabel = t({ zh: '读三个时刻', en: 'Read story' });
         </nav>
       )}
     </header>
+    {home && <EditorialUpdate />}
     <section class="episode" aria-labelledby="moments-h">
       <header class="section-title">
-        <h2 id="moments-h" tabindex="-1">{t({ zh: '三个时刻', en: 'Three moments' })}</h2>
+        <h2 id="moments-h" tabindex="-1">{t({ zh: '三个时刻', en: 'Three moments' })}{home && <small class="story-period">{period(story)}</small>}</h2>
         <div class="timeline-links">
           <a class="all-link" href={href(`/threads/${slug}/#t-events-h`)}>
-            <span>{t({ zh: '本条线索', en: 'This thread' })}<span class="timeline-count">{t({ zh: ` · ${thread.events.length} 件事`, en: ` · ${thread.events.length} events` })}</span></span><Icon name="arrow" size={17} />
+            <span>{home ? thread.title : t({ zh: '本条线索', en: 'This thread' })}<span class="timeline-count">{t({ zh: ` · ${thread.events.length} 件事`, en: ` · ${thread.events.length} events` })}</span></span><Icon name="arrow" size={17} />
           </a>
           {home && <a class="full-archive" href={href('/chronicle/')}>
             {t({ zh: `全部 ${events.length} 件大事`, en: `All ${events.length} events` })}<Icon name="arrow" size={17} />
@@ -175,12 +182,38 @@ const readLabel = t({ zh: '读三个时刻', en: 'Read story' });
       </div>
       {slug === 'price' && <StoryBill />}
     </section>
+    <section class="story-afterword" id="afterword" aria-labelledby="afterword-h">
+      <header>
+        <div class="afterword-caption">
+          <span>{t({ zh: '后来', en: 'Since then' })}</span>
+          <time datetime={afterword.date}>{dotDate(afterword.date)}</time>
+          {afterword.chart && <span>{t({ zh: '榜单快照', en: 'Leaderboard snapshot' })}</span>}
+        </div>
+        <h2 id="afterword-h">{afterword.heading}</h2>
+        <a class="afterword-return" href="#ending-h"><Icon name="back" size={14} />{t({ zh: home ? '回到球拍题' : '回到故事结尾', en: home ? 'Back to the puzzle' : 'Back to the story' })}</a>
+      </header>
+      <div class="afterword-text">
+        <p>{afterword.body}</p>
+        <div class="afterword-links">
+          <a href={href(afterword.path)}>{afterword.chart
+            ? t({ zh: '对照五档成绩', en: 'Compare all five settings' })
+            : t({ zh: '查看事件记录', en: 'View event' })}<Icon name="arrow" size={15} /></a>
+          <a href={afterword.url} target="_blank" rel="noopener" data-original>
+            {afterword.label}<Icon name="external" size={14} />
+          </a>
+          <button type="button" data-copy={href(story.path + '#afterword')} data-done={t({zh: '已复制', en: 'Copied'})}>
+            {t({zh: '复制后续链接', en: 'Copy link'})}
+          </button>
+        </div>
+      </div>
+    </section>
     {pair && (
       <Comparison pair={pair}>
         {pair.key === 'token-bill' && <TokenBill />}
         {pair.key === 'laundry-score' && <Laundry pair={pair} />}
       </Comparison>
     )}
+    {home && <Directory />}
     {stories.length > 1 && <section class="other-stories" id="stories" aria-labelledby="stories-h">
       <header class="section-title">
         <h2 id="stories-h">{moreLabel}</h2>
@@ -198,11 +231,10 @@ const readLabel = t({ zh: '读三个时刻', en: 'Read story' });
         ))}
       </div>
     </section>}
-    {home && <Directory />}
   </article>
   {home && <section class="recent reading" aria-labelledby="recent-h">
     <header class="section-title">
-      <h2 id="recent-h">{t({zh:'最近收录',en:'Recent additions'})}</h2>
+      <h2 id="recent-h">{t({zh:'近期发生',en:'Recent events'})}</h2>
       <a href={href('/chronicle/')}>{t({zh:`大事记 · ${events.length} 件事`,en:`Archive · ${events.length} events`})}<Icon name="arrow" size={17} /></a>
     </header>
     <ol>

@@ -36,7 +36,7 @@ capabilities:
     desc: Reasons before answering, nearing expert level in math and coding.
     milestones:
       - { id: 86, label: o1-preview }
-      - { id: 102, label: DeepSeek-R1 open-sourced }
+      - { id: 102, label: R1 weights released }
       - { id: 158, label: GPT-5 rollout }
   - key: act
     verb: Acts

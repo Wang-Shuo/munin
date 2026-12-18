@@ -53,6 +53,8 @@ export function bindChartLinks(chart: HTMLElement) {
   const copies = [...chart.querySelectorAll<HTMLButtonElement>('[data-copy-url]')].map(button => ({
     button, url: button.dataset.copyUrl!, template: button.dataset.copy!,
   }));
+  const snapshot = scope.querySelector<HTMLAnchorElement>('.ds-archive');
+  const archive = snapshot?.dataset.archiveDate === chart.dataset.checked && snapshot?.getAttribute('href');
   const metric = chart.querySelector<HTMLElement>('[data-metric]')?.dataset.metric;
   const first = chart.querySelector<HTMLElement>('[data-group-btn]')?.dataset.groupBtn;
   const extra = chart.querySelector('[data-chart-range]') ? 'topic' : metric === 'computer' ? 'compare' : null;
@@ -64,8 +66,9 @@ export function bindChartLinks(chart: HTMLElement) {
     const option = chart.querySelector<HTMLElement>('[data-group-btn][aria-pressed=true]');
     if (metric && chart.dataset.group && chart.dataset.group !== first) active.set(metric, chart.dataset.group);
     if (extra && chart.dataset[extra] && chart.dataset[extra] !== defaults[extra]) active.set(extra, chart.dataset[extra]!);
+    const row = selected ? chart.querySelector<HTMLElement>(`[data-table-row="${selected.row}"]`) : null;
     if (selected?.month) active.set('month', selected.month);
-    else if (selected && extra !== 'topic') active.set('point', String(selected.row + 1));
+    else if (row?.dataset.pointId) active.set('point', row.dataset.pointId);
 
     if (selected?.measure) active.set('measure', selected.measure);
     if (write) {
@@ -93,7 +96,6 @@ export function bindChartLinks(chart: HTMLElement) {
     const zh = docLang() === 'zh';
     const date = dotDate(isoOfDay(todayDay()));
     const label = [option?.textContent?.trim(), chart.dataset.compareLabel].filter(Boolean).join(' · ');
-    const row = selected ? chart.querySelector<HTMLElement>(`[data-table-row="${selected.row}"]`) : null;
     const source = row?.querySelector<HTMLAnchorElement>('.chart-src a')?.href
       ?? chart.querySelector<HTMLAnchorElement>('.chart-common-source a')?.href;
     chart.dataset.exportQuery = active.toString();
@@ -111,6 +113,7 @@ export function bindChartLinks(chart: HTMLElement) {
           [cite, reading && reading + (zh ? '。' : '.')].filter(Boolean).join(zh ? '' : ' '),
           (zh ? '图表 ' : 'Chart ') + dest.href,
           source && (zh ? '原始出处 ' : 'Original source ') + source,
+          archive && (zh ? '存档 CSV ' : 'Archived CSV ') + new URL(archive, url).href,
           (zh ? '访问日期 ' : 'Accessed ') + date,
         ].filter(Boolean).join('  ');
       }

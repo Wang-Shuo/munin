@@ -1,5 +1,6 @@
 // 大事记页：筛选与搜索、左侧标尺（滚动同步 + 拖动跳转）、锚点高亮。
-import { findQuestions, loadQuestions } from './comparison-search';
+import { chartDirectory, emptyResources, findReadings, labels, loadResources } from './comparison-search';
+import { sourceKind } from '../lib/source-labels';
 import { isoOfDay } from '../lib/dates';
 import { indexText, parseSearchQuery } from '../lib/search-query';
 import { dayName, docLang, localePath } from '../i18n';
@@ -79,8 +80,8 @@ export function initChronicle() {
   let visible: HTMLElement[] = rows;
   let visibleMonths: HTMLElement[] = [];
   // 和 search-index.json 生成索引时同一个规则：小写，去掉空格、连字符、点等；
-  // 完整跨语种索引按需拉取，加载前先退回匹配当前行文本，保证首帧 HTML 不必携带 ~77KB 冗余属性
-  let questions: Awaited<ReturnType<typeof loadQuestions>> = [];
+  // 完整跨语种索引按需拉取，加载前先退回匹配当前行文本，保证首帧 HTML 不必携带 冗余属性
+  let resources = emptyResources;
   let searchIndex: Record<string, string> | null = null;
   let searchLoading: Promise<void> | null = null;
   const fallbackText = new WeakMap<HTMLElement, string>();
@@ -91,9 +92,9 @@ export function initChronicle() {
         if (!r.ok) throw new Error('Search index unavailable');
         return r.json() as Promise<Record<string, string>>;
       });
-    searchLoading = Promise.all([events, loadQuestions()])
-      .then(([data, comparisons]) => {
-        questions = comparisons;
+    searchLoading = Promise.all([events, loadResources()])
+      .then(([data, documents]) => {
+        resources = documents;
         searchIndex = data;
         if (state.q.trim()) apply(false);
       })
@@ -118,7 +119,8 @@ export function initChronicle() {
     syncOrder();
     const query = parseSearchQuery(state.q);
     const needle = query.key;
-    if (query.needsIndex) ensureSearchIndex();
+    if (query.needsIndex || query.date.length === 10 || query.date.length === 4) ensureSearchIndex();
+    const onlyCharts = resources.charts.length > 0 && chartDirectory(query);
     visible = [];
     // 类别、线索各自单选。计数保留其他维度，表示切换到这个选项后能看到多少条。
     const byCategory = new Map<string, number>();
@@ -132,7 +134,7 @@ export function initChronicle() {
       const includeCat = !state.cat || state.cat === cat;
       const includeThread = !state.thread || threads.includes(state.thread);
       const metadata = (!state.core || core) && (!state.video || video);
-      const match = !needle || query.matches(Number(row.dataset.id), row.dataset.date!, query.needsIndex ? textOf(row) : '');
+      const match = !onlyCharts && (!needle || query.matches(Number(row.dataset.id), row.dataset.date!, query.needsIndex ? textOf(row) : ''));
       if (match && includeThread) {
         if (includeCat && core && (!state.video || video)) milestones++;
         if (includeCat && video && (!state.core || core)) videos++;
@@ -179,14 +181,34 @@ export function initChronicle() {
     }
     const n = visible.length;
     // 事件的分类和视频等筛选条件仅适用于大事记，避免把对读计入事件数。
-    const found = parts.length ? [] : findQuestions(questions, query, state.q);
+    const found = parts.length ? [] : findReadings(resources, query, lang);
     related.hidden = !found.length;
-    questionsList.replaceChildren(...found.map(({ url, title }) => {
+    questionsList.replaceChildren(...found.map(({ id, kind, url, title, source, excerpt }) => {
       const item = document.createElement('li');
       const link = document.createElement('a');
       link.href = url;
-      link.textContent = title;
+      link.dataset.result = id;
+      const copy = document.createElement('span');
+      const label = document.createElement('small');
+      label.textContent = labels[kind][lang];
+      copy.append(label, document.createTextNode(title));
+      if (excerpt) {
+        const detail = document.createElement('small');
+        detail.textContent = excerpt;
+        copy.append(detail);
+      }
+      link.append(copy);
       item.append(link);
+      if (source) {
+        const original = document.createElement('a');
+        original.href = source;
+        original.textContent = sourceKind(source, lang);
+        original.target = '_blank';
+        original.rel = 'noopener';
+        original.dataset.original = '';
+        original.setAttribute('aria-label', original.textContent + ' · ' + title);
+        item.append(original);
+      }
       return item;
     }));
     empty.hidden = n > 0 || !!found.length;
@@ -197,10 +219,10 @@ export function initChronicle() {
     countEl.textContent = zh
       ? (filtered ? `找到 ${n} 件` : `共 ${n} 件`)
       : `${n} ${filtered ? (n === 1 ? 'result' : 'results') : (n === 1 ? 'event' : 'events')}`;
-    if (found.length && !n) countEl.textContent = zh ? `${found.length} 组对读` : `${found.length} comparison${found.length > 1 ? 's' : ''}`;
+    if (found.length && !n) countEl.textContent = zh ? `${found.length} 条相关内容` : `${found.length} related result${found.length > 1 ? 's' : ''}`;
     showResults.textContent = n
       ? (zh ? `查看 ${n} 件事` : `Show ${n} result${n === 1 ? '' : 's'}`)
-      : found.length ? (zh ? '查看对读' : 'See comparisons')
+      : found.length ? (zh ? '查看相关内容' : 'See related results')
       : (zh ? '无匹配，返回搜索' : 'No matches · Back to search');
     sortBtn.setAttribute('aria-pressed', String(state.desc));
     sortBtn.querySelector('span')!.textContent = state.desc ? (zh ? '从晚到早' : 'Newest first') : (zh ? '从早到晚' : 'Oldest first');

@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import { updates } from '../lib/updates';
 import { pageDates } from '../lib/page-dates';
 import { SITE } from '../config';
 import { BUILD_DAY, getData } from '../lib/data';
@@ -10,7 +11,7 @@ import { HTML_LANG, i18n, localePath } from '../i18n';
 import { breadcrumbNode, buildGraph, orgId, websiteId } from '../lib/schema';
 
 const { lang, t, href } = i18n(Astro.url);
-const { eras, events, LAST_EVENT, threads, threadBySlug, metrics } = getData(lang);
+const { eras, events, threads, threadBySlug, metrics } = getData(lang);
 const verifyCount = events.filter((e) => e.verify).length;
 const dateNoteCount = events.filter((e) => e.dateNote).length;
 const videoCount = events.filter((e) => e.video).length;
@@ -18,11 +19,29 @@ const echoCount = events.filter((e) => e.echo).length;
 const sourceCount = new Set(events.flatMap((e) => e.sources)).size;
 const photos = photosIn(lang);
 const site = Astro.site ?? new URL('https://aimunin.com');
-// 两种语言的订阅地址都给出来，本页语言的排在前面
-const feeds = [
-  { lang: 'zh' as const, name: '中文', url: new URL(localePath('zh', '/rss.xml'), site).href },
-  { lang: 'en' as const, name: 'English', url: new URL(localePath('en', '/rss.xml'), site).href },
-].sort((a) => (a.lang === lang ? -1 : 1));
+// 保留 /about/#feed-zh 和 #feed-en 的大事记订阅地址。
+const feedGroups = [
+  {
+    path: '/updates.xml', id: 'updates',
+    title: t({ zh: '编辑更新', en: 'Editorial updates' }),
+    description: t({
+      zh: '按本站刊发日期推送新故事、对读、图表、史料增补和重要勘误。即使补录的是几年前的事，也能在更新时读到。',
+      en: 'New stories, comparisons, charts, archival additions and significant corrections arrive when we publish them, even if the event happened years ago.',
+    }),
+  },
+  {
+    path: '/rss.xml', id: 'feed',
+    title: t({ zh: '最新事件', en: 'Latest events' }),
+    description: t({
+      zh: '按事件发生日期排列，保留最近的 60 件事，里程碑的标题前标有「里程碑」。',
+      en: 'The 60 most recent events by the date they happened. Milestone titles begin with “[Milestone]”.',
+    }),
+  },
+];
+const languages = [
+  { lang: 'zh' as const, name: '中文' },
+  { lang: 'en' as const, name: 'English' },
+].sort((a, b) => (a.lang === lang ? -1 : 1));
 // 读图示意里串起的线索
 const GUIDE = 'agents';
 const guideTitle = threadBySlug.get(GUIDE)!.title;
@@ -216,16 +235,20 @@ const aboutJsonLd = buildGraph(site, lang, [
       {
         lang === 'zh' ? (
           <div class="prose">
+            <p>选一件事，先看它改变了什么。谁从这天起可以用上某项功能？同样的任务，能力或成本有多大变化？哪条规则或市场决定影响了后来的选择？只有版本号变化、没有说明实际影响的例行更新，通常并入已有记录。</p>
             <p>这里收录了 {events.length} 件事，引用 {sourceCount} 个来源页面。同一个网址只数一次。能找到发布公告、研究论文、法规或演示时，我们优先链接这些材料。引用报道时，注明媒体。涉及转述的消息，尽量交代消息最初来自哪里。</p>
             <p><span class="ab-tag">待核实</span> 表示关键事实仍有疑问。例如，<a class="link" href={href('/chronicle/#e272')}>一项数学证明</a>中，代码验证的命题和论文写下来的是否一致？<span class="ab-tag">日期说明</span> 则解释为什么选这一天。{dateNoteCount} 条记录说明了时间差异，例如产品的演示、试用与正式开放可能相隔几个月。</p>
+            <p>例如，<a class="link" href={href('/chronicle/#e71')}>GPT-4o 的语音演示</a>、7 月小范围试用和 9 月分批开放属于同一次发布的不同阶段。可以按这三个日期检索，统计里只计一件。重要更正会写入<a class="link" href="#log-h">更新记录</a>，说明改了什么和依据。</p>
             <p>{videoCount} 条事件附了视频（多为官方频道，也有新闻机构与播客），部分带有推荐起始时间点，点击会直接跳到那一刻。视频托管在 YouTube，部分地区可能无法访问。</p>
             <p>摘要记事实，竖线旁的编者按补充背景和解读。{echoCount} 条事件附有<span class="ab-tag">当年回响</span>，保留当事人的公开原话和出处，方便与后来的事对照。涉及同一件事的连续进展，可以通过「前序」和「后续」来回读。</p>
             {SITE.issues && <p>发现错误或漏收的大事？<a class="link" href={SITE.issues} target="_blank" rel="noopener">在 GitHub 上提一个 issue</a>，附上来源链接。</p>}
           </div>
         ) : (
           <div class="prose">
+            <p>We look for changes in who can use a product, comparable shifts in capability or cost, and policy or market decisions with lasting effects. A version bump with no documented change in use usually goes into an existing entry.</p>
             <p>The archive cites {sourceCount} source pages across {events.length} events. Each URL counts once. We prefer announcements, research papers, legal texts and demonstrations when available. When we cite reporting, we name the outlet and trace the claim back to its origin where possible.</p>
             <p>The <span class="ab-tag">Unverified</span> tag on {verifyCount} entries explains what remains uncertain, such as whether the code in <a class="link" href={href('/chronicle/#e272')}>a mathematical proof</a> establishes the same claim as the paper. A <span class="ab-tag">Date note</span> on {dateNoteCount} entries explains why we chose that date. A demo, a limited trial and a wider release can fall months apart.</p>
+            <p>The <a class="link" href={href('/chronicle/#e71')}>GPT-4o voice demo</a>, July trial and September rollout count as one release. Each date is searchable. We explain substantive corrections and their evidence in the <a class="link" href="#log-h">changelog</a>.</p>
             <p>{videoCount} events come with a video (mostly from official channels, along with news organizations and podcasts), some with a suggested start time that jumps straight to the moment. The videos are hosted on YouTube, which may be unavailable in some regions.</p>
             <p>Summaries record the facts. The editor’s notes beside a vertical rule add context and interpretation. An <span class="ab-tag">Echo</span> on {echoCount} entries pairs a public quote with its source so you can compare it with what happened later. Follow “Earlier” and “Later” to trace the same story over time.</p>
             <p>This English edition is translated from the Chinese original, which remains the reference text.</p>
@@ -269,30 +292,36 @@ const aboutJsonLd = buildGraph(site, lang, [
 
   <section class="ab-sec wrap axis" aria-labelledby="subscribe-h">
     <h2 id="subscribe-h" class="reveal">{t({ zh: '订阅', en: 'Subscribe' })}</h2>
-    <p class="side ab-side">{t({ zh: '两种语言，各一个地址', en: 'One address per language' })}</p>
+    <p class="side ab-side">{t({ zh: '两种订阅，均提供中英文版', en: 'Two feeds, each in English and Chinese' })}</p>
     <div class="ab-main">
       <div class="prose">
-        <p>
-          {t({
-            zh: 'RSS 是网站发布更新的通用格式，不用注册，也不用留邮箱。把下面的地址加进 RSS 阅读器（Feedly、Inoreader、NetNewsWire 等），以后新收录的大事会自己出现在阅读器里。订阅里是日期最近的 60 件事，里程碑的标题前标有“【里程碑】”。',
-            en: 'RSS is the standard format websites use to publish updates; no sign-up, no email address. Add the address below to a feed reader (Feedly, Inoreader, NetNewsWire and so on), and newly added events will show up there on their own. The feed carries the 60 most recent events, with milestones marked “[Milestone]” before the title.',
-          })}
-        </p>
+        <p>{t({
+          zh: '把想读的 RSS 地址加进 Feedly、Inoreader 或 NetNewsWire 等阅读器，就能收到更新。无需在本站注册或留下邮箱。',
+          en: 'Add a feed address to a reader such as Feedly, Inoreader or NetNewsWire. You don’t need to register here or give us your email address.',
+        })}</p>
       </div>
-      <ul class="ab-feeds">
-        {
-          feeds.map((fd) => (
-            <li>
-              <span class="ab-feed-name" lang={fd.lang === 'zh' ? 'zh-CN' : 'en'}>{fd.name}</span>
-              <code class="ab-feed-url" id={`feed-${fd.lang}`}>{fd.url}</code>
-              <button class="ab-copy" type="button" data-copy={fd.url} data-copy-target={`feed-${fd.lang}`} data-done={t({ zh: '已复制', en: 'Copied' })} aria-label={t({ zh: `复制${fd.name}订阅地址`, en: `Copy the ${fd.name} feed address` })}>
-                {t({ zh: '复制', en: 'Copy' })}
-              </button>
-              <span class="visually-hidden" role="status" />
-            </li>
-          ))
-        }
-      </ul>
+      {feedGroups.map(group => (
+        <section class="ab-channel" aria-labelledby={`subscribe-${group.id}`}>
+          <h3 id={`subscribe-${group.id}`}>{group.title}</h3>
+          <p>{group.description}</p>
+          <ul class="ab-feeds">
+            {languages.map(fd => {
+              const address = new URL(localePath(fd.lang, group.path), site).href;
+              const anchor = `${group.id}-${fd.lang}`;
+              return (
+                <li>
+                  <span class="ab-feed-name" lang={HTML_LANG[fd.lang]}>{fd.name}</span>
+                  <a class="ab-feed-url" href={address} id={anchor} type="application/rss+xml">{address}</a>
+                  <button class="ab-copy" type="button" data-copy={address} data-copy-target={anchor} data-done={t({ zh: '已复制', en: 'Copied' })} aria-label={t({ zh: `复制${fd.name}「${group.title}」订阅地址`, en: `Copy ${fd.name} feed for ${group.title}` })}>
+                    {t({ zh: '复制', en: 'Copy' })}
+                  </button>
+                  <span class="visually-hidden" role="status" />
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))}
     </div>
   </section>
 
@@ -348,7 +377,7 @@ const aboutJsonLd = buildGraph(site, lang, [
           )
         }
       </p>
-      <p class="ab-note">{t({ zh: '引用单件事时，链接写到这件事（/chronicle/#e 加编号）；引用整理过的数据，写数据文件的地址。', en: 'When citing a single event, link to it (/chronicle/#e plus its id); when citing the compiled data, give the data file’s address.' })}</p>
+      <p class="ab-note">{t({ zh: '引用单件事时，写明事件编号和发生日期，链接到里程碑档案或大事记中的 /chronicle/#e 加编号。图表详情页可复制包含所选读数的引用。需要复算当期数据时，请保留带日期的 CSV 存档。', en: 'Include the event number and occurrence date. Link to the entry or /chronicle/#e plus the ID. Chart pages let you copy the selected reading. Keep a dated CSV when reproducing a specific edition.' })}</p>
 
       <h3 class="ab-h3" id="metrics-h">{t({ zh: '怎样引用一条数据', en: 'Citing one observation' })}</h3>
       <p class="ab-cite">{example}</p>
@@ -407,41 +436,21 @@ const aboutJsonLd = buildGraph(site, lang, [
 
   <section class="ab-sec ab-sec--log wrap axis" aria-labelledby="log-h">
     <h2 id="log-h" class="reveal">{t({ zh: '更新记录', en: 'Changelog' })}</h2>
-    <p class="side ab-side">{t({ zh: '最新事件', en: 'Latest event' })} <span class="num">{dotDate(LAST_EVENT.date)}</span></p>
+    <p class="side ab-side">
+      <a class="link" href="#subscribe-updates">{t({ zh: '订阅编辑更新', en: 'Subscribe to editorial updates' })}</a>
+    </p>
     <div class="ab-main">
-      {
-        lang === 'zh' ? (
-          <ul class="ab-log">
-            <li class="reveal"><span class="num">2026.12.18</span>数据年鉴按四个主题编排十张图，新增 ChatGPT 用途、中国生成式 AI 普及率、推理达标成本和电脑任务完成率。</li>
-            <li class="reveal"><span class="num">2026.12.17</span>故事中的里程碑可直达档案。档案补充了有出处的事实核对，区分事件日期、首发和修订日期。分享链接时可预览对应故事或图表。</li>
-            <li class="reveal"><span class="num">2026.12.16</span>新增欧盟《人工智能法》故事、书店账单和两届国际奥数对读。漫游可以追踪同一件事的后续。图表补充测量条件和相关记录。</li>
-            <li class="reveal"><span class="num">2026.12.15</span>首页新增三篇故事。漫游页可以在同一件事上切换线索、查看同日记录，也能把日期带到数据图上。年轮回放保留在页脚。</li>
-            <li class="reveal"><span class="num">2026.12.03</span>更名与数据卷升级：英文名改为 Munin（取自北欧神话中象征记忆的渡鸦），中文名仍为 AI 纪年；新增 NVIDIA 数据中心季度营收、METR 自主任务时长与模型上下文窗口三条曲线（共六组），并升格为独立一级栏目“数据”（/data/）。</li>
-            <li class="reveal"><span class="num">2026.12.02</span>进入第五卷，史料增补与脉络升级：补齐 11 月收官与四年前史盲区共 41 件事（总数达 314 件，时间线更新至 2026.12.01）；新增“走进物理世界”线索（共 13 条）；以不加评判的一手原话摘录“当年回响”取代原预测栏目，并为连续演进事件补上“前序 / 后续”双向跳转；大事记支持中英双语检索、正倒序切换与附视频筛选。</li>
-            <li class="reveal"><span class="num">2026.10.31</span>英文版上线：全部页面、事件、线索、预测与数据都有了英文版，网址在 /en/ 下；导航栏右侧可切换语言。中文仍是底本。英文标语改为“Explore the milestones. Follow the threads.”</li>
-            <li class="reveal"><span class="num">2026.10.31</span>改版：整站按一本布面精装的年鉴重排。年轮的一圈就是一卷，首页的卷会收成书脊，大事记每一卷先翻到封面色的扉页；标题与正文从 42% 的轴线起笔，日期、类别等旁注靠在轴线左侧；字体统一为衬线（Erode 与思源宋体）。</li>
-            <li class="reveal"><span class="num">2026.10.30</span>定名：中文名 AI 纪年，英文名 Eraweave；标语“在变化中，看见脉络。”（A living history of AI.）</li>
-            <li class="reveal"><span class="num">2026.10.30</span>分期改为年轮：每一圈是一个“AI 年”（11 月 30 日起），各有一个主题；原来的“会说 / 会看会听 / 会想 / 会做”四个阶段，改成四条叠加的能力线，首页新增能力线图。</li>
-            <li class="reveal"><span class="num">2026.10.30</span>事实核查与补充：逐条核对原有 242 件事、23 条预测与三组数据，修正 30 余处日期与表述，6 条“待核实”全部核清；新增 31 件事，时间线收录至 2026.10.26；补充 OpenAI 2026 年融资、Anthropic Haiku 系列价格等数据点。</li>
-            <li class="reveal"><span class="num">2026.10.29</span>上线：242 件事、10 条线索、23 条预测。</li>
-          </ul>
-        ) : (
-          <ul class="ab-log">
-            <li class="reveal"><span class="num">2026.12.18</span>The data yearbook adds ChatGPT topics, AI adoption in China, reasoning costs and computer task completion. Its ten charts are grouped into four chapters.</li>
-            <li class="reveal"><span class="num">2026.12.17</span>Stories now link directly to milestone entries. Entries distinguish event dates from publication and revision dates, with sourced answers to selected questions. Shared links preview individual stories and charts.</li>
-            <li class="reveal"><span class="num">2026.12.16</span>Added a story about the EU AI Act, a bookshop bill and a comparison of two Math Olympiads. Explore now links developments in the same story. Charts include measurement conditions and selected entries.</li>
-            <li class="reveal"><span class="num">2026.12.15</span>Three stories now open the site. Explore lets you switch threads at one event, see what else happened that day and mark the date on charts. Rings and replay remain in the footer.</li>
-            <li class="reveal"><span class="num">2026.12.03</span>Renaming & Data section: renamed the English edition to Munin (after the raven of memory in Norse mythology; Chinese remains AI 纪年); added three new curves (Nvidia Data Center quarterly revenue, METR autonomous task time horizon, and model context windows — six curves total) and promoted Data (/en/data/) to a top-level section.</li>
-            <li class="reveal"><span class="num">2026.12.02</span>Volume 5, historical additions & narrative links: added 41 events across the November finale and earlier four-year gaps (bringing the archive to 314 events through 2026.12.01); added the “Into the physical world” thread (13 threads total); replaced the standalone predictions section with judgment-free primary-source “Echo” quotes and bidirectional Earlier/Later event links; added cross-lingual search, newest-first sorting and video filtering to the timeline.</li>
-            <li class="reveal"><span class="num">2026.10.31</span>English edition: every page, event, thread, prediction and data file now has an English version under /en/; switch languages from the right side of the navigation bar. The Chinese edition remains the reference text. The English tagline is now “Explore the milestones. Follow the threads.”</li>
-            <li class="reveal"><span class="num">2026.10.31</span>Redesign: the whole site reset as a clothbound annual. Each ring is a volume; on the home page the volumes fold into spines, and each volume of the timeline opens on a title page in its cover color. Headings and text start from an axis at 42%, with side notes such as dates and categories to its left; type is all serif (Erode and Source Han Serif).</li>
-            <li class="reveal"><span class="num">2026.10.30</span>Naming: AI 纪年 in Chinese, Eraweave in English; tagline “A living history of AI.”</li>
-            <li class="reveal"><span class="num">2026.10.30</span>Rings: each turn became an “AI year” (from November 30) with its own theme; the earlier four stages (talks / sees and hears / thinks / acts) became four stacked capability lines, with a new capability chart on the home page.</li>
-            <li class="reveal"><span class="num">2026.10.30</span>Fact-check and additions: the original 242 events, 23 predictions and three datasets checked one by one, 30-plus dates and phrasings corrected, and all 6 “unverified” entries resolved; 31 events added, bringing the timeline to 2026.10.26; new data points including OpenAI’s 2026 funding and Anthropic Haiku pricing.</li>
-            <li class="reveal"><span class="num">2026.10.29</span>Launch: 242 events, 10 threads, 23 predictions.</li>
-          </ul>
-        )
-      }
+      <ol class="ab-log">
+        {updates.map(note => (
+          <li class="reveal" id={`update-${note.id}`}>
+            <time class="num" datetime={note.date}>{dotDate(note.date)}</time>
+            <div>
+              <h3>{note.path ? <a class="link" href={href(note.path)}>{t(note.title)} →</a> : t(note.title)}</h3>
+              <p>{t(note.body)}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
     </div>
   </section>
 </Base>
@@ -606,14 +615,18 @@ const aboutJsonLd = buildGraph(site, lang, [
   }
 
   /* 订阅地址：一行一个，地址可整段选中，复制按钮够 44px 高 */
+  .ab-channel { margin-top: 28px }
+  .ab-channel h3 { font: 550 var(--fs-h3)/1.4 var(--serif) }
+  .ab-channel p { color: var(--ink-2); margin-top: 6px; font-size: var(--fs-ui); line-height: 1.7 }
+  .ab-feed-url:hover { text-decoration: underline; text-underline-offset: .2em }
   .ab-feeds {
     display: grid;
-    margin-top: 20px;
+    margin-top: 12px;
     border-top: 1px solid var(--rule);
   }
   .ab-feeds li {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
     gap: 4px 16px;
     padding-block: 10px;
@@ -625,7 +638,6 @@ const aboutJsonLd = buildGraph(site, lang, [
     color: var(--ink-3);
   }
   .ab-feed-url {
-    flex: 1 1 18em;
     min-width: 0;
     font: 400 var(--fs-ui) / 1.5 var(--text);
     overflow-wrap: anywhere;
@@ -753,6 +765,9 @@ const aboutJsonLd = buildGraph(site, lang, [
     font-size: var(--fs-ui);
     line-height: 1.8;
   }
+  .ab-log h3 { font: 550 1em/1.6 var(--text); margin-bottom: 4px }
+  .ab-log li + li { margin-top: 12px }
+  .ab-log p { color: var(--ink-2) }
   .ab-log .num {
     font-size: var(--fs-small);
     color: var(--ink-3);
@@ -800,6 +815,10 @@ const aboutJsonLd = buildGraph(site, lang, [
     }
   }
   @media (max-width: 560px) {
+    .ab-feeds li { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px }
+    .ab-feed-url { grid-column: 1; font-size: 15px }
+    .ab-feeds .ab-copy { grid-column: 2; grid-row: 1 / 3; padding-inline: 14px }
+    .ab-log li { grid-template-columns: minmax(0, 1fr); gap: 4px }
     .ab-credits {
       columns: 1;
     }

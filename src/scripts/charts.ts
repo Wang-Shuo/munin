@@ -137,9 +137,12 @@ export function initCharts() {
       positionTip();
     };
 
+    const missing = chart.querySelector<HTMLElement>('[data-point-missing]')!;
+    const rows = [...chart.querySelectorAll<HTMLElement>('[data-point-id]')];
     const select = (point: HoverPoint | null, write = true) => {
       const view = visible();
       if (!view) return;
+      if (write) missing.hidden = true;
       selected = point;
       dismissed = false;
       const list = view.points();
@@ -167,22 +170,27 @@ export function initCharts() {
       }));
     };
 
-    // month 在年鉴中仅属于用途图。通用 point 从 1 开始，且只对地址所指的图有效。
+    // month 在年鉴中仅属于用途图。通用 point 按稳定标识查找，且只对地址所指的图有效。
     const restore = () => {
       const list = visible()?.points();
       if (!list) return;
       const params = new URLSearchParams(location.search);
       let point: HoverPoint | undefined;
+      let requested = false;
       if (range) {
+        requested = params.has('month');
         point = list.find(p => p.month && p.month === params.get('month'));
       } else if (!section || location.hash === '#' + section.id) {
-        const row = Number(params.get('point')) - 1;
+        requested = params.has('point');
+        const id = params.get('point');
+        const row = Number(rows.find(tr => tr.dataset.pointId === id)?.dataset.tableRow);
         const match = (p: HoverPoint) => p.row === row && (metric !== 'computer' ||
           p.measure === (params.get('measure') === 'complete' ? 'complete' : undefined));
         // 宽屏独有的交易在窄屏只列入表中。保留原来的读数与出处，不在空白处画圈。
         point = list.find(match) ?? views.flatMap(view => view.points()).find(match);
       }
       const initial = range ? list[Number(range.defaultValue)] : null;
+      missing.hidden = !requested || !!point;
       select(point ?? initial, false);
     };
     const refresh = () => {

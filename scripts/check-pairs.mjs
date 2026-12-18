@@ -4,12 +4,43 @@ import assert from 'node:assert/strict';
 export async function checkPairs(page, prefix, activate) {
   const find = selector => page.locator(selector);
   await page.goto(prefix + '/');
-  await activate('.turn a[href="#comparisons"]');
+  const menu = find('.nav-menu');
+  if (await menu.isVisible()) {
+    await activate(menu);
+    const entities = find('.nav-links [data-nav=entities]');
+    assert.ok(await entities.isVisible());
+    assert.equal(await entities.getAttribute('href'), prefix + '/entities/');
+    await activate('.nav-links [data-nav=comparisons]');
+    assert.equal(await menu.getAttribute('aria-expanded'), 'false');
+  } else {
+    await activate('.turn a[href="#comparisons"]');
+  }
   await page.waitForURL(prefix + '/#comparisons');
-  assert.equal(await find('#comparisons ol a:visible').count(), 3);
-  await activate('#comparisons summary');
   const paths = new Map(await find('#comparisons ol a:visible').evaluateAll(as => as.map(a => [a.hash.slice(1), a.getAttribute('href')])));
   assert.equal(paths.size, 13);
+  const groups = await find('#comparisons [data-comparison-group]').evaluateAll(groups =>
+    groups.map(group => Array.from(group.querySelectorAll('a'), link => link.hash.slice(1))));
+  assert.equal(groups.length, 4);
+  assert.deepEqual(groups.flat(), [...paths.keys()]);
+  // 从每组的第一题逐一查看实际接读链接。任意回环、跳题或跨组都会在这里失败。
+  const visited = new Set();
+  for (const group of groups) {
+    let target = paths.get(group[0]);
+    for (const key of group) {
+      assert.ok(!visited.has(target), 'Comparison loop at ' + target);
+      visited.add(target);
+      assert.equal(target, paths.get(key), 'Unexpected reading order at ' + key);
+      const response = await page.request.get(target);
+      assert.ok(response.ok(), target);
+      const markup = await response.text();
+      target = await page.evaluate(({ markup, key }) => {
+        const doc = new DOMParser().parseFromString(markup, 'text/html');
+        return doc.getElementById(key)?.querySelector(`[data-reading-next="${key}"]`)?.getAttribute('href');
+      }, { markup, key });
+    }
+    assert.equal(target, prefix + '/#comparisons', 'Missing directory link at the end of ' + group[0]);
+  }
+  assert.equal(visited.size, paths.size);
   async function visit(key) {
     await page.goto(paths.get(key));
     const pair = find('#' + key);
@@ -17,7 +48,7 @@ export async function checkPairs(page, prefix, activate) {
     assert.ok(await pair.evaluate(el => el.scrollWidth <= el.clientWidth + 1), key);
     assert.equal(await pair.locator('[data-copy]').getAttribute('data-copy'), paths.get(key));
     const next = await pair.locator('.related').getAttribute('href');
-    assert.ok(next !== paths.get(key) && [...paths.values()].includes(next));
+    assert.ok(next !== paths.get(key) && (next === prefix + '/#comparisons' || [...paths.values()].includes(next)));
     assert.ok(await pair.locator('.archive-links a').count());
   }
 

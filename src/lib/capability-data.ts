@@ -47,10 +47,10 @@ export function capabilityMetrics(lang: Lang) {
 export function capabilityView(meta: DatasetMeta, lang: Lang, events: Map<number, ChronicleEvent>): DatasetView {
   const zh = lang === 'zh';
   const { arc, computer } = capabilityMetrics(lang);
-  const related = (id: number, reading: string, source: string) => {
+  const related = (id: number, reading: string, source: string, row?: number) => {
     const event = events.get(id);
     if (!event) throw new Error(`${meta.slug}: missing event #${id}`);
-    return { event, reading, source };
+    return { event, reading, source, row };
   };
   if (meta.metricKey === 'arc') {
     const variants = cutoffs.map(threshold => {
@@ -94,7 +94,7 @@ export function capabilityView(meta: DatasetMeta, lang: Lang, events: Map<number
       ],
       relatedEvents: [
         related(98, zh ? 'o3 当时参加的是第一版测试。这里单列第二版的纪录。' : 'The o3 announcement covered the first edition. This chart tracks the second.', 'https://arcprize.org/blog/oai-o3-pub-breakthrough'),
-        related(208, zh ? `High 档得分 ${gpt.score}%，平均每题 ${arcPrice(gpt.cost)}。` : `High effort scored ${gpt.score}% at ${arcPrice(gpt.cost)} per task.`, gpt.source),
+        related(208, zh ? `High 档得分 ${gpt.score}%，平均每题 ${arcPrice(gpt.cost)}。` : `High effort scored ${gpt.score}% at ${arcPrice(gpt.cost)} per task.`, gpt.source, arc.points.indexOf(gpt)),
       ],
       csvHead: zh ? ['模型发布月', '得分门槛（%）', '模型', '推理强度', '得分（%）', '平均每题费用（美元）', '题集', '榜单快照', '来源'] : ['release_month', 'threshold_pct', 'model', 'effort', 'score_pct', 'usd_per_task', 'dataset', 'snapshot', 'source'],
       csvRows: arc.points.map(p => [p.month, p.threshold, p.model, p.effort, p.score, p.cost, arc.dataset, arc.asOf, p.source]),

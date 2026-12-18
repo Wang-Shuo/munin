@@ -37,6 +37,7 @@ const pageUrl = new URL(href(`/events/${slug}/`), siteBase).href;
 const ogImgUrl = new URL(shareImagePath(Astro.url.pathname), siteBase).href;
 
 const questions = getClarifications(e.id, lang);
+const featuredQuestion = questions.find(q => q.anchor === 'training-costs') ?? questions[0];
 const linkForEvent = (id: number) => href(recordPath(id));
 
 const nodes: Record<string, unknown>[] = [
@@ -65,10 +66,17 @@ const nodes: Record<string, unknown>[] = [
 ];
 
 const jsonLd = buildGraph(siteBase, lang, nodes);
-const citeText =
-  lang === 'en'
-    ? `${SITE.nameEn} (${SITE.name}), “${e.title} (${e.date}),” ${pageUrl}.`
-    : `${SITE.name}（${SITE.nameEn}），“${e.title}（${dotDate(e.date)}）”，${pageUrl}。`;
+const citeText = [
+  t({ zh: `${SITE.name} · 档案 #${e.id}《${e.title}》`, en: `${SITE.nameEn}, entry #${e.id}, “${e.title}”` }),
+  t({ zh: `发生于 ${e.date}`, en: `Event date ${e.date}` }),
+  dates.dateModified && t({ zh: `修订于 ${dates.dateModified}`, en: `Revised ${dates.dateModified}` }),
+  pageUrl,
+  e.sources.length && (t({ zh: '来源 ', en: 'Sources ' }) + e.sources.join(' · ')),
+].filter(Boolean).join('  ');
+const feedback = [`#${e.id} · ${e.title}`, pageUrl, '', t({ zh: '需要更正的内容', en: 'Correction' }), '', t({ zh: '参考来源', en: 'Source' }), ''].join('\n');
+const correctionUrl = SITE.issues && `${SITE.issues}/new?title=${encodeURIComponent(t({ zh: '档案纠错', en: 'Correction' }) + ' #' + e.id + ' ' + e.title)}&body=${encodeURIComponent(feedback)}`;
+// 保留原题及可复制字符，避免在窄屏把 R1 等后缀单独排到下一行。
+const words = e.title.split(/([A-Za-z0-9]+(?:[-.][A-Za-z0-9]+)+|[\u4e00-\u9fff]{2,7}(?=\s|$))/g);
 ---
 
 <Base current="chronicle" exactTitle={view.seoTitle} description={view.seoDescription} ogType="article" jsonLd={jsonLd}>
@@ -77,10 +85,10 @@ const citeText =
       <div class="side ms-side">
         <time class="ms-date num" datetime={e.date}>{dotDate(e.date)}</time>
         <p class="ms-day num">{view.dayLabel} · {e.era.name}</p>
-        <p class="ms-cat">{view.category} · {t({ zh: '里程碑', en: 'Milestone' })}</p>
+        <p class="ms-cat">{view.category} · #{e.id}</p>
         <p class="ms-chron">
           <a class="link" href={href(`/chronicle/#e${e.id}`)}>
-            {t({ zh: '在完整年轮大事记中定位 →', en: 'Locate in full timeline →' })}
+            {t({ zh: '在大事记中定位 →', en: 'Locate in full timeline →' })}
           </a>
         </p>
       </div>
@@ -100,59 +108,42 @@ const citeText =
           <span aria-hidden="true">/</span>
           <span aria-current="page">{t({ zh: '里程碑档案', en: 'Milestone' })}</span>
         </nav>
-        <h1>{e.title}</h1>
+        <h1>{words.map((word, i) => i % 2 ? <span>{word}</span> : word)}</h1>
         <p class="ms-summary">{e.summary}</p>
         {e.verify && <p class="ms-note"><b>{t({ zh: '待核实', en: 'Unverified' })}</b> · {e.verify}</p>}
-        {e.note && <p class="ms-note"><b>{t({ zh: '编者按', en: 'Editor’s note' })}</b> · {e.note}</p>}
-        <EditorialDates dates={dates} kind="entry" />
-      </div>
-    </header>
-
-    <section class="ms-sec axis" aria-labelledby="ms-fact-h">
-      <p class="side ms-k">{t({ zh: '档案卡片', en: 'Fact record' })}</p>
-      <div class="ms-main">
-        <h2 class="visually-hidden" id="ms-fact-h">{t({ zh: '核心事实与来源', en: 'Facts and sources' })}</h2>
-        <dl class="ms-card">
-          <div>
-            <dt>{t({ zh: '发生日期', en: 'Date' })}</dt>
-            <dd class="num"><time datetime={e.date}>{e.date}</time>（{view.dayLabel}）</dd>
+        {e.dateNote && <p class="ms-date-note">{e.dateNote}</p>}
+        <div class="ms-evidence">
+          <span>{t({ zh: '查阅来源', en: 'Sources' })}</span>
+          <div class="ms-srcs">
+            {e.sources.map((src, i) => (
+              <a class="ev-src" href={src} target="_blank" rel="noopener" title={src}>{labels[i]}</a>
+            ))}
           </div>
-          <div>
-            <dt>{t({ zh: '所属年轮', en: 'AI Year' })}</dt>
-            <dd>{e.era.name} · {e.era.title}</dd>
-          </div>
-          <div>
-            <dt>{t({ zh: '类别', en: 'Category' })}</dt>
-            <dd>{view.category}</dd>
-          </div>
-          <div>
-            <dt>{t({ zh: '查阅来源', en: 'Sources' })}</dt>
-            <dd class="ms-srcs">
-              {e.sources.map((src, i) => (
-                <a class="ev-src num" href={src} target="_blank" rel="noopener" title={src}>
-                  {labels[i]}
-                </a>
-              ))}
-            </dd>
-          </div>
-          {e.dateNote && (
-            <div>
-              <dt>{t({ zh: '日期说明', en: 'Date note' })}</dt>
-              <dd>{e.dateNote}</dd>
-            </div>
-          )}
-        </dl>
-        <div class="ms-actions">
-          <button type="button" class="ms-act" data-copy-kind="citation" data-copy={citeText} data-done={t({ zh: '已复制引用', en: 'Citation copied' })}>
-            {t({ zh: '复制引用格式', en: 'Copy citation' })}
+          <button type="button" class="ms-act" data-copy-kind="citation" data-cite-entry data-copy={citeText} data-done={t({ zh: '已复制引用', en: 'Citation copied' })}>
+            {t({ zh: '复制引用', en: 'Copy citation' })}
           </button>
-          <a class="ms-act" href={href(`/chronicle/#e${e.id}`)}>
-            {t({ zh: `大事记锚点 #e${e.id}`, en: `Timeline anchor #e${e.id}` })}
-          </a>
+        </div>
+        {e.note && <p class="ms-note"><b>{t({ zh: '编者按', en: 'Editor’s note' })}</b> · {e.note}</p>}
+        <div class="ms-revision">
+          <EditorialDates dates={dates} kind="entry" />
+          <details class="ms-correction">
+            <summary>{t({ zh: '指出错误', en: 'Suggest a correction' })}</summary>
+            <div>
+              {correctionUrl && <a href={correctionUrl} class="link" target="_blank" rel="noopener">{t({ zh: '在 GitHub 上纠错 ↗', en: 'Report on GitHub ↗' })}</a>}
+              <button type="button" class="link" data-copy={feedback} data-done={t({ zh: '已复制', en: 'Copied' })}>{t({ zh: '复制反馈模板', en: 'Copy feedback template' })}</button>
+            </div>
+          </details>
+        </div>
+        <div class="ms-actions">
+          {featuredQuestion && <a class="ms-act" href={'#' + (featuredQuestion.anchor ?? 'fact-check')}>
+            {t({ zh: '事实核对', en: 'Fact check' })} · {featuredQuestion.question} ↓
+          </a>}
+          {e.next.length > 0 && <a class="ms-act" href="#ms-chain-h">{t({ zh: '后续进展 ↓', en: 'Follow-up ↓' })}</a>}
+          {view.datasets.some(ds => ds.reading) && <a class="ms-act" href="#ms-ctx-h">{t({ zh: '相关数据 ↓', en: 'Related data ↓' })}</a>}
           {related.map(item => <a class="ms-act" href={href(item.path)}>{t(item.title)} →</a>)}
         </div>
       </div>
-    </section>
+    </header>
 
     {pair && (
       <Comparison pair={pair}>
@@ -161,7 +152,7 @@ const citeText =
       </Comparison>
     )}
     {questions.length > 0 && (
-      <section class="ms-sec axis" aria-labelledby="ms-faq-h">
+      <section id="fact-check" class="ms-sec axis" aria-labelledby="ms-faq-h">
         <p class="side ms-k">{t({ zh: '事实核对', en: 'Fact check' })}</p>
         <div class="ms-main">
           <h2 class="visually-hidden" id="ms-faq-h">{t({ zh: '相关问题与原始资料', en: 'Questions and sources' })}</h2>
@@ -260,6 +251,12 @@ const citeText =
           <p class="side ms-k">{t({ zh: '所属脉络', en: 'In context' })}</p>
           <div class="ms-main">
             <h2 class="ms-h2" id="ms-ctx-h">{t({ zh: '相关实体、线索与量化曲线', en: 'Related entities, threads & data' })}</h2>
+            {view.datasets.filter(ds => ds.reading).map(ds => (
+              <a class="ms-observation" href={href(ds.path)} data-observation={ds.observation || undefined}>
+                <span>{ds.shortLabel} · {ds.observation ? t({ zh: '定位这条数据', en: 'See this observation' }) : t({ zh: '查看图表', en: 'View chart' })} →</span>
+                {ds.reading}
+              </a>
+            ))}
             <div class="ms-pills">
               {view.entities.map((ent) => (
                 <a class="ms-pill" href={href(`/entities/${ent.slug}/`)}>
@@ -273,8 +270,8 @@ const citeText =
                   <span class="num">{t({ zh: '线索 →', en: 'Thread →' })}</span>
                 </a>
               ))}
-              {view.datasets.map((ds) => (
-                <a class="ms-pill" href={href(`/data/${ds.slug}/`)}>
+              {view.datasets.filter(ds => !ds.reading).map((ds) => (
+                <a class="ms-pill" href={href(ds.path)}>
                   <span>{ds.shortLabel}</span>
                   <span class="num">{t({ zh: '查看图表 →', en: 'View chart →' })}</span>
                 </a>
@@ -348,10 +345,11 @@ const citeText =
     text-align: right;
   }
   .ms-head {
-    align-items: end;
-    padding-block: clamp(48px, 9vh, 96px) clamp(28px, 4vw, 44px);
+    align-items: start;
+    padding-block: clamp(28px, 6vh, 68px) 4px;
   }
   .ms-side {
+    padding-top: 44px;
     grid-column: 1;
     grid-row: 1;
   }
@@ -374,7 +372,7 @@ const citeText =
   .ms-date {
     display: block;
     font: 500 var(--fs-h2) / 1.05 var(--serif);
-    color: var(--accent-ink);
+    color: var(--ink);
   }
   .ms-day,
   .ms-cat,
@@ -387,12 +385,14 @@ const citeText =
     color: var(--ink-2);
   }
   .ms-head h1 {
-    font: 500 var(--fs-display) / 1.04 var(--serif);
+    font: 500 clamp(29px, 5vw, 68px) / 1.18 var(--serif);
+    overflow-wrap: anywhere;
     letter-spacing: -0.025em;
     text-wrap: balance;
   }
+  .ms-head h1 span { display: inline-block; max-width: 100% }
   .ms-summary {
-    margin-top: 22px;
+    margin-top: 16px;
     max-width: 38em;
     font-size: var(--fs-lead);
     line-height: 1.7;
@@ -432,30 +432,31 @@ const citeText =
     margin-bottom: 16px;
     font: 500 var(--fs-h3) / 1.25 var(--serif);
   }
-  .ms-card {
-    display: grid;
-    margin: 0;
-    padding: 4px 20px;
-    background: var(--paper-2);
-  }
-  .ms-card > div {
-    display: grid;
-    grid-template-columns: 9em minmax(0, 1fr);
-    gap: 14px;
-    padding-block: 12px;
-    border-bottom: 1px solid var(--rule);
-    font-size: var(--fs-ui);
-    line-height: 1.6;
-  }
-  .ms-card > div:last-child {
-    border-bottom: 0;
-  }
-  .ms-card dt {
+  .ms-evidence, .ms-revision {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 16px;
     color: var(--ink-3);
+    font-size: var(--fs-small);
   }
-  .ms-card dd {
-    margin: 0;
+  .ms-evidence {
+    max-width: 46rem;
+    margin-top: 18px;
+    border-block: 1px solid var(--rule);
+    padding-block: 8px;
   }
+  .ms-evidence .ms-srcs { flex: 1 1 auto }
+  .ms-evidence .ev-src { padding-block: 9px }
+  .ms-date-note { font-size: var(--fs-small); color: var(--ink-2); margin-top: 6px }
+  .ms-correction { margin-top: 10px }
+  .ms-correction summary { cursor: pointer }
+  .ms-correction[open] { flex-basis: 100% }
+  .ms-correction div { display: flex; gap: 16px; flex-wrap: wrap; padding-block: 10px }
+  .ms-faq > div, #ms-chain-h, #ms-ctx-h { scroll-margin-top: 92px }
+  .ms-observation { display: block; margin: 12px 0 20px; line-height: 1.65 }
+  .ms-observation span { display: block; color: var(--accent-ink); font-size: var(--fs-ui) }
+  .ms-observation:hover span { text-decoration: underline; text-underline-offset: 4px }
   .ms-srcs {
     display: flex;
     flex-wrap: wrap;
@@ -479,7 +480,7 @@ const citeText =
   .ms-act {
     display: inline-flex;
     align-items: center;
-    min-height: 36px;
+    min-height: 42px;
     padding: 6px 14px;
     text-wrap: pretty;
     background: var(--paper-2);
@@ -624,8 +625,12 @@ const citeText =
       grid-row: auto;
     }
     .ms-side {
-      order: 2;
-      margin-top: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 4px 14px;
+      padding-top: 0;
+      margin-bottom: 14px;
     }
     .ms-k {
       margin-bottom: 10px;
@@ -633,7 +638,20 @@ const citeText =
     }
   }
   @media (max-width: 600px) {
-    .ms-card > div,
+    .ms-head { padding-top: 20px }
+    .ms-head h1 { font-size: clamp(29px, 8.1vw, 39px) }
+    .ms-date { font-size: 24px }
+    .ms-cat, .ms-day, .ms-chron { margin-top: 0 }
+    .ms-day { display: none }
+    .ms-summary { font-size: 17px; line-height: 1.65 }
+    .crumb { margin-bottom: 10px }
+    .ms-evidence { display: grid; grid-template-columns: 1fr auto; gap: 0 12px; padding-block: 4px 8px }
+    .ms-evidence .ms-srcs { grid-column: 1 / -1; grid-row: 2 }
+    .ms-evidence .ms-act { grid-column: 2; grid-row: 1; background: transparent; color: var(--accent-ink); padding-right: 0 }
+    .ms-evidence .ms-srcs { column-gap: 12px }
+    .ms-note { font-size: 16px; line-height: 1.7 }
+    .ms-act { padding: 7px 10px }
+
     .ms-rel-list a {
       grid-template-columns: 1fr;
       gap: 4px;

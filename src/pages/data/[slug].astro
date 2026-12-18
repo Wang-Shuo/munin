@@ -28,6 +28,8 @@ const reading = pair ?? (slug === 'llm-api-pricing' || slug === 'model-context-w
   ? pairByKey('token-bill') : slug === 'computer-task-completion' ? pairByKey('shopping-agent')
     : slug === 'arc-agi-cost' ? pairByKey('imo-cutoffs') : undefined);
 const issue = edition(view, lang);
+const archiveDate = '2026-12-18';
+const hasArchive = ['ai-time-horizon', 'chatgpt-usage', 'llm-api-pricing'].includes(slug);
 const dateLabel = view.anchor === 'arc'
   ? t({ zh: '纪录模型发布月', en: 'Record models released' })
   : view.anchor === 'computer' ? t({ zh: '评测更新', en: 'Benchmark update' })
@@ -112,8 +114,9 @@ const jsonLd = buildGraph(siteBase, lang, [
         <div aria-live="polite" aria-atomic="true">
           {readings.map((reading, i) => (
             <div class="ds-reading" data-reading={reading.value} hidden={i !== 0}>
-              <p class="ds-stat num">{reading.stat}</p>
-              <p class="ds-sub num">{reading.sub}</p>
+              <p class="ds-stat num" data-usage-stat={view.anchor === 'usage' || undefined}>{reading.stat}</p>
+              <p class="ds-sub num" data-usage-selected={view.anchor === 'usage' || undefined}>{reading.sub}</p>
+              {view.anchor === 'usage' && <p class="usage-selection num" data-usage-latest></p>}
             </div>
           ))}
         </div>
@@ -168,8 +171,9 @@ const jsonLd = buildGraph(siteBase, lang, [
         <div class="ds-summary" aria-hidden="true">
           {readings.map((reading, i) => (
             <div class="ds-reading" data-reading={reading.value} hidden={i !== 0}>
-              <p class="ds-value num">{reading.stat}</p>
-              <p class="ds-sub num">{reading.sub}</p>
+              <p class="ds-value num" data-usage-stat={view.anchor === 'usage' || undefined}>{reading.stat}</p>
+              <p class="ds-sub num" data-usage-selected={view.anchor === 'usage' || undefined}>{reading.sub}</p>
+              {view.anchor === 'usage' && <p class="usage-selection num" data-usage-latest></p>}
             </div>
           ))}
         </div>
@@ -178,6 +182,9 @@ const jsonLd = buildGraph(siteBase, lang, [
       <div class="ds-main" id="chart">
         <h2 class="visually-hidden" id="ds-chart-h">{t({ zh: '交互图表与来源表', en: 'Interactive chart and source table' })}</h2>
         <DatasetChart anchor={view.anchor} openTable exportSlug={slug} />
+        {hasArchive && <a class="ds-archive link" data-archive-date={archiveDate} href={href(`/data/editions/${archiveDate}/${slug}.csv`)} download>
+          {t({ zh: `下载 ${dotDate(archiveDate)} 存档快照 · CSV`, en: `Download archived CSV · ${dotDate(archiveDate)}` })}
+        </a>}
       </div>
     </section>
 
@@ -264,6 +271,7 @@ const jsonLd = buildGraph(siteBase, lang, [
 </Base>
 
 <style>
+  .usage-selection:not(:empty) { color: var(--ink-2); font-size: var(--fs-small); line-height: 1.6; margin-top: 6px }
   .side {
     padding-right: clamp(24px, 3vw, 48px);
     text-align: right;
@@ -410,6 +418,7 @@ const jsonLd = buildGraph(siteBase, lang, [
     line-height: 1.8;
     color: var(--ink-2);
   }
+  .ds-archive { display: inline-block; margin-top: 18px; font-size: var(--fs-small) }
   .ds-events {
     max-width: 46em;
     list-style: none;

@@ -25,7 +25,7 @@ const titles: Record<number, Text> = {
   208: { zh: 'OpenAI 发布 GPT-5.5，次日开放 API', en: 'OpenAI releases GPT-5.5 and announces API access' },
   213: { zh: 'Anthropic H 轮融资额与投后估值', en: 'Anthropic Series H funding and post-money valuation' },
   228: { zh: 'ChatGPT 周活跃用户何时突破 10 亿？', en: 'When did ChatGPT reach a billion weekly users?' },
-  237: { zh: 'GPT-6 向 ChatGPT 免费用户开放', en: 'GPT-6 reaches ChatGPT’s free tier' },
+  237: { zh: 'GPT-6 何时向 ChatGPT 免费用户开放？', en: 'When did GPT-6 roll out to free ChatGPT accounts?' },
   311: { zh: '黄仁勋复任 NVIDIA CEO', en: 'Jensen Huang returns as Nvidia CEO' },
   315: { zh: 'OpenAI 与 Anthropic 披露模型发现的密码学弱点', en: 'OpenAI and Anthropic report cryptographic weaknesses' },
   318: { zh: 'Anthropic 推迟下一代模型预训练', en: 'Anthropic delays pretraining its next frontier model' },
@@ -37,8 +37,8 @@ const summaries: Record<number, Partial<Text>> = {
     en: 'OpenAI released ChatGPT as a free research preview. The GPT-3.5 chatbot could answer follow-up questions and try again after a correction.',
   },
   7: {
-    zh: 'Meta 向研究者开放 LLaMA 系列模型，参数量从 70 亿到 650 亿不等。模型权重随后在网上流出。',
-    en: 'Meta gave researchers access to LLaMA models with 7 to 65 billion parameters. The weights later leaked online.',
+    zh: 'Meta 公布四款 LLaMA 模型，参数量从 70 亿到 650 亿。研究者须提出申请，获准后可用于非商业研究。',
+    en: 'Meta introduced four LLaMA models with 7 to 65 billion parameters. Researchers could apply for noncommercial access.',
   },
   10: {
     zh: 'OpenAI 发布可读文字和图片的 GPT-4。团队称，模型在模拟美国律师资格考试中的成绩位列前 10% 左右。',
@@ -97,23 +97,33 @@ const summaries: Record<number, Partial<Text>> = {
     zh: 'Google DeepMind 公布 Gemini Deep Think 的国际奥数成绩。模型答对 6 道题中的 5 道，得 35 分。',
     en: 'Google DeepMind said Gemini Deep Think solved five of six Math Olympiad problems, scoring 35 out of 42 and meeting the gold medal standard.',
   },
-  162: { zh: 'Anthropic 同意支付 15 亿美元，就使用盗版书籍训练模型引发的 Bartz 案与作者和解。' },
+  162: {
+    zh: 'Bartz 图书版权案的和解协议提交法院，约定由 Anthropic 设立 15 亿美元的基金。法院于次年 7 月批准协议。',
+    en: 'The parties filed a settlement agreement for a $1.5 billion fund in Bartz v. Anthropic. The court approved it the following July.',
+  },
+  185: {
+    zh: '智谱在港交所挂牌。投资方启明创投披露，发行价为每股 116.20 港元，开盘价为 120 港元。',
+    en: 'Zhipu listed in Hong Kong. Investor Qiming Venture Partners reported an offer price of HK$116.20 and an opening price of HK$120.',
+  },
   265: {
-    zh: '美国总统特朗普下令联邦机构停用 Anthropic 产品。此前，Anthropic 拒绝取消对大规模国内监控和全自主武器的使用限制。',
-    en: 'President Trump ordered US agencies to stop using Anthropic products after a dispute over limits on surveillance and autonomous weapons.',
+    zh: '特朗普下令联邦机构停用 Anthropic 产品，给已经使用的机构六个月过渡期。两家法院随后分别审理了依据不同法律采取的供应链措施。',
+    en: 'Trump ordered federal agencies to phase out Anthropic products. Two courts later reviewed distinct supply chain measures.',
   },
   203: {
-    zh: 'Anthropic 公布 Mythos Preview，只向少数合作伙伴开放，用于查找和修复安全漏洞。',
-    en: 'Anthropic announced Mythos Preview and limited access to selected partners working on defensive cybersecurity.',
+    zh: 'Anthropic 发起 Project Glasswing，邀请合作机构用 Mythos Preview 查找和修复关键软件的安全问题。',
+    en: 'Anthropic invited partners to use Mythos Preview to help secure critical software through Project Glasswing.',
   },
-  213: { zh: 'Anthropic 宣布完成 650 亿美元 H 轮融资，投后估值为 9650 亿美元。' },
+  208: {
+    zh: 'OpenAI 开始向 ChatGPT 和 Codex 的部分付费用户推送 GPT-5.5，次日宣布 API 开放。',
+    en: 'OpenAI began rolling out GPT-5.5 to paid ChatGPT and Codex users. The API announcement followed the next day.',
+  },
   228: {
     zh: 'OpenAI 在博文中宣布超过 10 亿人使用 ChatGPT。发言人称，周活跃用户数在 7 月就已达到 10 亿。',
     en: 'OpenAI announced over a billion ChatGPT users. A spokesperson said the weekly active user count had reached a billion in July.',
   },
   237: {
-    zh: 'OpenAI 向 ChatGPT 免费用户开放 GPT-6 Luna。模型可以在回答中生成交互式界面。',
-    en: 'OpenAI made GPT-6 Luna available to free ChatGPT users and introduced answers with interactive interfaces.',
+    zh: 'OpenAI 公布 GPT-6 分批推送计划。Free 和 Go 用户从次日起陆续获得 GPT-6 Luna。',
+    en: 'OpenAI announced plans to start rolling out GPT-6 Luna to Free and Go accounts the next day.',
   },
   304: {
     zh: '黄仁勋辞去 NVIDIA 总裁、首席执行官和董事职务。首席财务官 Colette Kress 暂代首席执行官。',
@@ -121,8 +131,8 @@ const summaries: Record<number, Partial<Text>> = {
   },
   309: { en: 'Anthropic began trading on Nasdaq as ANT. Its $83 offer price implied a fully diluted valuation of about $1.5 trillion.' },
   311: {
-    zh: 'NVIDIA 董事会全票通过黄仁勋复任总裁、首席执行官和董事的决定。距离他辞职过去了 11 天。',
-    en: 'Nvidia’s board voted unanimously to reinstate Jensen Huang as president, CEO and director, 11 days after his resignation.',
+    zh: 'NVIDIA 董事会全票通过黄仁勋复任总裁、首席执行官和董事的决定。两份公告相隔 11 天。',
+    en: 'Nvidia’s board voted unanimously to reinstate Jensen Huang as president, CEO and director, 11 days after announcing his departure.',
   },
   315: {
     zh: 'OpenAI 和 Anthropic 表示，各自在测试未发布模型时发现了部分加密算法的数学弱点，已向美国政府报告。',

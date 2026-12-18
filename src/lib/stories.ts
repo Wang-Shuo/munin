@@ -5,6 +5,12 @@ import { getData } from './data';
 import { comparisonFor } from './comparisons';
 import { recordPath } from './milestones';
 import { sourceKind } from './source-labels';
+import { compareEffort } from './chart-readings';
+import { dayOf } from './dates';
+
+type Afterword = { heading: Text; body: Text; label: Text } & (
+  { event: number; match: string } | { chart: 'computer' }
+);
 
 interface Story {
   slug: string;
@@ -13,6 +19,7 @@ interface Story {
   question: Text;
   intro: Text;
   aside?: { label: Text; text: Text };
+  afterword: Afterword;
   parts: { id: number; publisher: string; source?: number; label?: Text; heading: Text; body: Text }[];
   ending: {
     heading: Text;
@@ -24,9 +31,42 @@ interface Story {
 const stories: Story[] = YAML.parse(source);
 export const storyPaths = () => stories.slice(1).map(({ slug }) => ({ params: { slug } }));
 
+// 选定一份材料，保留原始事件日或榜单快照日。后续不随每天的构建日期漂移。
+function readAfterword(slug: string, entry: Afterword, last: number, lang: Lang) {
+  if (!entry?.heading[lang] || !entry.body[lang] || !entry.label[lang]) {
+    throw new Error(`stories.yaml: missing ${lang} afterword for ${slug}`);
+  }
+  const { eventById, metrics } = getData(lang);
+  const copy = { heading: entry.heading[lang], label: entry.label[lang], body: entry.body[lang] };
+  if ('event' in entry) {
+    const event = eventById.get(entry.event);
+    const urls = event?.sources.filter(url => url.includes(entry.match));
+    if (!event?.threads.includes(slug) || event.day <= last || event.verify || urls?.length !== 1) {
+      throw new Error(`stories.yaml: check afterword for ${slug} #${entry.event}`);
+    }
+    return { ...copy, date: event.date, url: urls[0], path: recordPath(event.id), chart: false };
+  }
+  const { asOf, points, model } = metrics.computer;
+  const high = points.find(p => p.effort === 'high');
+  const max = points.find(p => p.effort === 'max');
+  const xhigh = points.find(p => p.effort === 'xhigh');
+  if (entry.chart !== 'computer' || dayOf(asOf) <= last || !high || !xhigh || !max ||
+    xhigh.complete >= high.complete || xhigh.partial <= high.partial || max.complete <= xhigh.complete) {
+    throw new Error('Recheck the OSWorld comparison in stories.yaml');
+  }
+  const [partial, complete] = compareEffort(high, xhigh, lang);
+  const figures = { model, partBefore: partial.base, partAfter: partial.current, before: complete.base,
+    after: complete.current, max: max.complete.toFixed(2) + '%' };
+  const body = copy.body.replace(/\{(\w+)\}/g, (_, key: string) => {
+    if (!Object.hasOwn(figures, key)) throw new Error(`Unknown afterword figure ${key}`);
+    return figures[key as keyof typeof figures];
+  });
+  return { ...copy, body, date: asOf, url: xhigh.source, path: '/data/?computer=xhigh&compare=high#computer', chart: true };
+}
+
 export function getStories(lang: Lang) {
   const { eventById, threadBySlug } = getData(lang);
-  return stories.map(({ slug, question, intro, aside, parts, ending, seoTitle, seoDescription }, i) => {
+  return stories.map(({ slug, question, intro, aside, parts, ending, afterword, seoTitle, seoDescription }, i) => {
     const thread = threadBySlug.get(slug);
     const title = question[lang].split('*');
     if (!thread || parts.length !== 3 || title.length !== 3 || !title[1] || !intro[lang]) {
@@ -64,6 +104,7 @@ export function getStories(lang: Lang) {
       seoTitle: seoTitle?.[lang] ?? title.join(''),
       seoDescription: seoDescription?.[lang] ?? intro[lang],
       ending: { heading: ending.heading[lang], body: ending.body[lang], links },
+      afterword: readAfterword(slug, afterword, last, lang),
     };
   });
 }

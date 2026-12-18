@@ -1,5 +1,6 @@
 ---
 import Icon from './Icon.astro';
+import ReadNext from './pairs/ReadNext.astro';
 import { i18n, monthShort } from '../i18n';
 import type { codeComparison } from '../lib/comparisons';
 import { dotDate, isoOfDay, parseDate } from '../lib/dates';
@@ -67,6 +68,7 @@ const stages = [
         <a href={event.sources[0]} data-original target="_blank" rel="noopener">{source}<Icon name="external" size={14} /></a>
       </div>
     ))}
+    <ReadNext current="claude-code-release" />
   </div>
 </details>
 

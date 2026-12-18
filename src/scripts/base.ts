@@ -1,5 +1,5 @@
 // 全站基础脚本：天数计数器、入场动画、深浅色切换、语言切换保留状态、订阅地址复制、轻量埋点。
-import { todayDay } from '../lib/dates';
+import { todayDay, isoOfDay } from '../lib/dates';
 import { docLang } from '../i18n';
 import { initQuickFind } from './quick-find';
 import { initAnalytics } from './analytics';
@@ -129,7 +129,9 @@ export function initBase() {
       clearTimeout(timer);
       copyBtn.textContent = label;
       if (status) status.textContent = '';
-      const raw = copyBtn.dataset.copy ?? '';
+      const accessed = copyBtn.hasAttribute('data-cite-entry')
+        ? (zh ? '  访问日期 ' : '  Accessed ') + isoOfDay(todayDay()) : '';
+      const raw = (copyBtn.dataset.copy ?? '') + accessed;
       const text = raw.startsWith('/') ? new URL(raw, location.origin).href : raw;
       try {
         await navigator.clipboard.writeText(text);

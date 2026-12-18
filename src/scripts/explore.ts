@@ -97,7 +97,7 @@ export function initExplore() {
     const chain = get('.event-chain');
     const related = archive.events.filter(e => e.id === event.follows || e.follows === event.id);
     chain.hidden = !related.length;
-    chain.replaceChildren(...related.map(entry => {
+    get('.chain-links').replaceChildren(...related.map(entry => {
       const a = document.createElement('a');
       a.href = urlFor(entry.id, pick(entry.id, slug).slug);
       a.dataset.event = String(entry.id);
@@ -117,6 +117,7 @@ export function initExplore() {
     page.style.setProperty('--route', color(slug));
     page.style.setProperty('--route-ink', ink(slug));
     get('.journey').setAttribute('aria-label', title);
+    get('#nearby-heading').textContent = zh ? `沿「${title}」看相邻事件` : `Adjacent events · ${title}`;
     get('.loom').replaceChildren(...ribbons.map((line) => {
       const g = svg('g', { 'data-line': line.slug, stroke: color(line.slug), fill: 'none' });
       const label = svg('title', {});
@@ -126,7 +127,7 @@ export function initExplore() {
       return g;
     }));
     get('.switches > span').textContent = routes.length > 1
-      ? (zh ? '换条线读' : 'Read along') : (zh ? '当前线索' : 'Reading');
+      ? (zh ? '换条线看这件事' : 'Switch threads at this event') : (zh ? '当前线索' : 'Current thread');
     const template = get<HTMLTemplateElement>('[data-line-button]');
     get('.switches > div').replaceChildren(...routes.map((s) => {
       const button = template.content.firstElementChild!.cloneNode(true) as HTMLButtonElement;
@@ -145,6 +146,8 @@ export function initExplore() {
         a.href = urlFor(entry.id, slug);
         a.dataset.event = String(entry.id);
         a.title = `${entry.date} · ${entry.title}`;
+        const direction = i ? (zh ? '下一件' : 'Next') : (zh ? '上一件' : 'Previous');
+        a.setAttribute('aria-label', [title, direction, a.title].join(' · '));
         label.textContent = entry.date.length < 10 || event.date.length < 10
           ? dotDate(entry.date) : gapText(entry.day - event.day, lang);
         heading.textContent = entry.title;
@@ -152,6 +155,7 @@ export function initExplore() {
         a.href = href('/threads/');
         delete a.dataset.event;
         a.removeAttribute('title');
+        a.removeAttribute('aria-label');
         label.textContent = i ? (zh ? '已读到最后一件' : 'Last in this thread') : (zh ? '这是第一件' : 'First in this thread');
         heading.textContent = zh ? '换条线读' : 'Explore threads';
       }

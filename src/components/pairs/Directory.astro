@@ -1,59 +1,40 @@
 ---
 import Icon from '../Icon.astro';
-import Question from './Question.astro';
 import { i18n } from '../../i18n';
-import { comparisons } from '../../lib/comparisons';
-import { getData } from '../../lib/data';
+import { comparisonGroups, comparisons } from '../../lib/comparisons';
 import { ink } from '../../lib/ribbons';
 
-const { t, lang, href } = i18n(Astro.url);
-const { threadBySlug } = getData(lang);
-const featured = 3;
-const [lead, more] = [comparisons.slice(0, featured), comparisons.slice(featured)];
-const rowId = (path: string) => 'compare-' + path.split('#')[1];
-const label = (thread: string) => threadBySlug.get(thread)!.title;
+const { t, href } = i18n(Astro.url);
 ---
 <section class="pair-index" id="comparisons" aria-labelledby="comparisons-h">
   <header class="section-title">
     <h2 id="comparisons-h">{t({ zh: '原创对读', en: 'Comparisons' })}</h2>
-    <span>{t({ zh: `共 ${comparisons.length} 组`, en: `${comparisons.length} comparisons` })}</span>
+    <span>{t({ zh: `${comparisonGroups.length} 个主题 · ${comparisons.length} 道题`, en: `${comparisonGroups.length} topics · ${comparisons.length} questions` })}</span>
   </header>
-  <ol class="lead">
-    {lead.map(({ title, path, thread }, i) => (
-      <li style={`--subject:${ink(thread)}`}>
-        <a id={rowId(path)} href={href(path)}>
-          <span><b aria-hidden="true">0{i+1}</b>{label(thread)}</span>
-          <h3><Question title={title} /><Icon name="arrow" size={17}/></h3>
-        </a>
-      </li>
+  <div class="themes">
+    {comparisonGroups.map(({ title, items }) => (
+      <section data-comparison-group aria-labelledby={`topic-${items[0].key}`} style={`--subject:${ink(items[0].thread)}`}>
+        <h3 id={`topic-${items[0].key}`}>{t(title)}</h3>
+        <ol>
+          {items.map(({ key, path, title }, i) => (
+            <li>
+              <a id={`compare-${key}`} href={href(path)}>
+                <b aria-hidden="true">{String(i + 1).padStart(2, '0')}</b>
+                <span>{t(title)}</span><Icon name="arrow" size={16} />
+              </a>
+            </li>
+          ))}
+        </ol>
+      </section>
     ))}
-  </ol>
-  <details>
-    <summary>
-      <span>{t({ zh: `再看 ${more.length} 组对读`, en: `Show ${more.length} more` })}</span>
-      <span>{t({ zh: '收起目录', en: 'Show fewer' })}</span>
-      <Icon name="expand" />
-    </summary>
-    <ol start={featured + 1}>
-      {more.map(({ title, path, thread }, i) => (
-        <li style={`--subject:${ink(thread)}`}>
-          <a id={rowId(path)} href={href(path)}>
-            <b aria-hidden="true">{String(i + featured + 1).padStart(2, '0')}</b>
-            <span>{title[lang]}</span><Icon name="arrow" />
-          </a>
-        </li>
-      ))}
-    </ol>
-  </details>
+  </div>
 </section>
 <script>
-  // 直达某道题时按需展开列表。普通 #comparisons 入口保留精选状态。
+  // 回到对应题目后保留键盘焦点，读者可以沿同组继续读。
   function locateComparison() {
     if (!location.hash.startsWith('#compare-')) return;
     const row = document.getElementById(location.hash.slice(1));
     if (!row?.closest('#comparisons')) return;
-    const group = row.closest('details');
-    if (group) group.open = true;
     row.focus({ preventScroll: true });
     row.scrollIntoView({ block: 'center', behavior: 'instant' });
   }
@@ -61,37 +42,27 @@ const label = (thread: string) => threadBySlug.get(thread)!.title;
   window.addEventListener('hashchange', locateComparison);
 </script>
 <style>
-  .pair-index { margin-top: clamp(42px,5vw,80px); padding-top: clamp(22px,2.4vw,38px); border-top: 1px solid var(--rule) }
-  .section-title { margin-bottom: 22px }
+  .pair-index { margin-top: clamp(38px,4vw,60px); padding-top: clamp(20px,2vw,30px); border-top: 1px solid var(--rule) }
+  .section-title { margin-bottom: 20px }
   header span { font-size: 14px; color: var(--ink-3) }
-  ol { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 5% }
-  .lead { grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(28px,4.2vw,72px); padding-bottom: 20px }
-  .lead a { display: block }
+  .themes { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 26px clamp(30px,5vw,76px) }
+  h3 { color: var(--subject); font: 600 clamp(19px,1.55vw,24px)/1.4 var(--titles); margin-bottom: 10px; text-wrap: pretty; letter-spacing: -.016em }
+  li { border-top: 1px solid var(--rule) }
+  a { display: flex; gap: clamp(10px,1.2vw,17px); align-items: center; min-height: 51px; padding-block: 9px; font-size: clamp(15px,1.15vw,17px) }
+  a span { flex: 1; text-wrap: pretty }
   a:hover, a:target { color: var(--subject) }
   a:target {
     background: color-mix(in srgb, var(--subject) 6%, transparent);
-    box-shadow: 0 0 0 6px color-mix(in srgb, var(--subject) 6%, transparent);
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--subject) 6%, transparent);
   }
   a:target:focus-visible { outline: 1px solid var(--subject); outline-offset: 5px }
-  .lead a > span, b { color: var(--subject) }
-  b { font: 500 23px/1.1 var(--serif); font-variant-numeric: lining-nums tabular-nums }
-  .lead a > span { display: flex; align-items: center; font-size: 13px; font-weight: 550; gap: 10px }
-  .lead a > span::after { content: ''; height: 1px; flex: 1; background: currentColor; opacity: .4 }
-  h3 { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; font: 600 clamp(20px,1.65vw,26px)/1.48 var(--titles); margin-top: 10px; text-wrap: balance; letter-spacing: -.016em }
-  h3 :global(svg) { flex: none; align-self: center }
-  summary { display: flex; align-items: center; cursor: pointer; list-style: none; min-height: 44px; width: fit-content; gap: 7px; font-size: 14px; font-weight: 550; color: var(--brand-red) }
-  summary::-webkit-details-marker { display: none }
-  summary:hover { text-decoration: underline; text-underline-offset: 4px }
-  details:not([open]) summary span:nth-child(2), details[open] summary span:first-child { display: none }
-  details li { border-top: 1px solid var(--rule) }
-  details a { display: flex; align-items: center; height: 100%; gap: 16px; padding: 13px 0; min-height: 56px; font-size: 16px }
-  details span { flex: 1 }
-  details b { min-width: 1.3em; font-size: 20px }
+  b { min-width: 1.3em; font: 500 19px/1.1 var(--serif); color: var(--subject); font-variant-numeric: lining-nums tabular-nums }
+  a :global(svg) { color: var(--subject) }
   @media (max-width: 760px) {
-    .pair-index { margin-top: 38px }
-    ol, .lead { grid-template-columns: 1fr }
-    .lead { gap: 20px; padding-bottom: 8px }
-    h3 { margin-top: 5px }
-    details a { font-size: 15px; gap: 10px }
+    .themes { grid-template-columns: 1fr; gap: 20px }
+    .section-title { margin-bottom: 14px }
+    header span { font-size: 13px }
+    h3 { margin-bottom: 8px }
+    a { min-height: 47px }
   }
 </style>

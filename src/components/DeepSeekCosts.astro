@@ -1,5 +1,6 @@
 ---
 import Icon from './Icon.astro';
+import ReadNext from './pairs/ReadNext.astro';
 import { i18n } from '../i18n';
 import { hourlyUSD, v3, r1 } from '../lib/comparisons';
 
@@ -72,6 +73,7 @@ const unit = t({ zh: ' 万美元', en: '' });
     </div>
   ))}
 </details>
+<ReadNext current="training-costs" />
 
 <style>
   .estimates, details {

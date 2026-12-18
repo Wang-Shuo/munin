@@ -96,10 +96,10 @@ export function formatChina(point: ChinaPoint, key: 'rate' | 'users', lang: Lang
 
 export function usageView(meta: DatasetMeta, lang: Lang, events: Map<number, ChronicleEvent>): DatasetView {
   const zh = lang === 'zh';
-  const related = (id: number, reading: string, source: string) => {
+  const related = (id: number, reading: string, source: string, row?: number) => {
     const event = events.get(id);
     if (!event) throw new Error(`${meta.slug}: missing event #${id}`);
-    return { event, reading, source };
+    return { event, reading, source, row };
   };
   if (meta.metricKey === 'usage') {
     const first = topics[0];
@@ -150,9 +150,9 @@ export function usageView(meta: DatasetMeta, lang: Lang, events: Map<number, Chr
         { q: 'Does a falling share mean fewer people ask for writing help?', a: 'Shares alone cannot tell us how many people sent writing requests or how many messages they sent. Writing messages can grow in number and still lose share if other topics grow faster.' },
       ],
       relatedEvents: [
-        related(92, zh ? `搜索在月底上线。整个 10 月，信息查询占 ${search.information}%。` : `Search arrived on the last day of October. Information seeking made up ${search.information}% of messages that month.`, search.source),
+        related(92, zh ? `搜索在月底上线。整个 10 月，信息查询占 ${search.information}%。` : `Search arrived on the last day of October. Information seeking made up ${search.information}% of messages that month.`, search.source, topics.indexOf(search)),
         related(120, zh ? `上线次月，多媒体消息占 ${images.multimedia}%。这类消息还包括分析图片等请求，无法单独算出新功能的影响。`
-          : `Multimedia reached ${images.multimedia}% the following month. This category includes image analysis, so it cannot isolate the effect of the launch.`, images.source),
+          : `Multimedia reached ${images.multimedia}% the following month. This category includes image analysis, so it cannot isolate the effect of the launch.`, images.source, topics.indexOf(images)),
       ],
       csvHead: zh
         ? ['月份', '实用建议（%）', '写作（%）', '多媒体（%）', '信息查询（%）', '技术帮助（%）', '自我表达（%）', '其他或未知（%）', '来源', '版本']
@@ -213,9 +213,9 @@ export function usageView(meta: DatasetMeta, lang: Lang, events: Map<number, Chr
       { q: 'Can I multiply 700 million by 76% to estimate how many people ask AI questions?', a: 'The figures cover different dates. Footnotes on pages 7–8 of CNNIC’s 2026 report date the estimate of over 700 million to June 2026 and the 76.0% figure to a user survey through December 2025.' },
     ],
     relatedEvents: [
-      related(102, zh ? `R1 发布前一个月，CNNIC 调查估计有 ${formatChina(end24, 'users', lang)}人用过生成式 AI。` : `The month before R1 launched, CNNIC estimated that ${formatChina(end24, 'users', lang)} people had tried generative AI.`, end24.source),
+      related(102, zh ? `R1 发布前一个月，CNNIC 调查估计有 ${formatChina(end24, 'users', lang)}人用过生成式 AI。` : `The month before R1 launched, CNNIC estimated that ${formatChina(end24, 'users', lang)} people had tried generative AI.`, end24.source, adoption.indexOf(end24)),
       related(182, zh ? `报道中的豆包日活只统计这一款应用。同月，CNNIC 统计的各类生成式 AI 用户达 ${formatChina(end25, 'users', lang)}人。`
-        : `Reports on Doubao counted daily users of one app. That month CNNIC counted ${formatChina(end25, 'users', lang)} people across generative AI products.`, end25.source),
+        : `Reports on Doubao counted daily users of one app. That month CNNIC counted ${formatChina(end25, 'users', lang)} people across generative AI products.`, end25.source, adoption.indexOf(end25)),
     ],
     csvHead: zh ? ['统计月', '普及率（%）', '用户数（百万）', '两项数值限定', '统计方法', '来源'] : ['month', 'adoption_rate_pct', 'users_millions', 'qualifier_for_both', 'method', 'source'],
     csvRows: adoption.map(p => [p.month, p.rate, p.users, p.qualifier ?? '', p.method, p.source]),

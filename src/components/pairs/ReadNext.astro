@@ -1,0 +1,35 @@
+---
+import { comparisonGroups } from '../../lib/comparisons';
+import { i18n } from '../../i18n';
+import Icon from '../Icon.astro';
+
+interface Props { current: string }
+const { current } = Astro.props;
+const { t, href } = i18n(Astro.url);
+const group = comparisonGroups.find(g => g.items.some(item => item.key === current))!;
+const index = group.items.findIndex(item => item.key === current);
+const next = group.items[index + 1];
+---
+<a class="related" data-reading-next={current} href={href(next?.path ?? '/#comparisons')}>
+  <span>{t(group.title)} · {index + 1}/{group.items.length}</span>
+  <strong>{next ? t(next.title) : t({ zh: '本组读完，回到对读目录', en: 'End of this series. See all comparisons' })}</strong>
+  <Icon name={next ? 'arrow' : 'back'} size={17} />
+</a>
+<style>
+  .related {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 12px;
+    align-items: center;
+    padding-block: 14px 10px;
+    border-top: 1px solid var(--rule);
+    color: var(--pair-ink, var(--story-ink, var(--accent-ink)));
+    text-decoration: none;
+    font: 500 13px/1.5 var(--sans);
+  }
+  .related span { color: var(--ink-3); font-variant-numeric: tabular-nums }
+  .related strong { grid-column: 1; font: 500 16px/1.5 var(--text); color: var(--ink); text-wrap: pretty }
+  .related :global(svg) { grid-column: 2; grid-row: 1 / 3 }
+  .related:hover strong { color: inherit; text-decoration: underline; text-underline-offset: 4px }
+</style>

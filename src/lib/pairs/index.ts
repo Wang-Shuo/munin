@@ -6,32 +6,29 @@ import { eventPairs } from './events';
 import { threadPairs } from './threads';
 import type { Pair } from './types';
 
-// 按目录顺序登记每题的主线索和延伸阅读。题目、地址、出处仍从原记录取。
-const subjects = [
-  ['token-bill', 'price', 'qwen-licenses'],
-  ['laundry-score', 'embodied', 'shopping-agent'],
-  ['funding-flows', 'capital', 'quarter-vs-year'],
-  ['imo-cutoffs', 'science', 'two-clocks'],
-  ['image-signals', 'rules', 'qwen-licenses'],
-  ['qwen-licenses', 'open', 'token-bill'],
-  ['two-roles', 'people', 'funding-flows'],
-  ['two-clocks', 'agents', 'imo-cutoffs'],
-  ['quarter-vs-year', 'capital', 'funding-flows'],
-  ['shopping-agent', 'agents', 'laundry-score'],
-];
+// 各题的主线索。阅读顺序在 comparisons.ts 与早期对读一起维护。
+const subjects: Record<string, string> = {
+  'token-bill': 'price',
+  'laundry-score': 'embodied',
+  'funding-flows': 'capital',
+  'imo-cutoffs': 'science',
+  'image-signals': 'rules',
+  'qwen-licenses': 'open',
+  'two-roles': 'people',
+  'two-clocks': 'agents',
+  'quarter-vs-year': 'capital',
+  'shopping-agent': 'agents',
+};
 const all: Pair[] = [...storyPairs, ...eventPairs, ...dataPairs, ...threadPairs];
-export const pairs = subjects.map(([key, thread, related]) => {
+export const pairs = Object.entries(subjects).map(([key, thread]) => {
   const matches = all.filter(item => item.key === key);
   const pair = matches[0];
   if (matches.length !== 1 || !pair.ids.length || !pair.ids.every(id => getData('zh').eventById.has(id))
     || !getData('zh').threadBySlug.has(thread) || pair.sources.length < 2) {
     throw new Error(`Check comparison ${key}`);
   }
-  const next = all.find(item => item.key === related);
-  if (!next || next === pair) throw new Error(`Check related comparison for ${key}`);
   return {
     ...pair, thread, path: pair.page + '#' + key,
-    related: { title: next.title, path: next.page + '#' + next.key },
     links: [...pair.sources, ...(pair.inlineSources ?? [])],
   };
 });

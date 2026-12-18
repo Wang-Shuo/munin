@@ -9,6 +9,7 @@
     "typecheck": "tsc -p tsconfig.scripts.json",
     "preview": "astro preview",
     "validate": "node scripts/validate-data.mjs",
+    "check:editorial": "node scripts/check-editorial-risk.mjs",
     "check:links": "node scripts/check-links.mjs",
     "check:seo": "node scripts/check-seo.mjs",
     "check:reader": "node scripts/check-reader.mjs",

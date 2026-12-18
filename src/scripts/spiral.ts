@@ -338,7 +338,9 @@ export class Spiral {
       let bestD = Math.max(30, 22 / (this.svg.getScreenCTM()?.a || 1));
       for (const i of this.active) {
         const b = this.data[i];
-        const d = Math.hypot(b.x - p.x, b.y - p.y) - b.r;
+        if (!b.id) continue;
+        // 密集区域按圆心距离排序，避免大珠遮住小珠的可点范围。
+        const d = Math.hypot(b.x - p.x, b.y - p.y);
         if (d < bestD) {
           bestD = d;
           best = i;
@@ -375,6 +377,47 @@ export class Spiral {
       tipNote.addEventListener('pointerleave', onLeave);
       tipNote.addEventListener('blur', onLeave);
     }
+    const choices = this.root.querySelector<HTMLDialogElement>('[data-sp-choices]')!;
+    const choose = (index: number) => {
+      if (!this.locate?.(this.data[index].id)) this.select(index);
+    };
+    choices.querySelector('[data-sp-dismiss]')!.addEventListener('click', () => choices.close());
+    choices.addEventListener('click', e => {
+      if (e.target !== choices) return;
+      const rect = choices.getBoundingClientRect();
+      if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) choices.close();
+    });
+    const disambiguate = (indices: number[]) => {
+      const day = this.data[indices[0]];
+      const sameDay = indices.every(index => this.data[index].d === day.d);
+      const heading = choices.querySelector<HTMLElement>('[data-sp-heading]')!;
+      const label = sameDay ? day.dt : t({ zh: '附近事件', en: 'Nearby events' });
+      heading.textContent = t({ zh: `${label} · ${indices.length} 件事`, en: `${label} · ${indices.length} events` });
+      const options = choices.querySelector('[data-sp-options]')!;
+      options.replaceChildren(...indices.map(index => {
+        const b = this.data[index];
+        const item = document.createElement('li');
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.dataset.spEvent = String(b.id);
+        const meta = document.createElement('span');
+        meta.className = 'num';
+        meta.textContent = [sameDay ? '' : b.dt, b.c, '#' + b.id].filter(Boolean).join(' · ');
+        button.append(meta, b.t);
+        button.addEventListener('click', () => {
+          choices.close();
+          choose(index);
+          if (this.card && !this.card.hidden) this.card.focus({ preventScroll: true });
+        });
+        item.append(button);
+        return item;
+      }));
+      this.closeCard();
+      this.root.focus({ preventScroll: true });
+      choices.showModal();
+      choices.scrollTop = 0;
+      heading.focus({ preventScroll: true });
+    };
     this.svg.addEventListener('click', (e) => {
       if (this.playState) return;
       const i = nearest(e);
@@ -382,7 +425,18 @@ export class Spiral {
         this.closeCard();
         return this.hover(-1);
       }
-      if (!this.locate?.(this.data[i].id)) this.select(i);
+      const hit = this.data[i];
+      const same = this.active.filter(index => this.data[index].id && this.data[index].d === hit.d);
+      if (same.length > 1) return disambiguate(same);
+      // 鼠标可精确到像素，触屏也列出相邻的几颗珠子。键盘已有逐件焦点。
+      const tolerance = ('pointerType' in e && e.pointerType === 'touch') ? 7 : 2;
+      const scale = Math.abs(this.svg.getScreenCTM()?.a || 1);
+      const near = this.active.filter(index => {
+        const b = this.data[index];
+        return b.id && Math.hypot(b.x - hit.x, b.y - hit.y) * scale <= tolerance;
+      });
+      if (near.length > 1) return disambiguate(near);
+      choose(i);
     });
     this.card?.querySelector('[data-sp-card-close]')?.addEventListener('click', () => {
       this.closeCard();
@@ -413,6 +467,7 @@ export class Spiral {
     });
 
     this.root.addEventListener('keydown', (e) => {
+      if (choices.open) return;
       if (this.playState) {
         // 往下读接管年轮时，回放的按键先不起作用（回到上面再用）
         if (this.scrubbing || e.altKey || e.ctrlKey || e.metaKey) return;

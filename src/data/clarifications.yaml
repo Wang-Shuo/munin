@@ -174,3 +174,99 @@
       zh: OpenAI 在发布说明中列出几个判断依据，包括对话类型、问题复杂度、是否需要工具，以及用户明确表达的要求。比如，提示中写「仔细想想」也会影响选择。
       en: OpenAI described a router that considered the type of conversation, the complexity of the task, the tools needed and the user’s stated intent. A request to “think hard about this” could influence the choice.
     refs: [158]
+185:
+  - q:
+      zh: 每股 116.20 港元和 120 港元，哪一个是发行价？
+      en: Was the offer price HK$116.20 or HK$120?
+    a:
+      zh: 据投资方启明创投发布的上市公告，智谱按每股 116.20 港元发行新股。120 港元是股票上市首日的开盘价。计算发行募资额时，要用发行价乘以发行的股数。
+      en: Qiming Venture Partners, an investor in Zhipu, reported an offer price of HK$116.20 per share. The stock opened at HK$120 on its first day of trading. Gross proceeds are calculated using the offer price and the number of shares sold.
+    refs: [{event: 185, match: prnewswire.com}]
+203:
+  - q:
+      zh: 能从发起单位的名单看出多少机构试用了 Mythos Preview 吗？
+      en: Does the list of launch partners tell us how many organizations tried Mythos Preview?
+    a:
+      zh: Anthropic 在 4 月 7 日的公告中说，除发起单位外，还有 40 多家维护或开发关键软件的机构获得了访问权限。仅凭获准访问的名单，无法知道实际有多少机构使用了模型。
+      en: In its April 7 announcement, Anthropic said it had extended access to over 40 organizations that build or maintain critical software, in addition to the launch partners. Access alone does not tell us how many used the model.
+    refs: [{event: 203, match: anthropic.com/glasswing}]
+208:
+  - q:
+      zh: 4 月 23 日发布当天，开发者能通过 API 调用 GPT-5.5 吗？
+      en: Did API access begin on the April 23 launch date?
+    a:
+      zh: 4 月 23 日，GPT-5.5 开始向 ChatGPT 和 Codex 的部分付费用户推送。OpenAI 在原文顶部的 4 月 24 日更新中宣布，GPT-5.5 和 GPT-5.5 Pro 已可通过 API 调用。
+      en: On April 23, OpenAI began rolling out GPT-5.5 to paid users in ChatGPT and Codex. An April 24 update at the top of the announcement reported API access for both GPT-5.5 and GPT-5.5 Pro.
+    refs: [208]
+213:
+  - q:
+      zh: H 轮的 650 亿美元都是这次新承诺的资金吗？
+      en: Was the entire $65 billion newly committed in the Series H round?
+    a:
+      zh: Anthropic 把此前已承诺的 150 亿美元计入本轮融资，其中包括亚马逊的 50 亿美元。把这些承诺和本轮总额相加会重复计算。
+      en: Anthropic included $15 billion of earlier commitments in the total, including $5 billion from Amazon. Adding those commitments to the round’s total would count them twice.
+    refs: [{event: 213, match: anthropic.com/news/series-h}]
+228:
+  - q:
+      zh: 10 亿周活应该标在 7 月还是 8 月？
+      en: Does the billion-weekly-user milestone belong in July or August?
+    a:
+      zh: 8 月 6 日的 OpenAI 文章提到使用人数超过 10 亿，原句没有给出统计周期。发言人 Lindsay McCallum 向 The Verge 补充说明，周活在 7 月已达 10 亿。查周活曲线看 7 月，引用公开披露日期看 8 月。
+      en: OpenAI’s August 6 post mentioned over a billion users without specifying the counting period. Spokesperson Lindsay McCallum told The Verge that weekly users had reached a billion in July. July is the measurement month and August is the disclosure month.
+    refs: [{event: 228, match: openai.com/index/}, {event: 228, match: theverge.com}]
+237:
+  - q:
+      zh: 10 月 7 日，免费用户也能用上公告里的 GPT-6 吗？
+      en: Did the October 7 rollout include free accounts that day?
+    a:
+      zh: 首批推送面向 Plus、Pro、Business 和 Enterprise 用户，使用 GPT-6 Sol。OpenAI 将 Free 和 Go 用户的推送安排在次日开始，这两档用的是 GPT-6 Luna。同样写着 GPT-6，具体版本和开放日期都有区别。
+      en: The initial rollout used GPT-6 Sol for Plus, Pro, Business and Enterprise accounts. OpenAI scheduled access to GPT-6 Luna for Free and Go accounts starting the following day. Both the model variant and the rollout date depended on the plan.
+    refs: [237]
+265:
+  - q:
+      zh: 为什么 2 月 27 日的表态和 3 月的正式认定要分开看？
+      en: Why distinguish the February 27 announcement from the March designation?
+    a:
+      zh: 2 月 27 日，美国总统下达停用指令，国防部长另行宣布已指示部门将 Anthropic 列为供应链风险。法院文件显示，五角大楼在 3 月 3 日作出书面认定，Anthropic 在 3 月 4 日收到通知。
+      en: On February 27, the president ordered agencies to stop using Anthropic products. Separately, the defense secretary announced that he had directed the department to designate Anthropic a supply chain risk. Court records date the written determination to March 3. Anthropic received notice on March 4.
+    refs: [{event: 265, match: statement-comments-secretary-war}, {event: 265, match: 01996-1.pdf, at: '#page=8'}, {event: 265, match: 01996-5.pdf, at: '#page=12'}]
+  - anchor: supply-chain-rulings
+    q:
+      zh: 9 月的裁决推翻了 8 月的判决吗？
+      en: Did the September ruling overturn the August decision?
+    a:
+      zh: 没有。8 月 27 日，加州北区联邦法院认定，五角大楼依据《美国法典》第 10 编第 3252 条将 Anthropic 列为供应链风险的决定违法。9 月 25 日，哥伦比亚特区巡回上诉法院审查的是依据第 41 编第 4713 条将 Claude 排除出五角大楼供应链的另一项措施。该法院驳回了 Anthropic 的异议，并在判决第 30 页解释了两条法律对风险的定义有何不同。
+      en: No. On August 27, the federal district court in Northern California held that the Pentagon’s designation of Anthropic under 10 U.S.C. § 3252 was unlawful. On September 25, the D.C. Circuit rejected Anthropic’s challenge to a separate decision excluding Claude from the Pentagon’s supply chain under 41 U.S.C. § 4713. Page 30 of its opinion explains how the two laws define risk differently.
+    refs: [{event: 265, match: 01996-5.pdf, at: '#page=2'}, {event: 265, match: 01049-0.pdf, at: '#page=30'}]
+304:
+  - q:
+      zh: 黄仁勋辞去的三个职务，都由 Colette Kress 接任了吗？
+      en: Did Colette Kress take over all three of Huang’s roles?
+    a:
+      zh: 11 月 12 日的公告只说 Kress 在保留首席财务官职务的同时暂代首席执行官。公告没有任命她为总裁或董事。董事会另外任命 Harvey C. Jones 担任董事长。
+      en: The November 12 announcement named Kress interim CEO while she remained CFO. It did not appoint her president or a director. The board separately appointed Harvey C. Jones as its chair.
+    refs: [304]
+309:
+  - q:
+      zh: 公开发行的 935 亿美元，为什么只有约 916 亿归公司？
+      en: Why did Anthropic receive about $91.6 billion of the $93.5 billion offering?
+    a:
+      zh: 交割公告列出两组卖方。公司出售 1,103,351,354 股，原股东出售 23,648,646 股，每股均为 83 美元。原股东出售股份的收入归他们所有。以上金额未扣费用，同期另有 260 亿美元私募。
+      en: Anthropic sold 1,103,351,354 shares and existing shareholders sold 23,648,646, all at $83 per share. The selling shareholders kept the proceeds from their shares. These are gross amounts and exclude a concurrent $26 billion private placement.
+    refs: [{event: 309, match: /news/ipo-close}]
+311:
+  - q:
+      zh: “复任不构成国家安全风险”是谁作出的判断？
+      en: Who concluded that the reinstatement posed no national security risk?
+    a:
+      zh: 英伟达董事会。11 月 23 日的公告说，董事会听取了美国政府高层的意见，并据此作出判断。公告没有引述美国政府的独立审查结论。
+      en: Nvidia’s board made that assessment. The November 23 release says the board based its judgment on input from senior US government officials. It quotes no separate finding by the US government.
+    refs: [{event: 311, match: board-reinstates}]
+318:
+  - q:
+      zh: Anthropic 推迟预训练，哪些研究仍在继续？
+      en: Which research continued during Anthropic’s pretraining delay?
+    a:
+      zh: Anthropic 说，推迟的是下一代前沿模型的预训练。小规模研发、实验性预训练和现有基座模型的后训练仍在进行。公司还说，如果安全工作进展未达预期，预训练可能继续延期。
+      en: Anthropic delayed pretraining its next frontier model. It said smaller research projects, experimental pretraining runs and post-training of existing base models continued. The company left open the possibility of a further delay if safety and security work fell short.
+    refs: [{event: 318, match: risk-report-updates}]

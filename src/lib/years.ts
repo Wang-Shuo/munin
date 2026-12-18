@@ -151,9 +151,7 @@ export function getYearView(year: number, lang: Lang): YearView {
     seoTitle,
     seoDescription,
     heading: zh ? `${year} 年 AI 大事记` : `${year} in AI`,
-    lede: zh
-      ? `按自然年（1 月至 12 月）统计，${year} 年收录 ${events.length} 件 AI 大事，其中 ${core.length} 个里程碑，引用 ${sourceCount} 个来源页面，按月份顺序排列。`
-      : `From January to December ${year}, the archive lists ${events.length} events, including ${core.length} milestones, with links to ${sourceCount} source pages.`,
+    lede: highlights?.lead[lang] ?? (zh ? '按自然年收录，按月查阅。' : 'Browse the calendar year by month.'),
     bindingIndex: Math.max(0, year - 2023) % 4,
   };
 }

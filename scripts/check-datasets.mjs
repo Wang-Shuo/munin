@@ -1,5 +1,9 @@
 // 对照构建产物。目录、图表、下载与机器可读摘要应指向同一批带出处的记录。
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { stablePointIds } from '../src/lib/point-keys.mjs';
+
+const registry = JSON.parse(readFileSync('src/data/point-registry.json', 'utf8'));
 
 // 中文下载带 BOM，备注可含逗号、双引号和换行。
 function parseCsv(csv, path) {
@@ -119,6 +123,7 @@ export function checkDatasets({ pages, read, origin, elements, attr, text, llms,
   const sources = nodes => byClass(nodes, 'chart-src').map(n => hrefs([...elements(n)])[0]);
   const lines = llms.split('\n');
   const zhSources = new Map();
+  const zhIds = new Map();
   const catalog = [];
   for (const base of ['/data/', '/en/data/']) {
     const en = base === '/en/data/';
@@ -174,6 +179,25 @@ export function checkDatasets({ pages, read, origin, elements, attr, text, llms,
         assert(values(detail.nodes, 'ds-meta')[0].includes(date.replaceAll('-', '.')), path + ' 详情缺少日期');
       }
       const [head, ...rows] = parseCsv(read(csv), csv);
+      if (slug !== 'chatgpt-usage') {
+        const ids = detail.nodes.filter(n => attr(n, 'data-table-row') != null).map(n => attr(n, 'data-point-id'));
+        assert.equal(ids.length, rows.length, path);
+        if (en) {
+          const spec = registry[slug];
+          assert.deepEqual(ids, zhIds.get(slug), path + ' 两种语言的样本标识不一致');
+          assert.deepEqual(stablePointIds(spec, head, rows), ids, path);
+          // 在最前面补录一条，随后换序、撤回一条。旧 URL 不能被其他模型占用。
+          const insert = head.map(() => 'fixture');
+          const more = stablePointIds(spec, head, [insert, ...rows]);
+          assert.deepEqual(more.slice(1), ids, path);
+          assert.match(more[0], /^s-[a-f0-9]+$/);
+          assert.deepEqual(stablePointIds(spec, head, [...rows.slice(1), insert]), [...ids.slice(1), more[0]], path);
+          if (slug === 'llm-api-pricing') {
+            const gpt = rows[more.indexOf('5') - 1];
+            assert.deepEqual([gpt[0], gpt[2], Number(gpt[3])], ['2024-05-13', 'GPT-4o', 5]);
+          }
+        } else zhIds.set(slug, ids);
+      }
       const src = head.indexOf(en ? 'source' : '来源');
       const urls = metric.points.map(p => p.source);
       if (en) assert.deepEqual(urls, zhSources.get(key), path + ' 双语记录或出处不一致');

@@ -14,6 +14,7 @@ npm run dev        # 开发：http://localhost:4321（端口被占用时会自�
 npm run build      # 校验数据和类型，生成 dist/，再自动执行全站 SEO 检查
 npm run preview    # 本地预览构建结果
 npm run validate   # 只校验数据（含中英文完整性与跨周年提醒）
+npm run check:editorial # 提示需人工对照来源的措辞，可追加 -- --core 或 -- 69 139
 npm run check:links # 巡检全站外部来源与视频链接（按需手动运行，不阻塞构建）
 npm run check:seo  # 单独复查已构建的 HTML、站点地图、抓取规则、内链和图片
 npm run check:reader # 构建后用 Playwright 验证桌面和手机的阅读、查证与漫游
@@ -27,24 +28,31 @@ npm run sync:md    # 把 YAML 数据同步回《AI四年-大事记.md》的几�
 
 | 路径 | 内容 |
 |---|---|
-| `/`、`/stories/<slug>/` | 从一幅版画和一个日常问题读进三个时刻。展开区间可查其间的事，每段都可直达出处或从这里漫游。篇末回应开场问题，再列出其余故事，首页另列最近收录 |
+| `/`、`/stories/<slug>/` | 从一幅版画和一个日常问题读进三个时刻。展开区间可查其间的事，每段都可直达出处或从这里漫游。篇末回应开场问题，在 `#afterword` 查阅带原文的后续。首页单列编辑更新与近期发生的事件 |
 | `/#comparisons`、`/en/#comparisons` | 13 组原创对读目录。按问题直达故事、线索、事件档案和数据页里的图解与出处 |
 | `/explore/` | 漫游。点彩线或线名，在同一件事上切换阅读线索。左右方向键前后翻阅，点日期查同日事件，点开目录可查整条线索和各条出处。时间尺支持点选和拖动。可用 `/explore/?event=102&thread=open` 分享当前位置 |
-| `/rings/` | 刊头年轮（全部事件的螺旋时间线：悬停预览、点击展开详情卡、键盘浏览、一分钟回放、指向今天的“往年今日”指针）+ 最近收录 + “你的那一天”（默认是往年今日；换任意一天，年轮的指针转到那一天并列出前后三天的事，这几年以外的日期按月日找往年同一天；分享用 `/rings/#day=2024-05-13`，原来的 `/#day=2024-05-13` 仍有效）+ 逐卷生长（往下读时年轮从第 0 天重新长到今天，每到一卷翻开它的布面封面与年度统计）+ 线索 + 四条能力线 + 数据 |
+| `/rings/` | 刊头年轮（全部事件的螺旋时间线：悬停预览、点击同日或密集处先选事件、键盘逐条浏览、一分钟回放、指向今天的“往年今日”指针）+ 最近收录 + “你的那一天”（默认是往年今日；换任意一天，年轮的指针转到那一天并列出前后三天的事，这几年以外的日期按月日找往年同一天；分享用 `/rings/#day=2024-05-13`，原来的 `/#day=2024-05-13` 仍有效）+ 逐卷生长（往下读时年轮从第 0 天重新长到今天，每到一卷翻开它的布面封面与年度统计）+ 线索 + 四条能力线 + 数据 |
 | `/chronicle/` | 大事记按自然月展示收录分布，正文按周年与月份排列。可组合搜索、类别、里程碑、视频和线索条件，切换正倒序，用标尺拖动跳转，或用 `#e123` 直达某条 |
 | `/threads/`、`/threads/<slug>/` | 按主题分组的线索目录，附累计收录曲线。详情将同一主题的事放回年轮和时间线，部分线索附导读和图表 |
 | `/data/` | AI 数据年鉴分四章收录十张图。“本期发现”直达可操作的对照，目录与站内搜索可定位图表。每张图附来源表、独立详情页和可嵌入版本，页尾集中下载 CSV 和 JSON。从漫游带入 `?event=102&thread=open` 后，横轴覆盖该日的图表会标明日期，点标记说明回到原线索 |
 | `/about/` | 读图说明、收录与核实方法、数据下载 |
-| `/data/*.json`、`/rss.xml`、`/sitemap.xml` | 开放数据、订阅与站点地图 |
+| `/data/*.json`、`/rss.xml`、`/sitemap.xml` | 开放数据、事件订阅与站点地图 |
+| `/updates.xml`、`/en/updates.xml` | 按实质修订日期发布的编辑更新，历史材料的更正也会出现 |
 | `/en/...` | 英文版：上面每一页（含 `/en/data/*.json`、`/en/rss.xml`）都有对应的英文页，导航栏右侧切换语言 |
 
-按 `/` 打开快速搜索。在大事记页面，快捷键直接聚焦筛选框。两处共用 `src/lib/search-query.ts`，支持中英文、型号和固定编号（如 `#102` 或 `#e102`）。`2025.1.20`、`2025-01-20`、`2025/1/20`、`20250120` 和 `2025年1月20日` 都精确查找当天的记录。只写年月可查整月，无效日期会显示提示。
+按 `/` 打开快速搜索。在大事记页面，快捷键直接聚焦筛选框。两处共用 `src/lib/search-query.ts`，支持中英文、型号和固定编号（如 `#102` 或 `#e102`）。`2025.1.20`、`2025-01-20`、`2025/1/20`、`20250120` 和 `2025年1月20日` 都精确查找当天的记录。只写年月可查整月，无效日期会显示提示。自然年只按发生日计数，另列年度档案、其他年份正文提到的记录和有原文的分阶段日期。可以搜「球拍」「书店」「DeepSeek 2025」「GPT-4o 价格」。故事、实体和分阶段日期来自 `src/pages/data/search-pages.json.ts`，图表样本从双语导出表生成。
 
 快速搜索最多预览六项，其中最多两道原创对读题。搜索「洗衣机」「7 小时」「Qwen 3B 商用」或英文别名可以直接打开对应问题。唯一命中时回车直达，多条时回车查看完整结果。上下方向键选中预览链接，事件条目可按 Tab 切到原文。预览数据请求失败时，表单仍能提交到大事记。进入预览结果后可后退或点「返回搜索」，恢复原查询、滚动位置与选中项。主动关闭后清除。分享的事件链接不含快搜词。
 
 ## 数据维护
 
 历史导入脚本已移除（可在 Git 历史中回溯）。新增或修订内容一律直接编辑 `src/data/*.yaml`。
+
+### 编辑更新与故事后续
+
+- 在 `src/data/updates.yaml` 顶部追加实质更新，使用固定的 `id`、日期、双语标题、摘要和站内路径。可选的 `teaser` 用作首页短问题。首页、关于页和独立 RSS 共用这一份清单。保留旧事件发生日，日常构建及错字修正无需发更新。
+- 每篇故事在 `stories.yaml` 里选一条 `afterword`，填写双语标题、正文及来源短名。使用同线稍晚事件的 `event` 和唯一的来源网址片段 `match`，或用 `chart: computer` 引用 OSWorld 实测。调整评测样本时请同步核对 High、XHigh、Max 三档的方向及文字结论。
+- 修订事件时核对双语标题、摘要、日期说明与编者按。运行 `npm run check:editorial` 查找待核措辞，再逐句读原文。这个清单只用于选题，不能自动判真伪。
 
 ### 搜索与查证
 
@@ -56,7 +64,7 @@ npm run sync:md    # 把 YAML 数据同步回《AI四年-大事记.md》的几�
 
 ### 原创对读
 
-- 新题在 `src/lib/pairs/` 按所在页面类型维护计算、双语问题、结论、事件编号和出处。在 `index.ts` 登记顺序、主线索和下一道关联题，用 `src/components/pairs/Comparison.astro` 在原页包裹该题的图解。只确定到月份的记录不参与精确天数比较。图内可点的原件也要登记到 `inlineSources`。
+- 新题在 `src/lib/pairs/` 按所在页面类型维护计算、双语问题、结论、事件编号和出处。在 `index.ts` 登记主线索，在 `src/lib/comparisons.ts` 的 `sections` 中编排阅读顺序，每组末题回目录，用 `src/components/pairs/Comparison.astro` 在原页包裹该题的图解。只确定到月份的记录不参与精确天数比较。图内可点的原件也要登记到 `inlineSources`。
 - `src/lib/comparisons.ts` 汇总新题和最早三组对读。大事记和漫游通过 `comparisonsFor` 列出同一事件的全部关联。故事的 `ending.links` 可在仅关联一组对读的 `event` 旁设置 `comparison: true`。构建会检查目录、双语锚点、结构化引用和两个 llms 文件，`npm run check:reader` 检查交互。
 - 首页题目目录的每行可用 `/#compare-题目键` 定位。各题在 `src/pages/data/comparisons.json.ts` 补充检索词，快搜与未叠加分类等筛选的大事记共用双语索引。每题的 `WebPageElement` 和页面引用从同一份题目记录生成。
 - 影响结论的一组单选项在容器上声明 `data-pair-param`，提供一个默认项及稳定、双语通用的 `value`。例如 `/data/ai-time-horizon/?horizon=p80#two-clocks` 会同步主图和表盘。猜测、判分和展开原文不写入地址。
@@ -120,7 +128,9 @@ npm run sync:md    # 把 YAML 数据同步回《AI四年-大事记.md》的几�
 - 中国用户数以百万计，普及率的分母为总人口。更新 `usage-data.ts` 时按 CNNIC 报告中的统计月录入，保留调查与平台测算的区别，`qualifier: 'over'` 表示两项数字都是下限。
 - 将 [ARC Prize 榜单](https://arcprize.org/leaderboard) 的 HTML 源文件和 [OSWorld 官方结果](https://osworld-v2.xlang.ai/static/data/leaderboard/official-results.json) 存至本地。执行 `node scripts/curate-capability.mjs leaderboard.html official-results.json 2026-12-18 > /tmp/capability-results.json`，日期换成实际取样日。对照 `src/data/capability-results.json` 复核差异后再替换。ARC 只保留半私有题集在三个得分门槛下的每题费用新低，按模型发布月回算。OSWorld 只比较同一模型、版本、任务范围、步数和工具配置的五档推理强度。更换模型或题集时需要同时审阅双语导读、图注与检查项。
 - `src/lib/chart.ts` 按成功率分别计算 METR 当时达到或追平的最高值。CSV 和 JSON 保留旧 `sota` 标记，新增两列对应 `p50RecordOrTie` 和 `p80RecordOrTie`。英伟达营收的 `share` 是当季数据中心占比，`yoy` 是这项业务的同比增长率，单位均为百分比。缺上年同期数据时同比留空。
-- `src/scripts/chart-links.ts` 管理详情、引用和嵌入链接。例如 `/data/?month=2026-09&topic=information#usage`、`/data/?computer=xhigh&compare=low#computer`。每个图点的 `row` 从 0 开始，对应原表，链接里的 `point` 从 1 开始。维护数据时检查分组与宽窄图的行号对应关系。
+- `src/scripts/chart-links.ts` 管理详情、引用和嵌入链接。例如 `/data/?month=2026-09&topic=information#usage`、`/data/?computer=xhigh&compare=low#computer`。`row` 只表示当前表中从 0 开始的位置。链接中的 `point` 由英文导出表的样本身份字段生成，两种语言共用。用途图沿用 `month`。
+- `src/data/point-registry.json` 固定了最初九张图的旧编号映射。**不要用新表重建或重新排序 legacy**。新增记录自动获得稳定标识，撤回记录保留旧编号。改动模型名等身份字段时要同时核对旧映射。构建会模拟补录、撤回及换序，验证 `?point=5` 仍是 GPT-4o 发布价。
+- `public/data/editions/` 和 `public/en/data/editions/` 存放标价、任务时长和 ChatGPT 用途的双语 CSV 快照。新版本用新的日期目录，保留已引用的旧文件。详情页的下载与嵌入默认跟随最新数据，另列带日期的存档下载。
 - 日常构建不联网更新样本。`npm run build` 核查双语图表、结构化引用、下载文件与模型索引的一致性，并复算主要指标。`npm run check:reader` 验证目录、查证、按月读数、切换指标、跨语言返回、PNG、嵌入和搜索。本站原创图文及编排使用 CC BY 4.0，第三方资料遵循各自的使用条款。
 
 ### 其他数据
