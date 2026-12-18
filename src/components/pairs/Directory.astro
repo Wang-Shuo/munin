@@ -10,6 +10,7 @@ const { t, lang, href } = i18n(Astro.url);
 const { threadBySlug } = getData(lang);
 const featured = 3;
 const [lead, more] = [comparisons.slice(0, featured), comparisons.slice(featured)];
+const rowId = (path: string) => 'compare-' + path.split('#')[1];
 const label = (thread: string) => threadBySlug.get(thread)!.title;
 ---
 <section class="pair-index" id="comparisons" aria-labelledby="comparisons-h">
@@ -20,7 +21,7 @@ const label = (thread: string) => threadBySlug.get(thread)!.title;
   <ol class="lead">
     {lead.map(({ title, path, thread }, i) => (
       <li style={`--subject:${ink(thread)}`}>
-        <a href={href(path)}>
+        <a id={rowId(path)} href={href(path)}>
           <span><b aria-hidden="true">0{i+1}</b>{label(thread)}</span>
           <h3><Question title={title} /><Icon name="arrow" size={17}/></h3>
         </a>
@@ -36,7 +37,7 @@ const label = (thread: string) => threadBySlug.get(thread)!.title;
     <ol start={featured + 1}>
       {more.map(({ title, path, thread }, i) => (
         <li style={`--subject:${ink(thread)}`}>
-          <a href={href(path)}>
+          <a id={rowId(path)} href={href(path)}>
             <b aria-hidden="true">{String(i + featured + 1).padStart(2, '0')}</b>
             <span>{title[lang]}</span><Icon name="arrow" />
           </a>
@@ -45,6 +46,20 @@ const label = (thread: string) => threadBySlug.get(thread)!.title;
     </ol>
   </details>
 </section>
+<script>
+  // 直达某道题时按需展开列表。普通 #comparisons 入口保留精选状态。
+  function locateComparison() {
+    if (!location.hash.startsWith('#compare-')) return;
+    const row = document.getElementById(location.hash.slice(1));
+    if (!row?.closest('#comparisons')) return;
+    const group = row.closest('details');
+    if (group) group.open = true;
+    row.focus({ preventScroll: true });
+    row.scrollIntoView({ block: 'center', behavior: 'instant' });
+  }
+  locateComparison();
+  window.addEventListener('hashchange', locateComparison);
+</script>
 <style>
   .pair-index { margin-top: clamp(42px,5vw,80px); padding-top: clamp(22px,2.4vw,38px); border-top: 1px solid var(--rule) }
   .section-title { margin-bottom: 22px }
@@ -52,7 +67,12 @@ const label = (thread: string) => threadBySlug.get(thread)!.title;
   ol { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 5% }
   .lead { grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(28px,4.2vw,72px); padding-bottom: 20px }
   .lead a { display: block }
-  a:hover { color: var(--subject) }
+  a:hover, a:target { color: var(--subject) }
+  a:target {
+    background: color-mix(in srgb, var(--subject) 6%, transparent);
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--subject) 6%, transparent);
+  }
+  a:target:focus-visible { outline: 1px solid var(--subject); outline-offset: 5px }
   .lead a > span, b { color: var(--subject) }
   b { font: 500 23px/1.1 var(--serif); font-variant-numeric: lining-nums tabular-nums }
   .lead a > span { display: flex; align-items: center; font-size: 13px; font-weight: 550; gap: 10px }

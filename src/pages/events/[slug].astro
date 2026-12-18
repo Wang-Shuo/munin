@@ -2,7 +2,7 @@
 import Comparison from '../../components/pairs/Comparison.astro';
 import Roles from '../../components/pairs/Roles.astro';
 import Scores from '../../components/pairs/Scores.astro';
-import { citations, pairs, pairForPage } from '../../lib/pairs';
+import { citations, pairElement, pairs, pairForPage } from '../../lib/pairs';
 import Base from '../../layouts/Base.astro';
 import DeepSeekCosts from '../../components/DeepSeekCosts.astro';
 import EditorialDates from '../../components/EditorialDates.astro';
@@ -59,6 +59,7 @@ const nodes: Record<string, unknown>[] = [
     author: { '@id': orgId(siteBase) },
     publisher: { '@id': orgId(siteBase) },
     isPartOf: { '@id': websiteId(siteBase) },
+    hasPart: pairElement(pair, pageUrl, lang),
     citation: [...new Set([...e.sources, ...citations(pair), ...questions.flatMap(q => q.links.map(link => link.url))])],
   },
 ];

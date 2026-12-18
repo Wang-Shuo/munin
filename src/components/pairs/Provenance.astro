@@ -24,24 +24,61 @@ const stages = [
   {
     key: 'post',
     name: t({ zh: '发到平台', en: 'Repost' }),
-    heading: t({ zh: '谁加上了这行提示？', en: 'Who added that label?' }),
-    copy: t({
-      zh: '按中国 2025 年施行的标识办法，平台要核验文件元数据。假设没查到隐式标识，但发图人声明图片由 AI 生成，平台就要在图旁提示「可能为生成合成内容」。如果发图人也没声明，平台却发现了生成痕迹，提示就改为「疑似」。',
-      en: 'Under China’s 2025 rules, platforms must check file metadata. With no label there, an uploader’s declaration triggers a “possibly AI-generated” notice. If the uploader says nothing but the platform detects other signs, it flags the image as “suspected AI-generated.”',
+  },
+];
+// 第六条的三个情形彼此独立，截图本身不会触发其中任何一个。
+const signals = [
+  {
+    key: 'metadata',
+    name: t({ zh: '文件有标识', en: 'Metadata' }),
+    label: t({ zh: '属于生成合成内容', en: 'AI-generated' }),
+    reason: t({
+      zh: '平台核验了上传文件的元数据，其中的隐式标识明确写着这张图由 AI 生成。',
+      en: 'The platform checks the uploaded file’s metadata and finds an explicit record that AI generated the image.',
+    }),
+  },
+  {
+    key: 'declared',
+    name: t({ zh: '发图人声明', en: 'Disclosure' }),
+    label: t({ zh: '可能为生成合成内容', en: 'Possibly AI-generated' }),
+    reason: t({
+      zh: '平台没在元数据中查到隐式标识。发图人主动声明图片由 AI 生成，平台据此加上提示。',
+      en: 'The metadata contains no detectable AI label. The platform adds this notice because the uploader says AI made the image.',
+    }),
+  },
+  {
+    key: 'traces',
+    name: t({ zh: '检测到痕迹', en: 'Other signs' }),
+    label: t({ zh: '疑似生成合成内容', en: 'Suspected AI-generated' }),
+    reason: t({
+      zh: '平台没查到隐式标识，发图人也没声明。平台从画面里检测到显式标识或其他生成合成痕迹。',
+      en: 'The platform finds no AI label in the metadata and the uploader says nothing. It detects a visible label or other signs of AI generation.',
     }),
   },
 ];
 ---
 
-<fieldset class="proof">
-  <legend class="visually-hidden">{t({ zh: '沿一张图看来源线索的变化', en: 'Follow the clues as one image travels' })}</legend>
-  <div class="steps">
-    {stages.map(({ key, name }, i) => (
-      <label>
-        <input type="radio" name="image-stage" value={key} checked={!i} aria-controls="image-explanation" />{name}
-      </label>
-    ))}
-  </div>
+<div class="proof">
+  <fieldset data-pair-param="image">
+    <legend class="visually-hidden">{t({ zh: '沿一张图看来源线索的变化', en: 'Follow the clues as one image travels' })}</legend>
+    <div class="steps">
+      {stages.map(({ key, name }, i) => (
+        <label>
+          <input type="radio" name="image-stage" value={key} checked={!i} aria-controls="image-explanation" />{name}
+        </label>
+      ))}
+    </div>
+  </fieldset>
+  <fieldset class="post signals" data-pair-param="signal">
+    <legend>{t({ zh: '平台拿到了哪条线索？', en: 'What evidence does the platform have?' })}</legend>
+    <div class="steps">
+      {signals.map(({ key, name }) => (
+        <label>
+          <input type="radio" name="image-signal" value={key} checked={key === 'declared'} aria-controls="image-explanation" />{name}
+        </label>
+      ))}
+    </div>
+  </fieldset>
   <div class="example">
     <figure aria-hidden="true">
       <div class="print">
@@ -73,19 +110,35 @@ const stages = [
       <figcaption>
         <span class="file"><b>C2PA</b>{t({ zh: '文件附有来源记录', en: 'File with credentials' })}</span>
         <span class="capture">{t({ zh: '示意图 · 另存的屏幕画面', en: 'Example · New screenshot file' })}</span>
-        <span class="post">{t({ zh: '可能为生成合成内容', en: 'Possibly AI-generated' })}</span>
+        {signals.map(({ key, label }) => <span class:list={['post', key]}>{label}</span>)}
       </figcaption>
     </figure>
     <div id="image-explanation" aria-live="polite" aria-atomic="true">
-      {stages.map(({ key, heading, copy }) => (
+      {stages.map(({ key, heading, copy }) => key !== 'post' && (
         <div class={key}><h3>{heading}</h3><p>{copy}</p></div>
       ))}
+      <div class="post">
+        {signals.map(({ key, label, reason }) => (
+          <div class={key}>
+            <h3><span class="visually-hidden">{label} · </span>{t({ zh: '平台为什么这样标？', en: 'Why this notice?' })}</h3>
+            <p>{reason}</p>
+          </div>
+        ))}
+        <p class="note">{t({
+          zh: '以上提示按中国《人工智能生成合成内容标识办法》第六条示意，各平台的用词可能不同。',
+          en: 'These examples follow Article 6 of China’s 2025 AI labeling rules. The wording can vary by platform.',
+        })}</p>
+      </div>
     </div>
   </div>
-</fieldset>
+</div>
 
 <style>
-  .proof { margin: 0; border: 0; padding: 0; min-width: 0; container-type: inline-size; font: 400 15px/1.7 var(--sans) }
+  .proof { container-type: inline-size; font: 400 15px/1.7 var(--sans) }
+  fieldset { margin: 0; border: 0; padding: 0; min-width: 0 }
+  .signals { margin-top: 12px }
+  .signals legend { padding: 0; font-weight: 600 }
+  .note { margin-top: 9px; color: var(--ink-3); font-size: 13px; line-height: 1.55 }
   .steps { display: flex; justify-content: space-between; border-bottom: 1px solid var(--rule); gap: 5px }
   label {
     display: flex;
@@ -120,7 +173,10 @@ const stages = [
   p { color: var(--ink-2) }
   .proof:has([value=file]:checked) :is(.capture, .post, .crop),
   .proof:has([value=capture]:checked) :is(.file, .post),
-  .proof:has([value=post]:checked) :is(.file, .capture, .crop) { display: none }
+  .proof:has([value=post]:checked) :is(.file, .capture, .crop),
+  .proof:has([value=metadata]:checked) :is(.declared, .traces),
+  .proof:has([value=declared]:checked) :is(.metadata, .traces),
+  .proof:has([value=traces]:checked) :is(.metadata, .declared) { display: none }
   @container (max-width: 500px) {
     .example { grid-template-columns: 1fr; padding-top: 16px }
     figure { max-width: 196px }

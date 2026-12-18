@@ -1,41 +1,41 @@
 ---
 import { i18n } from '../../i18n';
+import { formatHorizon } from '../../lib/chart';
+import { recordPath } from '../../lib/milestones';
 import { clocks } from '../../lib/pairs/data';
+import Icon from '../Icon.astro';
 
-const { t } = i18n(Astro.url);
-const targets = [
-  { key: 'p80', chance: '80%', minutes: clocks.p80 },
-  { key: 'p50', chance: '50%', minutes: clocks.p50 },
-];
+const { t, href, lang } = i18n(Astro.url);
+const { targets } = clocks;
 const readings = [
   {
     who: 'Claude Opus 4',
+    link: href(recordPath(clocks.id)),
     label: t({ zh: '模型实际运行时间', en: 'Model runtime' }),
     times: [{ key: 'model', minutes: clocks.hours * 60, number: clocks.hours, unit: t({ zh: '小时', en: 'hours' }) }],
     task: t({ zh: '乐天的一次代码重构', en: 'One code refactor at Rakuten' }),
   },
   {
     who: t({ zh: '人类专家', en: 'Human expert' }),
-    label: t({ zh: '人类完成任务的用时', en: 'Estimated human time' }),
+    label: t({ zh: '按专家用时计的任务长度', en: 'Task length in expert time' }),
     times: targets.map(({ key, minutes }) => ({ key, minutes, number: minutes, unit: t({ zh: '分钟', en: 'min' }) })),
-    task: t({ zh: 'METR 的一组软件任务', en: 'Software tasks in METR’s study' }),
   },
 ];
 ---
 
-<fieldset>
-  <legend class="visually-hidden">{t({ zh: '对照模型和人类的用时', en: 'Compare model and human time' })}</legend>
+<fieldset data-pair-param="horizon">
+  <legend class="visually-hidden">{t({ zh: '选择 METR 预测的模型成功率', en: 'Choose the predicted model success rate in METR’s study' })}</legend>
   <div class="probability">
-    <span>{t({ zh: 'METR 预测的模型成功率', en: 'Predicted AI success rate at METR' })}</span>
+    <span>{t({ zh: 'METR 预测的模型成功率', en: 'Predicted success rate (METR)' })}</span>
     {targets.map(({ key, chance }, i) => (
       <label><input type="radio" name="opus-success" value={key} aria-controls="opus-dials" checked={i === 0} />{chance}</label>
     ))}
   </div>
   <div id="opus-dials" aria-live="polite" aria-atomic="true">
-    {readings.map(({ who, label, times, task }) => (
+    {readings.map(({ who, label, times, task, link }) => (
       <div class="clock">
-        <h3>{who}</h3>
-        <svg viewBox="-55 -55 110 110" fill="none" stroke="currentColor" aria-hidden="true">
+        <h3>{link ? <a href={link}>{who} <Icon name="arrow" size={13} /></a> : who}</h3>
+        <svg class="dial" viewBox="-55 -55 110 110" fill="none" stroke="currentColor" aria-hidden="true">
           <circle r="53" stroke-width="1.2" />
           <circle r="50" stroke-width=".5" />
           <circle r="45" pathLength="60" stroke-dasharray=".15 .85" stroke-dashoffset=".075" stroke-width="4" />
@@ -53,10 +53,28 @@ const readings = [
           {times.map(({ key, number, unit }) => <span class={key}><b>{number}</b> {unit}</span>)}
         </p>
         <p class="label">{label}</p>
-        <p>{task}</p>
+        <p>{task ?? targets.map(({ key, chance }) => <span class={key}>{t({
+          zh: `模型有 ${chance} 把握完成的任务`,
+          en: `Tasks Opus 4 has ${key === 'p80' ? 'an' : 'a'} ${chance} chance of completing`,
+        })}</span>)}</p>
       </div>
     ))}
   </div>
+  <details class="estimate">
+    <summary>
+      {t({ zh: 'METR 估计区间', en: 'METR estimate range' })}
+      {targets.map(({ key, low, high }) => (
+        <span class={key}>{low.toFixed(1)}–{high.toFixed(1)} {t({ zh: '分钟', en: 'min' })}</span>
+      ))}
+      <Icon name="expand" size={15} />
+    </summary>
+    {targets.map(({ key, chance, minutes }) => (
+      <p class={key}>{t({
+        zh: `METR 根据多项软件任务的测试结果，估算出模型成功率为 ${chance} 时的任务长度。右表的 ${minutes} 分钟在上方主图中约为 ${formatHorizon(minutes, lang)}。这里列出的是该估计的 95% 置信区间，不能用来预测一次任务会跑多久。`,
+        en: `METR estimates task length at ${chance} success from a set of software tasks. The chart above rounds ${minutes} minutes to ${formatHorizon(minutes, lang)}. The 95% confidence interval describes uncertainty in that estimate. It does not predict the runtime of an individual task.`,
+      })}</p>
+    ))}
+  </details>
 </fieldset>
 
 <style>
@@ -86,11 +104,23 @@ const readings = [
   }
   .clock + .clock { color: var(--accent-ink); border-left: 1px solid var(--rule) }
   h3 { font: 550 clamp(15px, 4.2cqi, 21px)/1.4 var(--sans); color: var(--ink) }
-  svg { width: clamp(85px, 23cqi, 132px); margin: 12px auto }
+  h3 a { display: inline-flex; gap: 5px; align-items: center; padding-block: 10px; margin-block: -10px }
+  h3 a:hover { text-decoration: underline; text-underline-offset: 4px }
+  h3 a :global(svg) { color: var(--accent-ink) }
+  .dial { width: clamp(85px, 23cqi, 132px); margin: 12px auto }
   p { color: var(--ink-3); text-wrap: balance }
   .value { color: inherit; line-height: 1.15; font-weight: 550 }
   b { font: 600 clamp(32px, 8cqi, 46px)/1.1 var(--display-face); letter-spacing: -.025em }
   .label { font-weight: 550; color: var(--ink-2); margin-top: 8px; margin-bottom: 3px }
+  .estimate { margin-top: 16px; border-block: 1px solid var(--rule) }
+  .estimate summary {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; min-height: 44px;
+    padding-block: 6px; cursor: pointer; list-style: none; color: var(--accent-ink); font-weight: 550;
+  }
+  .estimate summary::-webkit-details-marker { display: none }
+  .estimate summary:hover { text-decoration: underline; text-underline-offset: 4px }
+  .estimate span { margin-left: auto; color: var(--ink-2); white-space: nowrap }
+  .estimate p { color: var(--ink-2); text-wrap: pretty; line-height: 1.7; padding-bottom: 12px }
   @container (max-width: 390px) {
     .probability { gap: 12px }
     .probability > span, .clock p:not(.value) { font-size: 13px }

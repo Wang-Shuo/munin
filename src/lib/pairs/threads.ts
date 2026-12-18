@@ -21,10 +21,12 @@ const days = shoppingReleases[2].day - shoppingReleases[1].day;
 
 // 固定到核过的版本。Qwen3 的首发公告写明了许可，仓库在 7 月才加入 LICENSE 文件。
 type Grant = 'apache' | 'research' | 'custom';
+// 对应下列固定版本的授权、非商业定义、额外商用条款，各型号的原文和引用共用同一锚点。
+const grantLine: Record<Grant, number> = { apache: 67, research: 16, custom: 27 };
 function family(name: string, launch: typeof qwen25, refs: [size: string, revision: string, grant?: Grant][]) {
   const models = refs.map(([size, revision, grant = 'apache']) => {
     const model = `${name}-${size}`;
-    const url = `https://huggingface.co/Qwen/${model}/blob/${revision}/LICENSE`;
+    const url = `https://huggingface.co/Qwen/${model}/blob/${revision}/LICENSE#L${grantLine[grant]}`;
     return { size, grant, source: { url, label: { zh: `${model} 许可`, en: `${model} license` } } };
   });
   return { name, launch, models, apache: models.filter(m => m.grant === 'apache').length };
@@ -75,8 +77,8 @@ export const threadPairs = [
     key: 'qwen-licenses', page: '/threads/open/', ids: [qwen25.id, qwen3.id],
     title: { zh: '收费应用把 Qwen2.5 从 7B 换成 3B，还能照用吗？', en: 'Can a paid app switch from Qwen2.5 7B to 3B on the same terms?' },
     summary: {
-      zh: `换成 3B，商用就要另行申请。按首发的通用模型权重统计，采用 Apache 2.0 的规格从 Qwen2.5 的 ${older.apache} 款（共 ${older.models.length} 款）增加到 Qwen3 的 ${newer.apache} 款（共 ${newer.models.length} 款）。训练数据和 API 要另查条款。`,
-      en: `Switching to 3B requires a separate license request for commercial use. At launch, ${older.apache} of ${older.models.length} Qwen2.5 sizes and ${newer.apache} of ${newer.models.length} Qwen3 sizes used Apache 2.0. This count covers general-purpose model weights. Check training data and API terms separately.`,
+      zh: `Qwen2.5 首发的 ${older.models.length} 款通用模型中，${older.apache} 款采用 Apache 2.0。3B 是例外，商用要另获许可。到了 Qwen3，首发的 ${newer.models.length} 款通用模型都采用了 Apache 2.0。这里比的是模型权重，训练数据和 API 要另查条款。`,
+      en: `Apache 2.0 covered ${older.apache} of ${older.models.length} general-purpose Qwen2.5 models at launch. The 3B weights require separate permission for commercial use. All ${newer.models.length} general-purpose Qwen3 models at launch used Apache 2.0. Check training data and API terms separately.`,
     },
     sources: qwenFamilies.map(({ launch, name }) => ({
       url: launch.url, label: { zh: `${name} 首发公告`, en: `${name} launch announcement` },
@@ -87,8 +89,8 @@ export const threadPairs = [
     key: 'shopping-agent', page: '/threads/agents/', ids: shoppingReleases.map(r => r.id),
     title: { zh: '请 AI 帮忙买洗衣机，哪一步还得自己来？', en: 'If AI shops for a washing machine, when do you take over?' },
     summary: {
-      zh: `2025 年 2 月 2 日，OpenAI 在 deep research 公告末尾设想把调研和网页操作合在一起。${days} 天后，7 月 17 日发布的 ChatGPT agent 可以在同一次对话里做这两件事。按当时的设计，购买前仍要征得你的同意。`,
-      en: `On February 2, 2025, OpenAI outlined a plan to combine deep research and Operator. On July 17, ${days} days later, ChatGPT agent brought research and browser actions into one conversation. It was designed to ask for permission before making a purchase.`,
+      zh: `2025 年 2 月 2 日，OpenAI 提出把调研和网页操作合在一起。相隔 ${days} 天，7 月 17 日的公告说，ChatGPT agent 已能在同一次对话里做这两件事。按当时的设计，购买前仍要征得你的同意。`,
+      en: `On February 2, 2025, OpenAI outlined a plan to combine deep research and Operator. Its July 17 announcement, ${days} days later, described how ChatGPT agent could research and act in the same conversation. It was designed to ask for permission before a purchase.`,
     },
     sources: shoppingReleases.map(({ name, date, url }) => ({
       url, label: { zh: `${date} · ${name} 发布说明`, en: `${date} · Introducing ${name}` },

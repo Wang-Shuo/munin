@@ -1,20 +1,23 @@
 ---
 import { i18n } from '../../i18n';
 import { dotDate } from '../../lib/dates';
+import { recordPath } from '../../lib/milestones';
 import { deals, dollars } from '../../lib/pairs/data';
 import type { Pair } from '../../lib/pairs/types';
 import Icon from '../Icon.astro';
 
 interface Props { pair: Pair }
-const { lang, t } = i18n(Astro.url);
+const { lang, t, href } = i18n(Astro.url);
 ---
 
 <div class="flows">
   <div class="columns">
-    {deals.map(({ date, amount, secondary }) => (
+    {deals.map(({ id, date, amount, secondary }) => (
       <div>
-        <time datetime={date}>{dotDate(date)}</time>
-        <span class="source">{secondary ? t({ zh: 'CNBC 报道', en: 'CNBC report' }) : t({ zh: 'OpenAI 公告', en: 'OpenAI announcement' })}</span>
+        <a href={href(recordPath(id))}>
+          <time datetime={date}>{dotDate(date)} <Icon name="arrow" size={13} /></time>
+          <span class="source">{secondary ? t({ zh: 'CNBC 报道', en: 'CNBC report' }) : t({ zh: 'OpenAI 公告', en: 'OpenAI announcement' })}</span>
+        </a>
         <div class="note-value">
           <svg viewBox="-100 -40 200 80" aria-hidden="true">
             {Array.from({ length: 18 }, (_, i) => (
@@ -35,14 +38,18 @@ const { lang, t } = i18n(Astro.url);
       </span>
     </summary>
     <div class="columns destinations">
-      {deals.map(({ secondary, valuation, date }) => (
+      {deals.map(({ secondary, raised, valuation, date }) => (
         <div>
           <span class="visually-hidden">{date.slice(0, 4)}</span>
           <strong>{secondary ? t({ zh: '卖股的员工', en: 'Employees who sold shares' }) : 'OpenAI'}</strong>
           <span>{secondary ? t({ zh: '老股转让', en: 'Secondary sale' }) : t({ zh: '新融资', en: 'New funding' })}</span>
-          <span>
+          <span class="raised">
+            {t({ zh: '公司新增融资', en: 'OpenAI raised' })}
+            <b>{raised ? dollars(raised, lang) : t({ zh: '0 美元', en: '$0' })}</b>
+          </span>
+          <span class="valuation">
             {secondary ? t({ zh: '交易对应估值', en: 'Implied valuation' }) : t({ zh: '投后估值', en: 'Post-money valuation' })}
-            {' '}<b>{dollars(valuation, lang)}</b>
+            {' '}<small>{dollars(valuation, lang)}</small>
           </span>
         </div>
       ))}
@@ -61,12 +68,15 @@ const { lang, t } = i18n(Astro.url);
   }
   .columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) }
   .columns > div { padding-inline: 4px; display: flex; flex-direction: column; align-items: center; text-wrap: balance }
-  time { color: var(--ink); font: 550 16px/1.5 var(--sans) }
-  .source { flex: 1; font-size: 13px; color: var(--ink-3) }
+  a { flex: 1; min-height: 44px }
+  time { display: flex; align-items: center; justify-content: center; gap: 5px; color: var(--ink); font: 550 16px/1.5 var(--sans) }
+  time :global(svg) { color: var(--accent-ink) }
+  a:hover time { text-decoration: underline; text-underline-offset: 4px }
+  .source { display: block; font-size: 13px; color: var(--ink-3) }
   .note-value { position: relative; width: 100%; margin-top: 8px; display: grid; place-items: center; height: clamp(60px, 18cqi, 102px) }
   .note-value svg { position: absolute; height: 100%; width: 100%; stroke: var(--ink-3); fill: none; opacity: .22; stroke-width: .65 }
   .note-value strong { position: relative; font: 600 clamp(20px, 6.6cqi, 38px)/1.2 var(--display-face); text-shadow: 0 0 5px var(--paper), 0 0 10px var(--paper) }
-  small { font: 500 .65em var(--sans) }
+  .note-value small { font: 500 .65em var(--sans) }
   summary {
     display: flex;
     position: relative;
@@ -101,9 +111,18 @@ const { lang, t } = i18n(Astro.url);
     background: repeating-linear-gradient(var(--ink-3) 0 4px, transparent 4px 8px);
     clip-path: none;
   }
+  @supports (grid-template-rows: subgrid) {
+    .destinations > div {
+      display: grid; grid-row: span 4; grid-template-rows: subgrid;
+      justify-items: center; align-items: start;
+    }
+  }
   .destinations strong { font: 600 clamp(18px, 5cqi, 28px)/1.25 var(--display-face); margin-bottom: auto }
   .destinations > div:first-child strong { color: var(--company) }
   .destinations > div:last-child strong { color: var(--accent-ink) }
   .destinations span { margin-top: 6px; font-size: 14px; color: var(--ink-2) }
-  .destinations b { display: inline-block; font-weight: 550; color: var(--ink) }
+  .destinations .raised { width: 90%; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--rule) }
+  .raised b { display: block; color: var(--ink); font: 600 clamp(22px, 5.5cqi, 32px)/1.4 var(--display-face) }
+  .destinations .valuation { color: var(--ink-3); font-size: 13px }
+  .valuation small { display: inline-block; font-size: inherit }
 </style>

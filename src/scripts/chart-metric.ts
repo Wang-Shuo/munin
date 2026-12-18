@@ -27,6 +27,7 @@ export function bindMetric(chart: HTMLElement, onChange: () => void) {
       const url = update(new URL(location.href));
       if (scope.matches('.dt-sec')) url.hash = scope.id;
       history.replaceState(history.state, '', url);
+      window.dispatchEvent(new Event('munin:metric-change'));
     }
     onChange();
   };
@@ -35,6 +36,11 @@ export function bindMetric(chart: HTMLElement, onChange: () => void) {
     select(buttons.find(b => b.dataset.groupBtn === value) ?? buttons[0], false);
   };
   restore();
-  if (scope) window.addEventListener('popstate', restore);
+  if (scope) {
+    window.addEventListener('popstate', restore);
+    window.addEventListener('munin:pair-change', event => {
+      if ((event as CustomEvent<string>).detail === key) restore();
+    });
+  }
   buttons.forEach(button => button.addEventListener('click', () => select(button, true)));
 }

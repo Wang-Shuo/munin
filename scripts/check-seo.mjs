@@ -214,6 +214,13 @@ for (const file of readdirSync('dist', { recursive: true }).filter(f => f.endsWi
     const name = text(content.find(n => n.tagName === 'h2')).trim();
     const refs = new Set(content.filter(n => attr(n, 'data-original') !== undefined).map(n => attr(n, 'href')));
     assert(refs.size >= 2 && [...refs].every(url => page.citation?.includes(url)), href + ' 对读缺少来源或结构化引用');
+    const section = page.hasPart;
+    const summary = text(content.find(n => attr(n, 'class') === 'pair-summary')).trim();
+    assert.equal(section?.['@type'], 'WebPageElement', href);
+    assert.equal(section['@id'], origin + href);
+    assert.equal(section.name, name);
+    assert.equal(section.description, summary);
+    assert.deepEqual(new Set(section.citation), refs, href + ' 对读图文与结构化来源不一致');
     if (id === 'token-bill') {
       const files = content.filter(n => attr(n, 'download') !== undefined).map(n => attr(n, 'href'));
       assert.deepEqual(new Set(files), new Set(downloads), href + ' 分词实验下载不全');
@@ -221,7 +228,6 @@ for (const file of readdirSync('dist', { recursive: true }).filter(f => f.endsWi
     }
     if (en) {
       const note = notes.find(s => s.startsWith(`[${name}](${origin + href})\n`));
-      const summary = text(content.find(n => attr(n, 'class') === 'pair-summary')).trim();
       assert(summary && note?.includes(summary), 'llms-full.txt 缺少对读结论 ' + href);
       const urls = [...note.matchAll(/\]\((https:\/\/[^)]+)\)/g)].slice(1).map(m => m[1]);
       assert.deepEqual(new Set(urls), refs, 'llms-full.txt 与对读来源不符 ' + href);
@@ -266,6 +272,12 @@ assert.equal(records.size, milestoneIds.size * 2, '里程碑档案数量与双�
 for (const [anchor, url] of moments) assert.equal(records.get(anchor), url, '故事链接到错误档案 ' + anchor);
 for (const [from, to, id] of anchors) assert(ids.get(to)?.has(id), from + ' 锚点不存在 ' + to + '#' + id);
 assert.deepEqual([...directories.get('/en/').keys()], [...directories.get('/').keys()].map(href => '/en' + href), '双语对读目录顺序或锚点不符');
+const searchable = JSON.parse(read('/data/comparisons.json'));
+for (const lang of ['zh', 'en']) {
+  const prefix = lang === 'zh' ? '' : '/en';
+  assert.deepEqual(searchable.map(item => [prefix + item.path, item.title[lang]]),
+    [...directories.get(prefix + '/').entries()], '对读搜索与首页目录不一致 ' + lang);
+}
 assert(pairs.size >= 10 * 2, '缺少双语原创对读');
 for (const [href, { name, refs }] of pairs) {
   const en = href.startsWith('/en/');

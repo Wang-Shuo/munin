@@ -5,6 +5,7 @@ import { qwenFamilies } from '../../lib/pairs/threads';
 import Icon from '../Icon.astro';
 
 const { t } = i18n(Astro.url);
+const total = qwenFamilies.reduce((n, family) => n + family.models.length, 0);
 const names = {
   apache: 'Apache 2.0',
   research: t({ zh: '研究许可', en: 'Research license' }),
@@ -12,12 +13,12 @@ const names = {
 };
 const terms = [
   { size: '7B', grant: 'apache', copy: t({
-    zh: '可用于商业项目。再分发时要保留所需声明和许可文本等。',
-    en: 'Commercial use is allowed. Redistribution requires a copy of the license and relevant notices, among other conditions.',
+    zh: '第 2 条的授权涵盖商用。再分发时须遵守第 4 条，包括附上许可文本、保留相关声明。',
+    en: 'Section 2 allows commercial use. Section 4 requires redistributors to include the license and preserve relevant notices, among other conditions.',
   }) },
   { size: '3B', grant: 'research', copy: t({
-    zh: '第 2 条限定为非商业研究或评估。商用需另向阿里云申请许可。',
-    en: 'Section 2 covers noncommercial research or evaluation only. Ask Alibaba Cloud for a separate license for commercial use.',
+    zh: '第 1(i) 条将非商业用途限定为研究或评估。第 2(a)、2(b) 条规定，商用须另向阿里云申请许可。',
+    en: 'Section 1(i) defines noncommercial use as research or evaluation only. Sections 2(a) and 2(b) require a separate license request to Alibaba Cloud for commercial use.',
   }) },
   { size: '72B', grant: 'custom', copy: t({
     zh: '第 4 条规定，商用产品或服务的月活跃用户超过 1 亿时，须另行申请并获得明确授权。',
@@ -27,10 +28,28 @@ const terms = [
 ---
 
 <div class="licenses">
-  <p class="hint">{t({ zh: '点型号，核对这份权重的许可原文。', en: 'Choose a model size to open the license for its weights.' })}<Icon name="external" size={14} /></p>
+  <p class="answer">{t({
+    zh: '不能照用。Qwen2.5 的 7B 权重采用 Apache 2.0，3B 用于收费应用须另获许可。',
+    en: 'No. Qwen2.5 7B uses Apache 2.0. A paid app needs separate permission to use the 3B weights.',
+  })}</p>
+  <div class="legend">
+    {terms.map(({ grant }) => (
+      <span class={grant}><span class="mark"></span>{names[grant]}</span>
+    ))}
+  </div>
+  <p class="hint">{t({
+    zh: `共 ${total} 份许可原文，点型号直接核对条款。`,
+    en: `Open any of the ${total} licenses by selecting a model size.`,
+  })}<Icon name="external" size={14} /></p>
   {qwenFamilies.map(({ name, launch, apache, models }) => (
     <div class="edition">
-      <h3>{name} <time datetime={launch.date}>{dotDate(launch.date)}</time></h3>
+      <h3>
+        {name}
+        <a class="date" href={`#t-e${launch.id}`} aria-label={t({
+          zh: `${dotDate(launch.date)} · 在线索中查看 ${name} 发布记录`,
+          en: `${dotDate(launch.date)} · See the ${name} launch in this thread`,
+        })}><time datetime={launch.date}>{dotDate(launch.date)}</time></a>
+      </h3>
       <p class="count">Apache 2.0 <b>{apache} / {models.length}</b></p>
       <ul aria-label={name}>
         {models.map(({ size, grant, source }) => (
@@ -48,7 +67,7 @@ const terms = [
     zh: 'Qwen3 在 4 月的公告中说明了许可，仓库在 7 月补上许可文件。',
     en: 'Qwen3’s April announcement named the license. The repositories added the files in July.',
   })}</p>
-  <h3 class="comparison">{t({ zh: '同一天发布的三款 Qwen2.5', en: 'Three Qwen2.5 sizes released on the same day' })}</h3>
+  <h3 class="comparison">{t({ zh: '同一天发布，三种商用条件', en: 'One Qwen2.5 release, three sets of terms' })}</h3>
   <dl>
     {terms.map(({ size, grant, copy }) => (
       <div class={grant}>
@@ -66,17 +85,21 @@ const terms = [
     font: 400 15px/1.65 var(--sans);
     font-variant-numeric: tabular-nums;
   }
+  .answer { font: 500 18px/1.65 var(--serif); text-wrap: pretty }
+  .legend { display: flex; gap: 5px 18px; flex-wrap: wrap; margin: 15px 0 5px; font: 500 13px/1.6 var(--sans) }
+  .legend > span { color: var(--license); display: inline-flex; gap: 6px; align-items: center }
   .hint { font-size: 13px; color: var(--ink-3) }
   .hint :global(svg) { display: inline-block; vertical-align: -2px; margin-left: 3px }
   .edition { display: flex; align-items: baseline; flex-wrap: wrap; justify-content: space-between; gap: 6px; margin: 17px 0 9px }
   h3 { font: 600 21px/1.35 var(--display-face); text-wrap: balance }
-  time { font: 400 13px/1.5 var(--sans); color: var(--ink-3); margin-left: 4px }
+  .date { display: inline-block; font: 400 13px/1.5 var(--sans); color: var(--ink-3); padding: 5px 0; margin: -5px 0 -5px 4px; text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px }
+  .date:hover { color: var(--accent-ink); text-decoration-color: currentColor }
   .count { color: var(--license); font-size: 13px }
   .count b { font: 600 19px/1.2 var(--serif); margin-left: 3px }
   ul { display: grid; gap: 3px; width: 100%; grid-template-columns: repeat(6, 1fr) 1.5fr 1.65fr }
   ul:has(.research) { grid-template-columns: repeat(7, 1fr) }
   li { min-width: 0 }
-  a {
+  li a {
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -91,8 +114,8 @@ const terms = [
     text-align: center;
     touch-action: manipulation;
   }
-  a:is(:hover,:focus-visible) { background: var(--license); color: var(--paper) }
-  a > span:last-child { overflow-wrap: anywhere }
+  li a:is(:hover,:focus-visible) { background: var(--license); color: var(--paper) }
+  li a > span:last-child { overflow-wrap: anywhere }
   .research { --license: var(--accent-ink) }
   .custom { --license: light-dark(#76541a, #e2bb73) }
   .mark { width: 9px; height: 9px; flex-shrink: 0; background: currentColor }
@@ -107,12 +130,12 @@ const terms = [
   dd { color: var(--ink-2); margin: 0 }
   @container (max-width: 535px) {
     ul, ul:has(.research) { grid-template-columns: repeat(4, minmax(0, 1fr)) }
-    a { font-size: 13px }
+    li a { font-size: 13px }
     dl > div { grid-template-columns: 1fr }
   }
   @container (max-width: 349px) {
     .count b { font-size: 16px }
-    time { display: block; margin-left: 0 }
+    .date { display: block; margin-left: 0 }
     .edition { align-items: start }
     ul:not(:has(.research)) li:nth-last-child(-n+4) { grid-column: span 2 }
   }

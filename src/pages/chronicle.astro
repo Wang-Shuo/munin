@@ -192,8 +192,8 @@ const chronicleJsonLd = buildGraph(siteBase, lang, [
       <div class="filters-inner axis">
         <div class="search" role="search">
           <Icon name="search" size={19} />
-          <input type="search" id="search" placeholder={t({ zh: '事件、公司、日期或编号', en: 'Event, company, date or ID' })}
-            data-f-q autocomplete="off" aria-label={t({ zh: '搜索事件', en: 'Search events' })} enterkeyhint="search" />
+          <input type="search" id="search" placeholder={t({ zh: '问题、事件、日期或编号', en: 'Question, event, date or ID' })}
+            data-f-q autocomplete="off" aria-label={t({ zh: '搜索事件和原创对读', en: 'Search events and comparisons' })} enterkeyhint="search" />
           <button type="button" data-f-clear hidden aria-label={t({ zh: '清空搜索', en: 'Clear search' })}><Icon name="close" size={18} /></button>
           <kbd aria-hidden="true">/</kbd>
         </div>
@@ -262,6 +262,10 @@ const chronicleJsonLd = buildGraph(siteBase, lang, [
     </dialog>
   </div>
 
+  <nav class="matched-pairs wrap axis" data-f-comparisons hidden aria-labelledby="matched-pairs-h">
+    <h2 id="matched-pairs-h">{t({ zh: '原创对读', en: 'Comparisons' })}</h2>
+    <ul></ul>
+  </nav>
   {
     sections.map((s, i) => (
       <section class="st" id={`year-${s.key}`} data-year={s.key} data-start={s.startDay} data-end={Math.min(s.endDay, BUILD_DAY)}>
@@ -878,6 +882,18 @@ const chronicleJsonLd = buildGraph(siteBase, lang, [
     .mo-list :global(.ev-side-cat) { max-width: 110px; overflow-wrap: anywhere }
   }
 
+  .matched-pairs { padding-block: 24px 10px; gap: 6px 0 }
+  .matched-pairs h2 { color: var(--brand-red); font: 550 14px/1.6 var(--sans) }
+  .matched-pairs :global(a) {
+    display: flex; justify-content: space-between; gap: 12px; align-items: center;
+    min-height: 48px; padding-block: 10px; border-bottom: 1px solid var(--rule);
+    font: 500 17px/1.55 var(--display-face);
+  }
+  .matched-pairs :global(a)::after { content: '→'; color: var(--brand-red) }
+  .matched-pairs :global(a:hover) { color: var(--brand-red) }
+  @media (min-width: 1024px) {
+    .matched-pairs h2 { padding: 12px clamp(24px, 4vw, 76px) 0 0; text-align: right }
+  }
   .chron-empty {
     padding-block: 48px 80px;
     color: var(--ink-2);

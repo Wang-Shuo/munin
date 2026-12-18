@@ -1,4 +1,5 @@
 // 大事记页：筛选与搜索、左侧标尺（滚动同步 + 拖动跳转）、锚点高亮。
+import { findQuestions, loadQuestions } from './comparison-search';
 import { isoOfDay } from '../lib/dates';
 import { indexText, parseSearchQuery } from '../lib/search-query';
 import { dayName, docLang, localePath } from '../i18n';
@@ -18,6 +19,8 @@ export function initChronicle() {
   const q = document.querySelector<HTMLInputElement>('[data-f-q]')!;
   const qClear = document.querySelector<HTMLButtonElement>('[data-f-clear]');
   const countEl = document.querySelector<HTMLElement>('[data-f-count]')!;
+  const related = document.querySelector<HTMLElement>('[data-f-comparisons]')!;
+  const questionsList = related.querySelector('ul')!;
   const empty = document.querySelector<HTMLElement>('[data-f-empty]')!;
   const emptyMsg = empty.querySelector<HTMLElement>('[data-f-empty-msg]')!;
   const emptyTip = empty.querySelector<HTMLElement>('[data-f-empty-tip]')!;
@@ -77,17 +80,20 @@ export function initChronicle() {
   let visibleMonths: HTMLElement[] = [];
   // 和 search-index.json 生成索引时同一个规则：小写，去掉空格、连字符、点等；
   // 完整跨语种索引按需拉取，加载前先退回匹配当前行文本，保证首帧 HTML 不必携带 ~77KB 冗余属性
+  let questions: Awaited<ReturnType<typeof loadQuestions>> = [];
   let searchIndex: Record<string, string> | null = null;
   let searchLoading: Promise<void> | null = null;
   const fallbackText = new WeakMap<HTMLElement, string>();
   const ensureSearchIndex = () => {
     if (searchIndex || searchLoading) return;
-    searchLoading = fetch(localePath(lang, '/data/search-index.json'))
+    const events = fetch(localePath(lang, '/data/search-index.json'))
       .then((r) => {
         if (!r.ok) throw new Error('Search index unavailable');
         return r.json() as Promise<Record<string, string>>;
-      })
-      .then((data) => {
+      });
+    searchLoading = Promise.all([events, loadQuestions()])
+      .then(([data, comparisons]) => {
+        questions = comparisons;
         searchIndex = data;
         if (state.q.trim()) apply(false);
       })
@@ -172,7 +178,18 @@ export function initChronicle() {
       ry.classList.toggle('is-out', !!sec?.hidden);
     }
     const n = visible.length;
-    empty.hidden = n > 0;
+    // 事件的分类和视频等筛选条件仅适用于大事记，避免把对读计入事件数。
+    const found = parts.length ? [] : findQuestions(questions, query, state.q);
+    related.hidden = !found.length;
+    questionsList.replaceChildren(...found.map(({ url, title }) => {
+      const item = document.createElement('li');
+      const link = document.createElement('a');
+      link.href = url;
+      link.textContent = title;
+      item.append(link);
+      return item;
+    }));
+    empty.hidden = n > 0 || !!found.length;
     if (!n) {
       renderEmpty(query, parts);
       pill?.classList.remove('on');
@@ -180,8 +197,10 @@ export function initChronicle() {
     countEl.textContent = zh
       ? (filtered ? `找到 ${n} 件` : `共 ${n} 件`)
       : `${n} ${filtered ? (n === 1 ? 'result' : 'results') : (n === 1 ? 'event' : 'events')}`;
+    if (found.length && !n) countEl.textContent = zh ? `${found.length} 组对读` : `${found.length} comparison${found.length > 1 ? 's' : ''}`;
     showResults.textContent = n
       ? (zh ? `查看 ${n} 件事` : `Show ${n} result${n === 1 ? '' : 's'}`)
+      : found.length ? (zh ? '查看对读' : 'See comparisons')
       : (zh ? '无匹配，返回搜索' : 'No matches · Back to search');
     sortBtn.setAttribute('aria-pressed', String(state.desc));
     sortBtn.querySelector('span')!.textContent = state.desc ? (zh ? '从晚到早' : 'Newest first') : (zh ? '从早到晚' : 'Oldest first');
@@ -356,7 +375,8 @@ export function initChronicle() {
       e.preventDefault();
       search();
       const { suggestedId } = parseSearchQuery(state.q);
-      jumpTo(visible.find(row => Number(row.dataset.id) === suggestedId) ?? visible[0]);
+      if (!visible.length && !related.hidden) questionsList.querySelector('a')?.focus();
+      else jumpTo(visible.find(row => Number(row.dataset.id) === suggestedId) ?? visible[0]);
     }
   });
   document.querySelector('[data-f-reset]')?.addEventListener('click', () => {

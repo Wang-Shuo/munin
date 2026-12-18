@@ -3,7 +3,7 @@ import Comparison from '../../components/pairs/Comparison.astro';
 import Funding from '../../components/pairs/Funding.astro';
 import Clocks from '../../components/pairs/Clocks.astro';
 import Nvidia from '../../components/pairs/Nvidia.astro';
-import { citations, pairByKey, pairForPage } from '../../lib/pairs';
+import { citations, pairElement, pairByKey, pairForPage } from '../../lib/pairs';
 import Base from '../../layouts/Base.astro';
 import { pageDates } from '../../lib/page-dates';
 import { milestoneSlugOf } from '../../lib/milestones';
@@ -67,6 +67,7 @@ const jsonLd = buildGraph(siteBase, lang, [
     isAccessibleForFree: true,
     temporalCoverage: `${view.temporalStart}/${view.temporalEnd}`,
     ...pageDates(Astro.url.pathname),
+    hasPart: pairElement(pair, pageUrl, lang),
     citation: pair ? citations(pair) : undefined,
     keywords: view.keywords,
     variableMeasured: view.variableMeasured,

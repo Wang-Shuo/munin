@@ -2,9 +2,10 @@
 import { i18n } from '../../i18n';
 import { dotDate } from '../../lib/dates';
 import { dollars, revenue } from '../../lib/pairs/data';
+import Icon from '../Icon.astro';
 
 const { t, lang } = i18n(Astro.url);
-const { annual, quarters, announced } = revenue;
+const { annual, quarters } = revenue;
 const peak = quarters[quarters.length - 1];
 const height = (b: number) => `${100 * b / peak.datacenter}%`;
 const money = (amount: number) => dollars(amount, lang);
@@ -15,10 +16,10 @@ for (const { quarter } of quarters) {
 }
 ---
 
-<fieldset>
+<fieldset data-pair-param="quarter">
   <legend>{t({ zh: '选一个季度，看看数据中心离全年营收还有多远。', en: 'Pick a quarter to compare Data Center sales with a full year of revenue.' })}</legend>
   <div class="plot" style={`--count:${quarters.length}`}>
-    {quarters.map(({ date, quarter, datacenter }, idx) => {
+    {quarters.map(({ date, quarter, datacenter, source, published }, idx) => {
       const difference = datacenter - annual;
       const gap = difference > 0
         ? t({ zh: `高出约 ${money(difference)}`, en: `About ${money(difference)} above` })
@@ -26,14 +27,20 @@ for (const { quarter } of quarters) {
       return (
         <>
           <label style={`grid-column:${idx + 1}`}>
-            <input class="visually-hidden" type="radio" name="nvidia-quarter" aria-label={`${quarter} · ${money(datacenter)} · ${gap}`} value={date} checked={date === peak.date} />
+            <input class="visually-hidden" type="radio" name="nvidia-quarter" aria-label={`${quarter} · ${money(datacenter)} · ${gap}`} aria-controls={`result-${date}`} value={date} checked={date === peak.date} />
             <span class="column" style={`height:${height(datacenter)}`}></span>
             <span class="tick">{quarter.split(' ')[1]}</span>
           </label>
-          <div class="quarter-reading">
-            <time datetime={date}>{dotDate(date)}</time>
+          <div class="quarter-reading" id={`result-${date}`}>
             <strong>{money(datacenter)}</strong>
             <span>{gap}</span>
+            <small>{quarter} · {t({ zh: '截至', en: 'Ended' })} <time datetime={date}>{dotDate(date)}</time></small>
+            <a href={source} data-original target="_blank" rel="noopener" aria-label={t({
+              zh: `${quarter} 财报，公布于 ${dotDate(published)}`,
+              en: `${quarter} results published on ${dotDate(published)}`,
+            })}>
+              {t({ zh: `${dotDate(published)} 财报`, en: `Report ${dotDate(published)}` })}<Icon name="external" size={13} />
+            </a>
           </div>
         </>
       );
@@ -46,8 +53,8 @@ for (const { quarter } of quarters) {
     </div>
   </div>
   <p>{t({
-    zh: `虚线是截至 ${dotDate(quarters[0].date)} 的公司全年营收。柱子按财季截止日排列，${peak.quarter} 的业绩于 ${dotDate(announced)} 公布。差额按财报中的约数计算。`,
-    en: `The dashed line marks total revenue for the year ended ${dotDate(quarters[0].date)}. Bars use quarter-end dates. Nvidia reported ${peak.quarter} results on ${dotDate(announced)}. Differences use rounded figures.`,
+    zh: `虚线是 ChatGPT 发布那一财年的公司总营收，财年截至 ${dotDate(quarters[0].date)}。财报链接标注公布日，差额按约数计算。`,
+    en: `The dashed line marks Nvidia’s total revenue for the year ChatGPT launched, ending ${dotDate(quarters[0].date)}. Each report link shows its publication date. Differences use rounded figures.`,
   })}</p>
 </fieldset>
 
@@ -106,23 +113,28 @@ for (const { quarter } of quarters) {
   .years span { font-size: 12px; margin-inline: 3px; border-top: 1px solid var(--rule); padding-top: 4px }
   .quarter-reading {
     grid-area: 4 / 1 / 5 / -1;
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    justify-content: space-between;
     align-items: baseline;
-    gap: 4px 12px;
+    gap: 0 8px;
     margin-top: 14px;
-    padding-block: 10px;
+    padding-top: 10px;
     border-block: 1px solid var(--rule);
   }
   label:not(:has(:checked)) + .quarter-reading { display: none }
   strong { color: var(--accent-ink); font: 600 clamp(22px, 5cqi, 32px)/1.25 var(--display-face) }
-  time { font-size: 14px; color: var(--ink-2) }
-  .quarter-reading span { color: var(--baseline); font-weight: 500; margin-left: auto }
+  .quarter-reading span { color: var(--baseline); font-weight: 500; text-align: right }
+  small, a { font-size: 14px }
+  time { white-space: nowrap }
+  a {
+    display: inline-flex; justify-self: end; align-items: center; gap: 4px;
+    color: var(--accent-ink); min-height: 44px; font-weight: 500;
+  }
+  a:hover { text-decoration: underline; text-underline-offset: 4px }
   p { margin-top: 9px; font-size: 13px; color: var(--ink-3); line-height: 1.65 }
   @container (max-width: 390px) {
-    .quarter-reading { display: grid; grid-template-columns: auto 1fr; align-items: center; row-gap: 0 }
-    strong { grid-row: 1 / 3; grid-column: 1 }
-    time, .quarter-reading span { margin-left: auto; font-size: 13px }
+    small, a, .quarter-reading span { font-size: 13px }
     .years span { margin-inline: 0; font-size: 11px }
     .years span + span { border-left: 1px solid var(--rule) }
   }

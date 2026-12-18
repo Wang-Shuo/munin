@@ -1,3 +1,4 @@
+import { findQuestions, loadQuestions } from './comparison-search';
 import { sourceKind } from '../lib/source-labels';
 import { docLang, localePath } from '../i18n';
 import type { RawEvent } from '../lib/data';
@@ -43,6 +44,7 @@ export function initQuickFind() {
     viewport?.removeEventListener('resize', fitKeyboard);
     viewport?.removeEventListener('scroll', fitKeyboard);
   });
+  let questions: Awaited<ReturnType<typeof loadQuestions>> = [];
   let entries: { event: RawEvent; index: string; title: string }[] | undefined;
   const load = async <T>(file: string): Promise<T> => {
     const res = await fetch(localePath(lang, '/data/' + file));
@@ -71,7 +73,9 @@ export function initQuickFind() {
       matches.sort((a, b) => rank(a) - rank(b)
         || (a.title.includes(key) ? Number(!!b.event.core) - Number(!!a.event.core) : 0));
     }
-    suggestions.hidden = !!key && matches.length > 0;
+    const comparisons = findQuestions(questions, query, q.value);
+    const count = comparisons.length;
+    suggestions.hidden = !!key && !!(matches.length || count);
     if (!suggestions.hidden) {
       const month = query.suggestedMonth;
       dateSample.textContent = month && entries.some(({ event }) => event.date.startsWith(month))
@@ -79,11 +83,29 @@ export function initQuickFind() {
     }
     submit.textContent = key && matches.length > 1
       ? (zh ? `在大事记中查看全部 ${matches.length} 件` : `See all ${matches.length} in the archive`) : defaultLabel;
-    status.textContent = query.invalidDate ? (zh ? '日期无效，请检查月份和日期。' : 'Invalid date. Check the month and day.')
-      : !key ? (zh ? '最近收录' : 'Recent additions') : !matches.length
-      ? (zh ? '没有匹配的记录，试试型号或日期。' : 'No matches. Try a model or date.')
-      : zh ? `找到 ${matches.length} 件事` : `${matches.length} result${matches.length === 1 ? '' : 's'}`;
-    results.replaceChildren(...matches.slice(0, 6).map(({ event }) => {
+    const total = zh ? `${count} 组对读` : `${count} comparison${count === 1 ? '' : 's'}`;
+    if (count && !matches.length) {
+      submit.textContent = count === 1 ? (zh ? '打开这组对读' : 'Open comparison')
+        : (zh ? `查看全部 ${total}` : `View all ${total}`);
+    }
+    const found = [];
+    if (matches.length) found.push(zh ? `找到 ${matches.length} 件事` : `${matches.length} event${matches.length === 1 ? '' : 's'}`);
+    if (count) found.push(total);
+    if (query.invalidDate) status.textContent = zh ? '日期无效，请检查月份和日期。' : 'Invalid date. Check the month and day.';
+    else if (!key) status.textContent = zh ? '最近收录' : 'Recent additions';
+    else status.textContent = found.join(' · ') || (zh ? '没有匹配的记录，试试型号或日期。' : 'No matches. Try a model or date.');
+    const related = comparisons.slice(0, 2).map(({ title, url }) => {
+      const item = document.createElement('li');
+      const link = document.createElement('a');
+      link.dataset.result = url.split('#')[1];
+      link.href = url;
+      const label = document.createElement('span');
+      label.textContent = zh ? '原创对读' : 'Comparison';
+      link.append(label, document.createTextNode(title));
+      item.append(link);
+      return item;
+    });
+    const preview = matches.slice(0, 6 - related.length).map(({ event }) => {
       const item = document.createElement('li');
       const date = document.createElement('time');
       date.dateTime = event.date;
@@ -115,7 +137,11 @@ export function initQuickFind() {
       source.setAttribute('aria-label', `${source.textContent} · ${event.title}`);
       item.append(link, source);
       return item;
-    }));
+    });
+    // 型号和事件名的前两条保留在原位。问题词只命中事件正文时，先给读者看题目。
+    const at = matches[0]?.title.includes(key) ? 2 : 0;
+    preview.splice(at, 0, ...related);
+    results.replaceChildren(...preview);
     results.scrollTop = 0;
   }
 
@@ -133,10 +159,12 @@ export function initQuickFind() {
     if (!entries) {
       status.textContent = zh ? '正在读取档案…' : 'Loading archive…';
       try {
-        const [events, index] = await Promise.all([
+        const [events, index, comparisons] = await Promise.all([
           load<RawEvent[]>('events.json'),
           load<Record<string, string>>('search-index.json'),
+          loadQuestions(),
         ]);
+        questions = comparisons;
         entries = events.reverse().map((event) => ({ event, index: index[event.id] ?? indexText(event.title), title: normSearch(event.title) }));
         update();
       } catch {
@@ -179,6 +207,11 @@ export function initQuickFind() {
   dialog.addEventListener('cancel', dismiss);
   const form = dialog.querySelector('form')!;
   form.addEventListener('submit', ev => {
+    const only = results.querySelector<HTMLAnchorElement>('li:only-child a:only-child');
+    if (only) {
+      ev.preventDefault();
+      return only.click();
+    }
     const dest = new URL(form.action);
     dest.searchParams.set('q', q.value);
     if (dest.href !== location.href) return remember();
@@ -228,6 +261,12 @@ export function initQuickFind() {
     // 再次选择已在阅读的事件，浏览器不会新增历史条目。
     ev.preventDefault();
     dismiss();
+    const question = document.getElementById(link.hash.slice(1));
+    if (question) {
+      question.scrollIntoView({ block: 'start' });
+      question.querySelector<HTMLElement>('a, input, summary')?.focus({ preventScroll: true });
+      return;
+    }
     document.querySelector<HTMLElement>('.explore h1')?.focus();
     document.querySelector('.explore')?.scrollIntoView({ block: 'start' });
   });

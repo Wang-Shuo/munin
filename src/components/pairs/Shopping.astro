@@ -2,45 +2,65 @@
 import { i18n } from '../../i18n';
 import { dotDate } from '../../lib/dates';
 import { shoppingReleases } from '../../lib/pairs/threads';
+import Icon from '../Icon.astro';
 
-const { t } = i18n(Astro.url);
+const { t, lang } = i18n(Astro.url);
+const handoffs = {
+  agent: t({ zh: '能代办', en: 'Can do it' }),
+  filter: t({ zh: '能筛选', en: 'Can filter' }),
+  login: t({ zh: '你来登录', en: 'You sign in' }),
+  you: t({ zh: '你接手', en: 'Your turn' }),
+  confirm: t({ zh: '需你确认', en: 'You approve' }),
+};
 const stages = [
   {
     key: 'read', label: t({ zh: '查评测', en: 'Reviews' }),
     actions: [
-      t({ zh: '能打开你指定的测评网站，滚动页面、点开文章。', en: 'Could visit a review site, scroll the page and open articles.' }),
-      t({ zh: '能搜集多家评测，整理成一份附有出处的报告。', en: 'Could gather reviews from several sites and write a report with citations.' }),
-      t({ zh: '能综合评测，遇到要选地区才能看内容的网站，还可以动手点选。', en: 'Could synthesize reviews and use a site’s region selector to reach local information.' }),
+      { who: 'agent', zh: '打开你指定的测评网站，滚动页面、点开文章。', en: 'It could visit a review site, scroll the page and open articles.' },
+      { who: 'agent', zh: '搜集多家评测，整理成一份附有出处的报告。', en: 'It could gather reviews from several sites and write a report with citations.' },
+      { who: 'agent', zh: '汇总评测，遇到要选地区才能看内容的网站，还能动手点选。', en: 'It could synthesize reviews and use a site’s region selector to reach local information.' },
     ],
   },
   {
     key: 'compare', label: t({ zh: '比参数', en: 'Specs' }),
     actions: [
-      t({ zh: '能操作商店网页上的尺寸筛选器，当时还不擅长写详细比较报告。', en: 'Could set size filters on a store page, but struggled with detailed comparisons.' }),
-      t({ zh: '能把不同网页上的机身宽度、容量和耗水量列在一起，供你挑选。', en: 'Could compare widths, capacities and water use across public sources.' }),
-      t({ zh: '能把评测和商店在售型号对上，再按你家的安装空间筛选。', en: 'Could match reviews to store listings and narrow the list to models that fit.' }),
+      { who: 'filter', zh: '能在商店网页上按尺寸筛选，当时还不擅长写详细比较报告。', en: 'It could set size filters on a store page, but struggled with detailed comparisons.' },
+      { who: 'agent', zh: '把不同网页上的机身宽度、容量和耗水量列在一起，供你挑选。', en: 'It could compare widths, capacities and water use across public sources.' },
+      { who: 'agent', zh: '把评测和商店在售型号对上，再按你家的安装空间筛选。', en: 'It could match reviews to store listings and narrow the list to models that fit.' },
     ],
   },
   {
     key: 'fill', label: t({ zh: '填订单', en: 'Order' }),
     actions: [
-      t({ zh: '能在网页上填表。遇到登录或填写支付信息的步骤，会请你接手。', en: 'Could fill out forms and prompt you to take over for login or payment details.' }),
-      t({ zh: '能交给你一份选购报告。要进商店账号填写订单，还得自己来。', en: 'Could deliver a buying guide. You still had to sign in and fill out the order yourself.' }),
-      t({ zh: '能从调研切到商店网页填表。需要登录时，你接管浏览器，登录后再交还给它。', en: 'Could switch from research to a store form. You took over the browser to sign in, then handed it back.' }),
+      { who: 'login', zh: '它能在网页上填表。遇到登录或填写支付信息的步骤，会请你接手。', en: 'It could fill out forms and prompt you to take over for login or payment details.' },
+      { who: 'you', zh: '它交给你一份选购报告。进商店账号、填写订单，还得自己来。', en: 'It could deliver a buying guide. You still had to sign in and fill out the order yourself.' },
+      { who: 'login', zh: '你接管浏览器登录后，它可以接着把选好的型号填进订单。', en: 'You could sign in yourself, then hand the browser back so it could fill out the order.' },
     ],
   },
   {
     key: 'buy', label: t({ zh: '确认购买', en: 'Confirm' }),
     actions: [
-      t({ zh: '按当时的设计，提交订单前应询问你是否继续。', en: 'Was designed to seek your approval before submitting an order.' }),
-      t({ zh: '调研到报告为止，下单和付款由你完成。', en: 'Its work ended with the report. You placed the order and paid.' }),
-      t({ zh: '即使从比价到填表都由它完成，购买前仍应停下来请你确认。', en: 'Even after comparing prices and filling out forms, it was designed to pause for your approval before purchase.' }),
+      { who: 'confirm', zh: '提交订单前，它应先问你是否继续。', en: 'It was designed to ask for approval before submitting an order.' },
+      { who: 'you', zh: '调研到报告为止，下单和付款由你完成。', en: 'Its work ended with the report. You placed the order and paid.' },
+      { who: 'confirm', zh: '从比价到填表都能交给它，购买前仍要等你点头。', en: 'It could compare prices and fill out the order, then wait for your approval before buying.' },
     ],
+  },
+] as const;
+const excerpts = [
+  {
+    release: shoppingReleases[1],
+    quote: '…we envision agentic experiences coming together in ChatGPT for asynchronous, real-world research and execution.',
+    translation: '我们希望把多种智能体功能整合到 ChatGPT 中，让它在后台开展调研、执行现实任务。',
+  },
+  {
+    release: shoppingReleases[2],
+    quote: 'You can also naturally transition from a simple conversation to requesting actions directly within the same chat.',
+    translation: '聊着聊着，你就能在同一场对话里直接请它动手做事。',
   },
 ];
 ---
 
-<fieldset class="shop">
+<fieldset class="shop" data-pair-param="step">
   <legend class="visually-hidden">{t({ zh: '选一个购物步骤，对照三次发布', en: 'Choose a shopping step to compare all three releases' })}</legend>
   <div class="request">
     <svg viewBox="0 0 85 90" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
@@ -69,23 +89,47 @@ const stages = [
     ))}
   </div>
   <dl id="shopping-actions" aria-live="polite" aria-atomic="true">
-    {shoppingReleases.map(({ name, date }, index) => (
+    {shoppingReleases.map(({ name, date, id }, index) => (
       <div>
-        <dt><time datetime={date}>{dotDate(date)}</time>{name}</dt>
+        <dt>
+          <a href={`#t-e${id}`} aria-label={t({
+            zh: `${dotDate(date)} · 在线索中查看 ${name} 发布记录`,
+            en: `${dotDate(date)} · See the ${name} launch in this thread`,
+          })}><time datetime={date}>{dotDate(date)}</time></a>
+          <span>{name}</span>
+          {stages.map(({ key, actions }) => (
+            <span class:list={['handoff', key]}>{handoffs[actions[index].who]}</span>
+          ))}
+        </dt>
         <dd>
           {stages.map(({ key, label, actions }) => (
-            <p class={key}><span class="visually-hidden">{label} · </span>{actions[index]}</p>
+            <p class={key}><span class="visually-hidden">{label} · </span>{t(actions[index])}</p>
           ))}
         </dd>
       </div>
     ))}
   </dl>
 </fieldset>
+<details class="excerpts">
+  <summary>
+    {t({ zh: '从设想到发布，两份公告怎么写？', en: 'From plan to launch, in OpenAI’s words' })}
+    <Icon name="expand" />
+  </summary>
+  {excerpts.map(({ release, quote, translation }) => (
+    <blockquote cite={release.url}>
+      <a href={release.url} data-original target="_blank" rel="noopener">
+        <time datetime={release.date}>{dotDate(release.date)}</time> · {release.name}<Icon name="external" size={13} />
+      </a>
+      <p lang="en">“{quote}”</p>
+      {lang === 'zh' && <p class="translation">{translation}</p>}
+    </blockquote>
+  ))}
+</details>
 
 <style>
   .shop { container-type: inline-size; padding: 0; border: 0; margin: 0; min-width: 0; font: 400 15px/1.65 var(--sans) }
   .request { display: flex; gap: 18px; align-items: center; padding: 9px 0 12px }
-  svg { flex: none; width: clamp(54px, 14cqi, 81px); color: light-dark(#235044, #9bc6b6) }
+  .request svg { flex: none; width: clamp(54px, 14cqi, 81px); color: light-dark(#235044, #9bc6b6) }
   .request p { font: 500 clamp(18px, 4cqi, 23px)/1.45 var(--serif); text-wrap: pretty }
   small { display: block; margin-top: 5px; color: var(--ink-3); font: 400 13px/1.5 var(--sans) }
   .stages { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 9px 0 }
@@ -107,18 +151,32 @@ const stages = [
   label:has(:checked) { font-weight: 650 }
   input { width: 15px; height: 15px; margin: 0; cursor: pointer; accent-color: var(--accent-ink) }
   dl { margin: 0 }
-  dl > div { display: grid; grid-template-columns: 8em 1fr; gap: 3px 20px; align-items: baseline; border-top: 1px solid var(--rule); padding-block: 12px }
-  dt { display: flex; flex-direction: column; font: 550 15px/1.55 var(--sans) }
-  time { color: var(--ink-3); font: 400 13px/1.55 var(--sans); font-variant-numeric: tabular-nums }
+  dl > div { display: grid; grid-template-columns: 15em 1fr; gap: 3px 20px; align-items: baseline; border-top: 1px solid var(--rule); padding-block: 12px }
+  dt { display: grid; grid-template-columns: 1fr auto; column-gap: 10px; align-items: baseline; font: 550 15px/1.55 var(--sans) }
+  dt a { grid-column: 1/-1; color: var(--ink-3); font: 400 13px/1.55 var(--sans); width: fit-content; padding: 5px 0; margin: -5px 0; text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px }
+  .handoff { font: 600 14px/1.5 var(--sans); color: var(--accent-ink) }
+  time { font-variant-numeric: tabular-nums }
   dd { margin: 0; color: var(--ink-2) }
-  .shop:has([value=read]:checked) dd p:not(.read),
-  .shop:has([value=compare]:checked) dd p:not(.compare),
-  .shop:has([value=fill]:checked) dd p:not(.fill),
-  .shop:has([value=buy]:checked) dd p:not(.buy) { display: none }
-  @container (max-width: 460px) {
+  .shop:has([value=read]:checked) :is(.handoff, dd p):not(.read),
+  .shop:has([value=compare]:checked) :is(.handoff, dd p):not(.compare),
+  .shop:has([value=fill]:checked) :is(.handoff, dd p):not(.fill),
+  .shop:has([value=buy]:checked) :is(.handoff, dd p):not(.buy) { display: none }
+  .excerpts { border-top: 1px solid var(--rule) }
+  summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 44px; color: var(--accent-ink); font: 500 14px/1.5 var(--sans) }
+  summary::-webkit-details-marker { display: none }
+  blockquote { margin: 0; padding: 0 0 14px; font: 500 17px/1.55 var(--serif); color: var(--ink-2) }
+  blockquote a { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; color: var(--accent-ink); font: 500 14px/1.5 var(--sans) }
+  a:hover { color: var(--accent-ink); text-decoration: underline; text-decoration-color: currentColor; text-underline-offset: 3px }
+  .translation { margin-top: 5px; color: var(--ink-3); font: 400 14px/1.6 var(--sans) }
+  @container (max-width: 540px) {
     .request { gap: 12px }
     label { font-size: 13px }
     dl > div { grid-template-columns: 1fr; padding-block: 10px }
-    dt { flex-direction: row; align-items: baseline; gap: 10px; flex-wrap: wrap }
+    dt { grid-template-columns: auto 1fr auto; column-gap: 8px }
+    dt a { grid-column: auto }
+  }
+  @container (max-width: 300px) {
+    dt { grid-template-columns: 1fr auto }
+    dt a { grid-column: 1/-1 }
   }
 </style>

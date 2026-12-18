@@ -3,7 +3,7 @@ import Comparison from '../../components/pairs/Comparison.astro';
 import Shopping from '../../components/pairs/Shopping.astro';
 import Provenance from '../../components/pairs/Provenance.astro';
 import Licenses from '../../components/pairs/Licenses.astro';
-import { citations, pairForPage } from '../../lib/pairs';
+import { citations, pairElement, pairForPage } from '../../lib/pairs';
 import Base from '../../layouts/Base.astro';
 import EditorialDates from '../../components/EditorialDates.astro';
 import MediaComparison from '../../components/MediaComparison.astro';
@@ -82,6 +82,7 @@ const threadJsonLd = buildGraph(siteBase, lang, [
     author: { '@id': orgId(siteBase) },
     publisher: { '@id': orgId(siteBase) },
     isPartOf: { '@id': websiteId(siteBase) },
+    hasPart: pairElement(pair, threadUrl, lang),
     citation: pair ? citations(pair) : comparison?.dates.flatMap(d => d.urls),
   },
 ]);

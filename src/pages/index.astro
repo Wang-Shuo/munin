@@ -3,7 +3,7 @@ import Comparison from '../components/pairs/Comparison.astro';
 import TokenBill from '../components/pairs/TokenBill.astro';
 import Laundry from '../components/pairs/Laundry.astro';
 import Directory from '../components/pairs/Directory.astro';
-import { citations, pairForPage } from '../lib/pairs';
+import { citations, pairElement, pairForPage } from '../lib/pairs';
 import Base from '../layouts/Base.astro';
 import { pageDates } from '../lib/page-dates';
 import Icon from '../components/Icon.astro';
@@ -56,7 +56,7 @@ const jsonLd = buildGraph(site, lang, [{
         '@type': 'ListItem', position: index + 1, name: t(item.title), url: new URL(href(item.path), site).href,
       })),
     },
-  } : undefined,
+  } : pairElement(pair, url, lang),
   mainEntity: {
     '@type': 'ItemList', name: title.join(''),
     itemListElement: moments.map(({ event, path }, i) => ({
@@ -115,6 +115,9 @@ const readLabel = t({ zh: '读三个时刻', en: 'Read story' });
             <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
               <path d="M1.8 3.5h2m3 0h11.5M1.8 10h2m3 0h11.5M1.8 16.5h2m3 0h11.5"/>
             </svg>{t({ zh: '故事目录', en: 'Story index' })}
+          </a>
+          <a class="browse compare-index" href={home ? '#comparisons' : href('/#comparisons')}>
+            {t({ zh: '原创对读', en: 'Comparisons' })}
           </a>
           <a class="turn-read" href="#moments-h">{readLabel}<Icon name="arrow" size={15} /></a>
           <span class="visually-hidden" role="status"></span>

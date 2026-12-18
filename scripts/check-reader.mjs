@@ -255,6 +255,21 @@ async function checkSearch(page, prefix) {
   }
   await page.locator('[data-search-open]').click();
   await hits.first().waitFor();
+  for (const [query, key] of [
+    ['金牌线', 'imo-cutoffs'], ['分词器', 'token-bill'], ['7 小时', 'two-clocks'],
+    ['截图', 'image-signals'], ['Qwen 3B 商用', 'qwen-licenses'], ['washing machine', 'shopping-agent'],
+  ]) {
+    await input.fill(query);
+    assert.deepEqual(await hits.locator('a:only-child').evaluateAll(as => as.map(a => a.dataset.result)), [key], query);
+  }
+  await input.fill('对读');
+  assert.equal(await hits.locator('a:only-child').count(), 2);
+  await input.fill('洗衣机');
+  await input.press('Enter');
+  await page.waitForURL(prefix + '/threads/agents/#shopping-agent');
+  await page.goBack();
+  await page.locator('[data-last-read]:focus').waitFor();
+  assert.equal(await input.inputValue(), '洗衣机');
   // 用完整档案作对照，逐日检查不补零的写法。超过六条时只检查预览上限和日期。
   const failures = await input.evaluate(async (field, prefix) => {
     const events = await fetch(prefix + '/data/events.json').then(r => r.json());
@@ -301,6 +316,13 @@ async function checkSearch(page, prefix) {
   const rows = page.locator('.ev[data-id]:not([hidden])');
   await page.waitForFunction(n => document.querySelectorAll('.ev[data-id]:not([hidden])').length === n, total);
   const filter = page.locator('[data-f-q]');
+  await filter.fill('洗衣机');
+  await page.waitForFunction(() => new URLSearchParams(location.search).get('q') === '洗衣机');
+  const question = page.locator('[data-f-comparisons] a');
+  await question.first().waitFor();
+  assert.equal(await question.getAttribute('href'), prefix + '/threads/agents/#shopping-agent');
+  assert.equal(await rows.count(), 0);
+  assert.ok(await page.locator('[data-f-empty]').isHidden());
   for (const query of [...dates, '2025-02-29', 'GPT-5.1', '#e102']) {
     await filter.fill(query);
     await page.waitForFunction(q => new URLSearchParams(location.search).get('q') === q, query);
@@ -490,6 +512,17 @@ async function checkStaticComparisons(browser, baseURL) {
   await find('#sora-voice summary').click();
   assert.equal(await find('#sora-voice details li:visible').count(), 5);
   await page.close();
+
+  // 小屏判分后，第四格的结果必须出现在当前视口，不靠读者继续往下翻。
+  const phone = await browser.newPage({ baseURL, isMobile: true, hasTouch: true, viewport: { width: 375, height: 667 } });
+  await phone.goto('/stories/embodied/#laundry-score');
+  await phone.evaluate(() => document.fonts.ready);
+  await phone.locator('label[for=laundry-more]').tap();
+  assert.ok(await phone.locator('.verdict').evaluate(el => {
+    const rect = el.getBoundingClientRect();
+    return rect.top > document.querySelector('.nav').getBoundingClientRect().bottom && rect.bottom <= innerHeight;
+  }));
+  await phone.close();
 }
 
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
