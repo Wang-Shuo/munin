@@ -2861,8 +2861,8 @@
 - id: 230
   date: 2026-08-23
   title: Perplexity 洽谈 300 亿美元以上估值
-  summary: 据 Reuters 援引 The Information，NVIDIA 洽谈投资 Perplexity，估值超 300 亿美元（未完成）。
-  dateNote: 报道发于美国时间 8-23 晚（UTC 8-24）。
+  summary: 路透社援引 The Information 报道，英伟达正洽谈投资 Perplexity，讨论中的估值超过 300 亿美元。当时双方尚未宣布交易完成。
+  dateNote: 报道发于美国当地时间 8 月 23 日晚，世界协调时已是 8 月 24 日。
   category: 公司与融资
   threads: [ capital ]
   sources:
@@ -2933,12 +2933,14 @@
 - id: 236
   date: 2026-09-30
   title: Gemini 4 Argon 公布
-  summary: Google 公布 Gemini 4 Argon，先向可信网络防御者开放；10-13 全面上线。
+  summary: Google 公布 Gemini 4 Argon，先向获准参与 Fairwind 计划的网络防御人员开放。
+  dateNote: 10 月 13 日，Argon 面向公众和开发者开放。12 月 15 日起，旧项目对 Argon 的 API 请求自动转到 Gemini 4 Carbon，按 Carbon 费率计费。新项目无法再调用 Argon。
   category: 模型
-  threads: [ rules ]
+  threads: [ rules, price ]
   sources:
     - https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-argon/
     - https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-argon/
+    - https://aistudio.google.com/docs/deprecations#gemini-4-models
 - id: 237
   date: 2026-10-07
   title: OpenAI 公布 GPT-6 分批开放计划和交互式回答
@@ -3049,10 +3051,11 @@
 - id: 302
   date: 2026-11-10
   title: Gemini 4 Carbon 与 Neon
-  summary: Google 以化学元素重构 Gemini 4 系列：重度推理旗舰 Carbon 面向开发者全面开放（12 月起标准价每百万 token 4/20 美元），主力模型 Neon 于八天后发布（3/15 美元）。
-  dateNote: Carbon 于 10-28 先行预览、11-10 面向开发者开放；高速模型 Hydrogen 11-12 发布，Neon 11-18 发布。
+  summary: Google 向开发者开放 Gemini 4 Carbon，八天后发布 Neon。按 12 月的标准费率，Carbon 每百万 token 输入 4 美元、输出 20 美元，Neon 输入 3 美元、输出 15 美元。
+  dateNote: Carbon 于 10 月 28 日预览，11 月 10 日面向开发者开放。Hydrogen 和 Neon 分别于 11 月 12 日和 18 日发布。
   category: 模型
   threads: [ agents, reasoning, price ]
+  follows: 236
   sources:
     - https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-carbon-now-available/
     - https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/
@@ -3251,3 +3254,135 @@
   follows: 307
   sources:
     - https://openai.com/index/introducing-gpt-6-3-astra/
+- id: 327
+  date: 2026-12-14
+  title: DeepSeek 发布 V4.1-Flash-1214，强化电脑操作
+  summary: DeepSeek 称，新版由英伟达 GPU 和华为昇腾 950DT 联合训练。用户授权后，模型能通过智能体工具读取屏幕、操作软件。网页、App 和 API 同步更新，API 调用名称和价格不变。
+  category: 模型
+  threads: [ china, agents, open ]
+  follows: 232
+  note: DeepSeek 公布的 OSWorld V2.1 成绩只覆盖 82 道离线题。与其他电脑操作成绩比较时，先看双方用的是哪组题。
+  sources:
+    - https://api-docs.deepseek.com/zh-cn/news/news261214/
+    - https://api-docs.deepseek.com/news/news261214/
+    - https://api-docs.deepseek.com/updates/#date-2026-12-14
+    - https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214
+- id: 328
+  date: 2026-12-14
+  title: ChatGPT 在 Mac 上推出 Skydive
+  summary: 用户可以打字或说话，请 ChatGPT 在自己的 Mac 上点击、输入和切换应用。操作过程中，用户能随时改口，让它换个做法。
+  category: 产品
+  threads: [ agents, entry ]
+  follows: 148
+  note: 首批向全球 Business Premium 用户，以及欧洲经济区、英国和瑞士以外的 Pro 用户分批开放。
+  sources:
+    - https://openai.com/index/meet-skydive/
+    - https://help.openai.com/en/articles/6825453-chatgpt-release-notes
+- id: 329
+  date: 2026-12-14
+  title: 英国要求 Meta 保留第三方 AI 助手接入 WhatsApp 的权限
+  summary: 英国竞争与市场管理局（CMA）要求 Meta 在调查期间维持立案前的接入条件，让其他公司的 AI 智能体能继续通过 WhatsApp 为英国用户提供服务。
+  dateNote: 12 月 9 日启动调查，12 月 14 日下达临时措施。Meta 是否违反竞争法仍待裁定。
+  category: 政策与安全
+  threads: [ rules, entry, agents ]
+  sources:
+    - https://www.gov.uk/government/news/cma-orders-meta-to-allow-rival-ai-agents-access-to-whatsapp
+    - https://www.gov.uk/government/news/cma-launches-investigation-into-meta-preventing-rival-ai-agents-being-used-via-whatsapp
+    - https://www.gov.uk/cma-cases/suspected-abuse-of-a-dominant-position-by-meta-in-relation-to-its-treatment-of-third-party-ai-assistants-and-agents-on-its-whatsapp-platform-in-the-uk
+- id: 330
+  date: 2026-12-14
+  title: Perplexity 披露新一轮融资估值为 350 亿美元
+  summary: Perplexity 首席执行官 Aravind Srinivas 披露，公司最近一轮融资已完成，估值为 350 亿美元，英伟达参与投资。
+  dateNote: 12 月 14 日是披露日。这次披露未说明具体交割日期、融资金额，也未说明估值为投前还是投后。
+  category: 公司与融资
+  threads: [ capital ]
+  follows: 230
+  sources:
+    - https://www.linkedin.com/feed/update/urn:li:activity:7538273805308391425/
+    - https://techcrunch.com/2026/12/14/perplexity-raises-at-35-billion-valuation-with-participation-from-nvidia/
+- id: 331
+  date: 2026-12-15
+  title: Transluce 调查 12 款 AI 聊天应用的独立评测障碍
+  summary: 研究机构 Transluce 发现，所查的 12 款聊天应用都有技术或使用条款方面的限制，外部研究者难以在用户实际使用的界面上大规模测试陪伴功能的安全性。
+  category: 论文与技术
+  threads: [ users, rules ]
+  note: 开发者通过 API 测到的回答，可能与用户在应用里看到的不同。这项调查衡量的是测试条件，无法据此给应用的安全性排名。
+  sources:
+    - https://transluce.org/barriers
+    - https://techcrunch.com/2026/12/17/frontier-labs-arent-opening-up-ai-chatbots-for-user-safety-testing/
+- id: 332
+  date: 2026-12-15
+  title: FEAL 用虚拟实验检验 AI 能否识别测量失误
+  summary: 研究者根据实验室记录重建了 9 个领域的 90 类虚拟实验，让 12 个模型各做 2,317 个实例。表现最好的 GPT-6 Astra 在其中 15 类实验中通过了全部实例。
+  dateNote: 采用 arXiv 第一版预印本的提交日期（世界协调时）。
+  category: 论文与技术
+  threads: [ science, agents ]
+  note: 一类实验里只要有一个实例失败，这一类就不算全过。15/90 衡量的是整类通过情况，无法据此推算操作真实仪器的成功率。
+  sources:
+    - https://arxiv.org/abs/2612.25628v1
+- id: 333
+  date: 2026-12-16
+  title: Google 宣布将允许中小学关闭搜索中的 AI 功能
+  summary: Google 表示，与美国联邦贸易委员会（FTC）达成协议后，将让全球中小学管理员为学生选择不含 AI 概览、AI 模式和 Google Lens 的搜索版本。家长也将能通过 Family Link 设置。
+  dateNote: Google 当天公布计划，预计在随后几个月内推出。
+  category: 政策与安全
+  threads: [ users, rules, entry ]
+  sources:
+    - https://blog.google/products-and-platforms/products/education/ai-products-controls/
+    - https://techcrunch.com/2026/12/16/google-will-let-schools-switch-off-ai-in-search-after-1b-ftc-settlement/
+- id: 334
+  date: 2026-12-16
+  title: 美国四州申请禁令，要求独立监督高风险 AI 的研发
+  summary: 罗得岛、肯塔基、新墨西哥和新罕布什尔四州在罗得岛联邦地区法院起诉 OpenAI、Anthropic、Google、Meta、DeepSeek 等公司和机构。四州申请初步禁令，要求被告接受独立第三方监督，并披露安全事故和险情。
+  category: 政策与安全
+  threads: [ rules, china ]
+  note: 案号为 1:26-cv-00944。四州当日提交了诉状和动议，法院尚未就禁令申请作出裁定。
+  sources:
+    - https://storage.courtlistener.com/recap/gov.uscourts.rid.63685/gov.uscourts.rid.63685.1.0_1.pdf#page=106
+    - https://storage.courtlistener.com/recap/gov.uscourts.rid.63685/gov.uscourts.rid.63685.2.0_1.pdf#page=70
+    - https://techcrunch.com/2026/12/16/state-ags-say-they-dont-need-new-laws-to-rein-in-frontier-ai/
+- id: 335
+  date: 2026-12-16
+  title: Google 开放全双工模型 Gemini Live Duplex 1 试用
+  summary: Gemini Live Duplex 1 在说话时仍能听到用户插话，也能看摄像头或共享屏幕传来的画面。开发者可以在 Google AI Studio 或通过测试版接口试用。
+  category: 模型
+  threads: [ media, agents ]
+  note: 同日正式开放的 Gemini Live 1 是另一款模型，支持 70 多种语言。全双工的 Duplex 1 主要针对英语优化。
+  sources:
+    - https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-live-duplex-1/
+    - https://aistudio.google.com/docs/changelog#12-16-2026
+- id: 336
+  date: 2026-12-16
+  title: 字节跳动发布视频模型 Seedance 2.6
+  summary: 据界面新闻和 TechNode 报道，字节跳动在火山引擎 FORCE 大会上发布 Seedance 2.6 旗舰版和 Flash 版，改进了对已有视频的编辑和续写。
+  dateNote: 这是发布会日期。按当时公布的计划，两款模型将在当周上线，API 随后开放。
+  category: 模型
+  threads: [ china, media ]
+  follows: 194
+  sources:
+    - https://www.jiemian.com/article/15455510.html
+    - https://technode.com/2026/12/16/bytedance-launches-seedance-2-6-with-improved-video-editing-and-extension/
+- id: 337
+  date: 2026-12-17
+  title: Anthropic 公开数百项待验证的科学假说
+  summary: Anthropic 发布 Claude Conjectures，公开研究团队与 Claude 从公共数据中筛选出的数百项生物学假说及其依据，并宣布计划提供最高 1 亿美元的研究资助。
+  category: 论文与技术
+  threads: [ science, agents ]
+  note: 这些假说仍待实验检验。同一天，Google.org 另行公布了将获得资金、算力和工具支持的九家机构，帮助它们验证 AI 提出的假说。
+  sources:
+    - https://www.anthropic.com/conjectures
+    - https://blog.google/company-news/outreach-and-initiatives/google-org/research-activation-fund/
+- id: 338
+  date: 2026-12-17
+  title: Mistral 开放 Mistral 5 Flash 和 Nano 预览版权重
+  summary: Mistral 与英伟达联合预训练了这两款模型。两者都能接收图片和文字，支持 100 万 token 的上下文。按模型卡给出的配置，Nano 可在单张 H100 或 H200 上运行。
+  category: 模型
+  threads: [ open, capital ]
+  follows: 299
+  note: 两款模型采用 Mistral 自订的开放权重许可。经营模型服务或超过营收门槛时，要按使用方式核对是否需另签商业许可。
+  sources:
+    - https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview/blob/418b84aa0a1f4c912fe220f544f515a44b259389/README.md
+    - https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview/blob/734979ee6f2e51b194a223139ce58b00f7a6dde2/README.md
+    - https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview/blob/418b84aa0a1f4c912fe220f544f515a44b259389/LICENSE.md
+    - https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview/blob/734979ee6f2e51b194a223139ce58b00f7a6dde2/LICENSE.md
+    - https://techcrunch.com/2026/12/17/mistral-takes-aim-at-chinas-open-ai-dominance-with-two-new-models/

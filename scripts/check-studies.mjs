@@ -39,11 +39,28 @@ export async function checkStudies(page, prefix, activate) {
   assert.equal(await get('#reliability tbody tr').count(), 5);
   await activate('#reliability summary');
   await get('#reliability details p').waitFor();
-  for (const summary of await get('#open summary').all()) await activate(summary);
-  assert.equal(await get('#open details a[data-original]:visible').count(), 3);
+  const preview = get('#open #mistral-5');
+  assert.ok(await preview.locator('p').first().isVisible());
+  const terms = await preview.innerText();
+  assert.match(terms, prefix ? /any consecutive 12 months/ : /任意连续 12 个月/);
+  assert.match(terms, prefix ? /temporary internal use/ : /临时在内部/);
+  const evidence = await preview.locator('a[data-original]:visible').evaluateAll(as => as.map(a => a.href));
+  assert.equal(evidence.length, 4);
+  for (const model of ['Flash', 'Nano']) {
+    const card = evidence.find(url => url.includes('/mistralai/NemoChonk-' + model + '-') && url.endsWith('/README.md'));
+    assert.match(card, /\/blob\/[a-f0-9]{40}\/README\.md$/);
+    assert.ok(evidence.includes(card.replace('/README.md', '/LICENSE.md')));
+  }
+  for (const summary of await get('#open details:not(#mistral-5) summary').all()) await activate(summary);
+  assert.equal(await get('#open details a[data-original]:visible').count(), 7);
   await activate('#money details:last-of-type summary');
   assert.match(await get('#money details:last-of-type').innerText(), /313,253,007/);
   await fits();
+  await activate(preview.locator('a[href$="#e338"]'));
+  await page.waitForURL(prefix + '/chronicle/#e338');
+  await activate('#e338 .ev-study');
+  await page.waitForURL(prefix + '/research/#open');
+  await preview.locator('p').first().waitFor();
   await activate('.studies .lead');
   await page.waitForURL(prefix + '/research/developer-productivity/');
   await activate('a[href="#developer-test"]');

@@ -45,7 +45,7 @@ export async function checkSearchJourneys(page, prefix) {
     assert.ok(await rows.evaluateAll(nodes => nodes.every(el => el.dataset.date.startsWith('2025-'))));
   }
   // 从同一页面连续检查两个入口，既看是否命中，也核对实际地址与读数口径。
-  for (const [query, key, path] of [
+  for (const [query, key, path, expectedSource] of [
     ['球拍', 'story-reasoning', '/stories/reasoning/'], ['想一想', 'story-reasoning', '/stories/reasoning/'], ['bat and ball', 'story-reasoning', '/stories/reasoning/'],
     ['编程耗时', 'research-developer-productivity', '/research/developer-productivity/'],
     ['prompt caching', 'research-costs', '/research/#costs'],
@@ -60,8 +60,11 @@ export async function checkSearchJourneys(page, prefix) {
     ['Gemini 1.5 上下文', 'chart-model-context-windows', '/data/model-context-windows/#chart'],
     ['METR GPT-4o P50', 'chart-ai-time-horizon', '/data/ai-time-horizon/?horizon=p50&point=3#chart'],
     ['ARC 85%', 'chart-arc-agi-cost', '/data/arc-agi-cost/?arc=85#chart'],
-    ['2024.7.30', 'phase-71-2024-07-30', '/explore/?event=71'],
-    ['2024年9月24日', 'phase-71-2024-09-24', '/explore/?event=71'],
+    ['2024.7.30', 'phase-71-2024-07-30', '/explore/?event=71', /2024\/07\/30/],
+    ['2024年9月24日', 'phase-71-2024-09-24', '/explore/?event=71', /x\.com\/OpenAI/],
+    ['Argon 2026-10-13', 'phase-236-2026-10-13', '/explore/?event=236', /introducing-gemini-4-argon/],
+    ['WhatsApp 2026-12-09', 'phase-329-2026-12-09', '/explore/?event=329', /cma-launches-investigation/],
+    ['Argon 2026-12-15', 'phase-236-2026-12-15', '/explore/?event=236', /deprecations#gemini-4-models/],
   ]) {
     await filter(query);
     const selector = `[data-result="${key}"]`;
@@ -78,7 +81,7 @@ export async function checkSearchJourneys(page, prefix) {
     }
     if (key.startsWith('phase-')) {
       const source = await related.locator(selector + ' + [data-original]').getAttribute('href');
-      assert.match(source, query.includes('7.30') ? /2024\/07\/30/ : /x\.com\/OpenAI/);
+      assert.match(source, expectedSource);
       assert.equal(await quick.locator(selector + ' + [data-original]').getAttribute('href'), source);
       assert.equal(await rows.count(), 0);
     }

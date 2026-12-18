@@ -37,9 +37,12 @@ function phases() {
     phase(210, '2026-03-24', '/2026-03-24/', { zh: 'Sora 宣布停服计划', en: 'Sora shutdown plan announced' }),
     phase(267, '2026-06-16', '/2026/06/16/', { zh: 'SpaceX 与 Cursor 签署合并协议', en: 'SpaceX and Cursor sign a merger agreement' }),
     phase(267, '2026-08-14', 'spacex-completes', { zh: 'SpaceX 完成对 Cursor 的收购', en: 'SpaceX closes the Cursor acquisition' }),
+    phase(236, '2026-10-13', 'introducing-gemini-4-argon', { zh: 'Gemini 4 Argon 面向公众和开发者开放', en: 'Gemini 4 Argon opens to the public and developers' }),
     phase(302, '2026-11-18', 'introducing-gemini-4-neon', { zh: 'Google 发布 Gemini 4 Neon', en: 'Google releases Gemini 4 Neon' }),
     phase(309, '2026-11-18', 'prices-initial', { zh: 'Anthropic IPO 定价', en: 'Anthropic prices its IPO' }),
     phase(309, '2026-11-20', 'ipo-close', { zh: 'Anthropic IPO 完成交割', en: 'Anthropic closes its IPO' }),
+    phase(329, '2026-12-09', 'cma-launches-investigation', { zh: '英国 CMA 调查 Meta 是否限制第三方 AI 助手接入 WhatsApp', en: 'UK CMA opens investigation into Meta over WhatsApp access for rival AI agents' }),
+    phase(236, '2026-12-15', 'deprecations#gemini-4-models', { zh: 'Gemini 4 Argon 的 API 请求转至 Carbon 并按 Carbon 计费', en: 'Gemini 4 Argon API requests switch to Carbon at Carbon rates' }),
   ];
 }
 

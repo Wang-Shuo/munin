@@ -152,7 +152,7 @@ npm run sync:md    # 把 YAML 数据同步回《AI四年-大事记.md》的几�
 ### 其他数据
 
 - `threads.yaml`：线索的标题、导语、可选图表（`price` / `users` / `capital` / `horizon` / `context` / `china`）。新增线索时写一条，再在事件的 `threads` 里引用它的 slug。
-- `metrics.yaml`：ChatGPT 周活、API 标价、公司估值、NVIDIA 数据中心季度营收、METR 自主任务时长与模型上下文窗口六组数据，图表直接读取。周活的 `qualifier` 区分预告和下限，分档价格的 `tierLimit` 以单次输入 token 数计，估值的 `basis` 标明收购、IPO 或开盘市值，METR 用 `asOf` 记录基准页更新时间。延伸阅读配对数据点和事件编号，见 `src/lib/datasets.ts`。
+- `metrics.yaml`：ChatGPT 周活、API 标价、公司估值、NVIDIA 数据中心季度营收、METR 自主任务时长与模型上下文窗口六组数据，图表直接读取。周活的 `qualifier` 区分预告和下限，分档价格的 `tierLimit` 以单次输入 token 数计，METR 用 `asOf` 记录基准页更新时间。估值的 `basis` 标明收购、IPO 或开盘市值。融资已完成但未说明投前或投后时，填写 `basis: unspecified`，并用 `sourceNote` 说明日期和披露范围。延伸阅读配对数据点和事件编号，见 `src/lib/datasets.ts`。
 - `eras.yaml`：年轮分期（每一圈的主题，日期按 11 月 30 日周年自动计算）与四条能力线（会说 / 会看会听 / 会想 / 会做，每条三个节点，引用事件编号）。每年 11 月 30 日之后，记得给新的一圈写个主题。
 - `src/config.ts`：站点名、类别。
 

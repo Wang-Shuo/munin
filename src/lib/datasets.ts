@@ -239,6 +239,7 @@ export function getDatasetView(slug: DatasetSlug, lang: Lang): DatasetView {
     const pending = usdPts.filter(p => p.company === 'OpenAI' && p.pending).at(-1)!;
     const funded = usdPts.filter(p => p.company === 'OpenAI' && valuationBasis(p) === 'post_money').at(-1)!;
     const deal = usdPts.filter(p => p.company === 'Cursor' && p.basis === 'acquisition').at(-1)!;
+    const disclosure = usdPts.find(p => p.company === 'Perplexity' && p.date === '2026-12-14')!;
     const lastYear = last.date.slice(0, 4);
     return {
       ...meta,
@@ -259,19 +260,21 @@ export function getDatasetView(slug: DatasetSlug, lang: Lang): DatasetView {
       temporalStart: first.date,
       temporalEnd: last.date,
       keywords: zh
-        ? ['OpenAI 估值历史', 'Anthropic 估值 IPO', 'AI 公司估值口径', 'Cursor 估值收购']
-        : ['OpenAI valuation history', 'Anthropic valuation history', 'Anthropic IPO valuation', 'AI company valuations chart'],
+        ? ['OpenAI 估值历史', 'Anthropic 估值 IPO', 'AI 公司估值口径', 'Cursor 估值收购', 'Perplexity 估值']
+        : ['OpenAI valuation history', 'Anthropic valuation history', 'Anthropic IPO valuation', 'AI company valuations chart', 'Perplexity valuation'],
       variableMeasured: zh ? '交易估值或市值（十亿美元，智谱为十亿港元）' : 'Valuation or market cap (USD billions, HKD billions for Zhipu AI)',
       tldr: zh
         ? [
             `${dotDate(funded.date)}，OpenAI 完成融资，投后估值 ${moneyLabel(funded.value)}。${dotDate(pending.date)} 媒体报道的 ${moneyLabel(pending.value)} 是洽谈中的投前估值。`,
             `${dotDate(deal.date)}，SpaceX 完成对 Cursor 的收购。${moneyLabel(deal.value)} 是交易对价，与融资额含义不同。`,
             `${dotDate(ipo.date)}，Anthropic 在纳斯达克挂牌。TechCrunch 以每股 83 美元发行价计算，完全稀释估值约 ${moneyLabel(ipo.value)}。`,
+            `${dotDate(disclosure.date)}，Perplexity 的 CEO 披露，最近一轮融资已完成，估值 ${moneyLabel(disclosure.value)}。他没有公布融资额和交割日，也没有说明这是投前还是投后估值。`,
           ]
         : [
             `OpenAI closed a round at ${moneyLabel(funded.value)} post-money on ${dotDate(funded.date)}. The ${moneyLabel(pending.value)} reported on ${dotDate(pending.date)} was a pre-money figure under discussion.`,
             `SpaceX completed its purchase of Cursor on ${dotDate(deal.date)}. The ${moneyLabel(deal.value)} figure is the acquisition price.`,
             `Anthropic listed on Nasdaq on ${dotDate(ipo.date)}. At the $83 offer price, TechCrunch put its fully diluted value at about ${moneyLabel(ipo.value)}.`,
+            `On ${dotDate(disclosure.date)}, Perplexity’s CEO said the latest round had closed at a ${moneyLabel(disclosure.value)} valuation. He did not give the amount raised, closing date or whether the valuation was pre-money or post-money.`,
           ],
       faqs: zh
         ? [
@@ -282,9 +285,10 @@ export function getDatasetView(slug: DatasetSlug, lang: Lang): DatasetView {
             { q: 'How do pre-money and post-money valuations differ?', a: 'In a given round, add the new capital raised to the pre-money valuation to get the post-money figure. Terms can change during negotiations, so subtracting an early offer from the final valuation can give a misleading estimate of the amount raised.' },
             { q: 'Why keep opening market cap separate from an IPO estimate?', a: 'Anthropic’s estimate uses its offer price and includes potential shares on a fully diluted basis. Zhipu AI’s figure uses the opening market price in Hong Kong dollars. The pricing time, share count and currency differ, so Zhipu appears only in the table.' },
           ],
-      relatedEvents: related(pts, p => p.date,
+      relatedEvents: related(pts, p => p.company + '|' + p.date,
         p => `${valuationLabel(p, lang)} · ${p.basis === 'ipo' ? (zh ? '约 ' : '~') : ''}${moneyLabel(p.value)}`,
-        [[117, '2025-03-03'], [213, '2026-05-28'], [309, '2026-11-19']]),
+        [[117, 'Anthropic|2025-03-03'], [164, 'Perplexity|2025-09-10'], [213, 'Anthropic|2026-05-28'],
+          [309, 'Anthropic|2026-11-19'], [330, 'Perplexity|' + disclosure.date]]),
       csvHead: zh ? ['日期', '公司', '估值（十亿）', '货币', '口径状态', '备注', '来源', '交易口径'] : ['date', 'company', 'valuation_billions', 'currency', 'status', 'note', 'source', 'basis'],
       csvRows: pts.map((p) => [
         p.date,

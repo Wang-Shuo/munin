@@ -131,7 +131,7 @@ interface ArchiveMetrics {
     title: string;
     unit: string;
     note: string;
-    points: { date: string; company: string; value: number; basis?: 'acquisition' | 'ipo' | 'opening'; pending?: boolean; reported?: boolean; secondary?: boolean; currency?: string; source: string; sourceNote?: string }[];
+    points: { date: string; company: string; value: number; basis?: 'acquisition' | 'ipo' | 'opening' | 'unspecified'; pending?: boolean; reported?: boolean; secondary?: boolean; currency?: string; source: string; sourceNote?: string }[];
   };
   compute: {
     title: string;

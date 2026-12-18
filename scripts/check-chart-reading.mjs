@@ -74,12 +74,34 @@ export async function checkChartReading(page, prefix, activate) {
 
   // 从宽图分享出去的其他公司估值，窄图不画点，却仍能追溯到正确一行。
   await page.goto(base + 'ai-valuations/#chart');
-  const needle = await find('svg.chart-svg--wide').evaluate(svg =>
-    JSON.parse(svg.dataset.points).find(p => p.l.includes('Perplexity')));
+  const observations = await find('svg.chart-svg--wide').evaluate(svg =>
+    JSON.parse(svg.dataset.points).filter(p => p.l.includes('Perplexity')));
   const dots = await points();
   assert.equal(dots.length, await find('svg[data-points]:visible .c-dot').count());
-  const id = await find(`[data-table-row="${needle.row}"]`).getAttribute('data-point-id');
-  await page.goto(base + 'ai-valuations/?point=' + id + '#chart');
-  assert.match(await selected.innerText(), /Perplexity/);
-  assert.equal(await find('.c-hover-ring').count(), dots.some(p => p.row === needle.row) ? 1 : 0);
+  const edition = base + 'editions/2026-12-18/ai-valuations/';
+  const archived = page.locator(`.ds-archive a[href="${edition}"]`);
+  assert(await archived.isVisible());
+  assert.notEqual(await find('[data-chart]').getAttribute('data-match-date'), '2026-12-18');
+  for (const [date, idPattern, value] of [
+    ['2025.09.10', /^5$/, prefix ? '$20B' : '200 亿美元'],
+    ['2026.12.14', /^s-[a-f0-9]{16}$/, prefix ? '$35B' : '350 亿美元'],
+  ]) {
+    const needle = observations.find(p => p.s === date);
+    assert.equal(needle.v, value);
+    const id = await find(`[data-table-row="${needle.row}"]`).getAttribute('data-point-id');
+    assert.match(id, idPattern);
+    await page.goto(base + 'ai-valuations/?point=' + id + '#chart');
+    assert.match(await selected.innerText(), /Perplexity/);
+    assert.equal(await find('.c-hover-ring').count(), dots.some(p => p.row === needle.row) ? 1 : 0);
+    const copy = await find('[data-copy-kind=citation]').getAttribute('data-copy');
+    assert(copy.includes(value) && copy.includes(date) && copy.includes('point=' + id), copy);
+    if (date === '2026.12.14') {
+      assert.match(copy, /融资完成，未说明投前或投后|Closed, pre\/post-money unspecified/);
+      assert(copy.includes('linkedin.com/') && !copy.includes('/editions/2026-12-18/'));
+      await page.goto(edition + '?point=' + id + '#chart');
+      await find('[data-point-missing]:visible').waitFor();
+      assert.equal(await selected.count(), 0, '旧版不能把新增标识映射到其他交易');
+      assert.equal(await find('tr[data-point-id="5"]').count(), 1);
+    }
+  }
 }

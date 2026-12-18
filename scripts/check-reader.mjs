@@ -274,7 +274,8 @@ async function checkSearch(page, prefix) {
   await hits.first().waitFor();
   for (const [query, ...keys] of [
     ['金牌线', 'imo-cutoffs', 'research-case-math'], ['分词器', 'token-bill'], ['7 小时', 'two-clocks'],
-    ['截图', 'image-signals'], ['Qwen 3B 商用', 'qwen-licenses'], ['washing machine', 'shopping-agent'],
+    ['截图', 'image-signals'], ['Qwen 3B 商用', 'qwen-licenses', 'research-open'], ['washing machine', 'shopping-agent'],
+    ['Mistral 5 商用', 'research-open'], ['Mistral 5 license', 'research-open'],
   ]) {
     await input.fill(query);
     assert.deepEqual(await hits.locator('a:only-child').evaluateAll(as => as.map(a => a.dataset.result)), keys, query);

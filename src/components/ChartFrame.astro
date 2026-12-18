@@ -133,7 +133,7 @@ const sharedSource = sources.length > 1 && sources.every(source => source === so
           ) : (
             <span>{frozen
               ? t({ zh: '分享和下载均固定于 ', en: 'Links and downloads · ' }) + dotDate(frozen.date)
-              : t({ zh: '链接和嵌入随数据更新', en: 'Links and embeds follow the latest data' })}</span>
+              : t({ zh: '当前数据尚未存档，链接和嵌入随数据更新。', en: 'This revision has no fixed edition yet. Links and embeds follow the latest data.' })}</span>
           )}
         </div>
         <div class="chart-actions">

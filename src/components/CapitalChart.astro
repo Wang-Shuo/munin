@@ -32,10 +32,11 @@ const mainPts = usdPts.filter(isMain);
 const others = usdPts.filter(p => !isMain(p));
 const extraCompanies = [...new Set(others.map(p => p.company))].join(lang === 'zh' ? '、' : ', ');
 const d0 = dayOf('2024-07-01');
-const d1 = Math.max(...usdPts.map((p) => p.day)) + 20;
+const lastDay = usdPts.at(-1)!.day;
+const d1 = lastDay + 20;
 const anLast = mainPts.filter(p => p.company === 'Anthropic').at(-1)!;
 const yScale = niceLinearScale(Math.max(...usdPts.map((p) => p.value)));
-const yearList = yearRange(2025, d1, dayOf);
+const yearList = yearRange(2025, lastDay, dayOf);
 
 const views = SIZES.map((s) => {
   const wide = s.name === 'wide';
@@ -56,7 +57,9 @@ const views = SIZES.map((s) => {
     anLine: linePath(an.map(xy)),
     oaDots: oa.map((p) => ({ p, c: xy(p) })),
     anDots: an.map((p) => ({ p, c: xy(p) })),
-    otherDots: visible.filter(p => !isMain(p)).map((p) => ({ p, c: xy(p) })),
+    otherDots: visible.filter(p => !isMain(p)).map((p, i) => ({
+      p, c: xy(p), right: i === 1 || p.day === lastDay,
+    })),
     ticks: yScale.ticks.map((v) => ({ y: r1(y(v)), label: v ? yiFromBillions(v) : '0' })),
     years: yearList.map((yy) => ({ yy, x: r1(x(dayOf(`${yy}-01-01`))) })),
     hover: visible.map((p) => ({
@@ -75,7 +78,9 @@ const views = SIZES.map((s) => {
   datasetSlug="ai-valuations"
   title={metrics.valuations.title}
   unit={t({ zh: '美元 · 多种交易口径', en: 'USD · mixed transaction types' })}
-  citationNote={t({ zh: 'IPO 按发行价估算。洽谈中的投前估值和融资投后估值口径不同。', en: 'IPO values use the offer price. Figures in talks are pre-money. Funding rounds are post-money.' })}
+  citationNote={others.some(p => p.company === 'Perplexity' && p.basis === 'unspecified')
+    ? t({ zh: 'IPO 按发行价估算。Perplexity 2026 年 12 月的估值按披露日记录，未说明投前或投后。', en: 'IPO values use the offer price. Perplexity’s December 2026 figure uses the disclosure date. Its pre- or post-money basis is unknown.' })
+    : t({ zh: 'IPO 按发行价估算。洽谈中的投前估值和融资投后估值口径不同。', en: 'IPO values use the offer price. Figures in talks are pre-money. Funding rounds are post-money.' })}
   openTable={openTable}
   exportSlug={exportSlug}
   note={metrics.valuations.note}
@@ -122,7 +127,7 @@ const views = SIZES.map((s) => {
           <circle class:list={['c-dot', d.p.reported ? 'c-dot--hollow' : 'c-dot--muted']} cx={d.c[0]} cy={d.c[1]} r="3.5" />
         ))}
         {v.otherDots.map((d, k) => (
-          <text class="c-label" x={d.c[0] + (k === 1 ? 6 : -6)} y={d.c[1] + (k === 0 ? 14 : -10)} text-anchor={k === 1 ? 'start' : 'end'}>
+          <text class="c-label" x={d.c[0] + (d.right ? 6 : -6)} y={d.c[1] + (k === 0 ? 14 : -10)} text-anchor={d.right ? 'start' : 'end'}>
             {`${d.p.company}${d.p.basis === 'acquisition' ? t({ zh: ' 收购', en: ' sale' }) : ''} ${t({ zh: yiOf(d.p.value, 'zh'), en: `$${yiOf(d.p.value, 'en')}` })}`}
           </text>
         ))}

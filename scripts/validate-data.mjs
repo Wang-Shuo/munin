@@ -102,7 +102,8 @@ for (const k of METRIC_KEYS) {
       prevMetricDate[k] = typeof p.date === 'string' ? p.date : prevMetricDate[k];
     }
     if (k === 'valuations') {
-      if (p.basis !== undefined && !['acquisition', 'ipo', 'opening'].includes(p.basis)) err(`${at}：basis 只能是 acquisition / ipo / opening`);
+      if (p.basis !== undefined && !['acquisition', 'ipo', 'opening', 'unspecified'].includes(p.basis)) err(`${at}：basis 只能是 acquisition / ipo / opening / unspecified`);
+      if (p.basis === 'unspecified' && (p.reported || p.pending || p.secondary || !p.sourceNote)) err(`${at}：明确标注 unspecified 只用于已完成但投前投后未披露的融资，需附来源说明`);
       if (!isValidDate(String(p.date ?? ''))) err(`${at}：date 需为有效的 YYYY-MM-DD`);
       if (typeof p.value !== 'number' || p.value <= 0) err(`${at}：value 必须是正数`);
       if (HAN.test(String(p.company ?? '')) && !enMetrics.valuations?.companies?.[p.company]) err(`${at}：en/metrics.yaml 的 valuations.companies 里缺“${p.company}”的英文名`);

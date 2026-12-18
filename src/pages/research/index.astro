@@ -2,7 +2,7 @@
 import Study from '../../layouts/Study.astro';
 import Icon from '../../components/Icon.astro';
 import { i18n } from '../../i18n';
-import { developer, shortStudies } from '../../lib/research';
+import { developer, mistralPreviewId, shortStudies } from '../../lib/research';
 import { storyImage } from '../../lib/story-images';
 import { getData } from '../../lib/data';
 import { developerSources } from '../../components/research/developer-study-data';
@@ -22,10 +22,19 @@ const articles = {
 };
 const { eventById } = getData(lang);
 const license = eventById.get(28)!.sources.find(s => s.endsWith('/LICENSE'))!;
+const preview = eventById.get(mistralPreviewId)!;
+const mistral = ['Flash', 'Nano'].map(name => {
+  const files = preview.sources.filter(s => s.includes('/mistralai/NemoChonk-' + name + '-'));
+  const card = files.find(s => s.endsWith('/README.md'));
+  const terms = files.find(s => s.endsWith('/LICENSE.md'));
+  if (!card || !terms || !/\/blob\/[a-f0-9]{40}\/README\.md$/.test(card) || card.replace('/README.md', '/LICENSE.md') !== terms)
+    throw new Error('Missing matching Mistral 5 ' + name + ' model card and license at a fixed revision');
+  return { name, card, terms };
+});
 const qwen = qwenFamilies[0].models.find(m => m.size === '3B')!;
 const ipo = revisits.find(r => r.slug === 'ipo')!.later;
 if (!license || qwen.grant !== 'research' || !ipo[2].url.endsWith('ipo-close')) throw new Error('Review license and closing sources');
-const sources = [...Object.values(articles), license, qwen.source.url, ipo[1].url, ipo[2].url, ...developerSources.filter(s => s.id === 'trial' || s.id === 'paper').map(s => s.url)];
+const sources = [...Object.values(articles), license, ...mistral.flatMap(m => [m.terms, m.card]), qwen.source.url, ipo[1].url, ipo[2].url, ...developerSources.filter(s => s.id === 'trial' || s.id === 'paper').map(s => s.url)];
 const title = t({zh:'原创专题',en:'Studies in AI'});
 const description = t({
   zh:'把一项研究、一张账单或一份合同拆开，看看换个条件，结论还成不成立。',
@@ -109,7 +118,20 @@ const usd = (shares: number) => zh ? (shares * 83 / 1e8).toFixed(2) + ' 亿美�
     <aside>{labels[2]}<span>{zh ? '按发布版本' : 'At release'}</span></aside>
     <div>
       <h2 class="headline">{t(open.title)}</h2>
-      <p>{zh ? '假设你准备把模型放进收费应用，先选到手的具体权重。即使模型名字相近，一份许可也未必能沿用。' : 'Suppose you plan to ship a model in a paid app. Pick the exact weights first. Similar names can hide different license terms.'}</p>
+      <p>{zh ? '要看具体版本、谁在用，以及客户能操作什么。假设你做了一款收费的报销软件，用户拍一张发票，软件自动填入金额。把这个功能改成对外提供模型接口，许可条件会变吗？' : 'Check the exact release, who uses it and what customers control. Imagine a paid expense app that reads the total from a photo of a receipt. What changes if you offer customers direct access to the model instead?'}</p>
+      <details id="mistral-5" open>
+        <summary>{zh ? 'Mistral 5 Flash 和 Nano 预览版' : 'Mistral 5 Flash and Nano Preview'}<Icon name="expand" /></summary>
+        <p><strong>{zh ? '客户能控制什么？' : 'What does the customer control? '}</strong>{zh ? '按两款预览版共用的许可第 2 条，模型只嵌入发票识别等特定功能，或软件仅向他人托管的模型转发请求，都不算经营“模型即服务”。若客户能用模型或衍生版本做推理或后训练，并实质控制输入、参数或训练数据，就属于这类服务。' : 'Under Section 2 of the Mistral 5 Ecosystem Open-Weight License, embedding the model solely in a feature like receipt scanning falls outside “Model as a Service.” So does simply forwarding requests to a model hosted by someone else. The definition covers customers running inference or post-training on the model or a derivative with meaningful control over inputs, parameters or training data.'}</p>
+        <p><strong>{zh ? '谁要另签商业许可？' : 'Who needs a separate commercial license? '}</strong>{zh ? '模型卡把营收门槛简写为“年营收超过 10 亿美元”。按正文，只要你或任一关联方经营上述服务，或你与关联方在任意连续 12 个月的合计营收超过 10 亿美元，原则上就须在使用模型或衍生版本前另签许可。即便只做发票识别，营收这条也适用。' : 'The model cards say annual revenue above $1 billion. The license counts combined revenue across you and your affiliates over any consecutive 12 months. If that total exceeds $1 billion, or if you or any affiliate runs such a model service, you generally need a separate license before using the model or a derivative for any purpose. The revenue test applies even to the receipt app.'}</p>
+        <p><strong>{zh ? '哪些使用可以豁免？' : 'Which uses are exempt? '}</strong>{zh ? '第 3 条豁免两种情况。一是仅为测试、评估或基准测试而临时在内部使用，且不向第三方提供模型或衍生版本。二是通过 Mistral 官方产品访问模型，按产品条款使用。两项豁免仅针对第 2 条，复制模型或其实质部分时仍须保留版权和许可声明。' : 'Section 3 exempts temporary internal use solely for testing, evaluation or benchmarking if no third party gets access to the model or derivative. Access through official Mistral products under their own terms also qualifies. Both exemptions apply only to Section 2. Keep the copyright and permission notices in copies of the model or substantial portions of it.'}</p>
+        <div class="references">
+          {mistral.map(m => <>
+            <a href={m.terms} data-original>{m.name} · {zh ? '许可正文' : 'License'}<Icon name="external" /></a>
+            <a href={m.card} data-original>{m.name} · {zh ? '模型卡' : 'Model card'}<Icon name="external" /></a>
+          </>)}
+          <a href={href(`/chronicle/#e${preview.id}`)}>{zh ? '查看发布记录' : 'Release record'} →</a>
+        </div>
+      </details>
       {grants.map(g => <details><summary>{g.name}<Icon name="expand" /></summary><p>{g.note}</p>
         <div class="references"><a href={g.url} data-original>{zh ? '核对原条款' : 'Check the terms'}<Icon name="external" /></a></div>
       </details>)}

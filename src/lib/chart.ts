@@ -139,5 +139,7 @@ export function valuationBasis(p: Valuation) {
 }
 
 export function valuationLabel(p: Valuation, lang: Lang) {
+  // 来源确认融资已完成，仍可能没有交代投前或投后。旧版的 reported 只表示媒体报道。
+  if (p.basis === 'unspecified') return lang === 'zh' ? '融资完成，未说明投前或投后' : 'Closed, pre/post-money unspecified';
   return BASIS[valuationBasis(p)][lang];
 }

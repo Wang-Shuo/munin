@@ -1,5 +1,32 @@
 # 每次实质更新写一条，最新的放最前。id 同时用于关于页锚点和订阅标识，发布后不要改。
 # path 使用中文站内路径，英文自动加 /en。省略时订阅指向关于页的对应记录。
+- id: december-agents-and-oversight
+  date: 2026-12-18
+  path: /chronicle/#e327
+  title: { zh: 12 月中旬新增 12 件事, en: 12 new entries for mid-December }
+  teaser:
+    zh: 从操作电脑到独立评测
+    en: From desktop agents to independent testing
+  body:
+    zh: 12 月 14 日，DeepSeek 和 OpenAI 分别公布了让 AI 操作电脑的新功能。沿时间线还可以查到英国对 WhatsApp 的临时措施、美国四州申请禁令的原文和 FEAL 虚拟实验评测。另补入 Gemini 4 Argon 转到 Carbon 的日期和计费变化。
+    en: On December 14, DeepSeek and OpenAI both introduced new ways to operate a computer. The timeline also covers the UK’s interim WhatsApp order, a US injunction request by four states and the FEAL virtual lab study. We added the date and billing terms of Gemini 4 Argon’s switch to Carbon.
+
+- id: perplexity-december-round
+  date: 2026-12-18
+  path: /data/ai-valuations/?point=s-8081454a552d6626#chart
+  title: { zh: Perplexity 披露新一轮融资估值, en: Perplexity discloses its latest valuation }
+  body:
+    zh: 估值图补入 Perplexity 披露的 350 亿美元估值，注明融资已完成、投前或投后口径未披露。8 月洽谈时的报道仍可在大事记中查阅。
+    en: The chart adds Perplexity’s $35 billion valuation. The round closed, but the announcement didn’t specify whether the valuation was pre- or post-money. The August talks remain in the archive.
+
+- id: mistral-5-license
+  date: 2026-12-18
+  path: /research/#open
+  title: { zh: Mistral 5 预览版什么时候需要另签商业许可？, en: When do the Mistral 5 previews require a commercial license? }
+  body:
+    zh: 用发票识别和对外提供模型接口两个例子，解释 Flash 和 Nano 的许可如何界定模型服务、合并计算关联方营收，以及哪些使用可以豁免。
+    en: Compare a receipt scanner with a hosted model API to see how the Flash and Nano license defines model services, counts revenue across affiliates and handles exemptions.
+
 - id: coding-time-study
   date: 2026-12-18
   path: /research/developer-productivity/

@@ -907,8 +907,8 @@
   summary: Humanoid robot maker Unitree (688836) listed on the Shanghai Stock Exchange’s STAR Market and soared on its first day.
 - id: 230
   title: Perplexity in talks at a valuation above $30 billion
-  summary: Reuters, citing The Information, reported that Nvidia was in talks to invest in Perplexity at a valuation above $30 billion (not completed).
-  dateNote: Reported the evening of Aug 23 US time (Aug 24 UTC).
+  summary: Reuters, citing The Information, reported that Nvidia was in talks to invest in Perplexity at a valuation above $30 billion. Neither company had announced a closing at the time.
+  dateNote: The report appeared on the evening of August 23 in the US, already August 24 UTC.
 - id: 231
   title: GPT-6 Astra
   summary: OpenAI began rolling out GPT-6 Astra to a limited set of organizations. It planned to expand access to more paying ChatGPT users and API developers over the following days.
@@ -934,7 +934,8 @@
   summary: "Unveiled at DevDay 2026, an always-on personal agent: it comes with its own cloud computer and browser, remembers preferences and connects to 4,000+ apps."
 - id: 236
   title: Gemini 4 Argon unveiled
-  summary: Google unveiled Gemini 4 Argon, opening it first to trusted cyber defenders; it became generally available on Oct 13.
+  summary: Google unveiled Gemini 4 Argon and began rolling it out to trusted cyber defenders through its Fairwind program.
+  dateNote: Argon opened to the public and developers on October 13. From December 15, existing projects’ API requests for Argon automatically went to Gemini 4 Carbon at Carbon rates. New projects could no longer call Argon.
 - id: 237
   title: OpenAI announces GPT-6 rollout and interactive answers in ChatGPT
   summary: OpenAI announced wider access to GPT-6 in ChatGPT. Intelligent UI lets ChatGPT generate interactive controls within an answer.
@@ -1058,8 +1059,8 @@
   summary: Ahead of its IPO roadshow, Anthropic released Claude Fable 5.2 and Mythos 5.2, upgrading long-horizon software engineering and cybersecurity capabilities.
 - id: 302
   title: Gemini 4 Carbon and Neon
-  summary: "Google recast Gemini 4 around chemical elements: heavy-reasoning flagship Carbon opened broadly to developers ($4/$20 standard pricing from December), followed eight days later by the workhorse Neon ($3/$15)."
-  dateNote: Carbon previewed Oct 28 and opened to developers Nov 10; high-speed Hydrogen followed Nov 12 and Neon on Nov 18.
+  summary: Google opened Gemini 4 Carbon to developers and released Neon eight days later. Standard December rates per million tokens were $4 for input and $20 for output on Carbon, and $3 and $15 on Neon.
+  dateNote: Carbon entered preview on October 28 and opened to developers on November 10. Hydrogen followed on November 12 and Neon on November 18.
 - id: 303
   title: AlphaGenome 2
   summary: Google DeepMind released AlphaGenome 2, trained on more than 100 million single-cell profiles and doubling pathogenic regulatory-variant detection over the original model.
@@ -1130,3 +1131,52 @@
   title: OpenAI releases GPT-6.3 Astra
   summary: Users could ask GPT-6.3 Astra questions about an audio or video file. OpenAI said that in persistent mode the model could work independently on one request for hours, sometimes for more than a day.
   note: API prices stayed the same as for GPT-6.2 Astra. A million tokens cost $8 for standard input, $0.40 for cached input and $40 for output.
+- id: 327
+  title: DeepSeek updates V4.1 Flash with stronger computer use
+  summary: DeepSeek said it trained V4.1-Flash-1214 on a mix of Nvidia GPUs and Huawei Ascend 950DT chips. With permission, the model can read the screen and operate software through an agent framework. It rolled out on the web, in the app and via the API with the same API name and prices.
+  note: DeepSeek reported an OSWorld V2.1 score on an offline subset of 82 tasks. Check which tasks each system attempted before comparing scores.
+- id: 328
+  title: ChatGPT introduces Skydive on the Mac
+  summary: Users can type or speak instructions for ChatGPT to click, type and move between apps on their own Mac. They can change direction while it works.
+  note: The rollout began with Business Premium users worldwide and Pro users outside the European Economic Area, the UK and Switzerland.
+- id: 329
+  title: UK orders Meta to preserve WhatsApp access for rival AI assistants
+  summary: The UK Competition and Markets Authority (CMA) ordered Meta to let rival AI agents keep serving UK users on WhatsApp during its investigation, on the terms in place just before it opened the case.
+  dateNote: The CMA opened its investigation on December 9 and imposed interim measures on December 14. Whether Meta breached competition law remained an open question.
+- id: 330
+  title: Perplexity discloses a $35 billion valuation in its latest round
+  summary: Perplexity CEO Aravind Srinivas said the company had closed its latest funding round at a $35 billion valuation with backing from Nvidia.
+  dateNote: The December 14 announcement did not specify the closing date, the amount raised or whether the valuation was pre- or post-money.
+- id: 331
+  title: Transluce finds barriers to independent testing in 12 AI chat apps
+  summary: Research lab Transluce found technical or contractual restrictions in all 12 chat apps it examined. These barriers made it difficult for outsiders to test the safety of AI companionship at scale in the interfaces people use.
+  note: An API may return different answers from the consumer app. The study examined access for testing and cannot establish a safety ranking.
+- id: 332
+  title: FEAL tests whether AI agents can spot faulty measurements in virtual labs
+  summary: Researchers used lab records to reconstruct 90 families of virtual experiments across nine fields. Each of 12 models ran 2,317 instances. The top performer, GPT-6 Astra, passed every instance in 15 of the 90 families.
+  dateNote: Dated to the first preprint submission on arXiv, in UTC.
+  note: One failed instance disqualifies the entire family. The 15 out of 90 figure cannot tell us how often an agent would succeed on real lab equipment.
+- id: 333
+  title: Google announces an option for schools to turn off AI features in Search
+  summary: Following an agreement with the US Federal Trade Commission (FTC), Google said K–12 administrators worldwide would be able to choose Search without AI Overviews, AI Mode or Google Lens. Parents would get the same choice through Family Link.
+  dateNote: Google announced the plan on this date and said the controls would roll out over the coming months.
+- id: 334
+  title: Four US states seek independent oversight of high-risk AI development
+  summary: Rhode Island, Kentucky, New Mexico and New Hampshire sued OpenAI, Anthropic, Google, Meta, DeepSeek and others in federal court in Rhode Island. They asked the court to require independent monitoring and disclosure of safety incidents and near misses.
+  note: The states filed a complaint and a motion for a preliminary injunction in case 1:26-cv-00944. The court had yet to rule on the request.
+- id: 335
+  title: Google opens trials of its full-duplex Gemini Live Duplex 1 model
+  summary: Gemini Live Duplex 1 can listen for interruptions and watch a camera or shared screen while speaking. Developers could try it in Google AI Studio or through a beta API.
+  note: Gemini Live 1, a separate model that became generally available that day, supports over 70 languages. Duplex 1 is optimized primarily for English.
+- id: 336
+  title: ByteDance unveils its Seedance 2.6 video models
+  summary: Jiemian and TechNode reported that ByteDance unveiled flagship and Flash versions of Seedance 2.6 at Volcano Engine’s FORCE conference, with new capabilities for editing and extending existing clips.
+  dateNote: This was the announcement date. The rollout was planned for that week, with API access to follow.
+- id: 337
+  title: Anthropic publishes hundreds of scientific conjectures for testing
+  summary: Anthropic launched Claude Conjectures, an open catalog of hundreds of biological hypotheses and their supporting evidence drawn from public data by its researchers and Claude. It also announced up to $100 million in research grants.
+  note: The conjectures await experimental confirmation. Separately that day, Google.org named nine organizations set to receive funding, compute and tools to test AI-generated hypotheses.
+- id: 338
+  title: Mistral releases preview weights for Mistral 5 Flash and Nano
+  summary: Mistral and Nvidia jointly pretrained both models. Each accepts images and text with a one-million-token context window. According to its model card, Nano can run on a single H100 or H200.
+  note: Both use Mistral’s own open-weight license. Model service providers and organizations above the revenue threshold may need a separate commercial agreement, depending on their use.

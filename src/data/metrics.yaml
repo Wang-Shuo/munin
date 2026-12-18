@@ -196,7 +196,7 @@ prices:
 valuations:
   title: 估值里程碑
   unit: 十亿美元
-  note: "同一家公司的点按时间相连，交易口径可能变化。Anthropic 的 IPO 按发行价估算，OpenAI 洽谈中的数字是投前估值。"
+  note: "连线只跟踪 OpenAI 和 Anthropic，交易口径可能变化。Anthropic 的 IPO 按发行价估算，OpenAI 洽谈中的数字是投前估值。Perplexity 最近一轮按披露日记录，未说明是投前还是投后估值。"
   points:
     - date: 2024-10-02
       company: OpenAI
@@ -269,6 +269,12 @@ valuations:
       basis: ipo
       source: https://techcrunch.com/2026/11/18/anthropic-reportedly-prices-ipo-at-83-a-share-above-projected-range/
       sourceNote: 按每股 83 美元估算，日期为挂牌日
+    - date: 2026-12-14
+      company: Perplexity
+      value: 35
+      basis: unspecified
+      source: https://www.linkedin.com/feed/update/urn:li:activity:7538273805308391425/
+      sourceNote: CEO 披露日。英伟达参与，融资额和交割日未公布。
 compute:
   title: NVIDIA 数据中心季度营收
   unit: 十亿美元

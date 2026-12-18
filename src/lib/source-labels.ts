@@ -2,6 +2,36 @@ import type { Lang } from '../i18n';
 
 // 优先用文章本身的短标题。固定在 URL 上，来源顺序变化时仍能对应原文。
 const articles: Record<string, [string, string]> = {
+  'aistudio.google.com/docs/deprecations': ['Gemini API 停用时间表', 'Gemini API deprecation schedule'],
+  'api-docs.deepseek.com/zh-cn/news/news261214': ['DeepSeek 12 月 14 日公告（中文）', 'DeepSeek update (Chinese)'],
+  'api-docs.deepseek.com/news/news261214': ['DeepSeek 12 月 14 日公告（英文）', 'DeepSeek update (English)'],
+  'huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214': ['Flash-1214 模型卡与权重', 'Flash-1214 model card and weights'],
+  'openai.com/index/meet-skydive': ['OpenAI · Skydive 发布公告', 'OpenAI introduces Skydive'],
+  'help.openai.com/en/articles/6825453-chatgpt-release-notes': ['ChatGPT 产品更新日志', 'ChatGPT release notes'],
+  'gov.uk/government/news/cma-orders-meta-to-allow-rival-ai-agents-access-to-whatsapp': ['英国 CMA 临时措施', 'UK CMA interim measures'],
+  'gov.uk/government/news/cma-launches-investigation-into-meta-preventing-rival-ai-agents-being-used-via-whatsapp': ['英国 CMA 立案公告', 'CMA investigation notice'],
+  'gov.uk/cma-cases/suspected-abuse-of-a-dominant-position-by-meta-in-relation-to-its-treatment-of-third-party-ai-assistants-and-agents-on-its-whatsapp-platform-in-the-uk': ['案件进度与决定', 'CMA case timeline'],
+  'linkedin.com/feed/update/urn:li:activity:7538273805308391425': ['Perplexity CEO 融资披露', 'Perplexity CEO’s disclosure'],
+  'techcrunch.com/2026/12/14/perplexity-raises-at-35-billion-valuation-with-participation-from-nvidia': ['TechCrunch · 融资报道', 'TechCrunch on the funding round'],
+  'transluce.org/barriers': ['Transluce 独立评测调查', 'Transluce report on evaluation access'],
+  'techcrunch.com/2026/12/17/frontier-labs-arent-opening-up-ai-chatbots-for-user-safety-testing': ['TechCrunch 采访研究团队', 'TechCrunch interview'],
+  'arxiv.org/abs/2612.25628v1': ['FEAL 预印本第一版', 'FEAL preprint, version 1'],
+  'blog.google/products-and-platforms/products/education/ai-products-controls': ['Google 教育团队公告', 'Google for Education announcement'],
+  'techcrunch.com/2026/12/16/google-will-let-schools-switch-off-ai-in-search-after-1b-ftc-settlement': ['TechCrunch · FTC 协议背景', 'TechCrunch on the FTC agreement'],
+  'storage.courtlistener.com/recap/gov.uscourts.rid.63685/gov.uscourts.rid.63685.1.0_1.pdf': ['四州诉状 · 诉请第 106 页起（PDF）', 'Complaint, relief sought from p. 106 (PDF)'],
+  'storage.courtlistener.com/recap/gov.uscourts.rid.63685/gov.uscourts.rid.63685.2.0_1.pdf': ['初步禁令申请 · 第 70 页起（PDF）', 'Preliminary injunction motion, p. 70 (PDF)'],
+  'techcrunch.com/2026/12/16/state-ags-say-they-dont-need-new-laws-to-rein-in-frontier-ai': ['TechCrunch · 四州起诉报道', 'TechCrunch on the four-state suit'],
+  'blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-live-duplex-1': ['Google · 两款实时语音模型', 'Google on both Live models'],
+  'aistudio.google.com/docs/changelog': ['Gemini API 开放范围', 'Gemini API availability'],
+  'jiemian.com/article/15455510.html': ['界面新闻 · FORCE 大会报道', 'Jiemian on the FORCE conference'],
+  'technode.com/2026/12/16/bytedance-launches-seedance-2-6-with-improved-video-editing-and-extension': ['TechNode · 产品与开放计划', 'TechNode on the rollout plan'],
+  'anthropic.com/conjectures': ['Anthropic · Claude Conjectures 公告', 'Anthropic on Claude Conjectures'],
+  'blog.google/company-news/outreach-and-initiatives/google-org/research-activation-fund': ['Google.org · 九家受资助机构', 'Google.org’s nine grant recipients'],
+  'huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview/blob/418b84aa0a1f4c912fe220f544f515a44b259389/README.md': ['Flash 模型卡', 'Flash model card'],
+  'huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview/blob/734979ee6f2e51b194a223139ce58b00f7a6dde2/README.md': ['Nano 模型卡', 'Nano model card'],
+  'huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview/blob/418b84aa0a1f4c912fe220f544f515a44b259389/LICENSE.md': ['Flash 许可正文', 'Flash license terms'],
+  'huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview/blob/734979ee6f2e51b194a223139ce58b00f7a6dde2/LICENSE.md': ['Nano 许可正文', 'Nano license terms'],
+  'techcrunch.com/2026/12/17/mistral-takes-aim-at-chinas-open-ai-dominance-with-two-new-models': ['TechCrunch · 权重发布报道', 'TechCrunch on the weights release'],
   'arxiv.org/abs/2302.06590': ['Copilot 编程实验论文', 'Copilot trial paper'],
   'metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study': ['METR 首轮实验', 'METR original trial'],
   'arxiv.org/abs/2507.09089v2': ['实验论文与访谈', 'Trial paper and interviews'],
@@ -173,7 +203,8 @@ const names: Record<string, string> = {
   'support.claude.com': 'Claude', 'platform.claude.com': 'Claude', 'blog.google': 'Google',
   'cursor.com': 'Cursor', 'prnewswire.com': 'PR Newswire', 'nvidianews.nvidia.com': 'NVIDIA',
   'metr.org': 'METR', 'minimax.io': 'MiniMax', 'ai.meta.com': 'Meta AI', 'qwen.ai': 'Qwen',
-  'web.archive.org': 'Internet Archive',
+  'web.archive.org': 'Internet Archive', 'linkedin.com': 'LinkedIn', 'gov.uk': 'UK Government',
+  'jiemian.com': 'Jiemian', 'transluce.org': 'Transluce', 'aistudio.google.com': 'Google',
 };
 export const publisherName = (host: string) => names[host] ?? host;
 
@@ -195,7 +226,7 @@ export function sourceLabels(sources: string[], lang: Lang) {
 const press = new Set([
   'aljazeera.com', 'apnews.com', 'axios.com', 'bbc.com', 'bloomberg.com', 'news.bloomberglaw.com',
   'chinadaily.com.cn', 'cn.chinadaily.com.cn', 'cls.cn', 'cnbc.com', 'euronews.com', 'finance.people.com.cn',
-  'finance.sina.com.cn', 'forbes.com', 'fortune.com', 'jjckb.xinhuanet.com', 'm.bjnews.com.cn', 'm.thepaper.cn',
+  'finance.sina.com.cn', 'forbes.com', 'fortune.com', 'jiemian.com', 'jjckb.xinhuanet.com', 'm.bjnews.com.cn', 'm.thepaper.cn',
   'mashable.com', 'nbd.com.cn', 'news.cn', 'news.pedaily.cn', 'news.qq.com', 'npr.org', 'nytimes.com',
   'pandaily.com', 'reuters.com', 'stcn.com', 'techcrunch.com', 'technode.com', 'theguardian.com', 'thepaper.cn',
   'theverge.com', 'tmtpost.com', 'washingtonpost.com', 'xinhuanet.com', 'yicai.com', 'yicaiglobal.com',
@@ -212,15 +243,20 @@ export function sourceKind(source: string, lang: Lang): string {
   if (host === 'nature.com' && url.pathname.startsWith('/articles/s')) return zh ? '论文' : 'Paper';
   if (host === 'youtube.com' || host === 'youtu.be') return zh ? '视频' : 'Video';
   if (host === 'github.com') return zh ? '代码' : 'Code';
-  if (host === 'x.com') return zh ? '帖子' : 'Post';
+  if (host === 'x.com' || host === 'linkedin.com') return zh ? '帖子' : 'Post';
   if (host === 'eur-lex.europa.eu') return zh ? '法规' : 'Law';
+  if (host === 'huggingface.co' && url.pathname.endsWith('/LICENSE.md')) return zh ? '许可' : 'License';
   if (host === 'huggingface.co') return zh ? '模型' : 'Model';
+  if (host === 'transluce.org' && url.pathname === '/barriers') return zh ? '研究报告' : 'Study';
+  if (host === 'aistudio.google.com' && url.pathname.startsWith('/docs/')) return zh ? '文档' : 'Docs';
   if (/^(docs|help|support|platform|developers)\./.test(host)) return zh ? '文档' : 'Docs';
-  if ((host === 'deepseek.com' && url.pathname.includes('/news/')) ||
+  if ((host === 'gov.uk' && url.pathname.startsWith('/government/news/')) ||
+      (host === 'anthropic.com' && url.pathname === '/conjectures') ||
+      (host === 'deepseek.com' && url.pathname.includes('/news/')) ||
       host === 'nvidianews.nvidia.com' || host === 'prnewswire.com' ||
       (['anthropic.com', 'api-docs.deepseek.com', 'europarl.europa.eu', 'digital-strategy.ec.europa.eu'].includes(host)
         && url.pathname.includes('/news/')) ||
-      (host === 'openai.com' && /^\/index\/(introducing-|hello-gpt-4o|new-models-|chatgpt-plugins|chatgpt-can-now-|gpt-4o-mini-|gpt-4-research)/.test(url.pathname)))
+      (host === 'openai.com' && /^\/index\/(introducing-|meet-skydive|hello-gpt-4o|new-models-|chatgpt-plugins|chatgpt-can-now-|gpt-4o-mini-|gpt-4-research)/.test(url.pathname)))
     return zh ? '公告' : 'Release';
   return zh ? '来源' : 'Source';
 }

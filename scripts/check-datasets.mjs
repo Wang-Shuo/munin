@@ -169,6 +169,35 @@ export function checkDatasets({ pages, read, origin, elements, attr, text, llms,
           path + ' 下载地址与结构化数据不一致 ' + url);
       }
       const metric = metrics[key];
+      if (key === 'valuations') {
+        // 同一家公司有媒体报道、洽谈、已完成三种状态。带下限的洽谈不能成为精确样本。
+        const events = JSON.parse(read(base + 'events.json'));
+        const talks = events.find(e => e.id === 230);
+        const news = events.find(e => e.id === 330);
+        assert.equal(news.prev?.id, talks.id, '后续披露缺少洽谈背景');
+        const observations = metric.points.filter(p => p.company === 'Perplexity');
+        assert(!observations.some(p => p.date === talks.date), '不能把洽谈门槛当成已完成估值');
+        const related = byClass(detail.nodes, 'ds-events').flatMap(list => [...elements(list)]).filter(n => n.tagName === 'li');
+        for (const [id, value] of [[164, 20], [330, 35]]) {
+          const event = events.find(e => e.id === id);
+          const entries = observations.filter(p => p.date === event.date);
+          assert.equal(entries.length, 1, 'Perplexity 应有唯一对应记录 #' + id);
+          assert.equal(entries[0].value, value);
+          assert.equal(entries[0].source, event.sources[0]);
+          assert(event.title.includes(en ? '$' + value + ' billion' : value * 10 + ' 亿美元'),
+            '档案标题与估值图读数不符 #' + id);
+          assert.deepEqual(observations.filter(p => p.source === event.sources[0]), entries);
+          const eventLink = (en ? '/en' : '') + '/chronicle/#e' + id;
+          const entry = related.find(li => hrefs([...elements(li)]).includes(eventLink));
+          assert(entry && hrefs([...elements(entry)]).includes(event.sources[0]) && text(entry).includes(en ? '$' + value + 'B' : value * 10 + ' 亿美元'),
+            '估值详情缺少对应档案或原文 #' + id);
+        }
+        const point = observations.find(p => p.date === '2026-12-14');
+        assert(point.basis === 'unspecified' && !point.pending && !point.secondary && !point.reported,
+          '融资已完成，但投前或投后未说明');
+        assert(point.source.includes('linkedin.com/') && point.sourceNote, '必须保留 CEO 原帖和披露日期说明');
+        assert(metric.sourceDate >= point.date, '来源日期早于最新披露');
+      }
       assert(downloads.includes(csv) && page.distribution.some(item => item.contentUrl === origin + csv),
         path + ' 下载目录或结构化数据缺少 CSV');
       const dates = metric.points.map(p => p.month ?? p.date ?? metric.asOf).sort();

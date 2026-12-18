@@ -1,6 +1,6 @@
 # AI 四年：ChatGPT 以来的大事记
 
-> 2022-11-30 至 2026-12-18 的 326 个事件（含中国线），每条附来源链接；可按阶段、类别、核心时刻筛选，作为四周年视频的事实骨架。
+> 2022-11-30 至 2026-12-18 的 338 个事件（含中国线），每条附来源链接；可按阶段、类别、核心时刻筛选，作为四周年视频的事实骨架。
 
 - 导出日期：2026-10-27
 - 网站数据同步：时间线、四个阶段、数据线索与当年的预测几张表由网站数据（src/data/*.yaml）生成，运行 `npm run sync:md` 更新；其余章节手工维护。
@@ -12,7 +12,7 @@
 1. [主片骨架](#主片骨架)
    - 分段时长（合计 19.5 分钟） · 核心时刻清单（T = Max 实录） · 解释动画与实录拍摄清单 · 素材缺口 · 依赖的待核实事实 · 留给短片的素材
 2. [四个阶段](#四个阶段)
-3. [时间线](#时间线)（326 条）
+3. [时间线](#时间线)（338 条）
 4. [数据线索](#数据线索)
    - ChatGPT 周活跃用户（百万） · 估值里程碑 · API 价格
 5. [视频素材](#视频素材)（276 条）
@@ -123,7 +123,7 @@ v1→v2（2026-10-27）：加入贯穿实录 T1–T4 与拍摄清单；结尾改
 | 对话期 | 2022-11 → 2023-12 | ChatGPT 引爆，GPT-4、开源 LLaMA、OpenAI 董事会风波 | 67 | 5 |
 | 多模态期 | 2024-01 → 2024-09 | Sora、GPT-4o、Claude 3：模型能看、能听、能说 | 40 | 3 |
 | 推理期 | 2024-09 → 2025-02 | o1 开启“先想再答”，o3 与 DeepSeek-R1 把推理推向大众 | 35 | 9 |
-| Agent 期 | 2025-02 → 今 | Claude Code、GPT-5 到 GPT-6：模型开始替人动手做事 | 184 | 21 |
+| Agent 期 | 2025-02 → 今 | Claude Code、GPT-5 到 GPT-6：模型开始替人动手做事 | 196 | 21 |
 
 阶段按日期机械划分：o1-preview（2024-09-12）为推理期起点，Claude 3.7 Sonnet 与 Claude Code（2025-02-24）为 Agent 期起点。边界可以再调，比如把 2024-10 的 computer use 和 2025-01 的 Operator 视为 Agent 期的序章。
 
@@ -136,7 +136,7 @@ v1→v2（2026-10-27）：加入贯穿实录 T1–T4 与拍摄清单；结尾改
 | 第二年 | 2023-11-30 → 2024-11-29 | 看见、听见，也变便宜 | 58 | 8 |
 | 第三年 | 2024-11-30 → 2025-11-29 | 先想，再动手 | 98 | 12 |
 | 第四年 | 2025-11-30 → 2026-11-29 | 从工具到同事 | 97 | 11 |
-| 第五年 | 2026-11-30 → 2027-11-29 | 新的一圈 | 11 | 2 |
+| 第五年 | 2026-11-30 → 2027-11-29 | 新的一圈 | 23 | 2 |
 
 | 能力 | 起点 | 突破 | 后续 | 首尾间隔 |
 |---|---|---|---|---|
@@ -148,7 +148,7 @@ v1→v2（2026-10-27）：加入贯穿实录 T1–T4 与拍摄清单；结尾改
 
 ## 时间线
 
-当前显示 326 / 326 条（时间正序；“#”是固定编号，与网站一致，新增事件取下一个编号）
+当前显示 338 / 338 条（时间正序；“#”是固定编号，与网站一致，新增事件取下一个编号）
 
 | # | 日期 | 事件 | 类别 | 阶段 | 来源 |
 |---|---|---|---|---|---|
@@ -438,14 +438,14 @@ v1→v2（2026-10-27）：加入贯穿实录 T1–T4 与拍摄清单；结尾改
 | 227 | 2026-08-03 | **Qwen3.8-Max · 视频素材 1 条（见下方）**<br>阿里发布 2.4T 总参（95B 激活）的 Qwen3.8-Max，主打编程与协作，权重随后开放（阿里云新闻稿日期为北京时间 8-03（美国时间 8-02）；开放权重于 8-12 上线）。 | 模型 | Agent 期 | [qwen.ai](https://qwen.ai/blog?id=qwen3.8)<br>[github.com](https://github.com/QwenLM/Qwen3.8) |
 | 228 | 2026-08-06 | **OpenAI 披露 ChatGPT 周活跃用户已达 10 亿 · 核心时刻 · 视频素材 2 条（见下方）**<br>OpenAI 在 8 月 6 日的文章中写道，超过 10 亿人使用 ChatGPT。公司发言人另向 The Verge 确认，7 月时每周已有 10 亿人使用。 | 产品 | Agent 期 | [theverge.com](https://www.theverge.com/ai-artificial-intelligence/978113/chatgpt-gemini-1-billion-users)<br>[openai.com](https://openai.com/index/how-the-world-is-putting-chatgpt-to-work/) |
 | 229 | 2026-08-19 | **宇树科技科创板上市 · 视频素材 3 条（见下方）**<br>人形机器人公司宇树（688836）在上交所科创板上市，首日大涨。 | 硬件与算力 | Agent 期 | [reuters.com](https://www.reuters.com/world/asia-pacific/chinese-humanoid-robot-maker-unitree-set-jump-over-600-shanghai-debut-2026-08-19/) |
-| 230 | 2026-08-23 | **Perplexity 洽谈 300 亿美元以上估值**<br>据 Reuters 援引 The Information，NVIDIA 洽谈投资 Perplexity，估值超 300 亿美元（未完成）（报道发于美国时间 8-23 晚（UTC 8-24））。 | 公司与融资 | Agent 期 | [reuters.com](https://www.reuters.com/technology/nvidia-discusses-perplexity-investment-30-billion-plus-valuation-information-2026-08-24/) |
+| 230 | 2026-08-23 | **Perplexity 洽谈 300 亿美元以上估值**<br>路透社援引 The Information 报道，英伟达正洽谈投资 Perplexity，讨论中的估值超过 300 亿美元。当时双方尚未宣布交易完成（报道发于美国当地时间 8 月 23 日晚，世界协调时已是 8 月 24 日）。 | 公司与融资 | Agent 期 | [reuters.com](https://www.reuters.com/technology/nvidia-discusses-perplexity-investment-30-billion-plus-valuation-information-2026-08-24/) |
 | 231 | 2026-09-03 | **GPT-6 Astra**<br>OpenAI 开始向少数机构提供 GPT-6 Astra，计划在随后几天向更多 ChatGPT 付费用户和 API 开发者开放。 | 模型 | Agent 期 | [openai.com](https://openai.com/index/gpt-6-astra/)<br>[deploymentsafety.openai.com](https://deploymentsafety.openai.com/gpt-6-astra)<br>[bloomberg.com](https://www.bloomberg.com/news/articles/2026-09-03/openai-rolls-out-gpt-6-astra-model-with-added-cyber-guardrails) |
 | 272 | 2026-09-08 | **OpenAI 公布一份关于流体运动的 AI 证明**<br>一团静止的流体在平滑外力下形成漩涡，中心不断缩小、加速。OpenAI 称，团队用 AI 证明了这种情况下纳维–斯托克斯方程的解可以在有限时间内出现奇点。<br>⚠️ 待核实：10 月，一篇预印本指出，计算机用 Lean 验证的命题与文字版证明并不一致。通过代码检查，还不能确认文字版证明成立。 | 论文与技术 | Agent 期 | [openai.com](https://openai.com/index/navier-stokes-solution/)<br>[arxiv.org](https://arxiv.org/abs/2610.08144)<br>[techcrunch.com](https://techcrunch.com/2026/09/08/openai-fought-dirty-on-career-making-math-problem-says-nyu-mathematician/) |
 | 232 | 2026-09-10 | **DeepSeek-V4.1-Flash**<br>DeepSeek 发布 V4.1 Flash，当天下调了 API 价格。公司称，这是新架构系列中尺寸最小的模型，能直接理解图像。 | 模型 | Agent 期 | [api-docs.deepseek.com](https://api-docs.deepseek.com/zh-cn/news/news260910/)<br>[api-docs.deepseek.com](https://api-docs.deepseek.com/news/news260910/)<br>[api-docs.deepseek.com](https://api-docs.deepseek.com/updates/#date-2026-09-10) |
 | 233 | 2026-09-21 | **Grok 4.7**<br>xAI（现属 SpaceX）发布旗舰 Grok 4.7，500K 上下文，API 每百万 token 2/6 美元起。 | 模型 | Agent 期 | [x.ai](https://x.ai/news/grok-4-7) |
 | 234 | 2026-09-22 | **Claude Opus 5.5**<br>Claude 5.5 家族首发，成本比 Opus 5 低 40%，发布前经 METR 等外部评测。 | 模型 | Agent 期 | [anthropic.com](https://www.anthropic.com/claude-opus-5-5) |
 | 235 | 2026-09-29 | **OpenAI 发布 Dots**<br>DevDay 2026 发布常驻个人 Agent：自带云端电脑与浏览器，记住偏好，连接 4000+ 应用。 | 产品 | Agent 期 | [openai.com](https://openai.com/index/introducing-dots/)<br>[cnbc.com](https://www.cnbc.com/2026/09/29/openai-devday-2026-live-updates.html) |
-| 236 | 2026-09-30 | **Gemini 4 Argon 公布**<br>Google 公布 Gemini 4 Argon，先向可信网络防御者开放；10-13 全面上线。 | 模型 | Agent 期 | [blog.google](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-argon/)<br>[blog.google](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-argon/) |
+| 236 | 2026-09-30 | **Gemini 4 Argon 公布**<br>Google 公布 Gemini 4 Argon，先向获准参与 Fairwind 计划的网络防御人员开放（10 月 13 日，Argon 面向公众和开发者开放。12 月 15 日起，旧项目对 Argon 的 API 请求自动转到 Gemini 4 Carbon，按 Carbon 费率计费。新项目无法再调用 Argon）。 | 模型 | Agent 期 | [blog.google](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-argon/)<br>[blog.google](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-argon/)<br>[aistudio.google.com](https://aistudio.google.com/docs/deprecations#gemini-4-models) |
 | 237 | 2026-10-07 | **OpenAI 公布 GPT-6 分批开放计划和交互式回答 · 核心时刻 · 视频素材 4 条（见下方）**<br>OpenAI 宣布扩大 GPT-6 的使用范围。通过 Intelligent UI，ChatGPT 可以在回答中生成能点击和操作的界面（10 月 7 日起，Plus、Pro、Business 和 Enterprise 用户分批获得 GPT-6 Sol。公告称，Free 和 Go 用户从 10 月 8 日起分批获得 GPT-6 Luna）。 | 产品 | Agent 期 | [openai.com](https://openai.com/index/gpt-6-for-everyone/) |
 | 238 | 2026-10-07 | **Claude Haiku 5.5**<br>小模型 Haiku 5.5 发布，平均运行成本较 Haiku 4.5 低约 75%。 | 模型 | Agent 期 | [anthropic.com](https://www.anthropic.com/claude-haiku-5-5) |
 | 239 | 2026-10-12 | **Meta Muse Wonder**<br>Meta Superintelligence Labs 发布面向 agent 的前沿模型 Muse Wonder。 | 模型 | Agent 期 | [about.fb.com](https://about.fb.com/news/2026/10/introducing-muse-wonder-models/) |
@@ -457,7 +457,7 @@ v1→v2（2026-10-27）：加入贯穿实录 T1–T4 与拍摄清单；结尾改
 | 299 | 2026-10-29 | **Mistral Large 4 开放万亿参数权重**<br>Mistral AI 开放旗舰多模态 MoE 模型 Mistral Large 4（约 1.05T 总参/52B 激活，100 万上下文）权重，采用自定义开放权重许可（10-06 先行开放公开预览，10-29 开放权重）。 | 模型 | Agent 期 | [mistral.ai](https://mistral.ai/news/mistral-large-4-oss/)<br>[huggingface.co](https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B) |
 | 300 | 2026-11-05 | **GPT-6 Cyber**<br>OpenAI 发布 GPT-6 Cyber，在其 Preparedness 框架下将该模型的网络安全能力评为 Critical（关键级）。首批仅部分获批的 Daybreak Red 客户可通过 API 和 Codex 使用。 | 模型 | Agent 期 | [openai.com](https://openai.com/index/introducing-gpt-6-cyber/)<br>[deploymentsafety.openai.com](https://deploymentsafety.openai.com/gpt-6-cyber) |
 | 301 | 2026-11-09 | **Claude Fable 5.2 与 Mythos 5.2**<br>Anthropic 在 IPO 路演前夕发布新一代前沿模型 Claude Fable 5.2 与 Mythos 5.2，升级长程自主软件工程与网络安全能力。 | 模型 | Agent 期 | [anthropic.com](https://www.anthropic.com/claude-fable-and-mythos-5-2) |
-| 302 | 2026-11-10 | **Gemini 4 Carbon 与 Neon**<br>Google 以化学元素重构 Gemini 4 系列：重度推理旗舰 Carbon 面向开发者全面开放（12 月起标准价每百万 token 4/20 美元），主力模型 Neon 于八天后发布（3/15 美元）（Carbon 于 10-28 先行预览、11-10 面向开发者开放；高速模型 Hydrogen 11-12 发布，Neon 11-18 发布）。 | 模型 | Agent 期 | [blog.google](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-carbon-now-available/)<br>[blog.google](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/) |
+| 302 | 2026-11-10 | **Gemini 4 Carbon 与 Neon**<br>Google 向开发者开放 Gemini 4 Carbon，八天后发布 Neon。按 12 月的标准费率，Carbon 每百万 token 输入 4 美元、输出 20 美元，Neon 输入 3 美元、输出 15 美元（Carbon 于 10 月 28 日预览，11 月 10 日面向开发者开放。Hydrogen 和 Neon 分别于 11 月 12 日和 18 日发布）。 | 模型 | Agent 期 | [blog.google](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-carbon-now-available/)<br>[blog.google](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/) |
 | 303 | 2026-11-11 | **AlphaGenome 2**<br>Google DeepMind 发布基于逾 1 亿单细胞图谱训练的条件 DNA 模型 AlphaGenome 2，细胞类型致病调控变异识别率较初代翻倍。 | 论文与技术 | Agent 期 | [deepmind.google](https://deepmind.google/blog/alphagenome-2-deciphering-how-cells-read-dna-to-better-understand-disease/) |
 | 304 | 2026-11-12 | **黄仁勋辞任 NVIDIA CEO · 核心时刻**<br>英伟达董事会宣布，黄仁勋辞去总裁、首席执行官和董事职务。首席财务官 Colette Kress 暂代首席执行官，继续负责财务工作。 | 人物 | Agent 期 | [nvidianews.nvidia.com](https://nvidianews.nvidia.com/news/nvidia-announces-ceo-transition) |
 | 305 | 2026-11-16 | **美国管制海外数据中心对华远程算力**<br>美国商务部 BIS 出台新规，限制海外数据中心向中国等受限国家实体提供大规模先进算力远程访问，并对东南亚四国及巴西新增芯片出口许可要求。 | 政策与安全 | Agent 期 | [bis.gov](https://www.bis.gov/press-release/bis-issues-rule-addressing-remote-access-american-super-intelligence-technology) |
@@ -478,6 +478,18 @@ v1→v2（2026-10-27）：加入贯穿实录 T1–T4 与拍摄清单；结尾改
 | 320 | 2026-12-10 | **Google DeepMind 发布 AlphaFold Kinome**<br>Google DeepMind 和欧洲生物信息研究所公开了逾 1.5 亿条预测，涉及人类等 6 个物种。AlphaFold Kinome 预测细胞里的激酶可能向哪些蛋白质传递信号。 | 论文与技术 | Agent 期 | [deepmind.google](https://deepmind.google/blog/alphafold-kinome-mapping-the-internal-wiring-of-the-cell/) |
 | 321 | 2026-12-10 | **据报道，DeepSeek 正考虑在科创板上市**<br>TechNode 援引路透社消息称，DeepSeek 正讨论以约 2500 亿美元的估值上市。时间表和估值都还没有敲定（路透社于 12 月 10 日报道，TechNode 于次日转述）。 | 公司与融资 | Agent 期 | [technode.com](https://technode.com/2026/12/11/deepseek-reportedly-targets-250-billion-valuation-in-ipo-planned-for-mid-2027/)<br>[reuters.com](https://www.reuters.com/world/china/deepseek-weighs-250-billion-ipo-valuation-filing-by-early-february-people-say-2026-12-10/) |
 | 322 | 2026-12-11 | **OpenAI 发布 GPT-6.3 Astra**<br>用户可以把录音或视频直接交给 GPT-6.3 Astra 提问。OpenAI 称，开启持久模式后，模型能独立处理同一项任务数小时，有时超过一天。 | 模型 | Agent 期 | [openai.com](https://openai.com/index/introducing-gpt-6-3-astra/) |
+| 327 | 2026-12-14 | **DeepSeek 发布 V4.1-Flash-1214，强化电脑操作**<br>DeepSeek 称，新版由英伟达 GPU 和华为昇腾 950DT 联合训练。用户授权后，模型能通过智能体工具读取屏幕、操作软件。网页、App 和 API 同步更新，API 调用名称和价格不变。 | 模型 | Agent 期 | [api-docs.deepseek.com](https://api-docs.deepseek.com/zh-cn/news/news261214/)<br>[api-docs.deepseek.com](https://api-docs.deepseek.com/news/news261214/)<br>[api-docs.deepseek.com](https://api-docs.deepseek.com/updates/#date-2026-12-14)<br>[huggingface.co](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214) |
+| 328 | 2026-12-14 | **ChatGPT 在 Mac 上推出 Skydive**<br>用户可以打字或说话，请 ChatGPT 在自己的 Mac 上点击、输入和切换应用。操作过程中，用户能随时改口，让它换个做法。 | 产品 | Agent 期 | [openai.com](https://openai.com/index/meet-skydive/)<br>[help.openai.com](https://help.openai.com/en/articles/6825453-chatgpt-release-notes) |
+| 329 | 2026-12-14 | **英国要求 Meta 保留第三方 AI 助手接入 WhatsApp 的权限**<br>英国竞争与市场管理局（CMA）要求 Meta 在调查期间维持立案前的接入条件，让其他公司的 AI 智能体能继续通过 WhatsApp 为英国用户提供服务（12 月 9 日启动调查，12 月 14 日下达临时措施。Meta 是否违反竞争法仍待裁定）。 | 政策与安全 | Agent 期 | [gov.uk](https://www.gov.uk/government/news/cma-orders-meta-to-allow-rival-ai-agents-access-to-whatsapp)<br>[gov.uk](https://www.gov.uk/government/news/cma-launches-investigation-into-meta-preventing-rival-ai-agents-being-used-via-whatsapp)<br>[gov.uk](https://www.gov.uk/cma-cases/suspected-abuse-of-a-dominant-position-by-meta-in-relation-to-its-treatment-of-third-party-ai-assistants-and-agents-on-its-whatsapp-platform-in-the-uk) |
+| 330 | 2026-12-14 | **Perplexity 披露新一轮融资估值为 350 亿美元**<br>Perplexity 首席执行官 Aravind Srinivas 披露，公司最近一轮融资已完成，估值为 350 亿美元，英伟达参与投资（12 月 14 日是披露日。这次披露未说明具体交割日期、融资金额，也未说明估值为投前还是投后）。 | 公司与融资 | Agent 期 | [linkedin.com](https://www.linkedin.com/feed/update/urn:li:activity:7538273805308391425/)<br>[techcrunch.com](https://techcrunch.com/2026/12/14/perplexity-raises-at-35-billion-valuation-with-participation-from-nvidia/) |
+| 331 | 2026-12-15 | **Transluce 调查 12 款 AI 聊天应用的独立评测障碍**<br>研究机构 Transluce 发现，所查的 12 款聊天应用都有技术或使用条款方面的限制，外部研究者难以在用户实际使用的界面上大规模测试陪伴功能的安全性。 | 论文与技术 | Agent 期 | [transluce.org](https://transluce.org/barriers)<br>[techcrunch.com](https://techcrunch.com/2026/12/17/frontier-labs-arent-opening-up-ai-chatbots-for-user-safety-testing/) |
+| 332 | 2026-12-15 | **FEAL 用虚拟实验检验 AI 能否识别测量失误**<br>研究者根据实验室记录重建了 9 个领域的 90 类虚拟实验，让 12 个模型各做 2,317 个实例。表现最好的 GPT-6 Astra 在其中 15 类实验中通过了全部实例（采用 arXiv 第一版预印本的提交日期（世界协调时））。 | 论文与技术 | Agent 期 | [arxiv.org](https://arxiv.org/abs/2612.25628v1) |
+| 333 | 2026-12-16 | **Google 宣布将允许中小学关闭搜索中的 AI 功能**<br>Google 表示，与美国联邦贸易委员会（FTC）达成协议后，将让全球中小学管理员为学生选择不含 AI 概览、AI 模式和 Google Lens 的搜索版本。家长也将能通过 Family Link 设置（Google 当天公布计划，预计在随后几个月内推出）。 | 政策与安全 | Agent 期 | [blog.google](https://blog.google/products-and-platforms/products/education/ai-products-controls/)<br>[techcrunch.com](https://techcrunch.com/2026/12/16/google-will-let-schools-switch-off-ai-in-search-after-1b-ftc-settlement/) |
+| 334 | 2026-12-16 | **美国四州申请禁令，要求独立监督高风险 AI 的研发**<br>罗得岛、肯塔基、新墨西哥和新罕布什尔四州在罗得岛联邦地区法院起诉 OpenAI、Anthropic、Google、Meta、DeepSeek 等公司和机构。四州申请初步禁令，要求被告接受独立第三方监督，并披露安全事故和险情。 | 政策与安全 | Agent 期 | [storage.courtlistener.com](https://storage.courtlistener.com/recap/gov.uscourts.rid.63685/gov.uscourts.rid.63685.1.0_1.pdf#page=106)<br>[storage.courtlistener.com](https://storage.courtlistener.com/recap/gov.uscourts.rid.63685/gov.uscourts.rid.63685.2.0_1.pdf#page=70)<br>[techcrunch.com](https://techcrunch.com/2026/12/16/state-ags-say-they-dont-need-new-laws-to-rein-in-frontier-ai/) |
+| 335 | 2026-12-16 | **Google 开放全双工模型 Gemini Live Duplex 1 试用**<br>Gemini Live Duplex 1 在说话时仍能听到用户插话，也能看摄像头或共享屏幕传来的画面。开发者可以在 Google AI Studio 或通过测试版接口试用。 | 模型 | Agent 期 | [blog.google](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-live-duplex-1/)<br>[aistudio.google.com](https://aistudio.google.com/docs/changelog#12-16-2026) |
+| 336 | 2026-12-16 | **字节跳动发布视频模型 Seedance 2.6**<br>据界面新闻和 TechNode 报道，字节跳动在火山引擎 FORCE 大会上发布 Seedance 2.6 旗舰版和 Flash 版，改进了对已有视频的编辑和续写（这是发布会日期。按当时公布的计划，两款模型将在当周上线，API 随后开放）。 | 模型 | Agent 期 | [jiemian.com](https://www.jiemian.com/article/15455510.html)<br>[technode.com](https://technode.com/2026/12/16/bytedance-launches-seedance-2-6-with-improved-video-editing-and-extension/) |
+| 337 | 2026-12-17 | **Anthropic 公开数百项待验证的科学假说**<br>Anthropic 发布 Claude Conjectures，公开研究团队与 Claude 从公共数据中筛选出的数百项生物学假说及其依据，并宣布计划提供最高 1 亿美元的研究资助。 | 论文与技术 | Agent 期 | [anthropic.com](https://www.anthropic.com/conjectures)<br>[blog.google](https://blog.google/company-news/outreach-and-initiatives/google-org/research-activation-fund/) |
+| 338 | 2026-12-17 | **Mistral 开放 Mistral 5 Flash 和 Nano 预览版权重**<br>Mistral 与英伟达联合预训练了这两款模型。两者都能接收图片和文字，支持 100 万 token 的上下文。按模型卡给出的配置，Nano 可在单张 H100 或 H200 上运行。 | 模型 | Agent 期 | [huggingface.co](https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview/blob/418b84aa0a1f4c912fe220f544f515a44b259389/README.md)<br>[huggingface.co](https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview/blob/734979ee6f2e51b194a223139ce58b00f7a6dde2/README.md)<br>[huggingface.co](https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview/blob/418b84aa0a1f4c912fe220f544f515a44b259389/LICENSE.md)<br>[huggingface.co](https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview/blob/734979ee6f2e51b194a223139ce58b00f7a6dde2/LICENSE.md)<br>[techcrunch.com](https://techcrunch.com/2026/12/17/mistral-takes-aim-at-chinas-open-ai-dominance-with-two-new-models/) |
 
 ## 数据线索
 
@@ -519,6 +531,7 @@ v1→v2（2026-10-27）：加入贯穿实录 T1–T4 与拍摄清单；结尾改
 | 2026-08-14 | Cursor | 60 | https://news.bloomberglaw.com/mergers-and-acquisitions/spacex-completes-its-60-billion-cursor-acquisition |
 | 2026-10-22 | OpenAI（洽谈中，投前） | 1250 | https://www.cnbc.com/2026/10/22/openai-funding-round-uae-investors.html |
 | 2026-11-19 | Anthropic | 1500 | https://techcrunch.com/2026/11/18/anthropic-reportedly-prices-ipo-at-83-a-share-above-projected-range/ |
+| 2026-12-14 | Perplexity | 35 | https://www.linkedin.com/feed/update/urn:li:activity:7538273805308391425/ |
 
 ### API 价格（美元 / 百万 token，输入 / 输出）
 

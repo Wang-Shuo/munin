@@ -19,13 +19,14 @@ prices:
 valuations:
   title: Valuation milestones
   unit: USD billions
-  note: "Lines connect observations for the same company across different types of transactions. Anthropic’s IPO estimate uses the offer price. The figure under discussion for OpenAI is pre-money."
+  note: "Lines track OpenAI and Anthropic across different types of transactions. Anthropic’s IPO estimate uses the offer price. The figure under discussion for OpenAI is pre-money. Perplexity’s latest round is dated by its announcement. The CEO did not specify whether the valuation was pre-money or post-money."
   companies:
     智谱: Zhipu AI
   sourceNotes:
     "开盘市值 528.3 亿港元": "HK$52.83 billion at the open"
     "SpaceX 完成收购": "SpaceX completed the acquisition"
     "按每股 83 美元估算，日期为挂牌日": "estimate at $83 per share, dated by listing day"
+    "CEO 披露日。英伟达参与，融资额和交割日未公布。": "Date of the CEO’s announcement. Nvidia participated. The amount raised and closing date were not disclosed."
 compute:
   title: Nvidia Data Center quarterly revenue
   unit: USD billions

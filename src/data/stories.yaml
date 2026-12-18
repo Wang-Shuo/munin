@@ -110,6 +110,8 @@
       - event: 148
         comparison: true
         label: { zh: 帮你买洗衣机，哪一步要你接手？, en: When does a shopping agent need you? }
+      - event: 328
+        label: { zh: 用 Skydive 在 Mac 上边说边改图, en: Talk Skydive through a chart edit on your Mac }
   afterword:
     event: 235
     match: /introducing-dots/
@@ -167,6 +169,8 @@
       - event: 71
         source: 2
         label: { zh: 9 月开放公告, en: September rollout announcement }
+      - event: 335
+        label: { zh: Gemini 怎样边看、边听、边说？, en: How does Gemini watch, listen and speak at once? }
       - event: 59
         comparison: true
         label: { zh: 高级语音和 Sora，谁先开放？, en: 'Which came first, Sora or Advanced Voice?' }

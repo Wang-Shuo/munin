@@ -14,7 +14,7 @@ const reviews: Record<MetricKey, { checked: string; published?: string }> = {
   context: { checked: '2026-12-18', published: '2026-11-18' },
   arc: { checked: '2026-12-18' },
   prices: { checked: '2026-12-18', published: '2026-12-11' },
-  valuations: { checked: '2026-12-18', published: '2026-11-18' },
+  valuations: { checked: '2026-12-18', published: '2026-12-14' },
   compute: { checked: '2026-12-18', published: '2026-11-17' },
 };
 
@@ -52,7 +52,7 @@ export function edition({ metricKey: key }: DatasetMeta, lang: Lang) {
   const dateLabel = key === 'arc' ? (zh ? '榜单快照' : 'Snapshot')
     : key === 'computer' || key === 'horizon' ? (zh ? '基准更新' : 'Benchmark update')
     : key === 'china' ? (zh ? '报告文件更新' : 'Report file updated')
-    : key === 'valuations' ? (zh ? '最近一笔的报道' : 'Last deal reported')
+    : key === 'valuations' ? (zh ? '最近披露' : 'Latest disclosure')
     : zh ? '来源发布' : 'Source published';
   const source = [version, sourceDate && dateLabel + ' ' + dotDate(sourceDate)].filter(Boolean).join(' · ');
   return { checked, sourceDate, source, first, last, period, unit, version };
