@@ -1,0 +1,1442 @@
+{
+  "usage": {
+    "title": "ChatGPT 消息用途",
+    "unit": "占当月样本消息的比例（%）",
+    "note": "OpenAI Signals v3.0 按个人版消息抽样，不含企业版和 Codex。微小差距可能受抽样和分类影响。图中选三类，CSV 收录全部七类。",
+    "version": "OpenAI Signals v3.0",
+    "asOf": "2026-10-26",
+    "points": [
+      {
+        "month": "2024-07",
+        "multimedia": 2,
+        "other": 3.5,
+        "guidance": 26.1,
+        "information": 16.7,
+        "expression": 4,
+        "technical": 13.5,
+        "writing": 34.1,
+        "source": "https://openai.com/signals/data-download/"
+      },
+      {
+        "month": "2024-08",
+        "multimedia": 2.6,
+        "other": 3.7,
+        "guidance": 26.2,
+        "information": 16.7,
+        "expression": 4.5,
+        "technical": 12.2,
+        "writing": 34.1,
+        "source": "https://openai.com/signals/data-download/"
+      },
+      {
+        "month": "2024-09",
+        "multimedia": 3.3,
+        "other": 3.6,
+        "guidance": 27.8,
+        "information": 16.5,
+        "expression": 4.4,
+        "technical": 11.9,
+        "writing": 32.5,
+        "source": "https://openai.com/signals/data-download/"
+      },
+      {
+        "month": "2024-10",
+        "multimedia": 4.4,
+        "other": 3.8,
+        "guidance": 28.4,
+        "information": 16.4,
+        "expression": 4.6,
+        "technical": 11.9,
+        "writing": 30.5,
+        "source": "https://openai.com/signals/data-download/"
+      },
+      {
+        "month": "2024-11",
+        "multimedia": 4,
+        "other": 3.9,
+        "guidance": 28.3,
+        "information": 16.9,
+        "expression": 5.1,
+        "technical": 11.2,
+        "writing": 30.6,
+        "source": "https://openai.com/signals/data-download/"
+      },
+      {
+        "month": "2024-12",
+        "multimedia": 3.8,
+        "other": 4.2,
+        "guidance": 27.7,
+        "information": 17.7,
+        "expression": 6.4,
+        "technical": 10.1,
+        "writing": 30.1,
+        "source": "https://openai.com/signals/data-download/"
+      },
+      {
+        "month": "2025-01",
+        "multimedia": 3.9,
+        "other": 4.3,
+        "guidance": 27.7,
+        "information": 18.1,
+        "expression": 6.1,
+        "technical": 9.4,
+        "writing": 30.6,
+        "source": "https://openai.com/signals/data-download/"
+      },
+      {
+        "month": "2025-02",
+        "multimedia": 4,
+        "other": 4.3,
+        "guidance": 28.8,
+        "information": 17.9,
+        "expression": 7,
+        "technical": 9.1,
+        "writing": 28.9,
+        "source": "https://openai.com/signals/data-download/"
+      },
+      {
+        "month": "2025-03",
+        "multimedia": 5.4,
+        "other": 4.4,
+        "guidance": 28.4,
+        "information": 17.8,
+        "expression": 7.5,
+        "technical": 8.3,
+        "writing": 28.2,
+        "source": "https://openai.com/signals/data-download/"
+      },
+      {
+        "month": "2025-04",
+        "multimedia": 9.4,
+        "other": 4.9,
+        "guidance": 27.6,
+        "information": 16.3,
+        "expression": 9.2,
+        "technical": 7.1,
+        "writing": 25.5,
+        "source": "https://openai.com/signals/data-download/"
+      },
+      {
+        "month": "2025-05",
+        "multimedia": 6.9,
+        "other": 4.8,
+        "guidance": 29.2,
+        "information": 17.6,
+        "expression": 7.9,
+        "technical": 6.9,
+        "writing": 26.7,
+        "source": "https://openai.com/signals/data-download/"
+      },
+      {
+        "month": "2025-06",
+        "multimedia": 7.2,
+        "other": 5.1,
+        "guidance": 28.6,
+        "information": 18.3,
+        "expression": 8.9,
+        "technical": 6.2,
+        "writing": 25.7,
+        "source": "https://openai.com/signals/data-download/"
+      },
+      {
+        "month": "2025-07",
+        "multimedia": 6.8,
+        "other": 5.4,
+        "guidance": 28.1,
+        "information": 19,
+        "expression": 10,
+        "technical": 5.9,
+        "writing": 24.8,
+        "source": "https://openai.com/signals/data-download/"
+      },
+      {
+        "month": "2025-08",
+        "multimedia": 6.7,
+        "other": 5.4,
+        "guidance": 28.9,
+        "information": 19.1,
+        "expression": 9.1,
+        "technical": 5.7,
+        "writing": 25.2,
+        "source": "https://openai.com/signals/data-download/"
+      },
+      {
+        "month": "2025-09",
+        "multimedia": 6.7,
+        "other": 5.5,
+        "guidance": 29.6,
+        "information": 18.8,
+        "expression": 7.3,
+        "technical": 5.9,
+        "writing": 26.1,
+        "source": "https://openai.com/signals/data-download/"
+      },
+      {
+        "month": "2025-10",
+        "multimedia": 7.2,
+        "other": 5.1,
+        "guidance": 29.7,
+        "information": 18.5,
+        "expression": 7.4,
+        "technical": 5.9,
+        "writing": 26.2,
+        "source": "https://openai.com/signals/data-download/"
+      },
+      {
+        "month": "2025-11",
+        "multimedia": 5.8,
+        "other": 5.3,
+        "guidance": 30.4,
+        "information": 18.4,
+        "expression": 8,
+        "technical": 5.9,
+        "writing": 26.3,
+        "source": "https://openai.com/signals/data-download/"
+      },
+      {
+        "month": "2025-12",
+        "multimedia": 4.7,
+        "other": 5.5,
+        "guidance": 31.7,
+        "information": 18.3,
+        "expression": 9,
+        "technical": 5.3,
+        "writing": 25.6,
+        "source": "https://openai.com/signals/data-download/"
+      },
+      {
+        "month": "2026-01",
+        "multimedia": 5.5,
+        "other": 5.5,
+        "guidance": 32.4,
+        "information": 18.5,
+        "expression": 8.5,
+        "technical": 4.9,
+        "writing": 24.7,
+        "source": "https://openai.com/signals/data-download/"
+      },
+      {
+        "month": "2026-02",
+        "multimedia": 6.1,
+        "other": 5.4,
+        "guidance": 32.9,
+        "information": 17.5,
+        "expression": 9.7,
+        "technical": 4.8,
+        "writing": 23.6,
+        "source": "https://openai.com/signals/data-download/"
+      },
+      {
+        "month": "2026-03",
+        "multimedia": 6,
+        "other": 5.9,
+        "guidance": 32.8,
+        "information": 18.3,
+        "expression": 8.7,
+        "technical": 4.5,
+        "writing": 23.7,
+        "source": "https://openai.com/signals/data-download/"
+      },
+      {
+        "month": "2026-04",
+        "multimedia": 6.3,
+        "other": 5.9,
+        "guidance": 33.1,
+        "information": 18.3,
+        "expression": 7.5,
+        "technical": 4.6,
+        "writing": 24.4,
+        "source": "https://openai.com/signals/data-download/"
+      },
+      {
+        "month": "2026-05",
+        "multimedia": 7.6,
+        "other": 6,
+        "guidance": 31.4,
+        "information": 18.6,
+        "expression": 8.4,
+        "technical": 4.2,
+        "writing": 23.8,
+        "source": "https://openai.com/signals/data-download/"
+      },
+      {
+        "month": "2026-06",
+        "multimedia": 7.8,
+        "other": 6.1,
+        "guidance": 31.8,
+        "information": 19,
+        "expression": 8.7,
+        "technical": 4.1,
+        "writing": 22.5,
+        "source": "https://openai.com/signals/data-download/"
+      },
+      {
+        "month": "2026-07",
+        "multimedia": 8.1,
+        "other": 6.8,
+        "guidance": 31,
+        "information": 19.5,
+        "expression": 9,
+        "technical": 4,
+        "writing": 21.6,
+        "source": "https://openai.com/signals/data-download/"
+      },
+      {
+        "month": "2026-08",
+        "multimedia": 8.1,
+        "other": 7.5,
+        "guidance": 29.2,
+        "information": 20.7,
+        "expression": 9.6,
+        "technical": 4.3,
+        "writing": 20.6,
+        "source": "https://openai.com/signals/data-download/"
+      },
+      {
+        "month": "2026-09",
+        "multimedia": 8.8,
+        "other": 8.1,
+        "guidance": 28.1,
+        "information": 20.2,
+        "expression": 8.9,
+        "technical": 4.6,
+        "writing": 21.4,
+        "source": "https://openai.com/signals/data-download/"
+      }
+    ],
+    "checkedOn": "2026-12-18",
+    "sourceDate": "2026-10-26",
+    "coverage": {
+      "first": "2024-07",
+      "last": "2026-09"
+    }
+  },
+  "wau": {
+    "title": "ChatGPT 周活跃用户",
+    "unit": "百万",
+    "note": "周活按披露所指月份记录。2025 年 8 月的 7 亿是当周预告，2026 年 7 月的 10 亿在 8 月公布，10 月 7 日的官方文章写的是“超过 12 亿”。",
+    "points": [
+      {
+        "month": "2023-11",
+        "value": 100,
+        "source": "https://www.theverge.com/2023/11/6/23948386/chatgpt-active-user-count-openai-developer-conference"
+      },
+      {
+        "month": "2024-08",
+        "value": 200,
+        "source": "https://www.axios.com/2024/08/29/openai-chatgpt-200-million-weekly-active-users"
+      },
+      {
+        "month": "2024-12",
+        "value": 300,
+        "source": "https://www.theverge.com/2024/12/4/24313097/chatgpt-300-million-weekly-users"
+      },
+      {
+        "month": "2025-02",
+        "value": 400,
+        "source": "https://www.cnbc.com/2025/02/20/openai-tops-400-million-users-despite-deepseeks-emergence.html"
+      },
+      {
+        "month": "2025-03",
+        "value": 500,
+        "source": "https://openai.com/index/march-funding-updates/"
+      },
+      {
+        "month": "2025-08",
+        "qualifier": "forecast",
+        "value": 700,
+        "source": "https://www.cnbc.com/2025/08/04/openai-chatgpt-700-million-users.html"
+      },
+      {
+        "month": "2025-10",
+        "value": 800,
+        "source": "https://techcrunch.com/2025/10/06/sam-altman-says-chatgpt-has-hit-800m-weekly-active-users/"
+      },
+      {
+        "month": "2026-02",
+        "value": 900,
+        "source": "https://techcrunch.com/2026/02/27/chatgpt-reaches-900m-weekly-active-users/"
+      },
+      {
+        "month": "2026-07",
+        "value": 1000,
+        "source": "https://www.theverge.com/ai-artificial-intelligence/978113/chatgpt-gemini-1-billion-users"
+      },
+      {
+        "month": "2026-10",
+        "qualifier": "over",
+        "value": 1200,
+        "source": "https://openai.com/index/gpt-6-for-everyone/"
+      }
+    ],
+    "checkedOn": "2026-12-18",
+    "sourceDate": "2026-10-07",
+    "coverage": {
+      "first": "2023-11",
+      "last": "2026-10"
+    }
+  },
+  "china": {
+    "title": "中国生成式 AI 用户",
+    "unit": "占总人口的比例（%）或用户数（百万）",
+    "note": "按统计月份排列。前四期来自中国互联网络信息中心（CNNIC）调查。2026 年 6 月改用网络数据平台测算，虚线框和箭头表示只公布了下限。",
+    "points": [
+      {
+        "month": "2024-06",
+        "rate": 16.4,
+        "users": 230,
+        "method": "survey",
+        "source": "https://www.cnnic.net.cn/n4/2024/1216/c88-11196.html"
+      },
+      {
+        "month": "2024-12",
+        "rate": 17.7,
+        "users": 249,
+        "method": "survey",
+        "source": "https://www.cnnic.net.cn/n4/2025/0117/c88-11229.html"
+      },
+      {
+        "month": "2025-06",
+        "rate": 36.5,
+        "users": 515,
+        "method": "survey",
+        "source": "https://www.cnnic.net.cn/n4/2025/1021/c88-11391.html"
+      },
+      {
+        "month": "2025-12",
+        "rate": 42.8,
+        "users": 602,
+        "method": "survey",
+        "source": "https://www.cnnic.net.cn/n4/2026/0304/c88-11549.html"
+      },
+      {
+        "month": "2026-06",
+        "rate": 50,
+        "users": 700,
+        "method": "estimate",
+        "qualifier": "over",
+        "source": "https://www.cnnic.net.cn/NMediaFile/2026/1008/MAIN1791445205224NIO3ZYE5MH.pdf#page=15"
+      }
+    ],
+    "checkedOn": "2026-12-18",
+    "sourceDate": "2026-10-08",
+    "coverage": {
+      "first": "2024-06",
+      "last": "2026-06"
+    }
+  },
+  "computer": {
+    "asOf": "2026-12-01",
+    "model": "Claude Opus 5",
+    "releaseVersion": "v2.1",
+    "datasetScope": "full",
+    "stepBudget": 500,
+    "toolSetting": "batch tool",
+    "points": [
+      {
+        "effort": "low",
+        "partial": 59.09,
+        "complete": 18.81,
+        "outputTokensPerTask": 29242,
+        "source": "https://osworld-v2.xlang.ai/static/data/leaderboard/official-results.json"
+      },
+      {
+        "effort": "medium",
+        "partial": 64.85,
+        "complete": 33.01,
+        "outputTokensPerTask": 48645,
+        "source": "https://osworld-v2.xlang.ai/static/data/leaderboard/official-results.json"
+      },
+      {
+        "effort": "high",
+        "partial": 68.92,
+        "complete": 36.89,
+        "outputTokensPerTask": 65555,
+        "source": "https://osworld-v2.xlang.ai/static/data/leaderboard/official-results.json"
+      },
+      {
+        "effort": "xhigh",
+        "partial": 73.11,
+        "complete": 33.33,
+        "outputTokensPerTask": 88387,
+        "source": "https://osworld-v2.xlang.ai/static/data/leaderboard/official-results.json"
+      },
+      {
+        "effort": "max",
+        "partial": 77.67,
+        "complete": 44.33,
+        "outputTokensPerTask": 107919,
+        "source": "https://osworld-v2.xlang.ai/static/data/leaderboard/official-results.json"
+      }
+    ],
+    "title": "OSWorld 电脑操作 · Claude Opus 5",
+    "unit": "v2.1 全集 · 最多 500 步 · 批量工具调用",
+    "note": "部分得分按各项要求分别给分。完整完成率统计整件事都办妥的任务占比。输出量按每题平均 token 数计算。两档使用同一模型、题集、工具和步数上限，结果仅适用于这次测试。",
+    "source": "https://osworld-v2.xlang.ai/",
+    "checkedOn": "2026-12-18",
+    "sourceDate": "2026-12-01",
+    "coverage": {
+      "first": "2026-12-01",
+      "last": "2026-12-01"
+    }
+  },
+  "horizon": {
+    "asOf": "2026-09-08",
+    "title": "AI 自主任务时长",
+    "unit": "分钟（人类专家耗时）",
+    "note": "METR Time Horizon 1.1 按模型发布日期排列。时长指人类专家完成同等任务所需时间。METR 提醒，当前任务集对超过 16 小时的估计不可靠。",
+    "points": [
+      {
+        "date": "2023-03-14",
+        "model": "GPT-4",
+        "vendor": "OpenAI",
+        "p50": 4,
+        "p80": 0.9,
+        "sota": true,
+        "source": "https://metr.org/time-horizons/",
+        "sourceNote": "METR-Horizon-v1.1 官方数据",
+        "p50RecordOrTie": true,
+        "p80RecordOrTie": true
+      },
+      {
+        "date": "2024-03-04",
+        "model": "Claude 3 Opus",
+        "vendor": "Anthropic",
+        "p50": 4,
+        "p80": 0.6,
+        "source": "https://metr.org/time-horizons/",
+        "sourceNote": "METR-Horizon-v1.1 官方数据",
+        "p50RecordOrTie": true,
+        "p80RecordOrTie": false
+      },
+      {
+        "date": "2024-05-13",
+        "model": "GPT-4o",
+        "vendor": "OpenAI",
+        "p50": 7,
+        "p80": 1.3,
+        "sota": true,
+        "source": "https://metr.org/time-horizons/",
+        "sourceNote": "METR-Horizon-v1.1 官方数据",
+        "p50RecordOrTie": true,
+        "p80RecordOrTie": true
+      },
+      {
+        "date": "2024-06-20",
+        "model": "Claude 3.5 Sonnet",
+        "vendor": "Anthropic",
+        "p50": 11.4,
+        "p80": 1.7,
+        "sota": true,
+        "source": "https://metr.org/time-horizons/",
+        "sourceNote": "METR-Horizon-v1.1 官方数据",
+        "p50RecordOrTie": true,
+        "p80RecordOrTie": true
+      },
+      {
+        "date": "2024-09-12",
+        "model": "o1-preview",
+        "vendor": "OpenAI",
+        "p50": 20.3,
+        "p80": 4.4,
+        "sota": true,
+        "source": "https://metr.org/time-horizons/",
+        "sourceNote": "METR-Horizon-v1.1 官方数据",
+        "p50RecordOrTie": true,
+        "p80RecordOrTie": true
+      },
+      {
+        "date": "2024-10-22",
+        "model": "Claude 3.5 Sonnet (10-22)",
+        "vendor": "Anthropic",
+        "p50": 20.5,
+        "p80": 2.6,
+        "sota": true,
+        "source": "https://metr.org/time-horizons/",
+        "sourceNote": "METR-Horizon-v1.1 官方数据",
+        "p50RecordOrTie": true,
+        "p80RecordOrTie": false
+      },
+      {
+        "date": "2024-12-05",
+        "model": "o1",
+        "vendor": "OpenAI",
+        "p50": 38.8,
+        "p80": 7.1,
+        "sota": true,
+        "source": "https://metr.org/time-horizons/",
+        "sourceNote": "METR-Horizon-v1.1 官方数据",
+        "p50RecordOrTie": true,
+        "p80RecordOrTie": true
+      },
+      {
+        "date": "2025-02-24",
+        "model": "Claude 3.7 Sonnet",
+        "vendor": "Anthropic",
+        "p50": 60.4,
+        "p80": 12.1,
+        "sota": true,
+        "source": "https://metr.org/time-horizons/",
+        "sourceNote": "METR-Horizon-v1.1 官方数据",
+        "p50RecordOrTie": true,
+        "p80RecordOrTie": true
+      },
+      {
+        "date": "2025-04-16",
+        "model": "o3",
+        "vendor": "OpenAI",
+        "p50": 119.7,
+        "p80": 30,
+        "sota": true,
+        "source": "https://metr.org/time-horizons/",
+        "sourceNote": "METR-Horizon-v1.1 官方数据",
+        "p50RecordOrTie": true,
+        "p80RecordOrTie": true
+      },
+      {
+        "date": "2025-05-22",
+        "model": "Claude Opus 4",
+        "vendor": "Anthropic",
+        "p50": 100.4,
+        "p80": 20.4,
+        "source": "https://metr.org/time-horizons/",
+        "sourceNote": "METR-Horizon-v1.1 官方数据",
+        "p50RecordOrTie": false,
+        "p80RecordOrTie": false
+      },
+      {
+        "date": "2025-08-07",
+        "model": "GPT-5",
+        "vendor": "OpenAI",
+        "p50": 203,
+        "p80": 38.3,
+        "sota": true,
+        "source": "https://metr.org/time-horizons/",
+        "sourceNote": "METR-Horizon-v1.1 官方数据",
+        "p50RecordOrTie": true,
+        "p80RecordOrTie": true
+      },
+      {
+        "date": "2025-11-18",
+        "model": "Gemini 3 Pro",
+        "vendor": "Google",
+        "p50": 224.3,
+        "p80": 54.1,
+        "sota": true,
+        "source": "https://metr.org/time-horizons/",
+        "sourceNote": "METR-Horizon-v1.1 官方数据",
+        "p50RecordOrTie": true,
+        "p80RecordOrTie": true
+      },
+      {
+        "date": "2025-11-24",
+        "model": "Claude Opus 4.5",
+        "vendor": "Anthropic",
+        "p50": 293,
+        "p80": 49.4,
+        "sota": true,
+        "source": "https://metr.org/time-horizons/",
+        "sourceNote": "METR-Horizon-v1.1 官方数据",
+        "p50RecordOrTie": true,
+        "p80RecordOrTie": false
+      },
+      {
+        "date": "2025-12-11",
+        "model": "GPT-5.2",
+        "vendor": "OpenAI",
+        "p50": 352.2,
+        "p80": 66,
+        "sota": true,
+        "source": "https://metr.org/time-horizons/",
+        "sourceNote": "METR-Horizon-v1.1 官方数据",
+        "p50RecordOrTie": true,
+        "p80RecordOrTie": true
+      },
+      {
+        "date": "2026-02-05",
+        "model": "Claude Opus 4.6",
+        "vendor": "Anthropic",
+        "p50": 718.8,
+        "p80": 69.9,
+        "sota": true,
+        "source": "https://metr.org/time-horizons/",
+        "sourceNote": "METR-Horizon-v1.1 官方数据",
+        "p50RecordOrTie": true,
+        "p80RecordOrTie": true
+      },
+      {
+        "date": "2026-02-19",
+        "model": "Gemini 3.1 Pro",
+        "vendor": "Google",
+        "p50": 384.1,
+        "p80": 89.8,
+        "source": "https://metr.org/time-horizons/",
+        "sourceNote": "METR-Horizon-v1.1 官方数据",
+        "p50RecordOrTie": false,
+        "p80RecordOrTie": true
+      },
+      {
+        "date": "2026-03-05",
+        "model": "GPT-5.4",
+        "vendor": "OpenAI",
+        "p50": 341.7,
+        "p80": 53.9,
+        "source": "https://metr.org/time-horizons/",
+        "sourceNote": "METR-Horizon-v1.1 官方数据",
+        "p50RecordOrTie": false,
+        "p80RecordOrTie": false
+      },
+      {
+        "date": "2026-04-07",
+        "model": "Claude Mythos Preview",
+        "vendor": "Anthropic",
+        "p50": 1044.8,
+        "p80": 185.9,
+        "sota": true,
+        "source": "https://metr.org/time-horizons/",
+        "sourceNote": "50% 时长超过 16 小时，估计不可靠",
+        "p50RecordOrTie": true,
+        "p80RecordOrTie": true
+      }
+    ],
+    "checkedOn": "2026-12-18",
+    "sourceDate": "2026-09-08",
+    "coverage": {
+      "first": "2023-03-14",
+      "last": "2026-04-07"
+    }
+  },
+  "context": {
+    "title": "模型上下文窗口",
+    "unit": "千 token",
+    "note": "按发布公告或 API 文档记录窗口容量。部分窗口在发布时仅供预览，或由输入、思考与输出共享。",
+    "points": [
+      {
+        "date": "2023-03-01",
+        "model": "gpt-3.5-turbo",
+        "vendor": "OpenAI",
+        "tokens": 4,
+        "series": "openai",
+        "source": "https://openai.com/index/introducing-chatgpt-and-whisper-apis/"
+      },
+      {
+        "date": "2023-03-14",
+        "model": "GPT-4",
+        "vendor": "OpenAI",
+        "tokens": 8,
+        "series": "openai",
+        "source": "https://openai.com/index/gpt-4-research/",
+        "sourceNote": "另提供 32K 有限访问版"
+      },
+      {
+        "date": "2023-07-11",
+        "model": "Claude 2",
+        "vendor": "Anthropic",
+        "tokens": 100,
+        "series": "anthropic",
+        "source": "https://www.anthropic.com/news/claude-2"
+      },
+      {
+        "date": "2023-11-06",
+        "model": "GPT-4 Turbo",
+        "vendor": "OpenAI",
+        "tokens": 128,
+        "series": "openai",
+        "source": "https://openai.com/index/new-models-and-developer-products-announced-at-devday/"
+      },
+      {
+        "date": "2023-11-21",
+        "model": "Claude 2.1",
+        "vendor": "Anthropic",
+        "tokens": 200,
+        "series": "anthropic",
+        "source": "https://www.anthropic.com/news/claude-2-1"
+      },
+      {
+        "date": "2024-02-15",
+        "model": "Gemini 1.5 Pro",
+        "vendor": "Google",
+        "tokens": 1000,
+        "source": "https://blog.google/technology/ai/google-gemini-next-generation-model-february-2024/",
+        "sourceNote": "实验性支持 100 万 token"
+      },
+      {
+        "date": "2024-05-14",
+        "model": "Gemini 1.5 Pro (2M)",
+        "vendor": "Google",
+        "tokens": 2000,
+        "source": "https://blog.google/technology/ai/google-gemini-update-flash-ai-assistant-io-2024/",
+        "sourceNote": "Google I/O 公布 200 万窗口，6 月全面开放"
+      },
+      {
+        "date": "2025-01-15",
+        "model": "MiniMax-01",
+        "vendor": "MiniMax",
+        "tokens": 4000,
+        "source": "https://www.minimax.io/news/minimax-01-series-2",
+        "sourceNote": "开放权重，线性注意力"
+      },
+      {
+        "date": "2025-04-05",
+        "model": "Llama 4 Scout",
+        "vendor": "Meta",
+        "tokens": 10000,
+        "source": "https://ai.meta.com/blog/llama-4-multimodal-intelligence/",
+        "sourceNote": "开放权重"
+      },
+      {
+        "date": "2025-08-07",
+        "model": "GPT-5",
+        "vendor": "OpenAI",
+        "tokens": 400,
+        "series": "openai",
+        "source": "https://openai.com/index/introducing-gpt-5/",
+        "sourceNote": "API 400K 窗口"
+      },
+      {
+        "date": "2026-02-17",
+        "model": "Claude Sonnet 4.6",
+        "vendor": "Anthropic",
+        "tokens": 1000,
+        "series": "anthropic",
+        "source": "https://support.claude.com/en/articles/12138966-release-notes",
+        "sourceNote": "1M 上下文（beta）"
+      },
+      {
+        "date": "2026-03-05",
+        "model": "GPT-5.4",
+        "vendor": "OpenAI",
+        "tokens": 1000,
+        "series": "openai",
+        "source": "https://developers.openai.com/api/docs/models/gpt-5.4"
+      },
+      {
+        "date": "2026-04-24",
+        "model": "DeepSeek-V4",
+        "vendor": "DeepSeek",
+        "tokens": 1000,
+        "source": "https://www.deepseek.com/en/news/v4-preview/",
+        "sourceNote": "开放权重"
+      },
+      {
+        "date": "2026-09-21",
+        "model": "Grok 4.7",
+        "vendor": "xAI",
+        "tokens": 500,
+        "source": "https://x.ai/news/grok-4-7"
+      },
+      {
+        "date": "2026-09-22",
+        "model": "Claude Opus 5.5",
+        "vendor": "Anthropic",
+        "tokens": 1000,
+        "series": "anthropic",
+        "source": "https://www.anthropic.com/claude-opus-5-5"
+      },
+      {
+        "date": "2026-11-16",
+        "model": "Qwen4-Max",
+        "vendor": "Alibaba",
+        "tokens": 1000,
+        "source": "https://qwen.ai/blog?id=qwen4-max"
+      },
+      {
+        "date": "2026-11-18",
+        "model": "Gemini 4 Neon",
+        "vendor": "Google",
+        "tokens": 1000,
+        "source": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/",
+        "sourceNote": "统一 1M 窗口（输入、思考与输出共享）"
+      }
+    ],
+    "checkedOn": "2026-12-18",
+    "sourceDate": "2026-11-18",
+    "coverage": {
+      "first": "2023-03-01",
+      "last": "2026-11-18"
+    }
+  },
+  "arc": {
+    "asOf": "2026-12-18",
+    "points": [
+      {
+        "month": "2026-02",
+        "threshold": 80,
+        "model": "Gemini 3 Deep Think",
+        "effort": "",
+        "score": 84.58,
+        "cost": 13.6213,
+        "source": "https://arcprize.org/leaderboard"
+      },
+      {
+        "month": "2026-04",
+        "threshold": 80,
+        "model": "GPT-5.5",
+        "effort": "High",
+        "score": 83.33,
+        "cost": 1.45,
+        "source": "https://arcprize.org/leaderboard"
+      },
+      {
+        "month": "2026-07",
+        "threshold": 80,
+        "model": "GPT-5.6 Sol",
+        "effort": "High",
+        "score": 85.42,
+        "cost": 0.73574025,
+        "source": "https://arcprize.org/results/openai-gpt-5-6-sol"
+      },
+      {
+        "month": "2026-08",
+        "threshold": 80,
+        "model": "Gemini 3.7 Flash",
+        "effort": "High",
+        "score": 84.58,
+        "cost": 0.24944951875,
+        "source": "https://arcprize.org/results/google-gemini-3-7-flash"
+      },
+      {
+        "month": "2026-09",
+        "threshold": 80,
+        "model": "GPT-6.1 Sol",
+        "effort": "Medium",
+        "score": 86.67,
+        "cost": 0.10037736666666666,
+        "source": "https://arcprize.org/results/openai-gpt-6-1-sol"
+      },
+      {
+        "month": "2026-04",
+        "threshold": 85,
+        "model": "GPT-5.5",
+        "effort": "XHigh",
+        "score": 85,
+        "cost": 1.87,
+        "source": "https://arcprize.org/leaderboard"
+      },
+      {
+        "month": "2026-07",
+        "threshold": 85,
+        "model": "GPT-5.6 Sol",
+        "effort": "High",
+        "score": 85.42,
+        "cost": 0.73574025,
+        "source": "https://arcprize.org/results/openai-gpt-5-6-sol"
+      },
+      {
+        "month": "2026-09",
+        "threshold": 85,
+        "model": "GPT-6.1 Sol",
+        "effort": "Medium",
+        "score": 86.67,
+        "cost": 0.10037736666666666,
+        "source": "https://arcprize.org/results/openai-gpt-6-1-sol"
+      },
+      {
+        "month": "2026-07",
+        "threshold": 90,
+        "model": "GPT-5.6 Sol",
+        "effort": "XHigh",
+        "score": 90,
+        "cost": 1.0419059583333334,
+        "source": "https://arcprize.org/results/openai-gpt-5-6-sol"
+      },
+      {
+        "month": "2026-09",
+        "threshold": 90,
+        "model": "GPT-6.1 Sol",
+        "effort": "High",
+        "score": 91.67,
+        "cost": 0.1346867,
+        "source": "https://arcprize.org/results/openai-gpt-6-1-sol"
+      }
+    ],
+    "title": "ARC-AGI-2 达标成本",
+    "unit": "美元 / 题 · 对数轴",
+    "note": "根据 2026.12.18 的 ARC Prize 官方榜，按模型发布月回算。圆点标出达到所选分数时的最低平均每题费用，横线表示纪录未变。",
+    "source": "https://arcprize.org/leaderboard",
+    "dataset": "v2_Semi_Private",
+    "checkedOn": "2026-12-18",
+    "sourceDate": "2026-12-18",
+    "coverage": {
+      "first": "2026-02",
+      "last": "2026-09"
+    }
+  },
+  "prices": {
+    "title": "API 标价",
+    "unit": "美元 / 百万 token",
+    "note": "按发布公告或定价页记录标准档价格。输入按未缓存计算，分档模型取短请求价格。Claude Haiku 5.5 这一档限单次输入不超过 10 万 token。",
+    "points": [
+      {
+        "date": "2023-03-14",
+        "model": "GPT-4 (8K)",
+        "input": 30,
+        "output": 60,
+        "source": "https://openai.com/index/gpt-4-research/",
+        "sourceNote": "$0.03/$0.06 每千 token",
+        "vendor": "OpenAI",
+        "series": "flagship"
+      },
+      {
+        "date": "2023-11-06",
+        "model": "GPT-4 Turbo",
+        "input": 10,
+        "output": 30,
+        "source": "https://web.archive.org/web/20231107002212/https://openai.com/pricing",
+        "sourceNote": "openai.com/pricing 的存档",
+        "vendor": "OpenAI",
+        "series": "flagship"
+      },
+      {
+        "date": "2024-03-04",
+        "model": "Claude 3 Opus",
+        "input": 15,
+        "output": 75,
+        "source": "https://www.anthropic.com/news/claude-3-family",
+        "vendor": "Anthropic",
+        "series": "opus"
+      },
+      {
+        "date": "2024-03-04",
+        "model": "Claude 3 Haiku",
+        "input": 0.25,
+        "output": 1.25,
+        "source": "https://www.anthropic.com/news/claude-3-family",
+        "vendor": "Anthropic",
+        "series": "haiku"
+      },
+      {
+        "date": "2024-05-13",
+        "model": "GPT-4o",
+        "input": 5,
+        "output": 15,
+        "source": "https://web.archive.org/web/20240514004229/https://openai.com/api/pricing/",
+        "sourceNote": "openai.com/api/pricing 的存档",
+        "vendor": "OpenAI",
+        "series": "flagship"
+      },
+      {
+        "date": "2024-07-18",
+        "model": "GPT-4o mini",
+        "input": 0.15,
+        "output": 0.6,
+        "source": "https://openai.com/index/gpt-4o-mini-advancing-cost-efficient-intelligence/",
+        "vendor": "OpenAI"
+      },
+      {
+        "date": "2024-12-26",
+        "model": "DeepSeek-V3",
+        "input": 0.27,
+        "output": 1.1,
+        "source": "https://api-docs.deepseek.com/news/news1226",
+        "sourceNote": "缓存未命中标准价；2025-02-08 前优惠价为 $0.14/$0.28",
+        "vendor": "DeepSeek"
+      },
+      {
+        "date": "2025-02-27",
+        "model": "GPT-4.5",
+        "input": 75,
+        "output": 150,
+        "source": "https://openai.com/index/introducing-gpt-4-5/",
+        "sourceNote": "研究预览",
+        "vendor": "OpenAI"
+      },
+      {
+        "date": "2025-05-22",
+        "model": "Claude Opus 4",
+        "input": 15,
+        "output": 75,
+        "source": "https://www.anthropic.com/news/claude-4",
+        "vendor": "Anthropic",
+        "series": "opus"
+      },
+      {
+        "date": "2025-08-07",
+        "model": "GPT-5",
+        "input": 1.25,
+        "output": 10,
+        "source": "https://developers.openai.com/api/docs/pricing",
+        "vendor": "OpenAI",
+        "series": "flagship"
+      },
+      {
+        "date": "2025-10-15",
+        "model": "Claude Haiku 4.5",
+        "input": 1,
+        "output": 5,
+        "source": "https://www.anthropic.com/news/claude-haiku-4-5",
+        "vendor": "Anthropic",
+        "series": "haiku"
+      },
+      {
+        "date": "2025-11-24",
+        "model": "Claude Opus 4.5",
+        "input": 5,
+        "output": 25,
+        "source": "https://www.anthropic.com/news/claude-opus-4-5",
+        "vendor": "Anthropic",
+        "series": "opus"
+      },
+      {
+        "date": "2026-03-05",
+        "model": "GPT-5.4",
+        "input": 2.5,
+        "output": 15,
+        "source": "https://developers.openai.com/api/docs/models/gpt-5.4",
+        "vendor": "OpenAI",
+        "series": "flagship"
+      },
+      {
+        "date": "2026-04-23",
+        "model": "GPT-5.5",
+        "input": 5,
+        "output": 30,
+        "source": "https://developers.openai.com/api/docs/models/gpt-5.5",
+        "vendor": "OpenAI",
+        "series": "flagship"
+      },
+      {
+        "date": "2026-09-03",
+        "model": "GPT-6 Astra",
+        "input": 10,
+        "output": 50,
+        "source": "https://developers.openai.com/api/docs/models/gpt-6-astra",
+        "vendor": "OpenAI",
+        "series": "flagship"
+      },
+      {
+        "date": "2026-09-21",
+        "model": "Grok 4.7",
+        "tierLimit": 200000,
+        "input": 2,
+        "output": 6,
+        "source": "https://x.ai/news/grok-4-7",
+        "sourceNote": "单次输入不超过 20 万 token，超过后每百万输入 $4、输出 $12",
+        "vendor": "xAI"
+      },
+      {
+        "date": "2026-09-22",
+        "model": "Claude Opus 5.5",
+        "input": 4,
+        "output": 20,
+        "source": "https://www.anthropic.com/claude-opus-5-5",
+        "vendor": "Anthropic",
+        "series": "opus"
+      },
+      {
+        "date": "2026-10-07",
+        "model": "Claude Haiku 5.5",
+        "tierLimit": 100000,
+        "input": 0.1,
+        "output": 0.5,
+        "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+        "sourceNote": "单次输入不超过 10 万 token，超过后每百万输入 $0.50、输出 $2.50",
+        "vendor": "Anthropic",
+        "series": "haiku"
+      },
+      {
+        "date": "2026-11-17",
+        "model": "GPT-6.2 Astra",
+        "input": 8,
+        "output": 40,
+        "source": "https://openai.com/index/introducing-gpt-6-2-astra-sol/",
+        "vendor": "OpenAI",
+        "series": "flagship"
+      },
+      {
+        "date": "2026-11-18",
+        "model": "Gemini 4 Neon",
+        "input": 3,
+        "output": 15,
+        "source": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/",
+        "vendor": "Google"
+      },
+      {
+        "date": "2026-12-11",
+        "model": "GPT-6.3 Astra",
+        "input": 8,
+        "output": 40,
+        "source": "https://openai.com/index/introducing-gpt-6-3-astra/",
+        "vendor": "OpenAI",
+        "series": "flagship"
+      }
+    ],
+    "checkedOn": "2026-12-18",
+    "sourceDate": "2026-12-11",
+    "coverage": {
+      "first": "2023-03-14",
+      "last": "2026-12-11"
+    }
+  },
+  "valuations": {
+    "title": "估值里程碑",
+    "unit": "十亿美元",
+    "note": "同一家公司的点按时间相连，交易口径可能变化。Anthropic 的 IPO 按发行价估算，OpenAI 洽谈中的数字是投前估值。",
+    "points": [
+      {
+        "date": "2024-10-02",
+        "company": "OpenAI",
+        "value": 157,
+        "source": "https://openai.com/index/scale-the-benefits-of-ai/"
+      },
+      {
+        "date": "2025-03-03",
+        "company": "Anthropic",
+        "value": 61.5,
+        "source": "https://www.anthropic.com/news/anthropic-raises-series-e-at-usd61-5b-post-money-valuation"
+      },
+      {
+        "date": "2025-03-31",
+        "company": "OpenAI",
+        "value": 300,
+        "source": "https://openai.com/index/march-funding-updates/"
+      },
+      {
+        "date": "2025-09-02",
+        "company": "Anthropic",
+        "value": 183,
+        "source": "https://www.anthropic.com/news/anthropic-raises-series-f-at-usd183b-post-money-valuation"
+      },
+      {
+        "date": "2025-09-10",
+        "company": "Perplexity",
+        "value": 20,
+        "reported": true,
+        "source": "https://techcrunch.com/2025/09/10/perplexity-reportedly-raised-200m-at-20b-valuation/"
+      },
+      {
+        "date": "2025-10-02",
+        "company": "OpenAI",
+        "value": 500,
+        "secondary": true,
+        "source": "https://www.cnbc.com/2025/10/02/openai-share-sale-500-billion-valuation.html"
+      },
+      {
+        "date": "2025-11-13",
+        "company": "Cursor",
+        "value": 29.3,
+        "source": "https://cursor.com/blog/series-d"
+      },
+      {
+        "date": "2025-11-18",
+        "company": "Anthropic",
+        "value": 350,
+        "reported": true,
+        "source": "https://www.cnbc.com/2025/11/18/anthropic-ai-azure-microsoft-nvidia.html"
+      },
+      {
+        "date": "2026-01-08",
+        "company": "智谱",
+        "value": 52.83,
+        "currency": "HKD",
+        "basis": "opening",
+        "source": "https://www.prnewswire.com/news-releases/chinas-agi-pioneer-and-leader-zai-listed-on-hong-kong-stock-exchange-302656265.html",
+        "sourceNote": "开盘市值 528.3 亿港元"
+      },
+      {
+        "date": "2026-02-12",
+        "company": "Anthropic",
+        "value": 380,
+        "source": "https://www.anthropic.com/news/anthropic-raises-30-billion-series-g-funding-380-billion-post-money-valuation"
+      },
+      {
+        "date": "2026-03-31",
+        "company": "OpenAI",
+        "value": 852,
+        "source": "https://openai.com/index/accelerating-the-next-phase-ai/"
+      },
+      {
+        "date": "2026-05-28",
+        "company": "Anthropic",
+        "value": 965,
+        "source": "https://www.anthropic.com/news/series-h"
+      },
+      {
+        "date": "2026-08-14",
+        "company": "Cursor",
+        "value": 60,
+        "basis": "acquisition",
+        "source": "https://news.bloomberglaw.com/mergers-and-acquisitions/spacex-completes-its-60-billion-cursor-acquisition",
+        "sourceNote": "SpaceX 完成收购"
+      },
+      {
+        "date": "2026-10-22",
+        "company": "OpenAI",
+        "value": 1250,
+        "pending": true,
+        "source": "https://www.cnbc.com/2026/10/22/openai-funding-round-uae-investors.html"
+      },
+      {
+        "date": "2026-11-19",
+        "company": "Anthropic",
+        "value": 1500,
+        "basis": "ipo",
+        "source": "https://techcrunch.com/2026/11/18/anthropic-reportedly-prices-ipo-at-83-a-share-above-projected-range/",
+        "sourceNote": "按每股 83 美元估算，日期为挂牌日"
+      }
+    ],
+    "checkedOn": "2026-12-18",
+    "sourceDate": "2026-11-18",
+    "coverage": {
+      "first": "2024-10-02",
+      "last": "2026-11-19"
+    }
+  },
+  "compute": {
+    "title": "NVIDIA 数据中心季度营收",
+    "unit": "十亿美元",
+    "note": "横轴按财季截止日排列。灰线为 NVIDIA 当季总营收，其中包含数据中心业务。",
+    "points": [
+      {
+        "quarter": "FY23 Q4",
+        "date": "2023-01-29",
+        "datacenter": 3.62,
+        "total": 6.05,
+        "source": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-fourth-quarter-and-fiscal-2023",
+        "share": 59.8,
+        "yoy": null
+      },
+      {
+        "quarter": "FY24 Q1",
+        "date": "2023-04-30",
+        "datacenter": 4.28,
+        "total": 7.19,
+        "source": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-first-quarter-fiscal-2024",
+        "share": 59.5,
+        "yoy": null
+      },
+      {
+        "quarter": "FY24 Q2",
+        "date": "2023-07-30",
+        "datacenter": 10.32,
+        "total": 13.51,
+        "source": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-second-quarter-fiscal-2024",
+        "share": 76.4,
+        "yoy": null
+      },
+      {
+        "quarter": "FY24 Q3",
+        "date": "2023-10-29",
+        "datacenter": 14.51,
+        "total": 18.12,
+        "source": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-third-quarter-fiscal-2024",
+        "share": 80.1,
+        "yoy": null
+      },
+      {
+        "quarter": "FY24 Q4",
+        "date": "2024-01-28",
+        "datacenter": 18.4,
+        "total": 22.1,
+        "source": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-fourth-quarter-and-fiscal-2024",
+        "share": 83.3,
+        "yoy": 408.3
+      },
+      {
+        "quarter": "FY25 Q1",
+        "date": "2024-04-28",
+        "datacenter": 22.6,
+        "total": 26,
+        "source": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-first-quarter-fiscal-2025",
+        "share": 86.9,
+        "yoy": 428
+      },
+      {
+        "quarter": "FY25 Q2",
+        "date": "2024-07-28",
+        "datacenter": 26.3,
+        "total": 30,
+        "source": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-second-quarter-fiscal-2025",
+        "share": 87.7,
+        "yoy": 154.8
+      },
+      {
+        "quarter": "FY25 Q3",
+        "date": "2024-10-27",
+        "datacenter": 30.8,
+        "total": 35.1,
+        "source": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-third-quarter-fiscal-2025",
+        "share": 87.7,
+        "yoy": 112.3
+      },
+      {
+        "quarter": "FY25 Q4",
+        "date": "2025-01-26",
+        "datacenter": 35.6,
+        "total": 39.3,
+        "source": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-fourth-quarter-and-fiscal-2025",
+        "share": 90.6,
+        "yoy": 93.5
+      },
+      {
+        "quarter": "FY26 Q1",
+        "date": "2025-04-27",
+        "datacenter": 39.1,
+        "total": 44.1,
+        "source": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-first-quarter-fiscal-2026",
+        "share": 88.7,
+        "yoy": 73
+      },
+      {
+        "quarter": "FY26 Q2",
+        "date": "2025-07-27",
+        "datacenter": 41.1,
+        "total": 46.7,
+        "source": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-second-quarter-fiscal-2026",
+        "share": 88,
+        "yoy": 56.3
+      },
+      {
+        "quarter": "FY26 Q3",
+        "date": "2025-10-26",
+        "datacenter": 51.2,
+        "total": 57,
+        "source": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-third-quarter-fiscal-2026",
+        "share": 89.8,
+        "yoy": 66.2
+      },
+      {
+        "quarter": "FY26 Q4",
+        "date": "2026-01-25",
+        "datacenter": 62.3,
+        "total": 68.1,
+        "source": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-fourth-quarter-and-fiscal-2026",
+        "share": 91.5,
+        "yoy": 75
+      },
+      {
+        "quarter": "FY27 Q1",
+        "date": "2026-04-26",
+        "datacenter": 75.2,
+        "total": 81.6,
+        "source": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-first-quarter-fiscal-2027",
+        "share": 92.2,
+        "yoy": 92.3
+      },
+      {
+        "quarter": "FY27 Q2",
+        "date": "2026-07-26",
+        "datacenter": 89,
+        "total": 96.2,
+        "source": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-second-quarter-fiscal-2027",
+        "share": 92.5,
+        "yoy": 116.5
+      },
+      {
+        "quarter": "FY27 Q3",
+        "date": "2026-10-25",
+        "datacenter": 107.6,
+        "total": 115.8,
+        "source": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-third-quarter-fiscal-2027",
+        "share": 92.9,
+        "yoy": 110.2
+      }
+    ],
+    "checkedOn": "2026-12-18",
+    "sourceDate": "2026-11-17",
+    "coverage": {
+      "first": "2023-01-29",
+      "last": "2026-10-25"
+    }
+  }
+}

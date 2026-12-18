@@ -2,6 +2,13 @@ import type { Lang } from '../i18n';
 
 // 优先用文章本身的短标题。固定在 URL 上，来源顺序变化时仍能对应原文。
 const articles: Record<string, [string, string]> = {
+  'arxiv.org/abs/2302.06590': ['Copilot 编程实验论文', 'Copilot trial paper'],
+  'metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study': ['METR 首轮实验', 'METR original trial'],
+  'arxiv.org/abs/2507.09089v2': ['实验论文与访谈', 'Trial paper and interviews'],
+  'github.com/am-bean/HELPMed/blob/35b50de8fa5debd1f1ebc2c768496dd3b6ad4cf4/notebooks/streamlined_results.ipynb': ['研究者的分组分析代码', 'Authors’ group analysis'],
+  'nature.com/articles/s41591-025-04074-y': ['《自然医学》随机研究', 'Nature Medicine randomized study'],
+  'metr.org/blog/2026-02-24-uplift-update': ['METR 后续实验说明', 'METR follow-up'],
+  'github.com/METR/Measuring-Late-2025-AI-on-OSS-Devs/tree/55f007216a26493f0a9b7650ab3191cad7fb9e7f': ['后续实验数据与代码', 'Follow-up data and code'],
   'govinfo.gov/content/pkg/USCOURTS-cand-3_26-cv-01996/pdf/USCOURTS-cand-3_26-cv-01996-1.pdf': ['加州法院 3 月临时禁令（PDF）', 'March preliminary injunction (PDF)'],
   'govinfo.gov/content/pkg/USCOURTS-cand-3_26-cv-01996/pdf/USCOURTS-cand-3_26-cv-01996-5.pdf': ['加州法院 8 月判决（PDF）', 'August district court ruling (PDF)'],
   'govinfo.gov/content/pkg/USCOURTS-caDC-26-01049/pdf/USCOURTS-caDC-26-01049-0.pdf': ['特区巡回法院 9 月判决（PDF）', 'September D.C. Circuit opinion (PDF)'],
@@ -108,6 +115,7 @@ const articles: Record<string, [string, string]> = {
   'techcrunch.com/2024/09/24/openai-rolls-out-advanced-voice-mode-with-more-voices-and-a-new-look': ['9 月语音开放报道', 'September voice rollout report'],
   'digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai': ['欧委会适用时间表', 'EU application timeline'],
   'digital-strategy.ec.europa.eu/en/news/first-rules-artificial-intelligence-act-are-now-applicable': ['欧委会首批规则说明', 'EU notice on the first rules'],
+  'anthropic.com/news/s1-sec': ['Anthropic S-1 申报公告', 'Anthropic on filing Form S-1'],
   'anthropic.com/news/anthropic-prices-initial-public-offering': ['Anthropic 上市定价公告', 'Anthropic IPO pricing'],
   'anthropic.com/news/ipo-close': ['Anthropic 交割公告', 'Anthropic IPO closing'],
   'technode.com/2026/12/11/deepseek-reportedly-targets-250-billion-valuation-in-ipo-planned-for-mid-2027': ['TechNode 转述路透社报道', 'TechNode citing Reuters'],

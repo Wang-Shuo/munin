@@ -9,6 +9,15 @@
   --titles: 'Erode Display', 'Munin Titles', var(--display-face);
   padding-inline: var(--reader-pad);
 }
+/* 续读信息不改变桌面翻篇按钮的坐标。手机上先给出上次的位置。 */
+@media (min-width: 761px) {
+  .story-top .reading-history { margin-top: -12px; border-top: 1px solid var(--rule); border-bottom: none; margin-bottom: 4px }
+  .story-top [data-reading=stories] { margin-bottom: 20px; border-bottom: 1px solid var(--rule) }
+}
+@media (max-width: 760px) {
+  .story-top { display: flex; flex-direction: column }
+  .story-top .reading-history { order: -1 }
+}
 .opening {
   display: grid;
   grid-template-columns: 46% 51%;

@@ -7,7 +7,7 @@ import { indexText, normSearch, parseSearchQuery, releaseSubject } from '../lib/
 
 interface SearchPosition { query: string; top: number; selected?: string }
 const arrivalKey = 'munin:search-arrival';
-const types = { year: '份年度档案', mention: '处正文提及', chart: '张图表', comparison: '篇对读', story: '篇故事', entity: '条时间线', phase: '个相关日期' };
+const types = { research: '篇专题', year: '份年度档案', mention: '处正文提及', chart: '张图表', comparison: '篇对读', story: '篇故事', entity: '条时间线', phase: '个相关日期' };
 
 // 只传递一次性的站内到达标记，不把查询词、选中项或来路拼进分享地址。
 export function fromSearchResult() {
@@ -83,7 +83,9 @@ export function initQuickFind() {
     const readings = findReadings(resources, query, lang);
     const charts = readings.filter(r => r.kind === 'chart');
     const others = readings.filter(r => r.kind !== 'chart');
-    const preferChart = inYearbook && charts.length === 1;
+    // 已定位到唯一图表样本时，补充的专题不能改变按回车直达该读数的行为。
+    const preferChart = charts.length === 1 && (inYearbook || (!matches.length &&
+      others.every(r => r.kind === 'research') && /[?&](?:point|month)=/.test(charts[0].url)));
     toDirectory = allCharts;
     suggestions.hidden = !!key && !!(matches.length || readings.length);
     if (!suggestions.hidden) {
@@ -108,7 +110,7 @@ export function initQuickFind() {
       if (kind === 'year') continue;
       const n = readings.filter(r => r.kind === kind).length;
       const en = labels[kind].en.toLowerCase();
-      found.push(zh ? `${n} ${types[kind]}` : n === 1 ? '1 ' + en : n + ' ' + (kind === 'story' ? 'stories' : en + 's'));
+      found.push(zh ? `${n} ${types[kind]}` : n === 1 ? '1 ' + en : n + ' ' + (kind === 'story' ? 'stories' : kind === 'research' ? 'studies' : en + 's'));
     }
     if (query.invalidDate) status.textContent = zh ? '日期无效，请检查月份和日期。' : 'Invalid date. Check the month and day.';
     else if (!key) status.textContent = zh ? '近期发生' : 'Recent events';
@@ -184,7 +186,7 @@ export function initQuickFind() {
     const titleMatch = first && (first.title.includes(phrase) || releaseSubject(first.index, phrase));
     const leading = ordered.filter(item => {
       if (item.kind === 'year') return true;
-      if (inYearbook) return item.kind === 'chart';
+      if (inYearbook || preferChart) return item.kind === 'chart';
       if (item.kind === 'story') return !matches.length;
       return item.kind === 'comparison' && !titleMatch;
     });
@@ -307,7 +309,7 @@ export function initQuickFind() {
     if (!links.length) return;
     // 若唯一的事件或对读同时命中了图表，回车仍打开原来的结果。
     const originals = links.filter(link => !link.dataset.result?.startsWith('chart-'));
-    const primary = inYearbook && singleReading ? [singleReading] : originals.length ? originals : links;
+    const primary = singleReading ? [singleReading] : originals.length ? originals : links;
     if (!toDirectory && ev.key === 'Enter' && ev.target === q && q.value.trim() && (primary.length === 1 || primary[0].querySelector('[data-id-match]'))) {
       ev.preventDefault();
       primary[0].click();

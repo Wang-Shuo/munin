@@ -1,6 +1,5 @@
 // 纯前端图表导出：将页面中的交互 SVG 烘焙当前主题色、标题与 aimunin.com 版权署名，导出为 2× 高清 PNG。
 import { docLang } from '../i18n';
-import { track } from './analytics';
 import { placeLabels } from './chart-layout';
 
 function inlineComputedStyles(source: Element, clone: Element) {
@@ -68,6 +67,8 @@ function drawKey(ctx: CanvasRenderingContext2D, kind: string, x: number, y: numb
 
 async function exportChartPng(figure: HTMLElement) {
   const slug = figure.dataset.exportSlug!;
+  const fixed = figure.dataset.exportEdition;
+  const path = (fixed ? 'editions/' + fixed + '/' : '') + slug;
   const group = figure.dataset.group;
   const key = figure.querySelector<HTMLElement>('[data-metric]')?.dataset.metric;
   const label = figure.querySelector('[data-group-btn][aria-pressed="true"]')?.textContent?.trim();
@@ -189,8 +190,8 @@ async function exportChartPng(figure: HTMLElement) {
     const lang = docLang();
     const credit =
       lang === 'en'
-        ? `Source: Munin (aimunin.com/en/data/${slug}/${query}) · Chart CC BY 4.0`
-        : `来源：AI 纪年 Munin（aimunin.com/data/${slug}/${query}）· 图表 CC BY 4.0`;
+        ? `Source: Munin (aimunin.com/en/data/${path}/${query}) · Chart CC BY 4.0`
+        : `来源：AI 纪年 Munin（aimunin.com/data/${path}/${query}）· 图表 CC BY 4.0`;
     ctx.fillStyle = ink3;
     ctx.font = `400 12px ${serif}`;
     ctx.textBaseline = 'middle';
@@ -205,11 +206,11 @@ async function exportChartPng(figure: HTMLElement) {
     const pngUrl = canvas.toDataURL('image/png');
     const a = document.createElement('a');
     a.href = pngUrl;
-    a.download = ['munin', slug, group].filter(Boolean).join('-') + '.png';
+    a.download = ['munin', slug, fixed, group].filter(Boolean).join('-') + '.png';
     document.body.appendChild(a);
     a.click();
     a.remove();
-    track('asset_export', { kind: 'png', slug });
+    if (!figure.dataset.fixedDate) figure.dispatchEvent(new CustomEvent('munin:png', { bubbles: true, detail: slug }));
   } finally {
     URL.revokeObjectURL(url);
   }

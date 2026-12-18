@@ -1,0 +1,6 @@
+﻿基准更新,模型,题集版本,测试范围,步数上限,工具调用,推理强度,部分得分（%）,完整完成率（%）,每题平均输出 token,来源
+2026-12-01,Claude Opus 5,v2.1,full,500,batch tool,low,59.09,18.81,29242,https://osworld-v2.xlang.ai/static/data/leaderboard/official-results.json
+2026-12-01,Claude Opus 5,v2.1,full,500,batch tool,medium,64.85,33.01,48645,https://osworld-v2.xlang.ai/static/data/leaderboard/official-results.json
+2026-12-01,Claude Opus 5,v2.1,full,500,batch tool,high,68.92,36.89,65555,https://osworld-v2.xlang.ai/static/data/leaderboard/official-results.json
+2026-12-01,Claude Opus 5,v2.1,full,500,batch tool,xhigh,73.11,33.33,88387,https://osworld-v2.xlang.ai/static/data/leaderboard/official-results.json
+2026-12-01,Claude Opus 5,v2.1,full,500,batch tool,max,77.67,44.33,107919,https://osworld-v2.xlang.ai/static/data/leaderboard/official-results.json

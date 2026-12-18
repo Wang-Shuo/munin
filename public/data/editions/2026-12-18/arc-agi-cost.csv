@@ -1,0 +1,11 @@
+﻿模型发布月,得分门槛（%）,模型,推理强度,得分（%）,平均每题费用（美元）,题集,榜单快照,来源
+2026-02,80,Gemini 3 Deep Think,,84.58,13.6213,v2_Semi_Private,2026-12-18,https://arcprize.org/leaderboard
+2026-04,80,GPT-5.5,High,83.33,1.45,v2_Semi_Private,2026-12-18,https://arcprize.org/leaderboard
+2026-07,80,GPT-5.6 Sol,High,85.42,0.73574025,v2_Semi_Private,2026-12-18,https://arcprize.org/results/openai-gpt-5-6-sol
+2026-08,80,Gemini 3.7 Flash,High,84.58,0.24944951875,v2_Semi_Private,2026-12-18,https://arcprize.org/results/google-gemini-3-7-flash
+2026-09,80,GPT-6.1 Sol,Medium,86.67,0.10037736666666666,v2_Semi_Private,2026-12-18,https://arcprize.org/results/openai-gpt-6-1-sol
+2026-04,85,GPT-5.5,XHigh,85,1.87,v2_Semi_Private,2026-12-18,https://arcprize.org/leaderboard
+2026-07,85,GPT-5.6 Sol,High,85.42,0.73574025,v2_Semi_Private,2026-12-18,https://arcprize.org/results/openai-gpt-5-6-sol
+2026-09,85,GPT-6.1 Sol,Medium,86.67,0.10037736666666666,v2_Semi_Private,2026-12-18,https://arcprize.org/results/openai-gpt-6-1-sol
+2026-07,90,GPT-5.6 Sol,XHigh,90,1.0419059583333334,v2_Semi_Private,2026-12-18,https://arcprize.org/results/openai-gpt-5-6-sol
+2026-09,90,GPT-6.1 Sol,High,91.67,0.1346867,v2_Semi_Private,2026-12-18,https://arcprize.org/results/openai-gpt-6-1-sol

@@ -10,6 +10,9 @@ export function getPagePaths(): string[] {
   return [
     '/',
     ...storyPaths().map(({ params }) => `/stories/${params.slug}/`),
+    '/research/',
+    '/research/developer-productivity/',
+    '/revisited/',
     '/explore/',
     '/rings/',
     '/chronicle/',

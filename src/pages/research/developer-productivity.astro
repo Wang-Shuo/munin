@@ -1,0 +1,25 @@
+---
+import Study from '../../layouts/Study.astro';
+import DeveloperStudy from '../../components/research/DeveloperStudy.astro';
+import { developerSources } from '../../components/research/developer-study-data';
+import { developer } from '../../lib/research';
+import { i18n } from '../../i18n';
+const { t, href } = i18n(Astro.url);
+---
+<Study kind="study" title={t(developer.title)} description={t(developer.excerpt)} sources={developerSources.map(s => s.url)}>
+  <nav slot="jump" class="jump" aria-label={t({ zh: '专题目录', en: 'In this study' })}>
+    <a href="#developer-trial">{t({zh:'拆解耗时',en:'Time breakdown'})}</a>
+    <a href="#developer-follow-up">{t({zh:'后续研究',en:'Follow-up'})}</a>
+    <a href="#developer-test">{t({zh:'自己试算',en:'Try your tasks'})}</a>
+    <a href="#developer-sources">{t({zh:'原始资料',en:'Sources'})}</a>
+  </nav>
+  <DeveloperStudy />
+  <nav class="references" aria-label={t({zh:'相关事件',en:'Related events'})}>
+    <a href={href('/chronicle/#e323')}>2023 · Copilot</a>
+    <a href={href('/chronicle/#e324')}>2025 · METR</a>
+    <a href={href('/chronicle/#e326')}>2026 · METR</a>
+  </nav>
+</Study>
+<style>
+  .references { max-width: 46rem; margin: 24px auto 0; border-top: 1px solid var(--rule) }
+</style>

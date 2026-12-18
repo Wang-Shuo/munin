@@ -24,6 +24,10 @@
 - id: 6
   title: Microsoft previews the new Bing and Edge
   summary: Microsoft integrated an OpenAI model into Bing and Edge. People could ask follow-up questions in search or have the browser summarize a long document on screen.
+- id: 323
+  title: A GitHub Copilot experiment measures coding time
+  summary: Researchers recruited 95 people and randomized access to Copilot for a JavaScript HTTP server task. Among finishers, those with access took 55.8% less time on average.
+  note: The clock stopped when all 12 tests first passed. Participants did not have to deliver a patch in a familiar, long-running project.
 - id: 7
   title: Meta releases LLaMA
   summary: Meta introduced four LLaMA language models ranging from 7 billion to 65 billion parameters. Researchers could apply for access, which Meta reviewed case by case.
@@ -537,6 +541,10 @@
 - id: 145
   title: Grok 4 launches
   summary: xAI released Grok 4 and Grok 4 Heavy.
+- id: 324
+  title: METR measures how AI changes time spent on open-source tasks
+  summary: Sixteen developers completed 246 tasks in familiar projects. Researchers randomized AI access by task. Based on time logs, they estimated that allowing AI increased completion time by 19%.
+  note: The result applies to these developers, tasks and tools. Even afterwards, the developers thought AI had saved them about 20% of their time.
 - id: 146
   title: Kimi K2 goes open-source
   summary: Moonshot AI open-sourced Kimi K2, a 1T-parameter MoE model (32B active) aimed at agents and coding.
@@ -741,6 +749,10 @@
 - id: 192
   title: Kling 3.0 series
   summary: Kling launched its 3.0 series (including Omni), with native joint audio-video generation and automatic shot planning.
+- id: 325
+  title: A randomized study tests how people use AI for medical decisions
+  summary: Nature Medicine published an experiment with 1,298 UK adults. In simulated scenarios, controls choosing their own sources identified relevant conditions more often. Accuracy in choosing a course of action did not differ significantly across groups.
+  note: Researchers saw participants leave out key information and models misinterpret questions. The study did not measure real patient outcomes.
 - id: 193
   title: GLM-5 goes open-source
   summary: Z.ai released GLM-5 and open-sourced it under the MIT license, pitching it at agentic engineering.
@@ -766,6 +778,10 @@
 - id: 200
   title: Google opens the Gemini 3.1 Pro preview
   summary: Developers could try Gemini 3.1 Pro through the Gemini API. Google showed how a text prompt could produce the code for an animated SVG ready to use on a website.
+- id: 326
+  title: METR reports selection problems in its follow-up coding trial
+  summary: Some developers declined to join because they wanted to keep using AI. Others withheld tasks. METR said the follow-up could not reliably estimate the speed gains from tools available at the time.
+  note: Randomization can balance submitted tasks. It cannot restore tasks that never entered the trial.
 - id: 201
   title: ChatGPT reaches 900 million weekly users
   summary: TechCrunch reported that ChatGPT had reached 900 million weekly active users.
@@ -941,8 +957,8 @@
   summary: According to CNBC and TechCrunch, OpenAI was in talks to raise about $30 billion in a pre-IPO round at a $1.25 trillion pre-money valuation.
   note: In November the target was scaled back to $20 billion with an initial tranche closed, and the IPO target moved to 2027.
 - id: 273
-  title: Anthropic publicly files its IPO prospectus
-  summary: Anthropic publicly filed its S-1 with the US SEC and, according to The Wall Street Journal, planned to go public in November.
+  title: Anthropic publicly files its Form S-1
+  summary: Anthropic filed a registration statement on Form S-1 with the US Securities and Exchange Commission for a proposed Nasdaq listing under ANT. The share count and price range were still undecided.
   note: Less than five months after its confidential draft filing on June 1.
 - id: 274
   title: Runway unveils its Gen-2 text-to-video model

@@ -3,6 +3,7 @@ import '../styles/global.css';
 import '../styles/reader.css';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
+import { coverSlug } from '../lib/stories';
 import { SITE } from '../config';
 import { shareImagePath } from '../lib/share-image';
 import type { Credit } from '../lib/photos';
@@ -13,7 +14,7 @@ interface Props {
   /** 可选：直接指定完整 <title>，用于精准控制搜索意图标题而不强制拼接后缀 */
   exactTitle?: string;
   description?: string;
-  current?: 'home' | 'explore' | 'rings' | 'chronicle' | 'threads' | 'data' | 'about';
+  current?: 'home' | 'explore' | 'rings' | 'chronicle' | 'threads' | 'data' | 'about' | 'research' | 'entities' | 'revisited';
   /** 这一页用到的图片，署名显示在页脚 */
   credits?: Credit[];
   /** 可选的结构化数据（JSON-LD） */
@@ -74,11 +75,18 @@ const resolvedOgImageAlt = ogImageAlt ?? fullTitle;
       </style>
     )}
     {current === 'home' && base === '/' && (
-      <script is:inline define:vars={{ ringsPath: href('/rings/') }}>
-        // 旧版年轮分享链接保留原来的日期和卷号。
-        if (/^#(?:day=|vol-\d|grow-|mast-h|cap-h|curves-h|next-h|threads-h|day-input)/.test(location.hash)) {
-          location.replace(ringsPath + location.search + location.hash);
-        }
+      <script is:inline define:vars={{ ringsPath: href('/rings/'), previousStory: coverSlug !== 'reasoning' && href('/stories/reasoning/') }}>
+        const restoreBookmark = () => {
+          // 旧版年轮分享链接保留原来的日期和卷号。
+          if (/^#(?:day=|vol-\d|grow-|mast-h|cap-h|curves-h|next-h|threads-h|day-input)/.test(location.hash)) {
+            location.replace(ringsPath + location.search + location.hash);
+          } else if (previousStory && /^#(?:moment-(?:86|102|158)|afterword(?:-h)?|ending-h|moments-h)$/.test(location.hash)) {
+            // 最初分享出去的根地址书签属于推理篇。目录、对读和近期事件仍在首页。
+            location.replace(previousStory + location.search + location.hash);
+          }
+        };
+        restoreBookmark();
+        addEventListener('hashchange', restoreBookmark);
       </script>
     )}
     <title>{fullTitle}</title>

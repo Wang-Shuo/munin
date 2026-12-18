@@ -7,6 +7,8 @@ import { publisherName } from '../lib/source-labels';
 import { pointId } from '../lib/point-ids';
 import { DATASET_BY_SLUG, type DatasetSlug } from '../lib/datasets';
 import { edition } from '../lib/yearbook';
+import { chartArchive, matchingEdition } from '../lib/chart-editions';
+import { dotDate } from '../lib/dates';
 import Icon from './Icon.astro';
 
 interface Props {
@@ -33,15 +35,19 @@ interface Props {
 }
 const { title, unit, note, citationNote, methodology, legend = [], table, openTable = false, exportSlug, datasetSlug } = Astro.props;
 const { lang, t, href } = i18n(Astro.url);
-const issue = datasetSlug && edition(DATASET_BY_SLUG.get(datasetSlug)!, lang);
-const reviewed = issue?.checked;
+const frozen = chartArchive(Astro.url);
+const snapshot = frozen?.date ?? (exportSlug && datasetSlug && matchingEdition(datasetSlug));
+const issue = datasetSlug && !frozen ? edition(DATASET_BY_SLUG.get(datasetSlug)!, lang) : undefined;
+const reviewed = frozen?.metric.checkedOn ?? issue?.checked;
+const folder = frozen ? 'editions/' + frozen.date + '/' : '';
+const archive = snapshot && href('/data/editions/' + snapshot + '/');
 const version = issue && [issue.unit, issue.source].filter(Boolean).join(' · ');
 const milestones = table.layout === 'milestones';
 const nameColumn = table.layout ? 0 : 1;
 const dateColumn = milestones || table.layout === 'period' ? -1 : 1 - nameColumn;
 const siteBase = Astro.site ?? new URL('https://aimunin.com');
-const exportUrl = exportSlug ? new URL(href(`/data/${exportSlug}/`), siteBase).href : '';
-const embedUrl = exportSlug ? new URL(href(`/embed/${exportSlug}/`), siteBase).href : '';
+const exportUrl = exportSlug ? new URL(href(`/data/${folder}${exportSlug}/`), siteBase).href : '';
+const embedUrl = exportSlug ? new URL(href(`/embed/${folder}${exportSlug}/`), siteBase).href : '';
 // 预留两行图例、逐点读数栏和双语署名。条形图更矮，长图例需要多一行。
 const embedHeight = exportSlug === 'computer-task-completion' ? 730
   : exportSlug === 'chatgpt-usage' ? 840
@@ -49,7 +55,7 @@ const embedHeight = exportSlug === 'computer-task-completion' ? 730
 const embedCode = exportSlug
   ? `<iframe src="${embedUrl}" width="100%" height="${embedHeight}" style="border:0;" loading="lazy" title="${title.replace(/"/g, '&quot;')}"></iframe>`
   : '';
-const exportCite = exportSlug
+const exportCite = frozen && exportSlug ? frozen.chart[lang].citation + ' ' + exportUrl : exportSlug
   ? lang === 'en'
     ? `${SITE.nameEn} (${SITE.name}), “${title}.” ${citationNote ? citationNote + ' ' : ''}${version}. Checked ${reviewed}. ${exportUrl}`
     : `${SITE.name}（${SITE.nameEn}），《${title}》。${citationNote ?? ''}${version}。本站核对 ${reviewed}。${exportUrl}`
@@ -61,7 +67,7 @@ const sources = table.rows.map(row => row.at(-1)).map(cell =>
 const sharedSource = sources.length > 1 && sources.every(source => source === sources[0]) ? sources[0] : undefined;
 ---
 
-<figure class="chart" data-chart data-checked={exportSlug && reviewed} data-export-slug={exportSlug} data-export-title={exportSlug && title} data-export-unit={exportSlug && unit} data-export-note={exportSlug && citationNote}>
+<figure class="chart" data-chart data-fixed-date={frozen?.date} data-match-date={snapshot || undefined} data-checked={exportSlug && reviewed} data-export-slug={exportSlug} data-export-title={exportSlug && title} data-export-unit={exportSlug && unit} data-export-note={exportSlug && citationNote}>
   <figcaption class="chart-head">
     <span class="chart-meta">
       <span class="chart-title">{title}</span>
@@ -111,19 +117,44 @@ const sharedSource = sources.length > 1 && sources.every(source => source === so
   </div>
   {
     exportSlug && (
-      <div class="chart-actions" data-chart-actions>
-        <a class="chart-act" href={href(`/data/${exportSlug}.csv`)} download={`${exportSlug}.csv`}>
-          {t({ zh: '下载完整 CSV', en: 'Full CSV' })}
-        </a>
-        <a class="chart-act" href={href('/data/metrics.json')}>
-          JSON
-        </a>
-        <button type="button" class="chart-act" data-copy-kind="citation" data-copy={exportCite} data-copy-url={exportUrl} data-done={t({ zh: '已复制引用', en: 'Citation copied' })}>
-          {t({ zh: '复制引用', en: 'Copy citation' })}
-        </button>
-        <button type="button" class="chart-act" data-copy-kind="embed" data-copy={embedCode} data-copy-url={embedUrl} data-done={t({ zh: '已复制嵌入码', en: 'Embed copied' })}>
-          {t({ zh: '嵌入图表', en: 'Copy embed' })}
-        </button>
+      <div class="chart-sharing" data-chart-actions>
+        <div class="chart-version">
+          {archive && !frozen ? (
+            <>
+              <fieldset data-version-choice>
+                <legend class="visually-hidden">{t({ zh: '分享与下载的版本', en: 'Version to share and download' })}</legend>
+                <label><input type="radio" name="edition" value="live" checked />{t({ zh: '随数据更新', en: 'Live' })}</label>
+                <label><input type="radio" name="edition" value="fixed" />{t({ zh: '固定于 ', en: 'Fixed at ' })}{dotDate(snapshot!)}</label>
+              </fieldset>
+              <a data-chart-link data-edition-link class="link" href={archive + exportSlug + '/#chart'}>
+                {t({ zh: '查看存档', en: 'View archive' })} →
+              </a>
+            </>
+          ) : (
+            <span>{frozen
+              ? t({ zh: '分享和下载均固定于 ', en: 'Links and downloads · ' }) + dotDate(frozen.date)
+              : t({ zh: '链接和嵌入随数据更新', en: 'Links and embeds follow the latest data' })}</span>
+          )}
+        </div>
+        <div class="chart-actions">
+          <div class="chart-copy">
+            <button type="button" class="chart-act" data-copy-kind="citation" data-copy={exportCite} data-copy-url={exportUrl} data-done={t({ zh: '已复制引用', en: 'Citation copied' })}>
+              {t({ zh: '复制引用', en: 'Copy citation' })}
+            </button>
+            <button type="button" class="chart-act" data-copy-kind="link" data-copy={exportUrl + '#chart'} data-copy-url={exportUrl} data-done={t({ zh: '已复制链接', en: 'Link copied' })}>
+              {t({ zh: '复制链接', en: 'Copy link' })}
+            </button>
+            <button type="button" class="chart-act" data-copy-kind="embed" data-copy={embedCode} data-copy-url={embedUrl} data-done={t({ zh: '已复制嵌入码', en: 'Embed copied' })}>
+              {t({ zh: '嵌入图表', en: 'Copy embed' })}
+            </button>
+          </div>
+          <div class="chart-files">
+            <a class="link" data-chart-file href={href(`/data/${folder}${exportSlug}.csv`)} download={exportSlug + (frozen ? '-' + frozen.date : '') + '.csv'}>
+              {t({ zh: '下载完整 CSV', en: 'Full CSV' })}
+            </a>
+            <a class="link" data-chart-file href={href(`/data/${folder}metrics.json`)}>JSON</a>
+          </div>
+        </div>
       </div>
     )
   }
@@ -158,7 +189,7 @@ const sharedSource = sources.length > 1 && sources.every(source => source === so
         <tbody role="rowgroup">
           {
             table.rows.map((r, index) => (
-              <tr role="row" data-table-row={index} data-point-id={datasetSlug && datasetSlug !== 'chatgpt-usage' ? pointId(datasetSlug, index) : undefined}>
+              <tr role="row" data-table-row={index} data-point-id={datasetSlug && datasetSlug !== 'chatgpt-usage' ? (frozen ? frozen.chart.ids[index] : pointId(datasetSlug, index)) : undefined}>
                 {r.map((c, i) => {
                   const source = typeof c === 'object' ? c : isUrl(c) ? { href: String(c) } : undefined;
                   const external = source && !source.label;
@@ -706,12 +737,29 @@ const sharedSource = sources.length > 1 && sources.every(source => source === so
     background: var(--ink);
     color: var(--paper);
   }
-  .chart-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-top: 14px;
+  .chart-sharing {
+    margin-top: 16px;
+    padding: 8px 0 4px;
+    border-top: 1px solid var(--rule);
+    color: var(--ink-2);
+    font: 500 14px/1.45 var(--sans);
   }
+  .chart-version, .chart-actions, .chart-copy, .chart-files, .chart-version fieldset, .chart-version label {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .chart-version, .chart-actions { justify-content: space-between; gap: 0 16px }
+  .chart-version { font-size: 13px; margin-bottom: 5px }
+  .chart-version fieldset { margin: 0; padding: 0; border: 0; min-width: 0; gap: 0 20px }
+  .chart-version label { cursor: pointer; gap: 6px; min-height: 38px }
+  .chart-version input { width: 15px; height: 15px; margin: 0; accent-color: var(--brand-red) }
+  .chart-version label:has(:checked) { color: var(--ink); font-weight: 600 }
+  .chart-version a, .chart-files a { display: inline-flex; align-items: center; min-height: 38px }
+  .chart-files { gap: 18px; font-size: 13px }
+  .chart-copy { gap: 6px }
+  .chart:not([data-ready]) [data-version-choice] { display: none }
+  .chart-actions:has(.ev-copy-manual) .ev-copy-manual { order: 3; flex-basis: 100% }
   .chart-act {
     display: inline-flex;
     align-items: center;
@@ -734,10 +782,19 @@ const sharedSource = sources.length > 1 && sources.every(source => source === so
       height: 44px;
     }
   }
-  @media (max-width: 422px) {
-    .chart-actions .chart-act { padding-inline: 9px; flex: 1 0 auto; justify-content: center }
+  @media (hover: none), (max-width: 720px) {
+    .chart-version label, .chart-version a, .chart-files a { min-height: 44px }
   }
-  @media (max-width: 359px) {
-    .chart-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  @media (max-width: 540px) {
+    .chart-version fieldset { column-gap: 13px }
+    .chart-version { column-gap: 9px }
+    .chart-copy { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100% }
+    .chart-copy .chart-act { justify-content: center; padding-inline: 5px; font-size: 13px; line-height: 1.25 }
+    .chart-version a { margin-inline-start: auto }
+  }
+  @media (max-width: 360px) {
+    .chart-version { font-size: 12px; column-gap: 5px }
+    .chart-version fieldset { column-gap: 7px }
+    .chart-version label { gap: 4px }
   }
 </style>

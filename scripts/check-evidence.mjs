@@ -5,6 +5,7 @@ export async function checkEvidence(page, prefix, activate) {
   await page.goto(prefix + '/');
   assert.ok(await page.locator('.edition .teaser').evaluate(a => a.getBoundingClientRect().bottom <= innerHeight));
   assert.equal(await page.locator('link[rel=alternate][href$="/updates.xml"]').count(), 1);
+  await page.goto(prefix + '/stories/reasoning/');
   await page.locator('#afterword').scrollIntoViewIfNeeded();
   const answer = await page.locator('.afterword-text p').textContent();
   assert.match(answer, /OSWorld/);
@@ -13,7 +14,7 @@ export async function checkEvidence(page, prefix, activate) {
   await page.locator('#computer [data-group=xhigh]').waitFor();
   assert.equal(await page.locator('#computer [data-group-btn]').count(), 5);
   await activate('#computer a[href$="#afterword"]');
-  await page.waitForURL(prefix + '/#afterword');
+  await page.waitForURL(prefix + '/stories/reasoning/#afterword');
   await page.locator('#afterword').waitFor();
 
   await page.goto(prefix + '/events/deepseek-r1-open-source/');

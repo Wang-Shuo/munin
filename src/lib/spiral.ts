@@ -13,7 +13,14 @@ export interface Geo {
 }
 
 export function makeGeo(lastDay: number): Geo {
-  const turns = Math.max(4, Math.ceil((lastDay + 1) / YEAR));
+  // 圈的边界按实际周年日计算。365.25 仅用于极坐标，不能代替闰年日历。
+  const date = new Date(Date.UTC(2022, 10, 30 + Math.floor(lastDay)));
+  const year = date.getUTCFullYear();
+  const anniversary = Date.UTC(year, 10, 30);
+  return geometryForTurns(Math.max(4, year - 2022 + Number(date.getTime() >= anniversary)));
+}
+
+export function geometryForTurns(turns: number): Geo {
   return { turns, gap: (RMAX - R0) / turns };
 }
 
@@ -54,22 +61,71 @@ export function layoutBeads(g: Geo, items: BeadInput[], rCore: number, rNormal: 
   const lane = Math.min(13, g.gap / 6.2);
   const lanes = [0, 1, -1, 2, -2, 3, -3];
   const placed: Bead[] = [];
-  for (const it of items) {
-    const r = it.core ? rCore : rNormal;
-    let best: Bead | null = null;
-    for (const l of lanes) {
-      const p = polar(g, it.day, l * lane);
-      const clash = placed.some((b) => Math.hypot(b.x - p.x, b.y - p.y) < b.r + r + 2.2);
-      if (!clash) {
-        best = { x: p.x, y: p.y, r };
-        break;
+  const scale = Math.max(.63, Math.min(1, g.gap / 49));
+  const radius = (item: BeadInput) => (item.core ? rCore : rNormal) * scale;
+  const pad = 2.2 * scale;
+  // 网格边长至少等于最大碰撞距离。只看相邻九格，成本取决于局部密度。
+  const size = 2 * Math.max(rCore, rNormal) * scale + pad;
+  const grid = new Map<number, Bead[]>();
+  const stride = 2 * Math.ceil((RMAX + 50) / size) + 3;
+  const cell = (x: number, y: number) => Math.floor(x / size) * stride + Math.floor(y / size);
+  function place(b: Bead) {
+    placed.push(b);
+    const key = cell(b.x, b.y);
+    const group = grid.get(key);
+    if (group) group.push(b);
+    else grid.set(key, [b]);
+  }
+  function clearance(x: number, y: number, r: number) {
+    const key = cell(x, y);
+    let least = Infinity;
+    for (let col = -1; col <= 1; col++) {
+      for (let row = -1; row <= 1; row++) {
+        const near = grid.get(key + col * stride + row);
+        if (!near) continue;
+        for (const b of near) {
+          const d2 = (b.x - x) ** 2 + (b.y - y) ** 2;
+          least = Math.min(least, d2 / (b.r + r + pad) ** 2);
+        }
       }
     }
-    if (!best) {
-      const p = polar(g, it.day, 0);
-      best = { x: p.x, y: p.y, r };
+    return least;
+  }
+  for (let i = 0; i < items.length; i++) {
+    const it = items[i];
+    const r = radius(it);
+    let end = i + 1;
+    if (scale < 1 || items[i + lanes.length]?.day === it.day) {
+      while (end < items.length && items[end].day === it.day) end++;
     }
-    placed.push(best);
+    // 圈距收紧后，把同日事件作为一串按实际直径居中分配，保留日期角度与档案顺序。
+    // 即使超过原先的七个候选位置，每件事仍有独立圆心，触控时可按日期展开。
+    if ((scale < 1 && end - i > 1) || end - i > lanes.length) {
+      const radii = items.slice(i, end).map(radius);
+      const width = radii.reduce((sum, v) => sum + 2 * v + pad, -pad);
+      const fit = Math.min(1, (g.gap - pad) / width);
+      let at = -width / 2;
+      for (const v of radii) {
+        const { x, y } = polar(g, it.day, (at + v) * fit);
+        place({ x, y, r: v });
+        at += 2 * v + pad;
+      }
+      i = end - 1;
+      continue;
+    }
+    let best: Bead | undefined;
+    let score = -1;
+    for (const l of lanes) {
+      const { x, y } = polar(g, it.day, l * lane);
+      const space = clearance(x, y, r);
+      if (space > score) {
+        score = space;
+        best = { x, y, r };
+      }
+      if (score >= 1) break;
+    }
+    // 满位时选遮挡最小的候选点，不能退回到已被占用的轨道中心。
+    place(best!);
   }
   return placed;
 }

@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import ReadingHistory from '../components/ReadingHistory.astro';
 import { updates } from '../lib/updates';
 import { pageDates } from '../lib/page-dates';
 import { SITE } from '../config';
@@ -57,6 +58,7 @@ const toc = [
   { id: 'collect-h', zh: '收录与核实', en: 'Collecting and checking' },
   { id: 'eras-h', zh: '年轮与能力线', en: 'Rings and capability lines' },
   { id: 'subscribe-h', zh: '订阅', en: 'Subscribe' },
+  { id: 'reading-h', zh: '本机阅读设置', en: 'Local reading settings' },
   { id: 'data-h', zh: '开放数据', en: 'Open data' },
   { id: 'credits-h', zh: '图片来源', en: 'Photo credits' },
   { id: 'log-h', zh: '更新记录', en: 'Changelog' },
@@ -240,6 +242,7 @@ const aboutJsonLd = buildGraph(site, lang, [
             <p><span class="ab-tag">待核实</span> 表示关键事实仍有疑问。例如，<a class="link" href={href('/chronicle/#e272')}>一项数学证明</a>中，代码验证的命题和论文写下来的是否一致？<span class="ab-tag">日期说明</span> 则解释为什么选这一天。{dateNoteCount} 条记录说明了时间差异，例如产品的演示、试用与正式开放可能相隔几个月。</p>
             <p>例如，<a class="link" href={href('/chronicle/#e71')}>GPT-4o 的语音演示</a>、7 月小范围试用和 9 月分批开放属于同一次发布的不同阶段。可以按这三个日期检索，统计里只计一件。重要更正会写入<a class="link" href="#log-h">更新记录</a>，说明改了什么和依据。</p>
             <p>{videoCount} 条事件附了视频（多为官方频道，也有新闻机构与播客），部分带有推荐起始时间点，点击会直接跳到那一刻。视频托管在 YouTube，部分地区可能无法访问。</p>
+            <p>厂商演示之外，我们也收录独立评测、实际使用中的失败和社会影响。<a class="link" href={href('/research/')}>原创专题</a>列出样本、比较条件与限制。<a class="link" href={href('/revisited/')}>后来呢？</a>回到旧材料，区分编辑推断、当事人的承诺和后续证据。</p>
             <p>摘要记事实，竖线旁的编者按补充背景和解读。{echoCount} 条事件附有<span class="ab-tag">当年回响</span>，保留当事人的公开原话和出处，方便与后来的事对照。涉及同一件事的连续进展，可以通过「前序」和「后续」来回读。</p>
             {SITE.issues && <p>发现错误或漏收的大事？<a class="link" href={SITE.issues} target="_blank" rel="noopener">在 GitHub 上提一个 issue</a>，附上来源链接。</p>}
           </div>
@@ -250,6 +253,7 @@ const aboutJsonLd = buildGraph(site, lang, [
             <p>The <span class="ab-tag">Unverified</span> tag on {verifyCount} entries explains what remains uncertain, such as whether the code in <a class="link" href={href('/chronicle/#e272')}>a mathematical proof</a> establishes the same claim as the paper. A <span class="ab-tag">Date note</span> on {dateNoteCount} entries explains why we chose that date. A demo, a limited trial and a wider release can fall months apart.</p>
             <p>The <a class="link" href={href('/chronicle/#e71')}>GPT-4o voice demo</a>, July trial and September rollout count as one release. Each date is searchable. We explain substantive corrections and their evidence in the <a class="link" href="#log-h">changelog</a>.</p>
             <p>{videoCount} events come with a video (mostly from official channels, along with news organizations and podcasts), some with a suggested start time that jumps straight to the moment. The videos are hosted on YouTube, which may be unavailable in some regions.</p>
+            <p>We also collect independent evaluations, failures in use and social effects. Our <a class="link" href={href('/research/')}>studies</a> give the sample, comparison and limits. <a class="link" href={href('/revisited/')}>Revisited</a> separates our inferences from the original commitments and later evidence.</p>
             <p>Summaries record the facts. The editor’s notes beside a vertical rule add context and interpretation. An <span class="ab-tag">Echo</span> on {echoCount} entries pairs a public quote with its source so you can compare it with what happened later. Follow “Earlier” and “Later” to trace the same story over time.</p>
             <p>This English edition is translated from the Chinese original, which remains the reference text.</p>
             {SITE.issues && <p>Found a mistake, or a major event that’s missing? <a class="link" href={SITE.issues} target="_blank" rel="noopener">Open an issue on GitHub</a> with a link to the source.</p>}
@@ -325,6 +329,13 @@ const aboutJsonLd = buildGraph(site, lang, [
     </div>
   </section>
 
+  <section class="ab-sec wrap axis" aria-labelledby="reading-h">
+    <h2 id="reading-h" class="reveal">{t({ zh: '本机阅读设置', en: 'Local reading settings' })}</h2>
+    <div class="ab-main">
+      <ReadingHistory placement="about" />
+    </div>
+  </section>
+
   <section class="ab-sec wrap axis" aria-labelledby="data-h">
     <h2 id="data-h" class="reveal">{t({ zh: '开放数据', en: 'Open data' })}</h2>
     <p class="side ab-side">{t({ zh: `${files.length} 个 JSON 文件，每次构建时随数据一起重新生成`, en: `${files.length} JSON files, regenerated with the data on every build` })}</p>
@@ -377,7 +388,7 @@ const aboutJsonLd = buildGraph(site, lang, [
           )
         }
       </p>
-      <p class="ab-note">{t({ zh: '引用单件事时，写明事件编号和发生日期，链接到里程碑档案或大事记中的 /chronicle/#e 加编号。图表详情页可复制包含所选读数的引用。需要复算当期数据时，请保留带日期的 CSV 存档。', en: 'Include the event number and occurrence date. Link to the entry or /chronicle/#e plus the ID. Chart pages let you copy the selected reading. Keep a dated CSV when reproducing a specific edition.' })}</p>
+      <p class="ab-note">{t({ zh: '引用单件事时，写明事件编号和发生日期，链接到里程碑档案或大事记中的 /chronicle/#e 加编号。图表详情页默认分享最新数据。需要长期复核时，选择「固定于」的日期，再复制引用、链接或嵌入码。固定版同时保留当期的读数、出处、CSV 和 JSON。', en: 'Include the event number and occurrence date. Link to the entry or /chronicle/#e plus the ID. Chart pages share live data by default. To preserve a reading, select a fixed date before copying a citation, link or embed. Each edition retains its sources, CSV and JSON.' })}</p>
 
       <h3 class="ab-h3" id="metrics-h">{t({ zh: '怎样引用一条数据', en: 'Citing one observation' })}</h3>
       <p class="ab-cite">{example}</p>

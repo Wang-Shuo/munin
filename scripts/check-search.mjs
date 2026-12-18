@@ -46,7 +46,10 @@ export async function checkSearchJourneys(page, prefix) {
   }
   // 从同一页面连续检查两个入口，既看是否命中，也核对实际地址与读数口径。
   for (const [query, key, path] of [
-    ['球拍', 'story-reasoning', '/'], ['想一想', 'story-reasoning', '/'], ['bat and ball', 'story-reasoning', '/'],
+    ['球拍', 'story-reasoning', '/stories/reasoning/'], ['想一想', 'story-reasoning', '/stories/reasoning/'], ['bat and ball', 'story-reasoning', '/stories/reasoning/'],
+    ['编程耗时', 'research-developer-productivity', '/research/developer-productivity/'],
+    ['prompt caching', 'research-costs', '/research/#costs'],
+    ['后来呢', 'research-revisited', '/revisited/'],
     ['bookshop', 'story-price', '/stories/price/'],
     ['书店', 'story-price', '/stories/price/'], ['DeepSeek', 'entity-deepseek', '/entities/deepseek/'],
     ['Claude Code 发布时间', 'claude-code-release', '/stories/agents/#claude-code-release'],
@@ -110,7 +113,7 @@ export async function checkExploreDirections(page, prefix) {
   await page.locator('.explore[data-ready]').waitFor();
   await checkLabels();
   const story = await page.locator('[data-return]').getAttribute('href');
-  assert.equal(story, prefix + '/#moment-102');
+  assert.equal(story, prefix + '/stories/reasoning/#moment-102');
   const next = page.locator('.neighbor:last-child');
   assert.equal(await next.getAttribute('data-event'), '104');
   assert.match(await next.innerText(), /Kimi/);

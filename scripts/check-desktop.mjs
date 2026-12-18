@@ -19,6 +19,7 @@ async function covers(page, stories) {
     }
   }
   await page.setViewportSize({ width: 761, height: 680 });
+  await page.goto('/en/stories/reasoning/');
   assert.equal(await page.locator('.moment:nth-child(2) .interval-track i:visible').count(), 0);
   assert.ok(await page.locator('.moment:nth-child(2) .interval-open').isVisible());
 }

@@ -1,7 +1,7 @@
 ---
 import ChartDate from './ChartDate.astro';
 import ChartFrame from './ChartFrame.astro';
-import { getData } from '../lib/data';
+import { chartMetrics } from '../lib/chart-editions';
 import { dayOf, dotDate, parseDate } from '../lib/dates';
 import { linear, linePath, r1, SIZES } from '../lib/chart';
 import { i18n } from '../i18n';
@@ -13,7 +13,7 @@ interface Props {
 }
 const { openTable = false, exportSlug } = Astro.props;
 const { lang, t } = i18n(Astro.url);
-const { usage } = getData(lang).metrics;
+const { usage } = chartMetrics(Astro.url);
 const pts = usage.points;
 const crossing = pts.findIndex(p => p.guidance > p.writing);
 const cross = pts[crossing];

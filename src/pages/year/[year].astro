@@ -1,4 +1,5 @@
 ---
+import { reviewsFor, verdicts } from '../../lib/revisits';
 import Base from '../../layouts/Base.astro';
 import { pageDates } from '../../lib/page-dates';
 import EventRow from '../../components/EventRow.astro';
@@ -16,6 +17,7 @@ export function getStaticPaths() {
 const { lang, t, href } = i18n(Astro.url);
 const allYears = getCalendarYears();
 const year = Number(Astro.params.year);
+const reviews = reviewsFor(year);
 const view = getYearView(year, lang);
 const idx = allYears.indexOf(year);
 const prevYear = idx > 0 ? allYears[idx - 1] : null;
@@ -138,6 +140,13 @@ const jsonLd = buildGraph(siteBase, lang, [
     )
   }
 
+  {reviews.length > 0 && <section class="yr-review wrap axis" aria-labelledby="yr-review-h">
+    <h2 class="side yr-k" id="yr-review-h"><a href={href('/revisited/#year-' + year)}>{t({zh:'后来呢？',en:'What happened next?'})}</a></h2>
+    <ul>{reviews.map(r => <li><a href={href('/revisited/#' + r.slug)}>
+      <span>{t(r.title)}</span><small>{t(verdicts[r.status])} →</small>
+    </a></li>)}</ul>
+  </section>}
+
   <div class="yr-list">
     {
       view.months.map((m) => (
@@ -192,6 +201,12 @@ const jsonLd = buildGraph(siteBase, lang, [
 </Base>
 
 <style>
+  .yr-review { margin-block: 28px 52px; align-items: start }
+  .yr-review .yr-k { padding-top: 12px; color: var(--accent-ink) }
+  .yr-review li { border-top: 1px solid var(--rule) }
+  .yr-review li a { display: flex; gap: 4px 20px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; padding-block: 11px; font: 500 17px/1.55 var(--sans) }
+  .yr-review small { color: var(--ink-3); font-size: 14px }
+  .yr-review a:hover { color: var(--accent-ink) }
   .side {
     padding-right: clamp(24px, 3vw, 48px);
     text-align: right;

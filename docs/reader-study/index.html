@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<link rel="icon" href="data:,">
+<title>Munin · 读者测试记录</title>
+<style>
+:root{color-scheme:light dark;--paper:#faf9f4;--ink:#222720;--muted:#616660;--line:#d4d6cb;--red:#ac311b;--soft:#efeee6;--green:#14634f;--serif:Georgia,'Songti SC','STSong',serif}
+@media(prefers-color-scheme:dark){:root{--paper:#171915;--ink:#f1f2e8;--muted:#babfb1;--line:#41483e;--red:#ff997e;--soft:#262a24;--green:#86d7b8}}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+body>header,main,footer{width:min(1160px,92%);margin:auto}body>header,.row,nav,.actions{display:flex;align-items:center;flex-wrap:wrap;gap:6px 18px}
+body>header{padding:18px 0;border-bottom:1px solid var(--ink);justify-content:space-between}
+h1,h2,h3,p,figure{margin:0}h1{font:600 clamp(22px,3vw,30px)/1.3 var(--serif)}h1 span{color:var(--red)}
+h2{font:600 23px/1.4 var(--serif)}small,.hint,footer,.note{font-size:13px;color:var(--muted)}.hint{margin-top:5px}.lead{font:600 clamp(21px,2.1vw,28px)/1.55 var(--serif);text-wrap:pretty;max-width:34em}
+button,select,input{font:inherit;color:inherit;background:var(--paper);border:1px solid var(--line);border-radius:3px;min-height:42px;padding:7px 12px;max-width:100%;min-width:0}button,summary,select{cursor:pointer}
+button:hover:not(:disabled),summary:hover{color:var(--red);border-color:currentColor}button:disabled{opacity:.48;cursor:default}
+button.text{border:0;padding:6px 0;background:none}button.primary{background:var(--ink);color:var(--paper);border-color:var(--ink);padding-inline:19px}
+button.primary:hover:not(:disabled){background:var(--red);color:var(--paper);border-color:var(--red)}
+:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+.red,#message:not(:empty){color:var(--red)}[hidden]{display:none!important}.row>*{min-width:0}
+main{display:grid;grid-template-columns:215px minmax(0,1fr);gap:clamp(20px,5vw,78px);padding:30px 0 52px}
+aside{min-width:0}#people{display:grid;margin-top:12px}#people button{display:grid;grid-template-columns:3em 1fr auto;align-items:center;text-align:left;gap:8px;border:none;border-bottom:1px solid var(--line);border-radius:0;padding:12px 4px;font-size:14px}
+#people [aria-pressed=true]{background:var(--soft);box-shadow:inset 3px 0 var(--red);padding-inline-start:11px}
+#people b{color:var(--red)}#people output{color:var(--green)}.quota{margin:16px 0 22px}
+article{min-width:0}.stage{border-bottom:1px solid var(--line);margin-bottom:24px;gap:4px 24px}
+.stage button{font-size:16px;border:0;padding:0 0 10px;border-radius:0;border-bottom:2px solid transparent;min-height:38px}
+.stage [aria-pressed=true]{color:var(--red);border-color:var(--red);font-weight:600}
+.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 20px}.fields label{display:grid;gap:4px;font-size:14px}
+.panel{border-block:1px solid var(--line);padding:18px 0;margin:20px 0}.split{justify-content:space-between}
+#task{font-weight:600;min-width:min(300px,100%)}#prompt,#question{margin-block:14px}
+summary{color:var(--green);padding:6px 0;font-size:14px}details p{font-size:14px;padding:4px 0;overflow-wrap:anywhere}
+.clock{font:500 38px/1.2 var(--serif);font-variant-numeric:tabular-nums}#bar{display:block;width:100%;height:4px;margin:12px 0 2px;accent-color:var(--green)}
+.timer{margin-block:20px}.timer .row{gap:8px 12px}.timer .clock{margin-right:auto;min-width:118px}
+#message{min-height:24px;margin-top:12px}.actions{margin-top:20px}table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:10px 7px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}th:first-child,td:first-child{text-align:left;padding-left:0}th{font-weight:500;color:var(--muted)}
+.scroller{max-width:100%;overflow:auto;margin:10px 0 22px}#summary h3{font-size:16px;margin-top:24px}#summary h2{margin-bottom:8px}
+#overview{margin-top:20px;border-top:1px solid var(--line);padding-top:12px}footer{border-top:1px solid var(--line);padding:16px 0 40px}
+dialog{max-width:min(92vw,450px);color:var(--ink);background:var(--paper);padding:24px;border:1px solid var(--line)}dialog::backdrop{background:#1117}
+#storage{margin-top:8px}#storage[data-error]{color:var(--red)}
+@media(max-width:780px){main{display:block;padding-top:16px}aside{margin-bottom:26px}#people{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}#people button{display:flex;flex-direction:column;align-items:center;padding:6px 0;gap:0;font-size:13px}#people [aria-pressed=true]{padding:6px 0}.quota{margin:8px 0}aside h2{font-size:18px}#overview{display:none}.fields{grid-template-columns:1fr 1fr}.fields label:first-child{grid-column:1/-1}.stage{gap:4px 16px}.stage button{font-size:14px}body>header{padding-block:12px}.clock{font-size:32px}.row{gap:6px 12px}.timer .clock{width:100%}.timer button{font-size:14px;padding-inline:10px}#lang{max-width:100%}}
+#slotPicker{display:none}
+@media(max-width:780px){
+  #people,aside h2,.quota{display:none}
+  #slotPicker{display:flex;align-items:center;gap:10px;font-size:14px}
+  #slot{flex:1}
+  aside{margin-bottom:14px}
+  #storage{margin-top:4px}
+  #identity{font-size:18px}
+  .stage{margin-bottom:12px}
+  .panel{padding-block:10px;margin-block:12px}
+  #intro label{font-size:13px}
+  #intro select{padding-inline:6px}
+  .row.panel{gap:4px}
+  .row.panel label{font-size:13px}
+  .row.panel input,.row.panel select{padding-inline:4px}
+  #prompt{margin-block:8px}
+  .lead{font-size:19px}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1><span lang="en">Munin</span>　读者测试记录</h1>
+  <div class="row">
+    <button type="button" class="text" id="import">导入 JSON</button>
+    <input type="file" accept=".json,application/json" hidden id="file" aria-label="选择测试记录">
+    <button type="button" class="text" id="export">导出 JSON</button>
+    <button type="button" class="text red" id="clear">清除记录</button>
+  </div>
+</header>
+<main>
+  <aside>
+    <h2>匿名席位</h2>
+    <label id="slotPicker">匿名席位 <select id="slot"></select></label>
+    <div id="people" aria-label="选择匿名代号"></div>
+    <p class="quota note">计划 8 人，普通 4 人、专业 2 人、英文 2 人。每组各半使用手机和桌面。</p>
+    <p id="storage" class="note">离线保存，仅此浏览器可见。</p>
+    <p id="overview" class="hint"></p>
+  </aside>
+  <article>
+    <nav class="stage" aria-label="测试阶段">
+      <button type="button" data-stage="start">首访</button>
+      <button type="button" data-stage="d2">第 2 天</button>
+      <button type="button" data-stage="d28">第 28 天</button>
+      <button type="button" data-stage="summary">实测汇总</button>
+    </nav>
+    <div id="intro" class="row split"><h2 id="identity"></h2>
+      <label>任务语言　<select id="lang"><option value="zh">中文</option><option value="en">English</option></select></label>
+    </div>
+    <section id="start">
+      <div class="row panel split">
+        <label>首访日期　<input type="date" id="day" required></label>
+        <label>实际设备　<select id="device"><option value="desktop">桌面</option><option value="mobile">手机</option></select></label>
+      </div>
+      <div class="row split"><select aria-label="首访任务" id="task"></select><small id="attempt"></small></div>
+      <p class="hint">请只读出下方题目。每题从首页开始，先做第 1 题。读完再开始计时。</p>
+      <p id="prompt" class="lead"></p>
+      <details id="guide"><summary>主持人核验标准</summary><p id="criteria"></p>
+        <p>桌面主导航有故事、专题、大事记、数据和更多。更多包含漫游、线索、年轮、公司与模型、原创对读和后来呢。手机从菜单进入时，记下首个明确的内容选择。</p>
+      </details>
+      <div class="timer panel">
+        <div class="row">
+          <output id="clock" class="clock" aria-live="off">0.0 秒</output>
+          <button type="button" id="run" class="primary">开始计时</button>
+          <button type="button" id="first" disabled>记首击</button>
+          <button type="button" id="stop" disabled>停止</button>
+          <button type="button" class="text" id="reset">重计</button>
+        </div>
+        <progress value="0" max="30" id="bar" aria-label="30 秒参考线"></progress>
+        <p class="hint" id="timeNote">30 秒是查证观察点。超时后继续计时，直到任务结束或参与者放弃。</p>
+      </div>
+      <div class="fields">
+        <label>首个内容选择<select id="route"></select></label>
+        <label>方向是否正确<select id="hit"></select></label>
+        <label>首击时间（秒，可空）<input type="number" id="firstTime" min="0" max="7200" step="0.1" inputmode="decimal"></label>
+        <label>完成情况<select id="result"></select></label>
+        <label>任务总用时（秒）<input type="number" id="duration" min="0.1" max="7200" step="0.1" inputmode="decimal" placeholder="计时或手填"></label>
+        <label id="sourceLabel">原文核验<select id="source"></select></label>
+      </div>
+      <div class="actions"><button class="primary" id="save">保存本题</button><button class="text" id="next">下一题 →</button></div>
+    </section>
+    <section id="follow" hidden>
+      <p id="due" class="panel"></p>
+      <p id="question" class="lead"></p>
+      <p class="hint" id="rule"></p>
+      <div class="row actions">
+        <label>实际回访日　<input id="when" type="date"></label>
+        <label>记录结果　<select id="outcome"></select></label>
+      </div>
+      <button class="primary actions" id="saveFollow">保存回访</button>
+    </section>
+    <section id="summary" hidden></section>
+    <p id="message" role="status"></p>
+  </article>
+</main>
+<footer>仅记录任务选择和结果。不要在这里填写姓名、联系方式、原话或访问地址。实际测试在另一台设备或窗口中进行。本页不联网，也不自动记录参与者行为。</footer>
+<dialog id="confirm"><h2 id="confirmTitle">确认操作</h2><p id="warning"></p><div class="actions">
+  <button id="cancel" autofocus>取消</button><button class="primary" id="accept">确认</button>
+</div></dialog>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const KEY = 'munin.reader-study.v1';
+const slots = ['A01','A02','A03','A04','P01','P02','E01','E02'];
+const groups = {A:'普通读者', P:'专业读者', E:'英文读者'};
+const devices = {desktop:'桌面',mobile:'手机'};
+const tasks = [
+  {id:'verify',name:'查证事件原文',zh:'DeepSeek-R1 哪天发布？请打开开发者当时发布的原文，指出能验证日期的地方。',
+    en:'When was DeepSeek-R1 released? Open the original developer announcement and show where it confirms the date.',
+    check:'大事记、搜索、相关故事或直达该事件均可。核对 #102，2025 年 1 月 20 日。须打开 DeepSeek 发布页或开发者公告（api-docs.deepseek.com/news/news250120）并指出日期。打开正确来源和正确作答分开记录。'},
+  {id:'story',name:'球拍与球',zh:'球拍和球共 11 元，球拍比球贵 10 元。找出站内的解法，说说这个例子和 AI 有什么关系。',
+    en:'A bat and a ball cost $11 together. The bat costs $10 more than the ball. Find the explanation on the site. How does it relate to AI?',
+    check:'故事、当期封面上的验算或对应搜索结果均可。/stories/reasoning/ 中球 5 角，球拍 10 元 5 角。代回检查和差，并说出多想一步提供检查答案的机会。'},
+  {id:'research',name:'开发者效率',zh:'有研究说 AI 让程序员变慢了。请找出这项研究，解释它能说明谁的工作变化，为什么不能把结论套用到所有人。',
+    en:'A study found that AI slowed developers down. Find the study and explain whose work was measured and why we cannot generalize the result to everyone.',
+    check:'专题、相关研究入口或搜索。/research/developer-productivity/ 中定位 METR 首轮实验，指出熟悉既有开源项目的开发者、具体任务与工具环境，并解释后续样本或任务选择变化如何限制比较。'},
+  {id:'revisit',name:'追查一则后续',zh:'一条 AI 新闻当时很热闹。请找一件后来有新证据的事，讲讲新证据改变了什么判断。',
+    en:'Find an AI story that was revisited after new evidence appeared. What, if anything, changed in the original interpretation?',
+    check:'更多中的「后来呢」、相关后续入口或搜索。/revisited/ 或等价后续材料中找出原主张、后来的具体证据和能支持的判断。只读到旧新闻不算完成。'},
+  {id:'follow',name:'持续跟踪',zh:'你想在下次打开网站时继续跟踪 AI 智能体。请设置好，并指出以后去哪里看新收录的事件。',
+    en:'You want to keep up with AI agents on your next visit. Set that up and show where you would look for new entries.',
+    check:'更多中的线索、智能体主题入口或搜索。/threads/ 或 /threads/agents/ 中关注「从对话框到同事」，回到首页指出已关注入口，说明只在本机保存。若现场禁用存储，记录技术中断。'},
+  {id:'chart',name:'引用固定版图表',zh:'你准备在报告里引用 ChatGPT 周活跃用户图。请找到一份数据更新后仍可核对当时数字的版本，展示准备如何引用它。',
+    en:'You want to cite a chart of weekly active ChatGPT users in a report. Find a version that preserves today’s figures after future updates and show how you would cite it.',
+    check:'数据、相关图表入口或搜索。核对 /data/editions/日期/chatgpt-users/，引用包含固定日期、图名或指标和可回到该版本的地址。仅复制实时图地址不算完成。'},
+];
+const choices = {
+  route:{stories:'故事',research:'专题',archive:'大事记',data:'数据',search:'搜索',content:'首页内容',
+    revisited:'后来呢',comparisons:'原创对读',threads:'线索',entities:'公司与模型',explore:'漫游',rings:'年轮',
+    footer:'页脚',other:'其他',none:'无点击',unknown:'未观察'},
+  hit:{yes:'方向正确',no:'方向错误或无点击',unknown:'无法判定'},
+  result:{done:'独立完成',help:'提示后完成',failed:'未完成',blocked:'技术中断'},
+  source:{official:'打开正确原文',wrong:'打开了其他材料',none:'未打开来源',unknown:'无法判定'},
+  d2:{full:'独立答对并说清联系',partial:'仅答对部分',none:'未能回忆',lost:'失访'},
+  d28:{evidence:'主动复用，有具体例证',claim:'仅称用过，无具体事例',prompted:'仅在提醒后使用',none:'没有复用',lost:'失访'},
+};
+const followups = {
+  d2:{days:2,zh:'不打开网站，能讲讲第一次看到的球拍和球的问题吗？球多少钱？为什么这里要讲这道题？',
+    en:'Without reopening the site, what do you remember about the bat and ball problem? How much was the ball, and why was that puzzle used?',
+    rule:'先不提示数字或答案。正确价格、验算逻辑和 AI 检查答案的联系都说清楚，才记为独立答对。'},
+  d28:{days:28,zh:'从首次测试到今天这次联系之前，你有没有自己再次用过这个网站？当时想解决什么问题，具体用了什么？',
+    en:'Between the first session and today’s contact, did you use the site again on your own? What were you trying to do, and what did you use?',
+    rule:'仅计主动发起的实际再使用。接受能描述具体问题和使用内容的口述，不要求提供个人记录。排除研究约访、提醒或主持人布置的任务。'},
+};
+function options(select, values){
+  select.replaceChildren(new Option('请选择',''), ...Object.entries(values).map(([k,v])=>new Option(v,k)));
+}
+for(const k of ['route','hit','result','source'])options($(k),choices[k]);
+function today(){
+  const d=new Date();
+  return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+}
+function add(day,n){
+  const date=new Date(day+'T00:00:00Z');
+  date.setUTCDate(date.getUTCDate()+n);
+  return date.toISOString().slice(0,10);
+}
+function assert(ok){ if(!ok)throw new Error('数据不符合匿名记录格式，请检查编号、日期、用时和选项。'); }
+function fields(obj,names){
+  assert(obj && typeof obj==='object' && !Array.isArray(obj) && Object.keys(obj).every(k=>names.includes(k)));
+}
+function validDate(d){return typeof d==='string' && /^\d{4}-\d\d-\d\d$/.test(d) && d>='2022-11-30' && d<=today() && add(d,0)===d}
+const valid=a=>a && a.result!=='blocked';
+const participated=r=>!!r && Object.values(r.tasks).some(valid);
+const eligible=(r,k)=>k==='d2'?!!r && !!valid(r.tasks.story):participated(r);
+const allowed=(k,v)=>typeof v==='string' && Object.hasOwn(choices[k],v);
+function validate(db){
+  fields(db,['version','records']); assert(db.version===1); fields(db.records,slots);
+  for(const r of Object.values(db.records)){
+    fields(r,['day','device','lang','tasks','d2','d28']);
+    assert(validDate(r.day)&&typeof r.device==='string'&&Object.hasOwn(devices,r.device)&&['en','zh'].includes(r.lang));
+    fields(r.tasks,tasks.map(t=>t.id)); assert(Object.keys(r.tasks).length>0);
+    for(const [t,a] of Object.entries(r.tasks)){
+      fields(a,['route','hit','first','duration','result','source']);
+      assert(allowed('route',a.route)&&allowed('hit',a.hit)&&allowed('result',a.result));
+      assert(t==='verify'?allowed('source',a.source):a.source===null);
+      assert(Number.isFinite(a.duration)&&a.duration>=0.1&&a.duration<=7200);
+      assert(a.first===null||(Number.isFinite(a.first)&&a.first>=0&&a.first<=a.duration));
+      if(a.route==='none')assert(a.hit==='no'&&a.first===null);
+      if(a.route==='unknown')assert(a.hit==='unknown'&&a.first===null);
+      if(t==='verify'&&a.result==='done')assert(a.source==='official');
+    }
+    for(const [k,config] of Object.entries(followups)){
+      if(!Object.hasOwn(r,k))continue;
+      const f=r[k]; fields(f,['day','result']);
+      assert(eligible(r,k)&&validDate(f.day)&&f.day>=add(r.day,config.days)&&allowed(k,f.result));
+    }
+  }
+  return db;
+}
+const empty=()=>({version:1,records:{}});
+let db=empty(), selected=slots[0], stage='start', index=0, language='zh', running=false, startedAt=0, timer, dirty=false;
+function warnStorage(){
+  $('storage').dataset.error='';
+  $('storage').textContent='本地保存不可用。记录仅在当前页面，请在关闭前导出 JSON。';
+}
+try{
+  const raw=localStorage.getItem(KEY);
+  if(raw)db=validate(JSON.parse(raw));
+}catch{warnStorage()}
+function saveDb(next){
+  db=validate(next);
+  try{
+    if(Object.keys(db.records).length)localStorage.setItem(KEY,JSON.stringify(db));else localStorage.removeItem(KEY);
+    delete $('storage').dataset.error;
+    $('storage').textContent='已保存的记录仅在此浏览器。请定期导出备份。';
+  }catch{warnStorage()}
+  dirty=false;
+}
+function ask(title,warning,action){
+  $('confirmTitle').textContent=title;$('warning').textContent=warning;
+  $('accept').onclick=()=>{$('confirm').close();action()};
+  $('confirm').showModal();
+}
+$('cancel').onclick=()=>$('confirm').close();
+function change(action){
+  const go=()=>{stopTimer();dirty=false;action();render()};
+  if(dirty||running)ask('离开当前记录？','尚未保存的输入和计时会丢失。',go);else go();
+}
+function say(text){$('message').textContent=text}
+function renderPeople(){
+  $('slot').replaceChildren(...slots.map((id,i)=>{
+    const r=db.records[id],device=devices[r?.device??(i%2?'mobile':'desktop')];
+    return new Option(id+' · '+groups[id[0]]+' · '+device+' · '+(r?Object.keys(r.tasks).length+'/6':'待测'),id);
+  }));
+  $('slot').value=selected;
+  $('slot').onchange=()=>{
+    const id=$('slot').value;$('slot').value=selected;
+    document.querySelector('[data-id="'+id+'"]').click();
+  };
+  $('people').replaceChildren(...slots.map((id,i)=>{
+    const r=db.records[id],b=document.createElement('button');
+    b.type='button';b.dataset.id=id;b.setAttribute('aria-pressed',String(id===selected));
+    const title=document.createElement('b');title.textContent=id;
+    const profile=document.createElement('span');profile.textContent=groups[id[0]].slice(0,2)+' · '+devices[r?.device??(i%2?'mobile':'desktop')];
+    const count=document.createElement('output');count.textContent=r?Object.keys(r.tasks).length+'/6':'待测';
+    b.append(title,profile,count);
+    b.onclick=()=>change(()=>{selected=id;index=0;language=r?.lang??(id[0]==='E'?'en':'zh');if(stage==='summary')stage='start'});
+    return b;
+  }));
+  const n=Object.values(db.records).filter(participated).length;
+  $('overview').textContent=n?'有效首访 '+n+' 人，计划 8 人。':'未实测。席位仅用于安排招募。';
+}
+function render(){
+  say('');renderPeople();
+  const r=db.records[selected];
+  $('intro').hidden=stage==='summary';
+  $('identity').textContent=selected+' · '+groups[selected[0]];
+  $('lang').value=language;
+  document.querySelectorAll('[data-stage]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.stage===stage)));
+  $('start').hidden=stage!=='start';$('follow').hidden=!followups[stage];$('summary').hidden=stage!=='summary';
+  if(stage==='summary'){renderSummary();return}
+  if(stage!=='start'){renderFollow(r);return}
+  $('day').value=r?.day??today();$('day').max=today();$('day').min='2022-11-30';$('day').disabled=!!r;
+  $('device').value=r?.device??(slots.indexOf(selected)%2?'mobile':'desktop');$('device').disabled=!!r;
+  $('task').replaceChildren(...tasks.map((t,i)=>new Option((i+1)+'　'+t.name+(r?.tasks[t.id]?'　✓':''),String(i))));
+  $('task').value=String(index);$('next').hidden=index===tasks.length-1;
+  const t=tasks[index],a=r?.tasks[t.id];$('prompt').lang=language;$('prompt').textContent=t[language];
+  $('criteria').textContent=t.check;$('guide').open=false;$('sourceLabel').hidden=t.id!=='verify';
+  $('attempt').textContent=a?'已记录，保存会更新本题':'未记录';
+  for(const name of ['route','hit','result','source','duration'])$(name).value=a?.[name]??'';
+  $('firstTime').value=a?.first??'';
+  drawClock(a?.duration??0);
+}
+$('task').onchange=()=>{const next=Number($('task').value);$('task').value=String(index);change(()=>{index=next})};
+$('next').onclick=()=>change(()=>{index++});
+$('lang').onchange=()=>{
+  language=$('lang').value;
+  const node=stage==='start'?$('prompt'):$('question');node.lang=language;
+  node.textContent=(stage==='start'?tasks[index]:followups[stage])[language];
+};
+document.querySelectorAll('[data-stage]').forEach(b=>b.onclick=()=>change(()=>{stage=b.dataset.stage}));
+for(const node of document.querySelectorAll('#start input,#start select:not(#task),#follow input,#follow select')){
+  node.addEventListener('input',()=>{dirty=true;say('')});
+}
+$('route').onchange=()=>{
+  if(['none','unknown'].includes($('route').value)){
+    $('firstTime').value='';$('hit').value=$('route').value==='none'?'no':'unknown';
+  }
+};
+function elapsed(){return (performance.now()-startedAt)/1000}
+function drawClock(s){
+  $('clock').textContent=s.toFixed(1)+' 秒';$('clock').classList.toggle('red',s>30);
+  $('bar').value=Math.min(s,30);
+}
+function stopTimer(){
+  clearInterval(timer);running=false;
+  $('first').disabled=$('stop').disabled=true;
+  $('duration').disabled=$('firstTime').disabled=$('save').disabled=$('run').disabled=false;
+}
+function resetClock(){stopTimer();$('firstTime').value=$('duration').value='';drawClock(0);dirty=true}
+$('reset').onclick=resetClock;
+$('run').onclick=()=>{
+  resetClock();startedAt=performance.now();running=true;
+  $('first').disabled=$('stop').disabled=false;
+  $('run').disabled=$('save').disabled=$('duration').disabled=$('firstTime').disabled=true;
+  timer=setInterval(()=>drawClock(elapsed()),100);
+};
+$('first').onclick=()=>{$('firstTime').value=elapsed().toFixed(1);$('first').disabled=true};
+$('stop').onclick=()=>{const seconds=Math.max(.1,Math.ceil(elapsed()*10)/10);stopTimer();$('duration').value=seconds;drawClock(seconds)};
+$('duration').oninput=()=>drawClock(Number($('duration').value));
+$('save').onclick=()=>{
+  if(running)return;
+  const t=tasks[index],a={route:$('route').value,hit:$('hit').value,first:$('firstTime').value===''?null:Number($('firstTime').value),
+    duration:Number($('duration').value),result:$('result').value,source:index===0?$('source').value:null};
+  if(!a.route||!a.hit||!a.result||(!index&&!a.source))return say('请记录首击、完成情况以及本题适用的来源判定。');
+  if(a.duration<.1||a.duration>7200||a.first>a.duration||a.first<0)return say('总用时须在 0.1 至 7200 秒之间，首击不能晚于结束时间。');
+  if(!index&&a.result==='done'&&a.source!=='official')return say('查证题独立完成需要打开正确原文。');
+  const next=structuredClone(db);
+  const r=next.records[selected]??={day:$('day').value,device:$('device').value,lang:language,tasks:{}};
+  if(!validDate(r.day))return say('请选择有效且不晚于今天的首访日期。');
+  r.tasks[t.id]=a;
+  try{saveDb(next);render();say(selected+' 的「'+t.name+'」已记录。')}catch{say('首击或回访记录与本题矛盾，请检查选择。')}
+};
+function renderFollow(r){
+  const k=stage,c=followups[k],f=r?.[k],ready=eligible(r,k);
+  const due=ready?add(r.day,c.days):null;
+  $('due').textContent=!ready?(k==='d2'?'请先完成一次有效的球拍题测试。':'请先记录至少一项有效首访任务。'):
+    '首访 '+r.day+'　·　应访 '+due+'　·　'+(f?choices[k][f.result]:due>today()?'未到期':'到期，待访');
+  $('question').lang=language;$('question').textContent=c[language];$('rule').textContent=c.rule;
+  $('when').min=due??today();$('when').max=today();$('when').value=f?.day??(ready&&due<=today()?today():'');
+  options($('outcome'),choices[k]);$('outcome').value=f?.result??'';
+  $('when').disabled=$('outcome').disabled=$('saveFollow').disabled=!ready||due>today();
+}
+$('saveFollow').onclick=()=>{
+  const next=structuredClone(db);next.records[selected][stage]={day:$('when').value,result:$('outcome').value};
+  try{saveDb(next);render();say('已记录 '+selected+' 的回访结果。')}catch{say('请确认回访日期在应访日和今天之间，并选择实际结果。')}
+};
+const ratio=(items,test)=>items.length?items.filter(test).length+' / '+items.length:'未实测';
+function renderSummary(){
+  const root=$('summary');root.replaceChildren();
+  const node=(tag,text,style='')=>{const el=document.createElement(tag);el.textContent=text;el.className=style;root.append(el);return el};
+  function table(id,headers,rows){
+    const box=node('div','','scroller'),table=document.createElement('table');
+    table.id=id;box.append(table);
+    const h=table.createTHead().insertRow();
+    for(const title of headers){const th=document.createElement('th');th.scope='col';th.textContent=title;h.append(th)}
+    const tbody=table.createTBody();
+    for(const cols of rows){
+      const tr=tbody.insertRow();
+      for(const value of cols){const td=tr.insertCell();td.textContent=value}
+    }
+  }
+  const records=Object.values(db.records),live=records.filter(participated);
+  node('h2',live.length?'已有 '+live.length+' 人完成有效首访任务':'未实测');
+  node('p','计划 8 人。下列分数均为实际命中数 / 可判定的有效样本数。技术中断单列，未作答不计作失败。','hint');
+  const quotas=Object.entries(groups).map(([g,name])=>{
+    const ids=slots.filter(s=>s[0]===g),actual=ids.map(id=>db.records[id]).filter(participated);
+    return [name,ids.length,actual.length,actual.filter(r=>r.device==='desktop').length,actual.filter(r=>r.device==='mobile').length];
+  });
+  table('quotas',['组别','计划','有效首访','桌面','手机'],quotas);
+  node('h3','查证事件原文');
+  const checks=live.map(r=>r.tasks.verify).filter(valid);
+  const timed=checks.filter(a=>a.source!=='unknown');
+  table('verification',['观察项','结果'],[
+    ['首击方向正确',ratio(checks.filter(a=>a.hit!=='unknown'),a=>a.hit==='yes')],
+    ['30 秒内独立完成并打开正确原文',ratio(timed,a=>a.result==='done'&&a.duration<=30&&a.source==='official')],
+    ['打开正确原文，不限时',ratio(timed,a=>a.source==='official')],
+  ]);
+  node('h3','分任务观察');
+  const tasksRows=tasks.map(t=>{
+    const all=records.map(r=>r.tasks[t.id]).filter(Boolean),observed=all.filter(valid);
+    return [t.name,ratio(observed.filter(a=>a.hit!=='unknown'),a=>a.hit==='yes'),ratio(observed,a=>a.result==='done'),all.length-observed.length];
+  });
+  table('tasks',['任务','首击正确','独立完成','技术中断'],tasksRows);
+  node('h3','回访进度');
+  const followRows=Object.entries(followups).map(([k,c])=>{
+    const possible=live.filter(r=>eligible(r,k)),due=possible.filter(r=>add(r.day,c.days)<=today());
+    const pending=due.filter(r=>!r[k]),lost=due.filter(r=>r[k]?.result==='lost');
+    const answers=due.filter(r=>r[k]&&r[k].result!=='lost');
+    return [k==='d2'?'第 2 天回忆':'第 28 天主动复用',possible.length-due.length,pending.length,lost.length,answers.length,ratio(answers,r=>r[k].result===(k==='d2'?'full':'evidence'))];
+  });
+  table('followups',['指标','未到期','到期待访','失访','有效回答','命中 / 有效'],followRows);
+  node('p','第 2 天只纳入做过有效球拍题的人。第 28 天只计能举出具体例子的主动复用。失访和到期待访均不计入有效回答。','hint');
+  node('h3','逐人回访进度');
+  table('schedule',['代号','首访','第 2 天','第 28 天'],slots.map(id=>{
+    const r=db.records[id];
+    return [id,r?.day??'待测',...Object.entries(followups).map(([k,c])=>{
+      if(!eligible(r,k))return '未纳入';
+      const due=add(r.day,c.days);return r[k]?choices[k][r[k].result]:due+(due>today()?' 未到期':' 待访');
+    })];
+  }));
+}
+$('export').onclick=()=>{
+  const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});
+  const link=document.createElement('a');link.download='munin-study-'+today()+'.json';link.href=URL.createObjectURL(blob);link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+  say('已导出已保存的匿名记录。未保存的输入不在文件中。');
+};
+$('import').onclick=()=>$('file').click();
+$('file').onchange=async()=>{
+  const file=$('file').files[0];$('file').value='';if(!file)return;
+  try{
+    assert(file.size<=100000);
+    const next=validate(JSON.parse(await file.text()));
+    ask('导入 '+Object.keys(next.records).length+' 个席位的记录？','将替换此浏览器中当前项目的记录，未保存的输入也会丢失。建议先导出备份。',()=>{
+      stopTimer();saveDb(next);stage='summary';selected=slots[0];index=0;language=db.records[selected]?.lang??'zh';render();say('匿名记录已导入。');
+    });
+  }catch{say('导入失败。仅接受本工具的匿名 JSON 文件，请检查编号、日期和字段。当前记录未更改。')}
+};
+$('clear').onclick=()=>ask('清除全部测试记录？','此操作无法撤销。它会清除本工具的本机记录和未保存输入，不影响已导出的文件。',()=>{
+  stopTimer();saveDb(empty());stage='start';index=0;selected=slots[0];language='zh';render();say('已清除测试记录。');
+});
+window.addEventListener('beforeunload',e=>{if(dirty||running||($('storage').hasAttribute('data-error')&&Object.keys(db.records).length)){e.preventDefault();e.returnValue=''}});
+render();
+</script>
+</body>
+</html>

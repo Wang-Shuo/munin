@@ -1,8 +1,27 @@
 # 每次实质更新写一条，最新的放最前。id 同时用于关于页锚点和订阅标识，发布后不要改。
 # path 使用中文站内路径，英文自动加 /en。省略时订阅指向关于页的对应记录。
+- id: coding-time-study
+  date: 2026-12-18
+  path: /research/developer-productivity/
+  teaser:
+    zh: AI 能写代码，为什么有人反而更慢？
+    en: Why did some developers take longer with AI?
+  title: { zh: 编程实测, en: Coding study }
+  body:
+    zh: 重算 METR 的 246 项任务，拆开首次送审前后的时间。对照后续研究，再用自己的两项任务比较读代码、修改和审查花了多久。
+    en: We reanalyzed 246 METR tasks, separating time before and after the first review request. Compare the follow-up evidence and time two tasks of your own.
+
+- id: looking-back
+  date: 2026-12-18
+  path: /revisited/
+  title: { zh: 后来呢？重读四年的十二个判断, en: What happened next? Twelve claims revisited }
+  body:
+    zh: 从暂停训练六个月的公开信到 Cursor 收购案，逐条对照当时的材料和后来能查到的证据。每年选三件，写明哪些问题仍无定论。
+    en: From the six-month pause letter to the Cursor deal, compare the original evidence with what followed. Three cases from each year show which questions remain open.
+
 - id: story-followups
   date: 2026-12-18
-  path: /#afterword
+  path: /stories/reasoning/#afterword
   teaser:
     zh: 多想一步，能办成更多事吗？
     en: Does more reasoning help?

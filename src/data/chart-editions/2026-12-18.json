@@ -1,0 +1,285 @@
+{
+  "date": "2026-12-18",
+  "json": {
+    "zh": "cf9a3c4c7fa56571710d9e738029fc4cd5fbc70c659b8952c8a5ec94e0463530",
+    "en": "4c6069d0b64c44447f64deaccb253fc641a5c1e346579a9946592e7d786706d1"
+  },
+  "charts": {
+    "chatgpt-usage": {
+      "key": "usage",
+      "anchor": "usage",
+      "ids": [],
+      "zh": {
+        "csv": "30ae99aa934325b5b423553ddc107384bf1d6ac42891ac8964a47d7169f97a6e",
+        "readings": "0f85c67057d260ea33b992ae58f03820c96226d959b8d5b653143de87a6ca429",
+        "citation": "AI 纪年（Munin），《ChatGPT 消息用途》。来源为 Chatterji 等人的 OpenAI Signals v3.0，按个人版消息抽样。占比以消息条数计算。消息占比 % · OpenAI Signals v3.0 · 来源发布 2026.10.26。本站核对 2026-12-18。"
+      },
+      "en": {
+        "csv": "709d3ef28b32c057122acdc0be7c0c3344fd0d3a9a709fee11f46209461f80aa",
+        "readings": "8d0837bc13102bf483828cbee7009877737f462d0272063efadb5683a63ca895",
+        "citation": "Munin (AI 纪年), “How people use ChatGPT.” Source: Chatterji et al., OpenAI Signals v3.0. Shares of sampled messages on personal plans. Message share % · OpenAI Signals v3.0 · Source published 2026.10.26. Checked 2026-12-18."
+      }
+    },
+    "chatgpt-users": {
+      "key": "wau",
+      "anchor": "users",
+      "ids": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10"
+      ],
+      "zh": {
+        "csv": "9c5580fb7cb843ed4fba778e9937a4e4ca8fd8640eef2147c49fb226766cf426",
+        "readings": "e6a4db47a1382609fe3a9c46ce1d9bf1fcc0f9b4b0c772508dfb3630243ef784",
+        "citation": "AI 纪年（Munin），《ChatGPT 周活跃用户》。空心点为当周预告。连线只表示披露顺序。百万人 · 来源发布 2026.10.07。本站核对 2026-12-18。"
+      },
+      "en": {
+        "csv": "2b258521f4d8dc15068f57ae1a6cef4c9099ef84a24f72b99730ad151db8e1d6",
+        "readings": "9b14642e14df70f63b6141cf8ea9a8b844845530f29e707460b4103b82bb59cb",
+        "citation": "Munin (AI 纪年), “ChatGPT weekly active users.” The hollow point marks a forecast. Lines connect disclosures at irregular intervals. Million users · Source published 2026.10.07. Checked 2026-12-18."
+      }
+    },
+    "china-generative-ai": {
+      "key": "china",
+      "anchor": "china",
+      "ids": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "zh": {
+        "csv": "6b6e13139da7787da8a99dc3bc949969cd7f821b20bba3919a6ac6aba0720b04",
+        "readings": "dd61a44899ed980354e202f1be72236428b0a7c5942e0c8237595ded5718490e",
+        "citation": "AI 纪年（Munin），《中国生成式 AI 用户》。CNNIC 以总人口计算普及率。2026.06 为网络平台测算，只公布下限。百万人、% · CNNIC 2026 · 报告文件更新 2026.10.08。本站核对 2026-12-18。"
+      },
+      "en": {
+        "csv": "1c4a2ff0c5a08065709b84782189824753921cb8c4ce88be016b9e510befd233",
+        "readings": "b5aa1f0faf11dd1c3ba47a5c45025c22e841d03f885268344e7f61a643a50569",
+        "citation": "Munin (AI 纪年), “Generative AI use in China.” CNNIC measures adoption across the population. June 2026 platform data gives lower bounds. Million users, % · CNNIC 2026 · Report file updated 2026.10.08. Checked 2026-12-18."
+      }
+    },
+    "computer-task-completion": {
+      "key": "computer",
+      "anchor": "computer",
+      "ids": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "zh": {
+        "csv": "c78a4dbe71a759e8fcdcce40536f5748e7ea400df7aebfb2ea67478048fece8d",
+        "readings": "a692a1807cb26ba095c668ac879e082dd80fc65307d56accbcfef52e385d942a",
+        "citation": "AI 纪年（Munin），《OSWorld 电脑操作 · Claude Opus 5》。OSWorld 2.0 · 题集 v2.1 · 2026.12.01。完整完成率只计算满足全部要求的任务。得分率、完成率、token · OSWorld v2.1 · 基准更新 2026.12.01。本站核对 2026-12-18。"
+      },
+      "en": {
+        "csv": "1a8d83f804c244df5dcdce2aa6c102e02e60023be96235996c01b54aa1a4a121",
+        "readings": "4f51313d94484bcb277f1bf781337a3e918805debefa09cd729a6732ce05a6b0",
+        "citation": "Munin (AI 纪年), “OSWorld computer use · Claude Opus 5.” OSWorld 2.0 · v2.1 full set · 2026.12.01. Full completion requires meeting every requirement. Scores %, tokens · OSWorld v2.1 · Benchmark update 2026.12.01. Checked 2026-12-18."
+      }
+    },
+    "ai-time-horizon": {
+      "key": "horizon",
+      "anchor": "horizon",
+      "ids": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16",
+        "17",
+        "18"
+      ],
+      "zh": {
+        "csv": "a1686b38c2fc5572591e1c8ceb8715e235ab1f44697f741614f96ba5c04450d3",
+        "readings": "4d1cdff0d9939a47d258027e6143745a42ace854c32c38a515cd18ee29d5ddfb",
+        "citation": "AI 纪年（Munin），《AI 自主任务时长》。METR 以人类专家耗时衡量任务长度。超过 16 小时的估计不可靠。专家用时，分钟 · METR 1.1 · 基准更新 2026.09.08。本站核对 2026-12-18。"
+      },
+      "en": {
+        "csv": "a1f444f5fda9e965b757ec22349378813ddb9b03f3941524006219ed68dc2f9c",
+        "readings": "bedcca57f00dc744d041e940c2066707f355e48660108e88432e07f5188520db",
+        "citation": "Munin (AI 纪年), “Autonomous task time horizon.” METR measures tasks in human-expert time. Estimates above 16 hours are unreliable. Expert minutes · METR 1.1 · Benchmark update 2026.09.08. Checked 2026-12-18."
+      }
+    },
+    "model-context-windows": {
+      "key": "context",
+      "anchor": "context",
+      "ids": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16",
+        "17"
+      ],
+      "zh": {
+        "csv": "716fa83cb0644d408637512aa050390a0f3e8c92e8a7830472c3f1070180157c",
+        "readings": "4f0fa0757caed2e57c96c09d09012a652eb339754aec1326d7cd6c7ae4b341f0",
+        "citation": "AI 纪年（Munin），《模型上下文窗口》。部分窗口由输入、思考和输出共享。容量无法衡量阅读效果。千 token · 来源发布 2026.11.18。本站核对 2026-12-18。"
+      },
+      "en": {
+        "csv": "3eec7a47ab24a4518a130cf05702672447a0a6e6667b5cde51df824b5a72d0cd",
+        "readings": "4f0fa0757caed2e57c96c09d09012a652eb339754aec1326d7cd6c7ae4b341f0",
+        "citation": "Munin (AI 纪年), “Model context windows.” Some windows span input, reasoning and output. Size alone cannot measure comprehension. Thousands of tokens · Source published 2026.11.18. Checked 2026-12-18."
+      }
+    },
+    "arc-agi-cost": {
+      "key": "arc",
+      "anchor": "arc",
+      "ids": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10"
+      ],
+      "zh": {
+        "csv": "2e545c6adbceb31c9f75d235740c1b7c6e93776e4e911a74d8f0cf76779bd104",
+        "readings": "80f9dcdf9f8c8d8ec73167afd8aaed56f9c80546c57fc852a4d857e2319a82a9",
+        "citation": "AI 纪年（Munin），《ARC-AGI-2 达标成本》。ARC Prize 官方榜 · 2026.12.18 快照，按模型发布月回算最低平均每题费用。美元 / 题 · ARC-AGI-2 · v2_Semi_Private · 榜单快照 2026.12.18。本站核对 2026-12-18。"
+      },
+      "en": {
+        "csv": "6f00af7ba9b2637e1c41d77e1b2c6141ad523f25cacf7ca824f95a828df30d50",
+        "readings": "80f9dcdf9f8c8d8ec73167afd8aaed56f9c80546c57fc852a4d857e2319a82a9",
+        "citation": "Munin (AI 纪年), “ARC-AGI-2 cost to reach a target score.” ARC Prize · 2026.12.18 snapshot. Lowest average cost per task by model release month. USD per task · ARC-AGI-2 · v2_Semi_Private · Snapshot 2026.12.18. Checked 2026-12-18."
+      }
+    },
+    "llm-api-pricing": {
+      "key": "prices",
+      "anchor": "price",
+      "ids": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19",
+        "20",
+        "21"
+      ],
+      "zh": {
+        "csv": "07081dd61a15334520a7f2ae43c92c02a9f32468a76b8a0cf11dc44170ea2865",
+        "readings": "384f67223b69969a9445598db0ebd4ff0c2d5d8bf5af871e75948c571873ff9e",
+        "citation": "AI 纪年（Munin），《一百万 token 的标价》。标准起步价。Haiku 5.5 限单次输入不超过 10 万 token，Grok 4.7 限 20 万。美元 / 百万 token · 来源发布 2026.12.11。本站核对 2026-12-18。"
+      },
+      "en": {
+        "csv": "e58b31d3610827c13b1fd8c94445c105e74ae3ac989ff3212f8d077b49635a02",
+        "readings": "2d80a4be0984b7b27cafca88f98bb356577b9012ebb0458080a8a577cfaa4107",
+        "citation": "Munin (AI 纪年), “List price per million tokens.” Base rates apply up to 100K input tokens per request for Haiku 5.5 and 200K for Grok 4.7. USD per million tokens · Source published 2026.12.11. Checked 2026-12-18."
+      }
+    },
+    "ai-valuations": {
+      "key": "valuations",
+      "anchor": "capital",
+      "ids": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15"
+      ],
+      "zh": {
+        "csv": "f5b633b71e8d8bd795044210ed6855691239cc632f3d6f90af543aa18deaa67b",
+        "readings": "02d5683a24772f8a4447c9c96a8a146d1236186bdbfa972ba9d455be9db1591e",
+        "citation": "AI 纪年（Munin），《估值里程碑》。IPO 按发行价估算。洽谈中的投前估值和融资投后估值口径不同。十亿，币种见各行 · 最近一笔的报道 2026.11.18。本站核对 2026-12-18。"
+      },
+      "en": {
+        "csv": "633e482a2c4bfcb5022a205dc4f43f0e4042701949e8d97e175647a2cccd8f60",
+        "readings": "cc7282effb7926cd8770c36c8169f52492eb94a17ffecc62516f1a0433af1b14",
+        "citation": "Munin (AI 纪年), “Valuation milestones.” IPO values use the offer price. Figures in talks are pre-money. Funding rounds are post-money. Billions, currency per row · Last deal reported 2026.11.18. Checked 2026-12-18."
+      }
+    },
+    "nvidia-datacenter-revenue": {
+      "key": "compute",
+      "anchor": "compute",
+      "ids": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16"
+      ],
+      "zh": {
+        "csv": "d6d4154d37d11ab4fea20f99d35b768b50ac233c14cee2b878631c1ac4e3858c",
+        "readings": "21f30b2900d6b60f093ab36b357b2820de28896c0579ebd309cfbc0891a775e4",
+        "citation": "AI 纪年（Munin），《NVIDIA 数据中心季度营收》。按财季截止日排列，数据中心业务已计入公司总营收。十亿美元、% · 来源发布 2026.11.17。本站核对 2026-12-18。"
+      },
+      "en": {
+        "csv": "81626394b71443c6e5bc58a96e8a112ba38afbbdc76daad8fbcccfae2913c321",
+        "readings": "06db45fc211085eb46fda49b409c313dd343080f97301cd9a795ccb84b676205",
+        "citation": "Munin (AI 纪年), “Nvidia Data Center quarterly revenue.” Dates mark quarter ends. Nvidia’s total revenue includes Data Center sales. USD billions, % · Source published 2026.11.17. Checked 2026-12-18."
+      }
+    }
+  }
+}

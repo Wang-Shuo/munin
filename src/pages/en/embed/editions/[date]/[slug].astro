@@ -1,0 +1,9 @@
+---
+import Page from '../../../../../pages/embed/[slug].astro';
+import { editionPaths } from '../../../../../lib/chart-editions';
+
+export function getStaticPaths() {
+  return editionPaths();
+}
+---
+<Page />

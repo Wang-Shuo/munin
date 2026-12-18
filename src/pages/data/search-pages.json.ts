@@ -1,5 +1,7 @@
 import type { APIRoute } from 'astro';
 import type { Text } from '../../i18n';
+import { studyGuides } from '../../lib/research';
+import { revisits } from '../../lib/revisits';
 import { getCalendarYears } from '../../lib/years';
 import { recordPath } from '../../lib/milestones';
 import { getStories } from '../../lib/stories';
@@ -66,5 +68,13 @@ export const GET: APIRoute = () => {
       .map(e => ({ id: e.id, path: recordPath(e.id), date: e.date, title: { zh: e.title, en: englishEvents.get(e.id)!.title } }));
     return { year: String(year), core, mentions };
   });
-  return Response.json({ stories, entities, phases: phases(), years });
+  const research = [
+    ...studyGuides.map(({ slug, title, path, keywords }) => ({
+      slug, title, path, index: index(title.zh, title.en, keywords, '专题', 'studies'),
+    })),
+    ...revisits.map(({ slug, title }) => ({
+      slug: 'case-' + slug, title, path: '/revisited/#' + slug, index: index(title.zh, title.en),
+    })),
+  ];
+  return Response.json({ stories, entities, research, phases: phases(), years });
 };

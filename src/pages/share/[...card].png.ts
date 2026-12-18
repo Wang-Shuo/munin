@@ -9,12 +9,14 @@ import { dotDate } from '../../lib/dates';
 import { ENTITIES, getEntityView } from '../../lib/entities';
 import { getMilestoneSlugs } from '../../lib/milestones';
 import { getPagePaths } from '../../lib/page-paths';
+import { developer } from '../../lib/research';
+import { revisits } from '../../lib/revisits';
 import { color } from '../../lib/ribbons';
 import { shareChart } from '../../lib/share-chart';
 import { shareImageKey } from '../../lib/share-image';
 import { headline, text } from '../../lib/share-text';
 import { makeGeo, layoutBeads, trackPath } from '../../lib/spiral';
-import { getStories } from '../../lib/stories';
+import { coverSlug, getStories } from '../../lib/stories';
 import { storyImage } from '../../lib/story-images';
 import { getYearView } from '../../lib/years';
 
@@ -79,12 +81,21 @@ function cardFor(path: string, lang: Lang): Card {
     return t(`${list.length} 件事  ·  ${sources} 个来源`, `${list.length} events  ·  ${sources} sources`);
   };
   if (!type || type === 'stories') {
-    const story = getStories(lang).find(s => s.path === path)!;
+    const story = getStories(lang).find(s => type ? s.path === path : s.slug === coverSlug)!;
     return {
-      section: t('故事', 'Stories'), kicker: story.thread.title, title: story.title.join(''),
+      section: type ? t('故事', 'Stories') : t('本期故事', 'Cover story'), kicker: story.thread.title, title: story.title.join(''),
       foot: range(story.moments.map(m => m.event)) + t('  ·  三个时刻', '  ·  Three moments'),
       accent: color(story.slug), emphasis: story.title[1], art: storyImage(story.slug).src,
     };
+  }
+  if (type === 'research' && slug === developer.slug) {
+    return { section: t('原创专题', 'Research'), kicker: 'METR · 2025 — 2026', title: developer.title[lang],
+      foot: t('16 名开发者 · 246 项任务', '16 developers · 246 tasks'), art: storyImage('agents').src, accent: color('agents') };
+  }
+  if (type === 'revisited') {
+    return { section: t('年度回看', 'Revisited'), kicker: '2023 — 2026', title: t('后来呢？', 'What happened next?'),
+      foot: t(`${revisits.length} 个判断与后续证据`, `${revisits.length} claims and what followed`),
+      items: events.filter(e => revisits.some(r => r.start.date === e.date && e.sources.includes(r.start.url))) };
   }
   if (type === 'events') {
     const id = getMilestoneSlugs().find(s => s.slug === slug)!.id;
@@ -139,6 +150,7 @@ function cardFor(path: string, lang: Lang): Card {
     };
   }
   const titles: Record<string, string> = {
+    research: t('AI 原创专题', 'Studies in AI'),
     chronicle: t('AI 大事记', 'The AI timeline'),
     explore: t('漫游 AI 历史', 'Explore AI history'),
     rings: t('AI 的年轮', 'The rings of AI'),

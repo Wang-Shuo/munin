@@ -1,0 +1,16 @@
+date,company,valuation_billions,currency,status,note,source,basis
+2024-10-02,OpenAI,157,USD,closed,,https://openai.com/index/scale-the-benefits-of-ai/,post_money
+2025-03-03,Anthropic,61.5,USD,closed,,https://www.anthropic.com/news/anthropic-raises-series-e-at-usd61-5b-post-money-valuation,post_money
+2025-03-31,OpenAI,300,USD,closed,,https://openai.com/index/march-funding-updates/,post_money
+2025-09-02,Anthropic,183,USD,closed,,https://www.anthropic.com/news/anthropic-raises-series-f-at-usd183b-post-money-valuation,post_money
+2025-09-10,Perplexity,20,USD,reported,,https://techcrunch.com/2025/09/10/perplexity-reportedly-raised-200m-at-20b-valuation/,unspecified
+2025-10-02,OpenAI,500,USD,secondary,,https://www.cnbc.com/2025/10/02/openai-share-sale-500-billion-valuation.html,secondary
+2025-11-13,Cursor,29.3,USD,closed,,https://cursor.com/blog/series-d,post_money
+2025-11-18,Anthropic,350,USD,reported,,https://www.cnbc.com/2025/11/18/anthropic-ai-azure-microsoft-nvidia.html,unspecified
+2026-01-08,Zhipu AI,52.83,HKD,closed,HK$52.83 billion at the open,https://www.prnewswire.com/news-releases/chinas-agi-pioneer-and-leader-zai-listed-on-hong-kong-stock-exchange-302656265.html,opening
+2026-02-12,Anthropic,380,USD,closed,,https://www.anthropic.com/news/anthropic-raises-30-billion-series-g-funding-380-billion-post-money-valuation,post_money
+2026-03-31,OpenAI,852,USD,closed,,https://openai.com/index/accelerating-the-next-phase-ai/,post_money
+2026-05-28,Anthropic,965,USD,closed,,https://www.anthropic.com/news/series-h,post_money
+2026-08-14,Cursor,60,USD,closed,SpaceX completed the acquisition,https://news.bloomberglaw.com/mergers-and-acquisitions/spacex-completes-its-60-billion-cursor-acquisition,acquisition
+2026-10-22,OpenAI,1250,USD,pending,,https://www.cnbc.com/2026/10/22/openai-funding-round-uae-investors.html,pre_money
+2026-11-19,Anthropic,1500,USD,closed,"estimate at $83 per share, dated by listing day",https://techcrunch.com/2026/11/18/anthropic-reportedly-prices-ipo-at-83-a-share-above-projected-range/,ipo

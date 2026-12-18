@@ -1,6 +1,6 @@
 # AI 四年：ChatGPT 以来的大事记
 
-> 2022-11-30 至 2026-12-18 的 322 个事件（含中国线），每条附来源链接；可按阶段、类别、核心时刻筛选，作为四周年视频的事实骨架。
+> 2022-11-30 至 2026-12-18 的 326 个事件（含中国线），每条附来源链接；可按阶段、类别、核心时刻筛选，作为四周年视频的事实骨架。
 
 - 导出日期：2026-10-27
 - 网站数据同步：时间线、四个阶段、数据线索与当年的预测几张表由网站数据（src/data/*.yaml）生成，运行 `npm run sync:md` 更新；其余章节手工维护。
@@ -12,7 +12,7 @@
 1. [主片骨架](#主片骨架)
    - 分段时长（合计 19.5 分钟） · 核心时刻清单（T = Max 实录） · 解释动画与实录拍摄清单 · 素材缺口 · 依赖的待核实事实 · 留给短片的素材
 2. [四个阶段](#四个阶段)
-3. [时间线](#时间线)（322 条）
+3. [时间线](#时间线)（326 条）
 4. [数据线索](#数据线索)
    - ChatGPT 周活跃用户（百万） · 估值里程碑 · API 价格
 5. [视频素材](#视频素材)（276 条）
@@ -120,10 +120,10 @@ v1→v2（2026-10-27）：加入贯穿实录 T1–T4 与拍摄清单；结尾改
 
 | 阶段 | 时间 | 主线 | 事件 | 核心 |
 |---|---|---|---|---|
-| 对话期 | 2022-11 → 2023-12 | ChatGPT 引爆，GPT-4、开源 LLaMA、OpenAI 董事会风波 | 66 | 5 |
+| 对话期 | 2022-11 → 2023-12 | ChatGPT 引爆，GPT-4、开源 LLaMA、OpenAI 董事会风波 | 67 | 5 |
 | 多模态期 | 2024-01 → 2024-09 | Sora、GPT-4o、Claude 3：模型能看、能听、能说 | 40 | 3 |
 | 推理期 | 2024-09 → 2025-02 | o1 开启“先想再答”，o3 与 DeepSeek-R1 把推理推向大众 | 35 | 9 |
-| Agent 期 | 2025-02 → 今 | Claude Code、GPT-5 到 GPT-6：模型开始替人动手做事 | 181 | 21 |
+| Agent 期 | 2025-02 → 今 | Claude Code、GPT-5 到 GPT-6：模型开始替人动手做事 | 184 | 21 |
 
 阶段按日期机械划分：o1-preview（2024-09-12）为推理期起点，Claude 3.7 Sonnet 与 Claude Code（2025-02-24）为 Agent 期起点。边界可以再调，比如把 2024-10 的 computer use 和 2025-01 的 Operator 视为 Agent 期的序章。
 
@@ -132,10 +132,10 @@ v1→v2（2026-10-27）：加入贯穿实录 T1–T4 与拍摄清单；结尾改
 
 | 年 | 时间 | 主题 | 事件 | 核心 |
 |---|---|---|---|---|
-| 第一年 | 2022-11-30 → 2023-11-29 | 会说话的机器 | 61 | 5 |
+| 第一年 | 2022-11-30 → 2023-11-29 | 会说话的机器 | 62 | 5 |
 | 第二年 | 2023-11-30 → 2024-11-29 | 看见、听见，也变便宜 | 58 | 8 |
-| 第三年 | 2024-11-30 → 2025-11-29 | 先想，再动手 | 97 | 12 |
-| 第四年 | 2025-11-30 → 2026-11-29 | 从工具到同事 | 95 | 11 |
+| 第三年 | 2024-11-30 → 2025-11-29 | 先想，再动手 | 98 | 12 |
+| 第四年 | 2025-11-30 → 2026-11-29 | 从工具到同事 | 97 | 11 |
 | 第五年 | 2026-11-30 → 2027-11-29 | 新的一圈 | 11 | 2 |
 
 | 能力 | 起点 | 突破 | 后续 | 首尾间隔 |
@@ -148,7 +148,7 @@ v1→v2（2026-10-27）：加入贯穿实录 T1–T4 与拍摄清单；结尾改
 
 ## 时间线
 
-当前显示 322 / 322 条（时间正序；“#”是固定编号，与网站一致，新增事件取下一个编号）
+当前显示 326 / 326 条（时间正序；“#”是固定编号，与网站一致，新增事件取下一个编号）
 
 | # | 日期 | 事件 | 类别 | 阶段 | 来源 |
 |---|---|---|---|---|---|
@@ -159,6 +159,7 @@ v1→v2（2026-10-27）：加入贯穿实录 T1–T4 与拍摄清单；结尾改
 | 4 | 2023-02-01 | **ChatGPT Plus 订阅推出**<br>OpenAI 推出每月 20 美元的 ChatGPT Plus。订阅用户在高峰期也能使用服务，回复更快，还能优先试用新功能。 | 产品 | 对话期 | [openai.com](https://openai.com/index/chatgpt-plus/) |
 | 5 | 2023-02-06 | **Google 宣布 Bard**<br>Google 宣布对话式 AI 服务 Bard 以回应 ChatGPT，先向受信测试者开放。 | 产品 | 对话期 | [blog.google](https://blog.google/technology/ai/bard-google-ai-search-updates/) |
 | 6 | 2023-02-07 | **微软开放新版 Bing 搜索和 Edge 浏览器预览**<br>微软把 OpenAI 的模型接入 Bing 搜索和 Edge 浏览器。用户可以在搜索结果里继续追问，也可以让浏览器概括眼前的长文。 | 产品 | 对话期 | [blogs.microsoft.com](https://blogs.microsoft.com/blog/2023/02/07/reinventing-search-with-a-new-ai-powered-microsoft-bing-and-edge-your-copilot-for-the-web/) |
+| 323 | 2023-02-13 | **一项 GitHub Copilot 实验测量编程用时**<br>研究者招募了 95 人，随机分组，用 JavaScript 编写 HTTP 服务器。在完成任务的人中，可以用 Copilot 的一组平均用时少了 55.8%。 | 论文与技术 | 对话期 | [arxiv.org](https://arxiv.org/abs/2302.06590) |
 | 7 | 2023-02-24 | **Meta 发布 LLaMA · 核心时刻 · 视频素材 5 条（见下方）**<br>Meta 发布四款 LLaMA 语言模型，参数量从 70 亿到 650 亿。研究者可以申请使用，Meta 逐一审核申请。 | 模型 | 对话期 | [ai.meta.com](https://ai.meta.com/blog/large-language-model-llama-meta-ai/)<br>[about.fb.com](https://about.fb.com/news/2023/07/llama-2/) |
 | 8 | 2023-03-01 | **ChatGPT API 与 Whisper API 开放**<br>gpt-3.5-turbo 以每千 token 0.002 美元开放，比此前 GPT-3.5 便宜 10 倍。 | 产品 | 对话期 | [openai.com](https://openai.com/index/introducing-chatgpt-and-whisper-apis/) |
 | 9 | 2023-03-13 | **Stanford Alpaca**<br>斯坦福在 LLaMA 7B 上用合成指令数据微调出 Alpaca，并公开方法与数据，小团队也能做指令模型。 | 论文与技术 | 对话期 | [crfm.stanford.edu](https://crfm.stanford.edu/2023/03/13/alpaca.html) |
@@ -327,6 +328,7 @@ v1→v2（2026-10-27）：加入贯穿实录 T1–T4 与拍摄清单；结尾改
 | 143 | 2025-06-30 | **Meta Superintelligence Labs 成立 · 视频素材 1 条（见下方）**<br>扎克伯格宣布成立 MSL，由 Alexandr Wang 与 Nat Friedman 领导，高薪挖角潮。 | 人物 | Agent 期 | [cnbc.com](https://www.cnbc.com/2025/06/30/mark-zuckerberg-creating-meta-superintelligence-labs-read-the-memo.html) |
 | 144 | 2025-06-30 | **文心 4.5 系列开源**<br>百度以 Apache 2.0 许可开源 10 款文心 4.5 模型（含 300B-A47B 与 21B-A3B 等 MoE 模型）。 | 模型 | Agent 期 | [cloud.baidu.com](https://cloud.baidu.com/news/news_d3e1e833-8a0c-4dc2-ae89-e0f63a6c40ca) |
 | 145 | 2025-07-09 | **Grok 4 发布**<br>xAI 发布 Grok 4 与 Grok 4 Heavy。 | 模型 | Agent 期 | [x.ai](https://x.ai/news/grok-4) |
+| 324 | 2025-07-10 | **METR 测量 AI 对开源开发者工时的影响**<br>16 名开发者在熟悉的项目中完成 246 项任务。研究人员随机决定每项任务能否使用 AI。按开发者填报的时间估算，允许使用 AI 时平均耗时增加了 19%。 | 论文与技术 | Agent 期 | [metr.org](https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/)<br>[arxiv.org](https://arxiv.org/abs/2507.09089v2) |
 | 146 | 2025-07-11 | **Kimi K2 开源**<br>Moonshot 开源 1T 参数（32B 激活）MoE 模型 Kimi K2，主打 agent 与编程。 | 模型 | Agent 期 | [reuters.com](https://www.reuters.com/business/media-telecom/chinas-moonshot-ai-releases-open-source-model-reclaim-market-position-2025-07-11/)<br>[github.com](https://github.com/MoonshotAI/Kimi-K2) |
 | 147 | 2025-07-11 | **Windsurf 风波 · 视频素材 2 条（见下方）**<br>OpenAI 收购 Windsurf 告吹，Google 以 24 亿美元授权并挖走其 CEO；数日后 Cognition 收购 Windsurf 剩余业务。 | 公司与融资 | Agent 期 | [reuters.com](https://www.reuters.com/business/google-hires-windsurf-ceo-researchers-advance-ai-ambitions-2025-07-11/)<br>[techcrunch.com](https://techcrunch.com/2025/07/14/cognition-maker-of-the-ai-coding-agent-devin-acquires-windsurf/) |
 | 253 | 2025-07-14 | **美国恢复 H20 对华出口许可**<br>NVIDIA 称美国政府已保证批准 H20 对华出口许可；8 月，NVIDIA 与 AMD 同意上缴相关对华芯片销售额的 15%（北京时间 7-15）。 | 政策与安全 | Agent 期 | [blogs.nvidia.com](https://blogs.nvidia.com/blog/nvidia-ceo-promotes-ai-in-dc-and-china/) |
@@ -389,6 +391,7 @@ v1→v2（2026-10-27）：加入贯穿实录 T1–T4 与拍摄清单；结尾改
 | 296 | 2026-01-29 | **个人助手 OpenClaw 更换软件包和命令名称**<br>个人助手 OpenClaw 在 v2026.1.29 版中将软件包和命令行工具改名为 openclaw。用户可以在自己的设备上运行助手，通过聊天应用给它发消息（按美国太平洋时间记为 1 月 29 日。GitHub 记录的发布时间为 UTC 1 月 30 日 05:26）。 | 产品 | Agent 期 | [github.com](https://github.com/openclaw/openclaw)<br>[github.com](https://github.com/openclaw/openclaw/releases/tag/v2026.1.29) |
 | 191 | 2026-02-02 | **SpaceX 收购 xAI · 核心时刻 · 视频素材 3 条（见下方）**<br>SpaceX 宣布收购 xAI，合并后估值据报约 1.25 万亿美元。 | 公司与融资 | Agent 期 | [reuters.com](https://www.reuters.com/business/musks-spacex-merge-with-xai-combined-valuation-125-trillion-bloomberg-news-2026-02-02/) |
 | 192 | 2026-02-05 | **可灵 3.0 系列 · 视频素材 1 条（见下方）**<br>可灵上线 3.0 系列（含 Omni），支持原生音画同出与智能分镜。 | 模型 | Agent 期 | [ir.kuaishou.com](https://ir.kuaishou.com/news-releases/news-release-details/kling-ai-launches-30-model-ushering-era-where-everyone-can-be)<br>[finance.people.com.cn](https://finance.people.com.cn/n1/2026/0205/c1004-40660255.html) |
+| 325 | 2026-02-09 | **一项随机研究检验普通人用 AI 作就医判断的表现**<br>《自然医学》刊登一项有 1,298 名英国成年人参加的实验。在模拟医疗情境中，自选信息来源的对照组更常识别出相关病症。各组选择就医行动的准确率没有显著差异。 | 论文与技术 | Agent 期 | [nature.com](https://www.nature.com/articles/s41591-025-04074-y)<br>[github.com](https://github.com/am-bean/HELPMed/blob/35b50de8fa5debd1f1ebc2c768496dd3b6ad4cf4/notebooks/streamlined_results.ipynb) |
 | 193 | 2026-02-12 | **GLM-5 开源**<br>Z.ai 发布并以 MIT 许可开源 GLM-5，主打 agentic engineering。 | 模型 | Agent 期 | [z.ai](https://z.ai/blog/glm-5)<br>[huggingface.co](https://huggingface.co/zai-org/GLM-5) |
 | 194 | 2026-02-12 | **Seedance 2.0 发布 · 视频素材 1 条（见下方）**<br>字节发布支持多模态参考输入、最长 15 秒多镜头音视频的 Seedance 2.0。 | 模型 | Agent 期 | [seed.bytedance.com](https://seed.bytedance.com/zh/blog/official-launch-of-seedance-2-0) |
 | 195 | 2026-02-12 | **Anthropic G 轮：估值 3800 亿美元 · 视频素材 2 条（见下方）**<br>Anthropic 融资 300 亿美元，投后估值 3800 亿美元；同时披露 Claude Code 年化收入超 25 亿美元。 | 公司与融资 | Agent 期 | [anthropic.com](https://www.anthropic.com/news/anthropic-raises-30-billion-series-g-funding-380-billion-post-money-valuation)<br>[reuters.com](https://www.reuters.com/technology/anthropic-valued-380-billion-latest-funding-round-2026-02-12/) |
@@ -397,6 +400,7 @@ v1→v2（2026-10-27）：加入贯穿实录 T1–T4 与拍摄清单；结尾改
 | 198 | 2026-02-16 | **Qwen3.5 开源**<br>阿里发布 Qwen3.5，开源 397B-A17B 原生视觉语言模型，面向多模态 agent。 | 模型 | Agent 期 | [alibabacloud.com](https://www.alibabacloud.com/blog/qwen3-5-towards-native-multimodal-agents_602894) |
 | 199 | 2026-02-17 | **Claude Sonnet 4.6**<br>Sonnet 4.6 全面升级编程、电脑操作与 agent 规划，支持 1M 上下文（beta）。 | 模型 | Agent 期 | [support.claude.com](https://support.claude.com/en/articles/12138966-release-notes) |
 | 200 | 2026-02-19 | **Google 开放 Gemini 3.1 Pro 预览**<br>开发者可通过 Gemini API 试用 3.1 Pro。Google 展示了一个例子，输入一段文字，模型就能写出可直接放进网页的动画图形代码。 | 模型 | Agent 期 | [blog.google](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-3-1-pro/)<br>[aistudio.google.com](https://aistudio.google.com/docs/changelog#02-19-2026) |
+| 326 | 2026-02-24 | **METR 披露编程效率后续实验的选样难题**<br>有些开发者不愿放弃 AI 工具，拒绝参加实验，另一些人没有提交部分任务。METR 表示，后续实验难以可靠估计当时工具带来的提速幅度。 | 论文与技术 | Agent 期 | [metr.org](https://metr.org/blog/2026-02-24-uplift-update/)<br>[github.com](https://github.com/METR/Measuring-Late-2025-AI-on-OSS-Devs/tree/55f007216a26493f0a9b7650ab3191cad7fb9e7f) |
 | 201 | 2026-02-27 | **ChatGPT 周活 9 亿**<br>TechCrunch 报道 ChatGPT 周活用户达 9 亿。 | 产品 | Agent 期 | [techcrunch.com](https://techcrunch.com/2026/02/27/chatgpt-reaches-900m-weekly-active-users/) |
 | 265 | 2026-02-27 | **美国总统下令联邦机构停用 Anthropic 产品 · 核心时刻**<br>特朗普下令联邦机构停用 Anthropic 产品，给五角大楼等已使用这些产品的机构六个月过渡期。Anthropic 称，双方未能就限制大规模监控美国民众和使用全自主武器达成一致（2 月 27 日，国防部长宣布将把 Anthropic 列为供应链风险。五角大楼于 3 月 3 日作出书面认定，次日通知公司）。 | 政策与安全 | Agent 期 | [anthropic.com](https://www.anthropic.com/news/statement-comments-secretary-war)<br>[npr.org](https://www.npr.org/2026/02/27/nx-s1-5729118/trump-anthropic-pentagon-openai-ai-weapons-ban)<br>[govinfo.gov](https://www.govinfo.gov/content/pkg/USCOURTS-cand-3_26-cv-01996/pdf/USCOURTS-cand-3_26-cv-01996-1.pdf)<br>[govinfo.gov](https://www.govinfo.gov/content/pkg/USCOURTS-cand-3_26-cv-01996/pdf/USCOURTS-cand-3_26-cv-01996-5.pdf)<br>[govinfo.gov](https://www.govinfo.gov/content/pkg/USCOURTS-caDC-26-01049/pdf/USCOURTS-caDC-26-01049-0.pdf)<br>[npr.org](https://www.npr.org/2026/03/26/nx-s1-5762971/judge-temporarily-blocks-anthropic-ban) |
 | 266 | 2026-02-27 | **OpenAI 1100 亿美元融资**<br>Amazon（500 亿）、NVIDIA（300 亿）与软银（300 亿）向 OpenAI 投资 1100 亿美元，投前估值 7300 亿美元；该轮于 3 月底以 1220 亿美元、投后 8520 亿美元完成。 | 公司与融资 | Agent 期 | [cnbc.com](https://www.cnbc.com/2026/02/27/open-ai-funding-round-amazon.html)<br>[openai.com](https://openai.com/index/accelerating-the-next-phase-ai/) |
@@ -448,7 +452,7 @@ v1→v2（2026-10-27）：加入贯穿实录 T1–T4 与拍摄清单；结尾改
 | 240 | 2026-10-21 | **Claude Duet 研究预览 · 视频素材 1 条（见下方）**<br>Anthropic 推出主动式 agent 应用 Claude Duet 研究预览，先向美国 Pro、Max 与 Ultra 用户开放候补名单。 | 产品 | Agent 期 | [support.claude.com](https://support.claude.com/en/articles/12138966-release-notes) |
 | 241 | 2026-10-21 | **OpenAI 模型登陆 Google Cloud**<br>OpenAI 前沿模型与 Codex 将通过 Google Cloud Model Garden 提供，目前为受邀有限预览。 | 公司与融资 | Agent 期 | [openai.com](https://openai.com/index/openai-models-google-cloud/)<br>[cloud.google.com](https://cloud.google.com/blog/products/ai-machine-learning/google-cloud-brings-openai-models-to-customers) |
 | 242 | 2026-10-22 | **OpenAI 洽谈 1.25 万亿美元估值融资 · 视频素材 1 条（见下方）**<br>据 CNBC/TechCrunch，OpenAI 以 1.25 万亿美元投前估值洽谈约 300 亿美元的 IPO 前融资。 | 公司与融资 | Agent 期 | [cnbc.com](https://www.cnbc.com/2026/10/22/openai-funding-round-uae-investors.html)<br>[techcrunch.com](https://techcrunch.com/2026/10/22/openai-working-on-new-30b-raise-at-1-25t-valuation-ahead-of-ipo/) |
-| 273 | 2026-10-26 | **Anthropic 公开递交 IPO 招股书**<br>Anthropic 向美国 SEC 公开提交 S-1，据《华尔街日报》报道计划 11 月上市。 | 公司与融资 | Agent 期 | [sec.gov](https://www.sec.gov/Archives/edgar/data/2130357/000162828026067168/) |
+| 273 | 2026-10-26 | **Anthropic 公开提交 S-1 注册声明**<br>Anthropic 向美国证券交易委员会提交 S-1 注册声明，拟以 ANT 为代码在纳斯达克上市。发行股数和价格区间当时尚未确定。 | 公司与融资 | Agent 期 | [sec.gov](https://www.sec.gov/Archives/edgar/data/2130357/000162828026067168/)<br>[anthropic.com](https://www.anthropic.com/news/s1-sec) |
 | 298 | 2026-10-27 | **Genie 4 世界模型**<br>Google DeepMind 发布实时 3D 世界模型 Genie 4，可交互生成 720p 环境并同步生成环境音效、配乐与对话音频。 | 模型 | Agent 期 | [deepmind.google](https://deepmind.google/blog/genie-4-a-new-generation-of-world-simulation/) |
 | 299 | 2026-10-29 | **Mistral Large 4 开放万亿参数权重**<br>Mistral AI 开放旗舰多模态 MoE 模型 Mistral Large 4（约 1.05T 总参/52B 激活，100 万上下文）权重，采用自定义开放权重许可（10-06 先行开放公开预览，10-29 开放权重）。 | 模型 | Agent 期 | [mistral.ai](https://mistral.ai/news/mistral-large-4-oss/)<br>[huggingface.co](https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B) |
 | 300 | 2026-11-05 | **GPT-6 Cyber**<br>OpenAI 发布 GPT-6 Cyber，在其 Preparedness 框架下将该模型的网络安全能力评为 Critical（关键级）。首批仅部分获批的 Daybreak Red 客户可通过 API 和 Codex 使用。 | 模型 | Agent 期 | [openai.com](https://openai.com/index/introducing-gpt-6-cyber/)<br>[deploymentsafety.openai.com](https://deploymentsafety.openai.com/gpt-6-cyber) |

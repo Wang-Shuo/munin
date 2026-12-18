@@ -1,0 +1,383 @@
+---
+import { i18n } from '../../i18n';
+import Icon from '../Icon.astro';
+import {
+  developerChecked, developerNextReview, developerSources, trialTimes, trialEstimates,
+} from './developer-study-data';
+import reproduceUrl from './reproduce-developer-study.py?url';
+
+const { lang, t, href } = i18n(Astro.url);
+const zh = lang === 'zh';
+const [copilot, original, paper, earlyData, update, lateData, review, survey, shipping, pilot] = developerSources;
+const rawCsv = (repo: string, name: string) =>
+  repo.replace('github.com/', 'raw.githubusercontent.com/').replace('/tree/', '/') + '/' + name;
+const dates = new Intl.DateTimeFormat(zh ? 'zh-CN' : 'en-US', {
+  month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC',
+});
+const date = (iso: string) => dates.format(new Date(iso));
+const [base, assisted] = trialTimes;
+const baseline = base.before + base.after;
+const total = assisted.before + assisted.after;
+const gap = total - baseline;
+const share = Math.round(100 * (assisted.before - base.before) / gap);
+const pct = (n: number) => (n < 0 ? '−' : '+') + Math.abs(n).toFixed(1) + '%';
+const position = (n: number) => ((n + 40) / 80) * 100;
+const example = [
+  { label: { zh: '不用 AI', en: 'No AI' }, times: [60, 10] },
+  { label: { zh: '用 AI', en: 'With AI' }, times: [42, 33] },
+];
+const phases = [
+  { zh: '首次送审前', en: 'Before review' },
+  { zh: '送审后修改', en: 'Revisions' },
+];
+---
+
+<div class="study">
+  <section aria-labelledby="developer-trial">
+    <h2 id="developer-trial">{zh ? '把计时器停在哪一步？' : 'When do you stop the clock?'}</h2>
+    <p>{t({
+      zh: '一个老项目里有一行看起来多余的代码。AI 把它删了，补丁更简洁，测试也通过了。维护者却知道，有一批老用户的数据还得靠它才能读出来。发现问题、还原那一行、再补一个测试，算不算写代码的时间？',
+      en: 'Imagine an old project with a line of code that looks redundant. An AI tool removes it. The patch looks cleaner and the tests pass. But the maintainer knows that line is what lets the app read older users’ files. Do you count the time to catch the mistake, restore the line and add a test?',
+    })}</p>
+    <p>{t({
+      zh: '这个例子改编自一位参与者对兼容性问题的描述。研究机构 METR 把这些时间都算了进去。2025 年 2 月至 6 月，16 名开发者从自己平均参与了 5 年的开源项目中提出任务。每项任务先估时，再随机决定能否使用生成式 AI。允许使用时，他们主要用 Cursor Pro 和 Claude 3.5 或 3.7 Sonnet。',
+      en: 'This example draws on one participant’s account of a compatibility issue. METR counted that work. From February through June 2025, 16 developers proposed tasks in open-source projects they had worked on for five years on average. They estimated each task before it was randomly assigned to allow or disallow generative AI. With AI allowed, they mainly used Cursor Pro and Claude 3.5 or 3.7 Sonnet.',
+    })} <a href={paper.url} data-original>{zh ? '论文与访谈' : 'Paper and interviews'}</a></p>
+    <p>{t({
+      zh: '开发者事前预计能省 24% 的时间，事后仍觉得省了 20%。按他们逐项填报的实际工时，研究者估计，允许用 AI 的任务反而多花了 19%。这个结果只描述当时这批人、这类项目和这代工具。',
+      en: 'Developers expected to save 24% of their time. Even afterwards they thought they had saved 20%. Using the time they logged for each task, the researchers estimated that tasks allowing AI actually took 19% longer. That finding belongs to this group, these projects and the tools available then.',
+    })} <a href={original.url} data-original>{zh ? '首轮实验' : 'Original experiment'}</a></p>
+
+    <figure class="time-chart">
+      <figcaption>{zh ? '首次送审前就差了近半小时' : 'The gap was almost half an hour by the first review'}</figcaption>
+      <div class="legend">
+        <span><i class="first"></i>{t(phases[0])}</span>
+        <span><i class="second"></i>{t(phases[1])}</span>
+        <span>{zh ? '每项平均分钟数' : 'Mean minutes per task'}</span>
+      </div>
+      {trialTimes.map(row => (
+        <div class="time-row">
+          <div class="time-header">
+            <b>{row.allowed ? (zh ? '允许 AI' : 'AI allowed') : (zh ? '禁用 AI' : 'AI disallowed')}</b>
+            <span>{zh ? `${row.n} 项任务` : `${row.n} tasks`}</span>
+            <strong>{(row.before + row.after).toFixed(1)}</strong>
+          </div>
+          <div class="track" aria-hidden="true">
+            <span class="first" style={{ width: row.before / total * 100 + '%' }}></span>
+            <span class="second" style={{ width: row.after / total * 100 + '%' }}></span>
+          </div>
+          <div class="splits">
+            <span>{t(phases[0])} <b>{row.before.toFixed(1)}</b></span>
+            <span>{t(phases[1])} <b>{row.after.toFixed(1)}</b></span>
+          </div>
+        </div>
+      ))}
+      <p class="note">{t({
+        zh: 'AI 纪年按首轮匿名数据复算。计入开发者在评审后修改代码的工时，扣除等待评审的时间。数字分别四舍五入。',
+        en: 'Munin’s calculation from the original anonymized data. Times include the author’s revisions and exclude the wait for someone else to review the work. Values are rounded separately.',
+      })} <a href={earlyData.url} data-original>{zh ? '数据与代码' : 'Data and code'}</a></p>
+    </figure>
+
+    <p><strong>{zh ? `原始工时差的约 ${share}% 在首次送审前就出现了。` : `About ${share}% of the raw gap had already opened up before review.`}</strong> {t({
+      zh: `两组平均每项相差 ${gap.toFixed(1)} 分钟，其中 ${(assisted.before - base.before).toFixed(1)} 分钟在送审前。只追查收到评审意见后改了多久，会漏掉大部分差距。`,
+      en: `Of the ${gap.toFixed(1)}-minute difference per task, ${(assisted.before - base.before).toFixed(1)} minutes came before the first review. Looking only at revisions requested by reviewers would miss most of the gap.`,
+    })}</p>
+    <p>{t({
+      zh: '那段时间里发生了什么？研究人员给 74 份有效录屏标注了活动。在允许用 AI 的任务里，开发者亲手写代码和查资料的时间占比下降了，也开始花时间描述要求、等待结果、核对和清理生成的代码。录屏能指出值得检查的步骤，却无法把多出的每一分钟分摊给某个原因。',
+      en: 'What happened in that time? Researchers labeled activities in 74 usable screen recordings. With AI allowed, developers spent a smaller share of their time coding and looking things up. They also wrote prompts, waited for answers and checked or cleaned up generated code. The recordings suggest where to look. They cannot assign each extra minute to a cause.',
+    })}</p>
+    <details>
+      <summary>{zh ? '两组均值相差约 34%，为什么论文写 19%？' : 'Why does a 34% raw gap become 19% in the paper?'}<Icon name="expand" /></summary>
+      <p>{t({
+        zh: `随机分组也会遇到难度不均。分组前，开发者估计不用 AI 时，后来分到允许组的任务平均需 ${assisted.predicted.toFixed(1)} 分钟，禁用组需 ${base.predicted.toFixed(1)} 分钟。用两组实际平均工时相除再减一，得到的原始差距是 ${(gap / baseline * 100).toFixed(1)}%。研究者用每项任务事先估计的无 AI 工时校正难度差异，得到 18.84%，取整为 19%。前文的比例只拆分原始分钟数。`,
+        en: `Random assignment can leave one group with harder tasks by chance. Before assignment, developers’ estimates without AI averaged ${assisted.predicted.toFixed(1)} minutes for tasks later assigned AI and ${base.predicted.toFixed(1)} for the other group. The raw difference in recorded time was ${(gap / baseline * 100).toFixed(1)}%. Adjusting for each task’s no-AI forecast gave 18.84%, rounded to 19%. The breakdown above uses only raw minutes.`,
+      })} <a href="#developer-reproduce">{zh ? '复算步骤' : 'Reproduce the analysis'}</a></p>
+    </details>
+    <h3>{zh ? '换一道题，结果可能相反' : 'A different finish line, a different result'}</h3>
+    <p>{t({
+      zh: '2023 年，微软、GitHub 和 MIT 的研究人员公布了另一项随机实验。他们招募了 95 名程序员，用 JavaScript 写一个 HTTP 服务器，第一次通过全部 12 项测试就停表。在完成任务的人中，能用 GitHub Copilot 的一组平均少花了 55.8% 的时间。给定题目、验收标准和工具都不同，两个百分比不能直接相减。',
+      en: 'In 2023, researchers from Microsoft, GitHub and MIT reported a different randomized experiment. They recruited 95 programmers to write an HTTP server in JavaScript. The clock stopped when all 12 tests first passed. Among those who finished, the group with GitHub Copilot took 55.8% less time on average. The tasks, tools and finishing criteria differ too much to compare the percentages directly.',
+    })} <a href={copilot.url} data-original>{zh ? 'Copilot 实验' : 'Copilot trial'}</a></p>
+  </section>
+
+  <section aria-labelledby="developer-follow-up">
+    <h2 id="developer-follow-up">{zh ? '再测一次，谁还愿意关掉 AI？' : 'In the next trial, who would still switch AI off?'}</h2>
+    <p>{t({
+      zh: '2025 年 8 月起，METR 找了 10 名原参与者和 47 名新开发者。有人不愿放弃 AI 而拒绝参加。接受调查的开发者中，有三到五成曾因为不愿关掉 AI 而跳过某些任务。随机分组能分配交上来的任务，却找不回那些没交的任务。',
+      en: 'Starting in August 2025, METR enrolled 10 returning developers and 47 new ones. Some prospective participants declined because they wanted to keep using AI. Among developers surveyed, 30–50% said they had left out some tasks to avoid doing them without AI. Randomization can balance submitted tasks. It cannot recover the missing ones.',
+    })} <a href={update.url} data-original>{zh ? '2026 年 2 月复测说明' : 'February 2026 update'}</a></p>
+    <figure class="range-chart">
+      <figcaption>{zh ? '允许使用 AI 后，任务耗时变了多少？' : 'How did allowing AI change time per task?'}</figcaption>
+      <div class="direction" aria-hidden="true">
+        <span>{zh ? '−40%  用时缩短' : '−40%  Less time'}</span><span>0</span><span>{zh ? '用时增加  +40%' : 'More time  +40%'}</span>
+      </div>
+      {trialEstimates.map(row => (
+        <div class="range-row">
+          <div class="range-label">
+            <b>{t(row.group)}</b>
+            <span>{zh ? `${row.people} 人 · ${row.tasks} 项` : `${row.people} people · ${row.tasks} tasks`}</span>
+            <strong>{pct(row.pct)}</strong>
+          </div>
+          <div class="interval" aria-hidden="true">
+            <i style={{ left: position(row.low) + '%', width: (position(row.high) - position(row.low)) + '%' }}></i>
+            <b style={{ left: position(row.pct) + '%' }}></b>
+          </div>
+          <div class="ci">{zh ? '95% 置信区间' : '95% confidence interval'} {pct(row.low)} {zh ? '至' : 'to'} {pct(row.high)}</div>
+        </div>
+      ))}
+      <p class="note">{t({
+        zh: '点为校正后的估计值，横线为 95% 置信区间。两轮都按公开数据复算，采用 HC3 稳健标准误。后续实验的 57 名参与者中，53 人有符合分析条件的已完成任务。',
+        en: 'Dots show adjusted estimates. Lines show 95% confidence intervals. Munin used the public data and HC3 robust standard errors for both trials. Of the 57 enrolled in the follow-up, 53 had completed tasks eligible for this analysis.',
+      })} <a href={lateData.url} data-original>{zh ? '后续数据' : 'Follow-up data'}</a></p>
+    </figure>
+    <p>{t({
+      zh: '两组复测的估计值都偏向省时，但置信区间都包含零，仍有可能没有变化。与此同时，参与者时薪从 150 美元降到 50 美元，有人还会让多个 AI 助手同时工作，难以分清每项用了多久。拿这三行画一条趋势线，会把工具变化、入选任务变化和计时差异混在一起。',
+      en: 'Both follow-up estimates favor time savings, but both intervals include zero. Pay also fell from $150 to $50 an hour, and some developers ran multiple agents at once, making time hard to allocate. A trend line through these three rows would mix changes in tools, task selection and timekeeping.',
+    })}</p>
+    <h3>{zh ? '到 2026 年底，还有哪些证据？' : 'What else did we learn by late 2026?'}</h3>
+    <dl class="updates">
+      <div>
+        <dt><a href={review.url} data-original>{zh ? '3 月 · 能合并吗' : 'March · Mergeability'}</a></dt>
+        <dd>{t({
+          zh: 'METR 请 3 个项目的 4 位维护者评审 AI 补丁。通过 SWE-bench Verified 测试的补丁中，估计约一半仍不能直接合并。这里的 AI 没有收到反馈后再改的机会。',
+          en: 'Four maintainers from three projects reviewed AI patches for METR. They would have declined to merge roughly half of those passing SWE-bench Verified as submitted. The agents had no chance to revise after feedback.',
+        })}</dd>
+      </div>
+      <div>
+        <dt><a href={survey.url} data-original>{zh ? '5 月 · 价值' : 'May · Value'}</a></dt>
+        <dd>{t({
+          zh: 'METR 调查了 349 名技术工作者，请他们估计 AI 让自己的工作多创造了多少价值。举个例子，研究者可能会趁机给数据配一张原本不会做的交互图。单项用时很难衡量这类收益。',
+          en: 'METR asked 349 technical workers how much more value they believed they created with AI. Someone might now build an interactive chart they would have skipped. Timing an existing task misses that benefit.',
+        })}</dd>
+      </div>
+      <div>
+        <dt><a href={shipping.url} data-original>{zh ? '9 月 · 交付' : 'September · Releases'}</a></dt>
+        <dd>{t({
+          zh: 'Demirer、Musolff 和 Yang 在一篇工作论文中匹配比较了逾 50 万名 GitHub 开发者的数据。使用新一代 AI 工具后，代码提交次数的估计增幅远高于版本发布次数。这项观察研究追踪的是产出，无法据此推算每项任务省了几分钟。',
+          en: 'A working paper by Demirer, Musolff and Yang used a matched observational study of more than 500,000 GitHub developers. Estimated gains in commits across generations of AI tools far exceeded gains in software releases. Those counts cannot tell us the minutes saved per task.',
+        })}</dd>
+      </div>
+      <div>
+        <dt><a href={pilot.url} data-original>{zh ? '11 月 · 换模型' : 'November · Models'}</a></dt>
+        <dd>{t({
+          zh: '11 月 30 日，METR 研究人员公布一项试验，14 名纳入分析的开发者都优化同一段微调脚本。两组分别用 Fable 5 和 Opus 4.6，组间差异未达统计显著。两组都能用 AI，无法回答关掉 AI 会怎样。',
+          en: 'In a November 30 pilot from METR researchers, 14 developers in the analysis optimized the same fine-tuning script. The groups used Fable 5 or Opus 4.6. Differences were statistically inconclusive. Both groups had AI, so the pilot cannot answer what happens when AI is switched off.',
+        })}</dd>
+      </div>
+    </dl>
+    <p>{t({
+      zh: '编者判断是，19% 仍能提醒我们把核对和返工一起计时。至于今天一名开发者能省多少时间，这些研究还给不出通用答案。',
+      en: 'Our reading is that the 19% finding still gives us a reason to time verification and rework. These studies leave open how much time any particular developer might save today.',
+    })}</p>
+  </section>
+
+  <section aria-labelledby="developer-test">
+    <h2 id="developer-test">{zh ? '下次改代码，给自己做一次对照' : 'Try a comparison on your next two tasks'}</h2>
+    <p>{t({
+      zh: '先挑同一项目里难度接近的两项任务，比如给两个接口分别补上输入校验。写下各自的验收条件，抛硬币决定哪项用 AI。两项都要过同样的测试和评审。重复做同一道题会把第二次的熟练误算成工具的功劳。',
+      en: 'Pick two similar tasks in the same project, such as adding input validation to two endpoints. Write down what each must pass. Flip a coin to assign AI to one task. Apply the same test and review standards to both. Repeating one task would give the second attempt a head start.',
+    })}</p>
+    <div class="comparison" data-developer-comparison>
+      <div class="comparison-head">
+        <h3>{zh ? '从读懂需求到可以合并' : 'How long until the patch is ready?'}</h3>
+        <span data-example>{zh ? '虚构示例' : 'Illustrative example'}</span>
+      </div>
+      <p class="note">{t({
+        zh: '填自己投入的整分钟。写提示、看输出、排错和补测试都算。等待时若转去做另一项工作，那段时间只记在另一项里。没有后续修改填 0。',
+        en: 'Use whole minutes of your own time, including prompting, reading output, debugging and testing. If you do other work while waiting, count that minute only once. Enter 0 for no revisions.',
+      })}</p>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">{zh ? '分钟' : 'Minutes'}</th>
+            {phases.map(item => <th scope="col">{t(item)}</th>)}
+            <th scope="col">{zh ? '合计' : 'Total'}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {example.map(row => (
+            <tr>
+              <th scope="row">{t(row.label)}</th>
+              {row.times.map((value, i) => (
+                <td>
+                  <span data-static>{value}</span>
+                  <input data-interactive hidden required type="number" inputmode="numeric" min={i === 0 ? 1 : 0}
+                    step="1" value={value} autocomplete="off" aria-label={`${t(row.label)} · ${t(phases[i])}${zh ? '（分钟）' : ' (minutes)'}`} />
+                </td>
+              ))}
+              <td data-total>{row.times[0] + row.times[1]}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <div class="actions" data-interactive hidden>
+        <button type="button" data-clear>{zh ? '清空填写' : 'Clear times'}</button>
+        <button type="button" data-restore>{zh ? '恢复示例' : 'Restore example'}</button>
+        <small>{zh ? '只在本页计算，不保存' : 'Calculated here. No data saved.'}</small>
+      </div>
+      <div class="answer" role="status" aria-live="polite" aria-atomic="true">
+        <strong data-result>{zh ? '用 AI 的一项多花 5 分钟（7.1%）' : 'The AI-assisted task took 5 min longer (7.1%).'}</strong>
+        <p data-detail>{t({
+          zh: '用 AI 的任务送审后再改 28 分钟就会和另一项打平。示例中的修改时间是 33 分钟。',
+          en: 'The AI-assisted task would tie after 28 min of revisions. This example includes 33 min.',
+        })}</p>
+      </div>
+    </div>
+    <p>{t({
+      zh: '这次比较只能告诉你，两项任务的时间差出在哪一步。换几对任务，交替安排先后顺序，把没做完、返工和上线后发现的问题也记下来。如果总是同一步吃掉省下的时间，下次只改变那一步，再测一次。',
+      en: 'One pair can show you where the time went. Try several pairs, alternate the order and log abandoned attempts, rework and defects found after release. If one step repeatedly consumes the savings, change just that step and try again.',
+    })}</p>
+  </section>
+
+  <section aria-labelledby="developer-sources">
+    <h2 id="developer-sources">{zh ? '复算与来源' : 'Reproduce the findings'}</h2>
+    <details id="developer-reproduce">
+      <summary>{zh ? '用两份公开数据复算本文数字' : 'Check the figures with two public data files'}<Icon name="expand" /></summary>
+      <p>{t({
+        zh: '下载下列三个文件，放在同一目录。用 Python 3.9 或更新版本运行命令。脚本只读本地文件，先核对两个数据版本的 SHA-256 校验值，再输出分组均值、送审前差额占比和三组估计值。',
+        en: 'Save these three files in one folder. Run the command below with Python 3.9 or later. The script reads local files only. It verifies the two SHA-256 checksums and prints the group means, the pre-review share of the gap and all three estimates.',
+      })}</p>
+      <div class="downloads">
+        <a href={reproduceUrl} download="reproduce-developer-study.py">{zh ? '下载复算脚本' : 'Download Python script'}</a>
+        <a href={rawCsv(earlyData.url, 'data_complete.csv')} data-original>data_complete.csv</a>
+        <a href={rawCsv(lateData.url, 'data.csv')} data-original>data.csv</a>
+      </div>
+      <code>python3 reproduce-developer-study.py</code>
+      <p>{t({
+        zh: '首次送审前的工时差除以总工时差，得到 84.54%。首轮的 16 条缺失修改时间按各组均值补齐。后续实验按原作者脚本把缺失的修改时间记为零，只保留已完成、总工时与预估无 AI 工时均为正的 827 项任务。',
+        en: 'Divide the difference in minutes before review by the total difference to get 84.54%. For 16 missing revision times in the original trial, we used the relevant group mean. Following the authors’ later code, we set missing revision times to zero in the follow-up and kept 827 completed tasks with positive total time and a positive no-AI forecast.',
+      })}</p>
+      <p>{t({
+        zh: '每组分别用总工时的自然对数回归是否允许 AI 和预估无 AI 工时的自然对数。把分组系数 β 转成 exp(β) − 1 即得相对耗时变化。统一使用 HC3 稳健标准误计算区间，数值与公告中取整的区间可能略有差别。区间无法校正未提交任务带来的偏差。',
+        en: 'For each sample we regressed log total time on AI assignment and the log no-AI forecast. The estimated relative change is exp(β) − 1 for the assignment coefficient β. We use HC3 robust standard errors throughout, so the intervals can differ slightly from rounded figures in the announcements. These intervals do not account for unsubmitted tasks.',
+      })}</p>
+    </details>
+    <ol class="sources">
+      {developerSources.map(item => (
+        <li><a href={item.url} data-original>
+          <span class="source-info"><time datetime={item.date}>{item.date.replaceAll('-', '.')}</time> · {item.publisher}</span>
+          <span>{t(item.title)}</span>
+          <Icon name="external" size={14} />
+        </a></li>
+      ))}
+    </ol>
+    <p class="note dates">
+      {zh ? '核对至 ' : 'Checked through '}<time datetime={developerChecked}>{date(developerChecked)}</time>{zh ? '。下次计划于 ' : '. Next review planned for '}<time datetime={developerNextReview}>{date(developerNextReview)}</time>{zh ? '，重点查看是否出现保留无 AI 对照组、同时记录质量和工时的新研究。' : ', looking for trials with a no-AI group that measure both quality and time.'}
+    </p>
+    <p class="related"><a href={href('/data/ai-time-horizon/')}>{zh ? '延伸阅读 · 模型独立能做多长的任务？' : 'Related · How long a task can an AI handle alone?'}<Icon name="arrow" /></a></p>
+  </section>
+</div>
+
+<script>
+  import '../../scripts/research/developer-study';
+</script>
+
+<style>
+  .study {
+    --study-tone: light-dark(#146d60, #87cdbc);
+    font: 400 clamp(16px, 1.2vw, 18px)/1.85 var(--sans);
+    max-width: 46rem;
+    margin-inline: auto;
+    color: var(--ink-2);
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+  }
+  .study:lang(en) { line-height: 1.72 }
+  section + section { margin-top: clamp(40px, 5vw, 70px) }
+  h2, h3, figcaption, .answer strong {
+    font: 600 clamp(26px, 2.4vw, 35px)/1.32 var(--display-face);
+    color: var(--ink);
+    text-wrap: pretty;
+    letter-spacing: -.022em;
+  }
+  h2 { margin-bottom: 16px }
+  h3, figcaption, .answer strong { font-size: clamp(20px, 1.7vw, 25px) }
+  section > h3 { margin: 32px 0 12px }
+  p + p, dl + p { margin-top: 15px }
+  strong, b { font-weight: 600; color: var(--ink) }
+  a, summary, button { color: var(--study-tone) }
+  p a, dt a, .downloads a { text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 47%, transparent); text-underline-offset: .22em }
+  a:hover, button:hover, summary:hover { text-decoration: underline; text-underline-offset: .22em }
+  .note, .splits, .time-header span, .legend, .range-label span, .direction, .ci, .actions small, .comparison-head span, .source-info {
+    font: 400 14px/1.65 var(--sans);
+    color: var(--ink-3);
+  }
+  figure, .comparison {
+    margin: 25px 0;
+    padding-block: 20px;
+    border-block: 1px solid var(--rule);
+  }
+  .legend, .legend span, .splits, .time-header, .range-label, .comparison-head, .actions, summary, .downloads, .related a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .legend, .splits, .range-label, .actions, .downloads, .comparison-head { flex-wrap: wrap; row-gap: 3px }
+  .legend { margin: 10px 0 20px; column-gap: 18px }
+  .legend span { gap: 6px }
+  .legend i { width: 13px; height: 13px }
+  .legend span:last-child, .time-header strong, .range-label strong, .actions small { margin-inline-start: auto }
+  .time-row + .time-row { margin-top: 16px }
+  .time-header strong, .range-label strong { font-size: 19px; line-height: 1.3 }
+  .track { height: 17px; display: flex; background: var(--paper-2); margin: 4px 0 }
+  .first { background: var(--study-tone) }
+  .second { background: repeating-linear-gradient(-55deg, var(--study-tone) 0 1.5px, var(--paper) 1.5px 4px); box-shadow: inset 0 0 0 1px var(--study-tone) }
+  .splits { column-gap: 16px }
+  figure .note { margin-top: 17px }
+  details { border-block: 1px solid var(--rule); margin: 20px 0 }
+  summary { list-style: none; justify-content: space-between; padding-block: 12px; min-height: 48px; font-size: 16px; line-height: 1.55; font-weight: 550; cursor: pointer }
+  summary::-webkit-details-marker { display: none }
+  details p, .updates, .answer p { font-size: 15px; line-height: 1.78 }
+  details p:last-child { padding-bottom: 17px }
+  .direction { margin-top: 18px; display: grid; grid-template-columns: 1fr auto 1fr }
+  .direction span:last-child { text-align: right }
+  .range-row { margin-top: 13px }
+  .interval { position: relative; height: 22px; background: linear-gradient(90deg, transparent calc(50% - .5px), var(--ink-3) 0 calc(50% + .5px), transparent 0) }
+  .interval::before, .interval i, .interval b { content: ''; position: absolute; top: 50%; transform: translateY(-50%) }
+  .interval::before { width: 100%; height: 1px; background: var(--rule) }
+  .interval i { height: 3px; background: var(--study-tone) }
+  .interval b { width: 11px; height: 11px; background: var(--study-tone); transform: translate(-50%, -50%); border-radius: 50% }
+  .ci { text-align: right }
+  .updates { margin: 0 }
+  .updates div { display: grid; grid-template-columns: 9em 1fr; gap: 14px; padding: 14px 0; border-top: 1px solid var(--rule) }
+  .updates dt { font-weight: 550 }
+  .updates dd { margin: 0 }
+  .comparison-head { justify-content: space-between; margin-bottom: 10px }
+  .comparison-head span { font-weight: 550; color: var(--study-tone) }
+  table { width: 100%; table-layout: fixed; border-collapse: collapse; margin-block: 14px 5px; color: var(--ink); text-align: center; font-size: 16px }
+  th, td { line-height: 1.45; padding: 7px 3px; font-weight: 500; border-bottom: 1px solid var(--rule) }
+  thead th { font-size: 14px; color: var(--ink-3) }
+  th:first-child { text-align: left; width: 20%; padding-left: 0 }
+  th:last-child, td:last-child { text-align: right; padding-right: 0; width: 18% }
+  td:last-child { font-weight: 600 }
+  input { width: 100%; max-width: 8em; min-height: 44px; padding: 6px 2px; text-align: center; background: var(--paper-2); border: 1px solid var(--ink-4); border-radius: 3px; font-variant-numeric: tabular-nums }
+  input[aria-invalid=true] { border-color: var(--accent); background: var(--accent-wash) }
+  .actions button, .downloads a, .related a { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 550 }
+  .actions { gap: 0 20px }
+  .answer { background: var(--paper-2); margin-top: 13px; padding: 16px clamp(12px, 2vw, 20px) }
+  .answer strong { display: block; margin-bottom: 7px; text-wrap: balance }
+  .downloads { gap: 0 19px; margin-top: 8px }
+  code { display: block; padding: 12px; margin: 4px 0 15px; background: var(--paper-2); font: 14px/1.5 monospace }
+  .sources a { display: grid; grid-template-columns: 1fr auto; column-gap: 16px; align-items: center; padding-block: 11px; font-size: 15px; line-height: 1.55; color: var(--ink) }
+  .sources li { border-bottom: 1px solid var(--rule) }
+  .sources .source-info { grid-column: 1 / -1; font-size: 13px }
+  .sources a:hover { color: var(--study-tone) }
+  .dates { margin-top: 16px }
+  .related { margin-top: 12px }
+  @media (max-width: 570px) {
+    .legend span:last-child, .actions small { width: 100%; margin-left: 0 }
+    .updates div { grid-template-columns: 1fr; gap: 2px }
+    .updates a { display: inline-flex; align-items: center; min-height: 44px }
+    .range-label, .time-header { gap: 6px }
+    .range-label span, .time-header span, .ci, .splits, .legend, .direction, thead th { font-size: 13px }
+    .range-label b, .time-header b, tbody th { font-size: 15px }
+    .time-header strong, .range-label strong { font-size: 17px }
+    .splits { column-gap: 12px }
+    .comparison-head { align-items: baseline }
+  }
+  @media print {
+    .actions { display: none }
+    figure, .comparison, .sources li { break-inside: avoid }
+    .track, .interval, .legend i { print-color-adjust: exact }
+  }
+</style>

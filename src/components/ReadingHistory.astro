@@ -1,0 +1,174 @@
+---
+import { i18n } from '../i18n';
+import { getData } from '../lib/data';
+import { getStories } from '../lib/stories';
+import { updates } from '../lib/updates';
+import { dotDate } from '../lib/dates';
+import Icon from './Icon.astro';
+
+interface Props {
+  placement: 'home' | 'stories' | 'threads' | 'thread' | 'about';
+  slug?: string;
+}
+
+const { placement, slug } = Astro.props;
+const { t, lang, href } = i18n(Astro.url);
+const manage = placement === 'about';
+const showInbox = manage || placement === 'home';
+const showFollows = showInbox || placement === 'threads';
+const showBookmark = showInbox || placement === 'stories';
+const data = {
+  editions: updates.map(u => u.id),
+  // 只内嵌公开编号。用户展开新收录时才按当前语言读取整份公开事件表，在浏览器内筛选。
+  threads: showFollows || placement === 'thread' ? getData(lang).threads
+    .filter(th => !slug || th.slug === slug)
+    .map(th => ({ slug: th.slug, title: th.title, ids: th.events.map(e => e.id) })) : [],
+  stories: showBookmark ? getStories(lang).map(s => ({
+    slug: s.slug, title: s.title.join(''), path: href(s.path),
+    parts: Object.fromEntries([
+      ...s.moments.map(m => ['moment-' + m.event.id, m.heading]),
+      ['ending-h', s.ending.heading], ['afterword', s.afterword.heading],
+    ]),
+  })) : [],
+};
+const settings = t({ zh: '本机阅读设置', en: 'Local reading settings' });
+---
+<div class="reading-history" data-reading={placement} data-catalog={JSON.stringify(data)} hidden>
+  {manage && <div class="preferences">
+    <p>{t({
+      zh: '只在此浏览器保存上次读到的故事段落、关注的线索和已读编号。中英文共用，不上传，也不跨设备同步。清除浏览器网站数据会删除这些记录。',
+      en: 'This browser saves your last story section, followed threads and read item IDs. Both languages share these settings. They are never uploaded or synced across devices. Clearing site data removes them.',
+    })}</p>
+    <p>{t({
+      zh: '首页会列出未读的编辑更新和关注线索的新收录，包括补录的旧事件。只有点「标为已读」才会收起这批内容。',
+      en: 'The home page lists new editorial updates and additions to threads you follow, including older events added later. They stay there until you mark them as read.',
+    })}</p>
+    <div class="preference-actions">
+      <button type="button" data-pause></button>
+      <button type="button" data-clear>{t({ zh: '清除本机记录', en: 'Clear local records' })}</button>
+    </div>
+    <div data-confirm hidden>
+      <p>{t({ zh: '清除阅读位置、关注线索和已读记录？这一步无法撤销。', en: 'Remove your reading position, followed threads and read item IDs? This cannot be undone.' })}</p>
+      <div class="preference-actions">
+        <button type="button" data-cancel>{t({ zh: '取消', en: 'Cancel' })}</button>
+        <button type="button" data-erase>{t({ zh: '确认清除', en: 'Clear records' })}</button>
+      </div>
+    </div>
+  </div>}
+  <div class="reading-bar">
+    {showBookmark && <a data-resume hidden>
+      <span>{t({ zh: '上次读到', en: 'Continue reading' })}</span>
+      <span class="bookmark-text"><b></b><span data-section></span></span>
+      <Icon name="arrow" size={15} />
+    </a>}
+    {placement === 'thread' && <button type="button" data-follow={slug} hidden></button>}
+    {showInbox && <details data-editions hidden>
+      <summary><span></span><Icon name="down" size={14} /></summary>
+      <div class="inbox">
+        <ol>
+          {updates.map(u => <li data-edition={u.id} hidden>
+            <a href={href('/about/#update-' + u.id)}>
+              <time datetime={u.date}>{dotDate(u.date)}</time>{t(u.title)}
+            </a>
+          </li>)}
+        </ol>
+        <button type="button" data-read-editions>{t({zh: '更新标为已读', en: 'Mark updates as read'})}</button>
+      </div>
+    </details>}
+    {showFollows && <details data-following hidden>
+      <summary><span></span><Icon name="down" size={14} /></summary>
+      <div class="inbox">
+        <nav data-follow-links aria-label={t({zh: '已关注的线索', en: 'Followed threads'})}></nav>
+        <div data-additions hidden>
+          <label hidden>{t({zh: '查看', en: 'Show'})}
+            <select data-filter></select>
+          </label>
+          <ol data-event-list></ol>
+          <button type="button" data-read-additions>{t({zh: '所列事件标为已读', en: 'Mark listed events as read'})}</button>
+        </div>
+        <a href={href('/threads/')}>{t({zh: '管理关注 →', en: 'Manage threads →'})}</a>
+      </div>
+    </details>}
+    {manage ? <a href={href('/threads/')}>{t({zh:'选择关注的线索 →', en:'Choose threads to follow →'})}</a>
+      : <a class="local" href={href('/about/#reading-h')} title={settings}>
+        {t({zh: '仅本机', en: 'This browser only'})} · {t({zh:'设置', en:'Settings'})}
+      </a>}
+  </div>
+  <p data-feedback role="status"></p>
+</div>
+{manage && <noscript>{t({ zh: '启用 JavaScript 后可在此浏览器保存阅读位置和关注的线索。', en: 'Enable JavaScript to save your place and follow threads in this browser.' })}</noscript>}
+
+<script>
+  import { initReadingHistory } from '../scripts/reading-history';
+  initReadingHistory();
+</script>
+
+<style>
+  .reading-history {
+    font: 400 14px/1.55 var(--sans);
+    color: var(--ink-2);
+    --mark: var(--story-ink, var(--accent-ink));
+  }
+  [data-reading=home], [data-reading=stories], [data-reading=threads] {
+    padding-block: 3px;
+    border-bottom: 1px solid var(--rule);
+  }
+  [data-reading=threads] { margin-bottom: 18px }
+  .reading-bar, .preference-actions, [data-follow-links] {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0 22px;
+  }
+  .reading-bar { position: relative }
+  .reading-history :is(a, button, summary) {
+    display: inline-flex;
+    align-items: center;
+    text-align: start;
+    min-height: 44px;
+    gap: 6px;
+    padding-block: 6px;
+    cursor: pointer;
+  }
+  .reading-history :is(a, button, summary):hover, .inbox :global(a:hover) {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  [data-resume] { flex: 1 1 22em; min-width: 0; gap: 12px }
+  [data-resume] > span:first-child, button, summary { color: var(--mark); font-weight: 550 }
+  [data-resume] > span:first-child, [data-resume] :global(svg) { flex: none }
+  [data-resume] b { font-weight: 500 }
+  .bookmark-text { min-width: 0; text-wrap: pretty }
+  [data-section] { color: var(--ink-3) }
+  [data-section]::before { content: ' · ' }
+  .local { color: var(--ink-3); font-size: 13px }
+  [data-reading=home] .local, [data-reading=threads] .local { margin-inline-start: auto }
+  summary { list-style: none }
+  summary::-webkit-details-marker { display: none }
+  [open] summary :global(svg) { transform: rotate(180deg) }
+  .reading-bar:has(details[open]) details[open] { width: 100% }
+  .inbox { border-block: 1px solid var(--rule); padding-block: 4px; max-height: 55svh; overflow-y: auto }
+  .inbox :global(a) { display: inline-flex; align-items: baseline; gap: 12px; padding-block: 10px; min-height: 44px }
+  .inbox :global(time) { font-size: 13px; color: var(--ink-3); font-variant-numeric: tabular-nums; flex: none }
+  .inbox :global(li + li) { border-top: 1px solid var(--rule) }
+  .inbox label { display: flex; align-items: center; gap: 12px; margin-bottom: 6px }
+  .inbox select { min-width: 0; padding-inline: 8px; min-height: 40px; max-width: 80%; font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--rule) }
+  .inbox > a { color: var(--mark) }
+  .preferences { font: 400 var(--fs-ui)/1.75 var(--text); max-width: 37em }
+  .preferences p + p { margin-top: .65em }
+  .preference-actions { font: 500 15px/1.5 var(--sans); margin-block: 6px }
+  [data-confirm], [data-reading=about] .reading-bar { border-top: 1px solid var(--rule); padding-top: 8px }
+  [data-clear], [data-erase] { color: var(--brand-red) }
+  [data-feedback]:not(:empty) { padding-block: 6px }
+  @media (max-width: 720px) {
+    .reading-bar { column-gap: 16px }
+    [data-resume] { flex-basis: 100%; gap: 10px }
+    [data-resume] b, [data-section] { display: block }
+    [data-section] { font-size: 13px }
+    [data-section]::before { content: none }
+    [data-resume] :global(svg) { margin-inline-start: auto }
+    .local, [data-resume] > span:first-child { font-size: 13px }
+    [data-reading=stories] .local, [data-reading=home] .reading-bar:not(:has(details:not([hidden]))) .local { display: none }
+    .inbox :global(a) { flex-wrap: wrap; row-gap: 2px }
+  }
+</style>

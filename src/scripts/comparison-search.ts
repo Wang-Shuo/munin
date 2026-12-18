@@ -6,11 +6,11 @@ interface Question { title: Text; path: string; index: string }
 interface Guide extends Question { slug: string; excerpt?: Text }
 interface Phase { id: number; date: string; index: string; title: Text; source: string }
 interface Year { year: string; core: number; mentions: { id: number; path: string; date: string; title: Text }[] }
-interface Pages { years: Year[]; stories: Guide[]; entities: Guide[]; phases: Phase[] }
+interface Pages { research: Guide[]; years: Year[]; stories: Guide[]; entities: Guide[]; phases: Phase[] }
 interface Sample { id?: string; name: string; index: string; date: string; group?: string }
 interface Chart { slug: string; anchor: string; title: Text; index: string; samples: Sample[] }
 export interface Resources extends Pages { questions: Question[]; charts: Chart[] }
-export const emptyResources: Resources = { years: [], stories: [], entities: [], questions: [], charts: [], phases: [] };
+export const emptyResources: Resources = { research: [], years: [], stories: [], entities: [], questions: [], charts: [], phases: [] };
 let loading: Promise<Resources> | undefined;
 
 // 三份索引单独降级。某个文件不可用时，事件、其他资料、原文仍能查阅。
@@ -29,7 +29,7 @@ export function loadResources() {
 }
 
 export const labels = {
-  chart: { zh: '数据图表', en: 'Chart' }, comparison: { zh: '原创对读', en: 'Comparison' },
+  research: { zh: '专题', en: 'Study' }, chart: { zh: '数据图表', en: 'Chart' }, comparison: { zh: '原创对读', en: 'Comparison' },
   story: { zh: '故事', en: 'Story' }, entity: { zh: '时间线', en: 'Timeline' },
   phase: { zh: '相关日期', en: 'Related date' },
   year: { zh: '年度档案', en: 'Year' }, mention: { zh: '正文提及', en: 'Mention' },
@@ -131,12 +131,12 @@ export function findReadings(resources: Resources, query: SearchQuery, lang: Lan
   const questions = findQuestions(resources.questions, query).map(({ title, path }): Reading => ({
     kind: 'comparison', title: title[lang], url: localePath(lang, path), id: path.split('#')[1],
   }));
-  const guides = (kind: 'entity' | 'story', items: Guide[]) => items
+  const guides = (kind: 'entity' | 'story' | 'research', items: Guide[]) => items
     .filter(item => query.matchesText(item.index))
     .sort((a, b) => Number(normSearch(b.slug) === query.phrase) - Number(normSearch(a.slug) === query.phrase))
     .map(({ title, path, slug, excerpt }): Reading => ({
       kind, id: kind + '-' + slug, title: title[lang], url: localePath(lang, path), excerpt: excerpt?.[lang],
     }));
   const stories = guides('story', resources.stories);
-  return [...stories, ...questions, ...charts, ...guides('entity', resources.entities)];
+  return [...stories, ...questions, ...charts, ...guides('entity', resources.entities), ...guides('research', resources.research ?? [])];
 }

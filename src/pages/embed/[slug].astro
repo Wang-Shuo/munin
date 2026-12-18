@@ -7,6 +7,7 @@ import DatasetChart from '../../components/DatasetChart.astro';
 import { SITE } from '../../config';
 import { DATASETS, getDatasetView, type DatasetSlug } from '../../lib/datasets';
 import { dotDate } from '../../lib/dates';
+import { chartArchive } from '../../lib/chart-editions';
 import { HTML_LANG, i18n } from '../../i18n';
 
 export function getStaticPaths() {
@@ -15,14 +16,20 @@ export function getStaticPaths() {
 
 const { lang, t, href } = i18n(Astro.url);
 const slug = Astro.params.slug as DatasetSlug;
-const view = getDatasetView(slug, lang);
-const dateLabel = view.anchor === 'arc' && view.benchmarkUpdated
+const fixed = chartArchive(Astro.url);
+const view = fixed ? {
+  anchor: fixed.chart.anchor, heading: fixed.metric.title,
+  temporalEnd: fixed.metric.coverage.last, benchmarkUpdated: undefined,
+} : getDatasetView(slug, lang);
+const dateLabel = fixed ? t({ zh: `固定版 ${dotDate(fixed.date)}`, en: `Fixed edition ${dotDate(fixed.date)}` })
+  : view.anchor === 'arc' && view.benchmarkUpdated
   ? t({ zh: `榜单快照 ${dotDate(view.benchmarkUpdated)}`, en: `Leaderboard as of ${dotDate(view.benchmarkUpdated)}` })
   : view.benchmarkUpdated
   ? t({ zh: `基准页更新于 ${dotDate(view.benchmarkUpdated)}`, en: `Benchmark updated ${dotDate(view.benchmarkUpdated)}` })
   : t({ zh: `数据截至 ${dotDate(view.temporalEnd)}`, en: `Data through ${dotDate(view.temporalEnd)}` });
 const siteBase = Astro.site ?? new URL('https://aimunin.com');
-const sourcePage = new URL(href(`/data/${slug}/`), siteBase).href;
+const canonical = new URL(href(`/data/${slug}/`), siteBase).href;
+const sourcePage = fixed ? new URL(href(`/data/editions/${fixed.date}/${slug}/#chart`), siteBase).href : canonical;
 ---
 
 <!doctype html>
@@ -31,8 +38,8 @@ const sourcePage = new URL(href(`/data/${slug}/`), siteBase).href;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, follow" />
-    <link rel="canonical" href={sourcePage} />
-    <title>{view.heading} · {t({ zh: SITE.name, en: SITE.nameEn })}</title>
+    <link rel="canonical" href={canonical} />
+    <title>{view.heading} · {fixed && dateLabel + " · "}{t({ zh: SITE.name, en: SITE.nameEn })}</title>
     <link rel="preload" href="/fonts/erode-500.woff2" as="font" type="font/woff2" crossorigin />
     {
       lang === 'zh' && (

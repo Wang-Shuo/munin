@@ -1,4 +1,5 @@
 import YAML from 'yaml';
+import cover from '../data/cover.yaml?raw';
 import source from '../data/stories.yaml?raw';
 import type { Lang, Text } from '../i18n';
 import { getData } from './data';
@@ -29,7 +30,11 @@ interface Story {
 }
 
 const stories: Story[] = YAML.parse(source);
-export const storyPaths = () => stories.slice(1).map(({ slug }) => ({ params: { slug } }));
+export const coverSlug: string = YAML.parse(cover).story;
+if (new Set(stories.map(s => s.slug)).size !== stories.length || !stories.some(s => s.slug === coverSlug)) {
+  throw new Error('Check story slugs and cover.yaml');
+}
+export const storyPaths = () => stories.map(({ slug }) => ({ params: { slug } }));
 
 // 选定一份材料，保留原始事件日或榜单快照日。后续不随每天的构建日期漂移。
 function readAfterword(slug: string, entry: Afterword, last: number, lang: Lang) {
@@ -66,7 +71,7 @@ function readAfterword(slug: string, entry: Afterword, last: number, lang: Lang)
 
 export function getStories(lang: Lang) {
   const { eventById, threadBySlug } = getData(lang);
-  return stories.map(({ slug, question, intro, aside, parts, ending, afterword, seoTitle, seoDescription }, i) => {
+  return stories.map(({ slug, question, intro, aside, parts, ending, afterword, seoTitle, seoDescription }) => {
     const thread = threadBySlug.get(slug);
     const title = question[lang].split('*');
     if (!thread || parts.length !== 3 || title.length !== 3 || !title[1] || !intro[lang]) {
@@ -100,7 +105,7 @@ export function getStories(lang: Lang) {
       return { url, external, label: label[lang] };
     });
     return {
-      slug, caption, path: i ? `/stories/${slug}/` : '/', title, intro: intro[lang], moments, intervals, thread,
+      slug, caption, path: `/stories/${slug}/`, title, intro: intro[lang], moments, intervals, thread,
       seoTitle: seoTitle?.[lang] ?? title.join(''),
       seoDescription: seoDescription?.[lang] ?? intro[lang],
       ending: { heading: ending.heading[lang], body: ending.body[lang], links },

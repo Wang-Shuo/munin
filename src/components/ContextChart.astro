@@ -2,7 +2,7 @@
 // 模型上下文窗口（对数轴）：OpenAI 与 Anthropic 两条主线，其余突破与开源模型为空心点。
 import ChartDate from './ChartDate.astro';
 import ChartFrame from './ChartFrame.astro';
-import { getData } from '../lib/data';
+import { chartMetrics } from '../lib/chart-editions';
 import { dayOf, dotDate } from '../lib/dates';
 import { linear, linePath, log, r1, SIZES, yearRange } from '../lib/chart';
 import { i18n } from '../i18n';
@@ -13,7 +13,7 @@ interface Props {
 }
 const { openTable = false, exportSlug } = Astro.props;
 const { lang, t } = i18n(Astro.url);
-const { metrics } = getData(lang);
+const metrics = chartMetrics(Astro.url);
 
 const fmtCtx = (k: number) => {
   if (k >= 1000) {

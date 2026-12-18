@@ -1,7 +1,7 @@
 import { sourceLabels } from '../lib/source-labels';
 // 年轮的浏览器端控制器：悬停 / 键盘浏览、线索与年份高亮、开场生长动画、一分钟回放。
 import { anniversaryOffset, dotDate, isoOfDay, todayDay } from '../lib/dates';
-import { makeGeo, polar, R0, trackPath, type Geo } from '../lib/spiral';
+import { geometryForTurns, polar, R0, trackPath, type Geo } from '../lib/spiral';
 import { dayName, docLang, localePath, type Text } from '../i18n';
 
 const lang = docLang();
@@ -135,7 +135,7 @@ export class Spiral {
     this.card = root.querySelector('[data-sp-card]');
     this.pager = root.querySelector('[data-sp-pager]');
     this.threadTitles = JSON.parse(root.dataset.threadTitles || '{}');
-    this.geo = makeGeo(Number(root.dataset.turns) * 365.25 - 1);
+    this.geo = geometryForTurns(Number(root.dataset.turns));
     this.anniv = Number(root.dataset.anniv);
     this.realToday = todayDay();
     this.today = Math.min(this.realToday, this.anniv);
@@ -335,14 +335,14 @@ export class Spiral {
       const p = toSvg(e);
       let best = -1;
       // 判定范围按屏幕距离算：至少 22px（手机上 300px 宽的年轮里，珠子只有两三个像素）
-      let bestD = Math.max(30, 22 / (this.svg.getScreenCTM()?.a || 1));
+      let bestD2 = Math.max(30, 22 / (this.svg.getScreenCTM()?.a || 1)) ** 2;
       for (const i of this.active) {
         const b = this.data[i];
         if (!b.id) continue;
         // 密集区域按圆心距离排序，避免大珠遮住小珠的可点范围。
-        const d = Math.hypot(b.x - p.x, b.y - p.y);
-        if (d < bestD) {
-          bestD = d;
+        const d2 = (b.x - p.x) ** 2 + (b.y - p.y) ** 2;
+        if (d2 < bestD2) {
+          bestD2 = d2;
           best = i;
         }
       }

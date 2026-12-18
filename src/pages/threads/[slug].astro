@@ -5,6 +5,7 @@ import Provenance from '../../components/pairs/Provenance.astro';
 import Licenses from '../../components/pairs/Licenses.astro';
 import { citations, pairElement, pairForPage } from '../../lib/pairs';
 import Base from '../../layouts/Base.astro';
+import ReadingHistory from '../../components/ReadingHistory.astro';
 import EditorialDates from '../../components/EditorialDates.astro';
 import MediaComparison from '../../components/MediaComparison.astro';
 import { mediaComparison } from '../../lib/comparisons';
@@ -147,6 +148,7 @@ const threadJsonLd = buildGraph(siteBase, lang, [
           <a href="#t-events-h">{t({ zh: '跳到时间线 ↓', en: 'Jump to timeline ↓' })}</a>
           {story && <a href={href(story.path)}>{story.title.join('')} →</a>}
         </div>
+        <ReadingHistory placement="thread" slug={th.slug} />
       </header>
 
       <div class="t-viz t-viz--mobile"></div>

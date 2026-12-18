@@ -1,3 +1,4 @@
+import { checkEditions } from './check-editions.mjs';
 // 校验实际交付的 HTML、XML 和图片。无网络、浏览器或第三方凭据依赖。
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
@@ -276,6 +277,7 @@ for (const file of readdirSync('dist', { recursive: true }).filter(f => f.endsWi
   outgoing.set(path, targets);
 }
 assert.equal(outgoing.size, sitemap.size, '站点地图和可索引文件数量不一致');
+checkEditions({ read, origin, elements, attr, text });
 checkDatasets({ pages: datasetPages, read, origin, elements, attr, text, llms, notes });
 // 图表中精选的里程碑必须能返回同一图。同主题的泛链接不能替代这条回路。
 let journeys = 0;

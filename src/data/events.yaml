@@ -66,6 +66,15 @@
   threads: [ entry ]
   sources:
     - https://blogs.microsoft.com/blog/2023/02/07/reinventing-search-with-a-new-ai-powered-microsoft-bing-and-edge-your-copilot-for-the-web/
+- id: 323
+  date: 2023-02-13
+  title: 一项 GitHub Copilot 实验测量编程用时
+  summary: 研究者招募了 95 人，随机分组，用 JavaScript 编写 HTTP 服务器。在完成任务的人中，可以用 Copilot 的一组平均用时少了 55.8%。
+  category: 论文与技术
+  threads: [ agents, users ]
+  note: 计时终点是首次通过全部 12 项测试。实验没有要求参与者在熟悉的老项目里交付补丁。
+  sources:
+    - https://arxiv.org/abs/2302.06590
 - id: 7
   date: 2023-02-24
   title: Meta 发布 LLaMA
@@ -1761,6 +1770,16 @@
   threads: [ reasoning ]
   sources:
     - https://x.ai/news/grok-4
+- id: 324
+  date: 2025-07-10
+  title: METR 测量 AI 对开源开发者工时的影响
+  summary: 16 名开发者在熟悉的项目中完成 246 项任务。研究人员随机决定每项任务能否使用 AI。按开发者填报的时间估算，允许使用 AI 时平均耗时增加了 19%。
+  category: 论文与技术
+  threads: [ agents, users ]
+  note: 结论限于这批开发者、任务和当时的工具。开发者事后仍觉得用了 AI 能省下约 20% 的时间。
+  sources:
+    - https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/
+    - https://arxiv.org/abs/2507.09089v2
 - id: 146
   date: 2025-07-11
   title: Kimi K2 开源
@@ -2382,6 +2401,16 @@
   sources:
     - https://ir.kuaishou.com/news-releases/news-release-details/kling-ai-launches-30-model-ushering-era-where-everyone-can-be
     - https://finance.people.com.cn/n1/2026/0205/c1004-40660255.html
+- id: 325
+  date: 2026-02-09
+  title: 一项随机研究检验普通人用 AI 作就医判断的表现
+  summary: 《自然医学》刊登一项有 1,298 名英国成年人参加的实验。在模拟医疗情境中，自选信息来源的对照组更常识别出相关病症。各组选择就医行动的准确率没有显著差异。
+  category: 论文与技术
+  threads: [ users, science ]
+  note: 研究者在对话中观察到，参与者有时会漏说关键信息，模型也可能误解提问。研究没有测量真实患者的诊疗结果。
+  sources:
+    - https://www.nature.com/articles/s41591-025-04074-y
+    - https://github.com/am-bean/HELPMed/blob/35b50de8fa5debd1f1ebc2c768496dd3b6ad4cf4/notebooks/streamlined_results.ipynb
 - id: 193
   date: 2026-02-12
   title: GLM-5 开源
@@ -2455,6 +2484,17 @@
   sources:
     - https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-3-1-pro/
     - https://aistudio.google.com/docs/changelog#02-19-2026
+- id: 326
+  date: 2026-02-24
+  title: METR 披露编程效率后续实验的选样难题
+  summary: 有些开发者不愿放弃 AI 工具，拒绝参加实验，另一些人没有提交部分任务。METR 表示，后续实验难以可靠估计当时工具带来的提速幅度。
+  category: 论文与技术
+  threads: [ agents, users ]
+  follows: 324
+  note: 任务提交后可以随机分组。没有进入实验的那些任务，无法靠随机分组补回来。
+  sources:
+    - https://metr.org/blog/2026-02-24-uplift-update/
+    - https://github.com/METR/Measuring-Late-2025-AI-on-OSS-Devs/tree/55f007216a26493f0a9b7650ab3191cad7fb9e7f
 - id: 201
   date: 2026-02-27
   title: ChatGPT 周活 9 亿
@@ -2961,14 +3001,15 @@
     - https://techcrunch.com/2026/10/22/openai-working-on-new-30b-raise-at-1-25t-valuation-ahead-of-ipo/
 - id: 273
   date: 2026-10-26
-  title: Anthropic 公开递交 IPO 招股书
-  summary: Anthropic 向美国 SEC 公开提交 S-1，据《华尔街日报》报道计划 11 月上市。
+  title: Anthropic 公开提交 S-1 注册声明
+  summary: Anthropic 向美国证券交易委员会提交 S-1 注册声明，拟以 ANT 为代码在纳斯达克上市。发行股数和价格区间当时尚未确定。
   category: 公司与融资
   threads: [ capital ]
   note: 距 6 月 1 日秘密递交草案不到五个月。
   follows: 215
   sources:
     - https://www.sec.gov/Archives/edgar/data/2130357/000162828026067168/
+    - https://www.anthropic.com/news/s1-sec
 - id: 298
   date: 2026-10-27
   title: Genie 4 世界模型

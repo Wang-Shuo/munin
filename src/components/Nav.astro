@@ -9,14 +9,19 @@ const { current } = Astro.props;
 const { lang, t, href } = i18n(Astro.url);
 const links = [
   { key: 'home', path: '/', label: t({ zh: '故事', en: 'Stories' }) },
-  { key: 'explore', path: '/explore/', label: t({ zh: '漫游', en: 'Explore' }) },
+  { key: 'research', path: '/research/', label: t({ zh: '专题', en: 'Studies' }) },
   { key: 'chronicle', path: '/chronicle/', label: t({ zh: '大事记', en: 'Archive' }) },
-  { key: 'threads', path: '/threads/', label: t({ zh: '线索', en: 'Threads' }) },
   { key: 'data', path: '/data/', label: t({ zh: '数据', en: 'Data' }) },
-  { key: 'rings', path: '/rings/', label: t({ zh: '年轮', en: 'Rings' }) },
-  { key: 'comparisons', path: '/#comparisons', label: t({ zh: '原创对读', en: 'Comparisons' }) },
-  { key: 'entities', path: '/entities/', label: t({ zh: '公司与模型', en: 'Companies & models' }) },
 ];
+const more = [
+  { key: 'revisited', path: '/revisited/', label: t({ zh: '后来呢？', en: 'Revisited' }) },
+  { key: 'comparisons', path: '/#comparisons', label: t({ zh: '原创对读', en: 'Comparisons' }) },
+  { key: 'threads', path: '/threads/', label: t({ zh: '线索', en: 'Threads' }) },
+  { key: 'entities', path: '/entities/', label: t({ zh: '公司与模型', en: 'Companies & models' }) },
+  { key: 'explore', path: '/explore/', label: t({ zh: '漫游', en: 'Explore' }) },
+  { key: 'rings', path: '/rings/', label: t({ zh: '年轮', en: 'Rings' }) },
+];
+const moreLabel = more.find(l => l.key === current)?.label ?? t({ zh: '更多', en: 'More' });
 const other = lang === 'zh' ? 'en' : 'zh';
 const alternate = localePath(other, basePath(Astro.url.pathname));
 const switchHref = alternate === '/404/' ? '/404.html' : alternate;
@@ -36,6 +41,12 @@ const search = t({ zh: '搜索', en: 'Search' });
     </button>
     <nav id="site-links" class="nav-links" aria-label={t({ zh: '主导航', en: 'Main' })}>
       {links.map((l) => <a href={href(l.path)} data-nav={l.key} aria-current={current === l.key ? 'page' : undefined}>{l.label}</a>)}
+      <details class="nav-more">
+        <summary class:list={[more.some(l => l.key === current) && 'here']}>{moreLabel}<Icon name="down" size={15}/></summary>
+        <div class="nav-list">
+          {more.map((l) => <a href={href(l.path)} data-nav={l.key} aria-current={current === l.key ? 'page' : undefined}>{l.label}</a>)}
+        </div>
+      </details>
     </nav>
     <div class="nav-actions">
       <a href={href('/chronicle/#search')} data-search-open aria-label={search} title={`${search} ( / )`} aria-keyshortcuts="/">
@@ -60,27 +71,40 @@ const search = t({ zh: '搜索', en: 'Search' });
   const menu = document.querySelector('.nav-menu');
   const links = document.getElementById('site-links');
   if (menu && links) {
+    const desktop = matchMedia('(min-width: 761px)');
+    const more = links.querySelector('details');
+    const adapt = () => {
+      menu.setAttribute('aria-expanded', 'false');
+      more.open = !desktop.matches;
+    };
+    adapt();
+    desktop.addEventListener('change', adapt);
     const expanded = () => menu.getAttribute('aria-expanded') === 'true';
     const close = () => menu.setAttribute('aria-expanded', 'false');
     menu.addEventListener('click', () => menu.setAttribute('aria-expanded', String(!expanded())));
     document.addEventListener('keydown', (ev) => {
-      if (ev.key === 'Escape' && expanded()) {
+      if (ev.key === 'Escape' && desktop.matches && more.open) {
+        more.open = false;
+        more.querySelector('summary').focus();
+      } else if (ev.key === 'Escape' && expanded()) {
         close();
         menu.focus();
       }
     });
     const closeOutside = (ev) => {
+      if (desktop.matches && !ev.composedPath().includes(more)) more.open = false;
       if (expanded() && !ev.composedPath().includes(menu) && !ev.composedPath().includes(links)) close();
     };
     document.addEventListener('pointerdown', closeOutside);
     document.addEventListener('focusin', closeOutside);
-    links.addEventListener('click', close);
-    matchMedia('(max-width: 760px)').addEventListener('change', close);
+    links.addEventListener('click', (ev) => {
+      if (ev.target.closest('a')) adapt();
+    });
     menu.hidden = false;
   }
 })();
 </script>
-<dialog class="quick-find" data-search-dialog aria-label={t({ zh: '搜索事件、故事、公司与模型、对读和图表', en: 'Search events, stories, companies and models, comparisons and charts' })}>
+<dialog class="quick-find" data-search-dialog aria-label={t({ zh: '搜索事件、故事、专题、公司与模型、对读和图表', en: 'Search events, stories, studies, companies and models, comparisons and charts' })}>
   <form action={href('/chronicle/')} method="get" role="search">
     <div class="quick-field">
       <Icon name="search" size={21} />
@@ -104,12 +128,26 @@ const search = t({ zh: '搜索', en: 'Search' });
 </dialog>
 <style>
   @media (min-width: 761px) {
-    .nav-links a:is([data-nav="comparisons"], [data-nav="entities"]) { display: none }
+    .nav-more { position: relative; height: 100% }
+    .nav-more summary { display: flex; gap: 4px; align-items: center; height: 100%; white-space: nowrap; cursor: pointer; font: 500 15px var(--sans); list-style: none }
+    .nav-more summary::-webkit-details-marker { display: none }
+    .nav-more[open] summary, .nav-more summary:is(:hover,.here) { color: var(--brand-red) }
+    .nav-more[open] summary svg { transform: rotate(180deg) }
+    .nav-list { position: absolute; top: 100%; inset-inline-end: -20px; width: max-content; min-width: 195px; padding: 8px 22px; background: var(--nav-bg); box-shadow: 0 12px 20px -12px #150e0640; border: 1px solid var(--rule); max-height: calc(100dvh - var(--nav-h)); overflow-y: auto }
+    .nav-list a { height: auto; min-height: 45px; line-height: 1.4 }
+    .nav-list a::after { display: none }
+    .nav-list a:nth-child(2n+3) { border-top: 1px solid var(--rule) }
   }
   @media (max-width: 760px) {
     .nav-menu:not([hidden]) + .nav-links { max-height: calc(100dvh - var(--nav-h)); overflow-y: auto }
     .nav-menu:not([hidden]) + .nav-links a { min-width: 0; white-space: normal; line-height: 1.2 }
-    .nav-links a:is([data-nav="comparisons"], [data-nav="entities"]) { border-top: 1px solid var(--rule) }
+    .nav-more { grid-column: 1 / -1 }
+    .nav-menu:not([hidden]) + .nav-links .nav-list { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 0 7% }
+    .nav-menu[hidden] + .nav-links .nav-more { display: contents }
+    .nav-menu[hidden] + .nav-links .nav-list { display: flex; gap: 22px }
+    .nav-menu:not([hidden]) + .nav-links summary { display: none }
+    .nav-menu[hidden] + .nav-links summary { white-space: nowrap; font: 500 13px var(--sans) }
+    .nav-list a:nth-child(-n+2) { border-top: 1px solid var(--rule) }
   }
   @media (max-width: 390px) {
     .nav-menu:not([hidden]) + .nav-links a:lang(en) { font-size: 15px }

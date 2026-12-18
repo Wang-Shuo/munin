@@ -2,7 +2,7 @@
 // NVIDIA 数据中心季度营收（对照季度总营收）：SEC 官方财报口径，线性纵轴。
 import ChartDate from './ChartDate.astro';
 import ChartFrame from './ChartFrame.astro';
-import { getData } from '../lib/data';
+import { chartMetrics } from '../lib/chart-editions';
 import { dayOf, dotDate } from '../lib/dates';
 import { linear, linePath, niceLinearScale, r1, revenueQuarters, SIZES, yearRange, yiFromBillions as yiOf } from '../lib/chart';
 import { i18n } from '../i18n';
@@ -13,7 +13,7 @@ interface Props {
 }
 const { openTable = false, exportSlug } = Astro.props;
 const { lang, t } = i18n(Astro.url);
-const { metrics } = getData(lang);
+const metrics = chartMetrics(Astro.url);
 const money = (b: number) => t({ zh: `${yiOf(b, 'zh')}美元`, en: `$${yiOf(b, 'en')}` });
 const axisMoney = (b: number) => (b ? (lang === 'en' ? `$${yiOf(b, 'en')}` : yiOf(b, 'zh')) : '0');
 

@@ -1,0 +1,94 @@
+---
+import Study from '../layouts/Study.astro';
+import Icon from '../components/Icon.astro';
+import { i18n } from '../i18n';
+import { dotDate } from '../lib/dates';
+import { developer } from '../lib/research';
+import { reviewYears, reviewsFor, revisits, verdicts } from '../lib/revisits';
+
+const { t, href } = i18n(Astro.url);
+const title = t({ zh: '后来呢？', en: 'What happened next?' });
+const description = t({
+  zh: '每年挑三件事，重读当时的材料，再沿时间线核对结果。「当时的判断」是编辑依据旧材料重建的推断，原作者的承诺以原文为准。',
+  en: 'Three cases from each year, checked against later evidence. We reconstructed the initial judgments from contemporary sources. They are our inferences, not forecasts attributed to the authors.',
+});
+const sources = revisits.flatMap(r => [r.start, ...r.later].map(e => e.url));
+---
+<Study kind="revisited" title={title} description={description} sources={sources}>
+  <nav slot="jump" class="jump" aria-label={t({zh:'按最初事件年份阅读',en:'Browse by year of the original event'})}>
+    {reviewYears.map(year => <a href={'#year-' + year}>{year}</a>)}
+    <a href="#method">{t({zh:'如何判断',en:'Method'})}</a>
+  </nav>
+  {reviewYears.map(year => (
+    <section id={'year-' + year} class="volume" aria-labelledby={'label-' + year}>
+      <header>
+        <h2 id={'label-' + year}>{year}</h2>
+        <a href={href('/year/' + year + '/')}>{t({zh:'年度档案',en:'Year archive'})}<Icon name="arrow" /></a>
+      </header>
+      <div>
+        {reviewsFor(year).map(r => (
+          <article id={r.slug} class="review">
+            <div class="rubric"><time datetime={r.start.date}>{dotDate(r.start.date)}</time>
+              <span data-verdict={r.status}>{t(verdicts[r.status])}</span></div>
+            <h3 class="headline"><a href={'#' + r.slug}>{t(r.title)}</a></h3>
+            <p class="initial"><strong>{t({zh:'当时的判断',en:'Initial judgment'})}</strong>{t(r.then)}</p>
+            <p><strong>{t({zh:'后来',en:'What followed'})}</strong>{t(r.now)}</p>
+            <details>
+              <summary><span>{t({zh:'证据和判断边界',en:'Evidence and limits'})}</span><Icon name="expand" /></summary>
+              <p>{t(r.limit)}</p>
+              <ul>{[r.start,...r.later].map((e,i) => <li>
+                <a href={e.url} data-original target="_blank" rel="noopener">
+                  <time datetime={e.date}>{dotDate(e.date)}</time>
+                  <span>{i === 0 ? t({zh:'当时',en:'Original'}) : t({zh:'后续',en:'Later'})} · {e.publisher}</span>
+                  <Icon name="external" size={15} />
+                </a>
+              </li>)}</ul>
+              <div class="references">
+                <a href={href(r.start.path!)}>{t({zh:'回到档案',en:'Archive record'})}<Icon name="arrow" /></a>
+                {r.slug === 'metr' && <a href={href(developer.path + '#developer-follow-up')}>{t({zh:'查看复算结果',en:'See the reanalysis'})}<Icon name="arrow" /></a>}
+                <button type="button" data-copy={href('/revisited/#' + r.slug)} data-done={t({zh:'已复制',en:'Copied'})}>{t({zh:'复制此条链接',en:'Copy case link'})}</button>
+              </div>
+            </details>
+          </article>
+        ))}
+      </div>
+    </section>
+  ))}
+  <section id="method">
+    <h2 class="headline">{t({zh:'如何判断',en:'How we decide'})}</h2>
+    <p>{t({
+      zh:'我们只判断题目里那一件事。后续材料能确认全部或一部分，就分别记为「后续证据支持」或「部分得到验证」。规则或适用对象变了，记为「成立条件发生变化」。有直接相反的记录，才记为「遭到后续证据反驳」。期限未到或材料不足，保留为「仍待验证」。',
+      en:'We judge only the question asked. Evidence can support the whole claim or just part of it. Changed rules or scope count as changed conditions. Contradiction requires direct evidence against the inference. Open deadlines or insufficient records leave the question open.',
+    })}</p>
+    <div class="references"><a href={href('/about/#log-h')}>{t({zh:'查看编辑更新',en:'Editorial updates'})}<Icon name="arrow" /></a></div>
+  </section>
+</Study>
+<style>
+  .volume { display: grid; grid-template-columns: minmax(150px,1fr) minmax(0,3fr); gap: 24px; border-top: 2px solid var(--ink); padding-bottom: 36px }
+  .volume header { align-self: start; position: sticky; top: calc(var(--nav-h) + 16px); padding-top: 21px }
+  .volume h2 { font: 500 clamp(48px,6vw,76px)/1 var(--display-face); letter-spacing: -.045em }
+  .volume header a, summary, .rubric, li a { display: flex; align-items: center; gap: 8px; font: 500 14px/1.5 var(--sans); color: var(--study-link); min-height: 44px }
+  .review { padding: 27px 0 14px }
+  .review + .review, #method { border-top: 1px solid var(--rule) }
+  .rubric { gap: 20px; font-variant-numeric: tabular-nums; min-height: unset; margin-bottom: 10px }
+  time { color: var(--ink-3) }
+  [data-verdict="refuted"] { color: var(--accent-ink) }
+  [data-verdict="pending"], [data-verdict="changed"] { color: var(--ink-2) }
+  .review p, #method p { margin-top: 12px; text-wrap: pretty }
+  .review .initial, details p, #method p { color: var(--ink-2) }
+  .review strong { margin-inline-end: .75em; font-size: .86em; font-weight: 600; color: var(--ink) }
+  .review:target h3 { color: var(--study-link) }
+  summary { width: fit-content; cursor: pointer; list-style: none; margin-top: 3px }
+  summary::-webkit-details-marker { display: none }
+  details p { margin: 0 0 16px; font-size: .94em }
+  li { border-top: 1px solid var(--rule) }
+  li a { gap: 14px; font-variant-numeric: tabular-nums }
+  li a svg { margin-left: auto; flex: none }
+  #method { padding-top: 32px; max-width: 46rem; margin-inline-start: auto }
+  @media (max-width: 720px) {
+    .volume { display: block }
+    .volume header { display: flex; position: static; align-items: center; justify-content: space-between; padding: 14px 0; border-bottom: 1px solid var(--rule) }
+    .review { padding-top: 22px }
+    li a { gap: 8px; font-size: 13px }
+  }
+</style>

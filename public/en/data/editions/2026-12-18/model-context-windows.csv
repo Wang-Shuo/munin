@@ -1,0 +1,18 @@
+date,vendor,model,context_window_k_tokens,note,source
+2023-03-01,OpenAI,gpt-3.5-turbo,4,,https://openai.com/index/introducing-chatgpt-and-whisper-apis/
+2023-03-14,OpenAI,GPT-4,8,32K edition offered in limited access,https://openai.com/index/gpt-4-research/
+2023-07-11,Anthropic,Claude 2,100,,https://www.anthropic.com/news/claude-2
+2023-11-06,OpenAI,GPT-4 Turbo,128,,https://openai.com/index/new-models-and-developer-products-announced-at-devday/
+2023-11-21,Anthropic,Claude 2.1,200,,https://www.anthropic.com/news/claude-2-1
+2024-02-15,Google,Gemini 1.5 Pro,1000,experimental 1M-token support,https://blog.google/technology/ai/google-gemini-next-generation-model-february-2024/
+2024-05-14,Google,Gemini 1.5 Pro (2M),2000,"2M window announced at Google I/O, generally available in June",https://blog.google/technology/ai/google-gemini-update-flash-ai-assistant-io-2024/
+2025-01-15,MiniMax,MiniMax-01,4000,"open weights, linear attention",https://www.minimax.io/news/minimax-01-series-2
+2025-04-05,Meta,Llama 4 Scout,10000,open weights,https://ai.meta.com/blog/llama-4-multimodal-intelligence/
+2025-08-07,OpenAI,GPT-5,400,400K API context window,https://openai.com/index/introducing-gpt-5/
+2026-02-17,Anthropic,Claude Sonnet 4.6,1000,1M context (beta),https://support.claude.com/en/articles/12138966-release-notes
+2026-03-05,OpenAI,GPT-5.4,1000,,https://developers.openai.com/api/docs/models/gpt-5.4
+2026-04-24,DeepSeek,DeepSeek-V4,1000,open weights,https://www.deepseek.com/en/news/v4-preview/
+2026-09-21,xAI,Grok 4.7,500,,https://x.ai/news/grok-4-7
+2026-09-22,Anthropic,Claude Opus 5.5,1000,,https://www.anthropic.com/claude-opus-5-5
+2026-11-16,Alibaba,Qwen4-Max,1000,,https://qwen.ai/blog?id=qwen4-max
+2026-11-18,Google,Gemini 4 Neon,1000,"unified 1M window across input, thinking and output",https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/

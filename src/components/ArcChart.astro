@@ -2,7 +2,7 @@
 import ChartDate from './ChartDate.astro';
 import ChartFrame from './ChartFrame.astro';
 import { i18n } from '../i18n';
-import { getData } from '../lib/data';
+import { chartMetrics } from '../lib/chart-editions';
 import { arcModel, arcPrice, cutoffs } from '../lib/capability-data';
 import { linear, log, r1, SIZES } from '../lib/chart';
 import { dayOf, dotDate, isoOfDay, parseDate } from '../lib/dates';
@@ -10,7 +10,7 @@ import { dayOf, dotDate, isoOfDay, parseDate } from '../lib/dates';
 interface Props { openTable?: boolean; exportSlug?: string }
 const { openTable = false, exportSlug } = Astro.props;
 const { lang, t } = i18n(Astro.url);
-const { arc } = getData(lang).metrics;
+const { arc } = chartMetrics(Astro.url);
 const { points } = arc;
 const end = dayOf(arc.asOf);
 // 纪录是在月底回算的。最后一个尚未结束的月只算到取样日。

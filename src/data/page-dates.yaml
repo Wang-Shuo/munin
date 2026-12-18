@@ -8,6 +8,10 @@
 
 /: { revised: 2026-12-18 }
 
+/stories/reasoning/: { revised: 2026-12-18 }
+/research/: { revised: 2026-12-18 }
+/research/developer-productivity/: { revised: 2026-12-18 }
+/revisited/: { revised: 2026-12-18 }
 /stories/agents/: { published: 2026-12-15, revised: 2026-12-18 }
 /stories/media/: { published: 2026-12-15, revised: 2026-12-18 }
 /stories/embodied/: { published: 2026-12-16, revised: 2026-12-18 }

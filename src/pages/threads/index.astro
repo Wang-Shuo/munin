@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import ReadingHistory from '../../components/ReadingHistory.astro';
 import { pageDates } from '../../lib/page-dates';
 import Spiral from '../../components/Spiral.astro';
 import SpiralMiniBase from '../../components/SpiralMiniBase.astro';
@@ -144,6 +145,7 @@ const threadsJsonLd = buildGraph(siteBase, lang, [
     </div>
     <SpiralMiniBase id="sp-mini-base" />
     <div class="index">
+      <ReadingHistory placement="threads" />
       {groups.map((g, i) => (
         <section aria-labelledby={`tg-${g.key}`}>
           <h2 id={`tg-${g.key}`}>
@@ -172,6 +174,7 @@ const threadsJsonLd = buildGraph(siteBase, lang, [
                     <p>{th.dek}</p>
                     <div class="facts">
                       <span>{dotDate(first.date).slice(0, 7)} – {dotDate(last.date).slice(0, 7)}</span>
+                      <button type="button" data-follow={th.slug} hidden></button>
                       {th.chart && (
                         <a href={href(`/data/#${th.chart}`)} aria-label={t({ zh: `图表 · ${chartName[th.chart]}`, en: `Chart · ${chartName[th.chart]}` })} title={chartName[th.chart]}>
                           <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -375,6 +378,11 @@ const threadsJsonLd = buildGraph(siteBase, lang, [
   .entry p { font-size: clamp(14px, 1.06vw, 16px); color: var(--ink-2); line-height: 1.6; margin-block: 4px }
   .facts { display: flex; gap: 14px; align-items: center; color: var(--ink-3); font-size: 13px }
   .facts > span { white-space: nowrap }
+  .facts [data-follow] { position: relative; flex: none; min-height: 38px; color: var(--line); margin-block: -5px; white-space: nowrap }
+  .facts [data-follow]:hover { text-decoration: underline; text-underline-offset: 4px }
+  .facts [data-follow][aria-pressed=true] { font-weight: 600 }
+  .facts:has([data-follow]:not([hidden])) { flex-wrap: wrap; row-gap: 2px }
+  .facts:has([data-follow]:not([hidden])) .recent span { max-width: min(16vw, 13em) }
   .facts a, .story { position: relative }
   .facts a { display: inline-flex; align-items: center; gap: 5px; min-height: 26px; white-space: nowrap }
   .facts a::after { content: ''; position: absolute; inset: -5px -3px }

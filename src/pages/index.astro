@@ -19,7 +19,8 @@ import { dotDate } from '../lib/dates';
 import { color, ink } from '../lib/ribbons';
 import { buildGraph, websiteId } from '../lib/schema';
 import { sourceKind } from '../lib/source-labels';
-import { getStories } from '../lib/stories';
+import ReadingHistory from '../components/ReadingHistory.astro';
+import { coverSlug, getStories } from '../lib/stories';
 import { recordPath } from '../lib/milestones';
 import { storyImage } from '../lib/story-images';
 import '../styles/stories.css';
@@ -27,12 +28,12 @@ import '../styles/stories.css';
 const { lang, t, href } = i18n(Astro.url);
 const pair = pairForPage(Astro.url);
 const stories = getStories(lang);
-const story = stories.find((s) => s.slug === Astro.params.slug) ?? stories[0];
+const home = !Astro.params.slug;
+const story = stories.find((s) => s.slug === (Astro.params.slug ?? coverSlug))!;
 const { slug, title, intro, moments, thread, ending, afterword } = story;
 const followup = slug === 'agents' && moments[2].event.id === 114 ? codeComparison(lang) : null;
 const { events, threads } = getData(lang);
 const storyCount = countWord(lang, stories.length);
-const home = story === stories[0];
 const pageTitle = home ? t({
   zh: `${SITE.name} ${SITE.nameEn}｜从${storyCount}个问题读懂 ChatGPT 以来的 AI 发展史`,
   en: `AI history since ChatGPT in ${storyCount} short stories · ${SITE.nameEn}`,
@@ -42,7 +43,7 @@ const description = home ? t({
   en: `Why do reasoning models pause? What does a million tokens cost? Read ${storyCount} short stories and check the sources behind ${events.length} events in AI history.`,
 }) : story.seoDescription;
 const site = Astro.site!;
-const url = new URL(href(story.path), site).href;
+const url = new URL(Astro.url.pathname, site).href;
 const jsonLd = buildGraph(site, lang, [{
   '@type': 'WebPage', '@id': url + '#webpage', url, name: pageTitle, description,
   inLanguage: HTML_LANG[lang], ...pageDates(Astro.url.pathname),
@@ -78,58 +79,63 @@ const period = (s: typeof story) => {
 const breakAt = ([lead]: string[]) => lead.indexOf('，') + 1 || lead.length;
 const headingBreak = breakAt(title);
 const moreLabel = t({ zh: '更多故事', en: 'More stories' });
+// 早期首页的通用段落书签属于推理篇。换封后用当前故事的固定路径生成新书签。
+const sectionBase = home && slug !== 'reasoning' ? href(story.path) : '';
 const readLabel = t({ zh: '读三个时刻', en: 'Read story' });
 ---
 <Base current="home" exactTitle={pageTitle} description={description} jsonLd={jsonLd}>
   <article class="story-page reading" data-story={slug} style={`--story-ink:${ink(slug)};--strand:${color(slug)}`}>
-    <header class="opening">
-      <div class="cover-copy">
-        <div class="byline">
-          {home ? (
-            <a class="purpose" href={href('/about/#collect-h')}>
-              {t({ zh: 'ChatGPT 发布以来的 AI 大事与出处', en: 'AI since ChatGPT, with sources' })}
+    <div class="story-top">
+      <header class="opening">
+        <div class="cover-copy">
+          <div class="byline">
+            {home ? (
+              <a class="purpose" href={href('/about/#collect-h')}>
+                {t({ zh: 'ChatGPT 发布以来的 AI 大事与出处', en: 'AI since ChatGPT, with sources' })}
+              </a>
+            ) : (
+              <><a href={href(`/threads/${slug}/`)}>{thread.title}</a><span>{period(story)}</span></>
+            )}
+            <a class="read-story" href={sectionBase + '#moments-h'}>{readLabel}<Icon name="arrow" size={15} /></a>
+          </div>
+          <h1>
+            {lang === 'zh' ? <>{title[0].slice(0, headingBreak)}<br />{title[0].slice(headingBreak)}</> : title[0]}<em>{title[1]}</em>{title[2]}
+          </h1>
+          <div class="story-intro">
+            <p>{intro}</p>
+            {story.caption && (
+              <details class="answer">
+                <summary>{story.caption.label}<Icon name="down" size={14} /></summary>
+                <p>{story.caption.text}</p>
+              </details>
+            )}
+          </div>
+        </div>
+        <figure class="cover-plate">
+          <img class="print" {...storyImage(slug)} width="1374" height="916" fetchpriority="high" alt="" />
+        </figure>
+        {stories.length > 1 && (
+          <nav class="turn" aria-label={t({ zh: '翻阅故事', en: 'Turn the page' })}>
+            <a class="turn-page" rel="prev" aria-keyshortcuts="ArrowLeft" href={href(previous.path)} aria-label={t({ zh: '上一篇', en: 'Previous story' }) + ' · ' + previous.title.join('')} title={previous.title.join('')}><Icon name="back" size={19} /></a>
+            <span class="folio" role="img" aria-label={t({ zh: `第 ${index+1} 篇，共 ${stories.length} 篇`, en: `Story ${index+1} of ${stories.length}` })}>
+              <b>{folio(index + 1)}</b><i style={`--read:${100 * (index + 1) / stories.length}%`}></i>{folio(stories.length)}
+            </span>
+            <a class="turn-page" rel="next" aria-keyshortcuts="ArrowRight" href={href(next.path)} aria-label={t({ zh: '下一篇', en: 'Next story' }) + ' · ' + next.title.join('')} title={next.title.join('')}><Icon name="arrow" size={19} /></a>
+            <a class="browse" href="#stories">
+              <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <path d="M1.8 3.5h2m3 0h11.5M1.8 10h2m3 0h11.5M1.8 16.5h2m3 0h11.5"/>
+              </svg>{t({ zh: '故事目录', en: 'Story index' })}
             </a>
-          ) : (
-            <><a href={href(`/threads/${slug}/`)}>{thread.title}</a><span>{period(story)}</span></>
-          )}
-          <a class="read-story" href="#moments-h">{readLabel}<Icon name="arrow" size={15} /></a>
-        </div>
-        <h1>
-          {lang === 'zh' ? <>{title[0].slice(0, headingBreak)}<br />{title[0].slice(headingBreak)}</> : title[0]}<em>{title[1]}</em>{title[2]}
-        </h1>
-        <div class="story-intro">
-          <p>{intro}</p>
-          {story.caption && (
-            <details class="answer">
-              <summary>{story.caption.label}<Icon name="down" size={14} /></summary>
-              <p>{story.caption.text}</p>
-            </details>
-          )}
-        </div>
-      </div>
-      <figure class="cover-plate">
-        <img class="print" {...storyImage(slug)} width="1374" height="916" fetchpriority="high" alt="" />
-      </figure>
-      {stories.length > 1 && (
-        <nav class="turn" aria-label={t({ zh: '翻阅故事', en: 'Turn the page' })}>
-          <a class="turn-page" rel="prev" aria-keyshortcuts="ArrowLeft" href={href(previous.path)} aria-label={t({ zh: '上一篇', en: 'Previous story' }) + ' · ' + previous.title.join('')} title={previous.title.join('')}><Icon name="back" size={19} /></a>
-          <span class="folio" role="img" aria-label={t({ zh: `第 ${index+1} 篇，共 ${stories.length} 篇`, en: `Story ${index+1} of ${stories.length}` })}>
-            <b>{folio(index + 1)}</b><i style={`--read:${100 * (index + 1) / stories.length}%`}></i>{folio(stories.length)}
-          </span>
-          <a class="turn-page" rel="next" aria-keyshortcuts="ArrowRight" href={href(next.path)} aria-label={t({ zh: '下一篇', en: 'Next story' }) + ' · ' + next.title.join('')} title={next.title.join('')}><Icon name="arrow" size={19} /></a>
-          <a class="browse" href="#stories">
-            <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-              <path d="M1.8 3.5h2m3 0h11.5M1.8 10h2m3 0h11.5M1.8 16.5h2m3 0h11.5"/>
-            </svg>{t({ zh: '故事目录', en: 'Story index' })}
-          </a>
-          <a class="browse compare-index" href={home ? '#comparisons' : href('/#comparisons')}>
-            {t({ zh: '原创对读', en: 'Comparisons' })}
-          </a>
-          <a class="turn-read" href="#moments-h">{readLabel}<Icon name="arrow" size={15} /></a>
-          <span class="visually-hidden" role="status"></span>
-        </nav>
-      )}
-    </header>
+            <a class="browse compare-index" href={home ? '#comparisons' : href('/#comparisons')}>
+              {t({ zh: '原创对读', en: 'Comparisons' })}
+            </a>
+            <a class="turn-read" href={sectionBase + '#moments-h'}>{readLabel}<Icon name="arrow" size={15} /></a>
+            <span class="visually-hidden" role="status"></span>
+          </nav>
+        )}
+      </header>
+      <ReadingHistory placement={home ? 'home' : 'stories'} />
+    </div>
     {home && <EditorialUpdate />}
     <section class="episode" aria-labelledby="moments-h">
       <header class="section-title">
@@ -190,7 +196,7 @@ const readLabel = t({ zh: '读三个时刻', en: 'Read story' });
           {afterword.chart && <span>{t({ zh: '榜单快照', en: 'Leaderboard snapshot' })}</span>}
         </div>
         <h2 id="afterword-h">{afterword.heading}</h2>
-        <a class="afterword-return" href="#ending-h"><Icon name="back" size={14} />{t({ zh: home ? '回到球拍题' : '回到故事结尾', en: home ? 'Back to the puzzle' : 'Back to the story' })}</a>
+        <a class="afterword-return" href={sectionBase + '#ending-h'}><Icon name="back" size={14} />{t({ zh: slug === 'reasoning' ? '回到球拍题' : '回到故事结尾', en: slug === 'reasoning' ? 'Back to the puzzle' : 'Back to the story' })}</a>
       </header>
       <div class="afterword-text">
         <p>{afterword.body}</p>
@@ -201,6 +207,8 @@ const readLabel = t({ zh: '读三个时刻', en: 'Read story' });
           <a href={afterword.url} target="_blank" rel="noopener" data-original>
             {afterword.label}<Icon name="external" size={14} />
           </a>
+          {home && <a href={href(story.path)}>{t({ zh: '本篇固定网址', en: 'Story permalink' })}<Icon name="arrow" size={15} /></a>}
+          {slug === 'agents' && <a href={href('/research/developer-productivity/')}>{t({ zh: '实测编程耗时', en: 'Coding time study' })}<Icon name="arrow" size={15} /></a>}
           <button type="button" data-copy={href(story.path + '#afterword')} data-done={t({zh: '已复制', en: 'Copied'})}>
             {t({zh: '复制后续链接', en: 'Copy link'})}
           </button>

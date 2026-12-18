@@ -1,6 +1,6 @@
 ---
 import ChartFrame from './ChartFrame.astro';
-import { getData } from '../lib/data';
+import { chartMetrics } from '../lib/chart-editions';
 import { effortName, efforts } from '../lib/capability-data';
 import { compareEffort } from '../lib/chart-readings';
 import { r1, SIZES } from '../lib/chart';
@@ -10,7 +10,7 @@ import { i18n } from '../i18n';
 interface Props { openTable?: boolean; exportSlug?: string }
 const { openTable = false, exportSlug } = Astro.props;
 const { lang, t } = i18n(Astro.url);
-const { computer } = getData(lang).metrics;
+const { computer } = chartMetrics(Astro.url);
 const { points } = computer;
 const pct = (v: number) => v.toFixed(2) + '%';
 const base = points.find(p => p.effort === 'high')!;

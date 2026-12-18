@@ -34,7 +34,7 @@ export function bindChartLinks(chart: HTMLElement) {
   const yearbook = scope.matches('.dt-sec');
   const anchor = scope.id;
   const detail = scope.matches('.ds');
-  const back = detail ? readReturn() : '';
+  const back = detail && !chart.dataset.fixedDate ? readReturn() : '';
   const links = [...scope.querySelectorAll<HTMLAnchorElement>('[data-chart-link]')].map(a => ({ a, base: a.href }));
   if (yearbook) for (const { a } of links) {
     a.addEventListener('click', () => saveReturn(a.href, location.search));
@@ -53,8 +53,14 @@ export function bindChartLinks(chart: HTMLElement) {
   const copies = [...chart.querySelectorAll<HTMLButtonElement>('[data-copy-url]')].map(button => ({
     button, url: button.dataset.copyUrl!, template: button.dataset.copy!,
   }));
-  const snapshot = scope.querySelector<HTMLAnchorElement>('.ds-archive');
-  const archive = snapshot?.dataset.archiveDate === chart.dataset.checked && snapshot?.getAttribute('href');
+  const version = chart.querySelector<HTMLInputElement>('[data-version-choice] [value=fixed]');
+  const edition = chart.dataset.matchDate;
+  const files = [...chart.querySelectorAll<HTMLAnchorElement>('[data-chart-file]')].map(a => ({ a, url: a.href }));
+  const versioned = (url: string, date?: string) => {
+    const dest = new URL(url);
+    if (date && !chart.dataset.fixedDate) dest.pathname = dest.pathname.replace(/\/(data|embed)\//, '/$1/editions/' + date + '/');
+    return dest;
+  };
   const metric = chart.querySelector<HTMLElement>('[data-metric]')?.dataset.metric;
   const first = chart.querySelector<HTMLElement>('[data-group-btn]')?.dataset.groupBtn;
   const extra = chart.querySelector('[data-chart-range]') ? 'topic' : metric === 'computer' ? 'compare' : null;
@@ -83,12 +89,17 @@ export function bindChartLinks(chart: HTMLElement) {
       active.forEach((value, key) => current.searchParams.set(key, value));
       if (current.href !== location.href) history.replaceState(history.state, '', current);
     }
+    // 存档、固定分享和嵌入回链写明默认口径，换了默认档位也能还原选中值。
+    const explicit = new URLSearchParams(active);
+    if (metric && chart.dataset.group) explicit.set(metric, chart.dataset.group);
+    if (extra && chart.dataset[extra]) explicit.set(extra, chart.dataset[extra]!);
     for (const { a, base } of links) {
       const dest = new URL(base);
-      if (detail && back) new URLSearchParams(back).forEach((value, key) => {
+      if (detail && back && !a.hasAttribute('data-edition-link')) new URLSearchParams(back).forEach((value, key) => {
         if (context.includes(key) && !owned.includes(key)) dest.searchParams.set(key, value);
       });
-      active.forEach((value, key) => dest.searchParams.set(key, value));
+      const params = chart.dataset.fixedDate || a.hasAttribute('data-edition-link') ? explicit : active;
+      params.forEach((value, key) => dest.searchParams.set(key, value));
       a.href = dest.href;
     }
 
@@ -98,27 +109,42 @@ export function bindChartLinks(chart: HTMLElement) {
     const label = [option?.textContent?.trim(), chart.dataset.compareLabel].filter(Boolean).join(' · ');
     const source = row?.querySelector<HTMLAnchorElement>('.chart-src a')?.href
       ?? chart.querySelector<HTMLAnchorElement>('.chart-common-source a')?.href;
-    chart.dataset.exportQuery = active.toString();
+    const fixed = chart.dataset.fixedDate ?? (version?.checked ? edition : undefined);
+    const query = fixed ? explicit : active;
+    const csv = files.find(({ url }) => url.endsWith('.csv'))?.url;
+    const archive = csv && edition && new URL(versioned(csv, edition).pathname, copies[0].url).href;
+    for (const { a, url } of files) {
+      a.href = versioned(url, fixed).href;
+      if (a.hasAttribute('download')) {
+        a.download = chart.dataset.exportSlug + (fixed ? '-' + fixed : '') + '.csv';
+      }
+    }
+    chart.dataset.exportQuery = query.toString();
     chart.dataset.exportReading = selected?.reading ?? '';
+    chart.dataset.exportEdition = fixed ?? '';
     for (const { button, url, template } of copies) {
-      const dest = new URL(url);
-      dest.search = active.toString();
+      const dest = versioned(url, fixed);
+      dest.search = query.toString();
       if (button.dataset.copyKind === 'embed') {
-        button.dataset.copy = template.replace(url, dest.href.replaceAll('&', '&amp;'));
+        const kind = fixed ? (zh ? '固定版 ' : 'Fixed edition ') + dotDate(fixed) : (zh ? '随数据更新' : 'Live chart');
+        button.dataset.copy = template.replace(url, dest.href.replaceAll('&', '&amp;')).replace('title="', 'title="' + kind + ' · ');
+      } else if (button.dataset.copyKind === 'link') {
+        button.dataset.copy = dest.href + '#chart';
       } else {
         const title = chart.dataset.exportTitle!;
         const cite = template.replace(url, '').trim().replace(title, label ? title + ' · ' + label : title);
         const reading = selected?.reading ?? chart.dataset.effortReading;
         button.dataset.copy = [
           [cite, reading && reading + (zh ? '。' : '.')].filter(Boolean).join(zh ? '' : ' '),
-          (zh ? '图表 ' : 'Chart ') + dest.href,
+          (fixed ? (zh ? '固定版 ' : 'Fixed edition ') + dotDate(fixed) : (zh ? '随数据更新' : 'Live chart')) + ' ' + dest.href + '#chart',
           source && (zh ? '原始出处 ' : 'Original source ') + source,
-          archive && (zh ? '存档 CSV ' : 'Archived CSV ') + new URL(archive, url).href,
+          archive && (zh ? '存档 CSV ' : 'Archived CSV ') + archive,
           (zh ? '访问日期 ' : 'Accessed ') + date,
         ].filter(Boolean).join('  ');
       }
     }
   }
+  chart.querySelector('[data-version-choice]')?.addEventListener('change', () => update());
   chart.addEventListener('munin:chart-select', event => {
     const point = (event as CustomEvent<Selection>).detail;
     selected = point && point.row >= 0 ? point : undefined;

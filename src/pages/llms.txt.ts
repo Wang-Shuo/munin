@@ -59,6 +59,9 @@ export const GET: APIRoute = ({ site }) => {
 ## Core Pages
 
 - [English Home](${base}/en/): Short, sourced stories about AI milestones
+- [Original studies](${base}/en/research/) on coding, costs, reliability, licenses and finance
+- [Developer productivity](${base}/en/research/developer-productivity/) with reanalysis code and trial sources
+- [Revisited](${base}/en/revisited/) follows past claims through later evidence
 - [Explore](${base}/en/explore/): Follow an event across different story threads
 - [Rings](${base}/en/rings/): Interactive ring timeline, milestones, capability stack & six curves
 - [Chinese Home (中文首页)](${base}/): 中文底本首页

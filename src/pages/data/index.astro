@@ -460,7 +460,7 @@ const dataJsonLd = buildGraph(siteBase, lang, [
             <a data-chart-link href={href(`/data/${s.slug}/#chart`)}>
               {t({ zh: '图表详情与 PNG', en: 'Chart details & PNG' })}<Icon name="arrow" size={15} />
             </a>
-            {s.id === 'computer' && <a href={href('/#afterword')}>
+            {s.id === 'computer' && <a href={href('/stories/reasoning/#afterword')}>
               {t({ zh: '回看球拍题的后续', en: 'Back to the bat and ball follow-up' })}<Icon name="arrow" size={15} />
             </a>}
             {s.thread && (
@@ -479,6 +479,7 @@ const dataJsonLd = buildGraph(siteBase, lang, [
           <a href="#chart-index">{t({ zh: '图表索引', en: 'All charts' })}<Icon name="arrow" size={14} /></a>
         </div>
         <h2 id="open-data-h">{t({ zh: '下载与引用', en: 'Download and cite' })}</h2>
+        <p class="dt-sub">{t({zh:'需要保留今天看到的数字？在图表详情里选择固定版本，再复制链接、引用或嵌入码。',en:'Need to preserve a reading? Choose a fixed edition on the chart page before copying a link, citation or embed.'})}</p>
         <p class="dt-sub">
           {lang === 'zh' ? (
             <>本站原创图文与数据编排采用 <a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hans" target="_blank" rel="noopener">CC BY 4.0</a> 许可。引用第三方数据时，请同时注明原始出处并遵守来源方的条款。</>

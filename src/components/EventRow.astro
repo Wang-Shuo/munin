@@ -3,6 +3,7 @@ import type { ChronicleEvent } from '../lib/data';
 import { sourceLabels } from '../lib/source-labels';
 import { fmtClock, getData, videoHref } from '../lib/data';
 import { milestoneSlugOf } from '../lib/milestones';
+import { studyForEvent } from '../lib/research';
 import { comparisonsFor } from '../lib/comparisons';
 import { dotDate } from '../lib/dates';
 import { categoryLabel } from '../config';
@@ -25,6 +26,7 @@ const { threadBySlug } = getData(lang);
 const category = categoryLabel(e.category, lang);
 const tags = e.threads.filter((t) => t !== exceptThread).map((t) => threadBySlug.get(t)!);
 const milestoneSlug = e.core ? milestoneSlugOf(e.id) : undefined;
+const study = studyForEvent(e.id);
 const comparisons = comparisonsFor(e.id, lang);
 const exploreHref = href(`/explore/?event=${e.id}${exceptThread ? `&thread=${exceptThread}` : ''}`);
 // 年度页没有跨年的条目，跨年引用要回到完整大事记。
@@ -174,6 +176,7 @@ const labels = sourceLabels(e.sources, lang);
           </a>
         )
       }
+      {study && <a class="ev-thread ev-study" href={href(study.path)}>{t(study.title)} →</a>}
       {comparisons.map(({ path, title }) => <a class="ev-thread ev-pair" href={href(path)}>{title} →</a>)}
       <button
         class="ev-copy"

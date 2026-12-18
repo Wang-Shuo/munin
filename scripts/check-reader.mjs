@@ -3,6 +3,10 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { preview } from 'astro';
 import YAML from 'yaml';
+import { checkStudies } from './check-studies.mjs';
+import { checkEditionReading } from './check-edition-reading.mjs';
+import { checkReadingHistory } from './check-reading-history.mjs';
+import { checkReaderStudy } from './check-reader-study.mjs';
 import { checkEvidence, checkRingChoices } from './check-evidence.mjs';
 import { checkChartComparisons } from './check-chart-comparisons.mjs';
 import { checkChartReading } from './check-chart-reading.mjs';
@@ -12,13 +16,17 @@ import { checkPairs } from './check-pairs.mjs';
 import { checkDesktop } from './check-desktop.mjs';
 
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
-const stories = YAML.parse(await readFile(new URL('../src/data/stories.yaml', import.meta.url), 'utf8'));
+const catalog = YAML.parse(await readFile(new URL('../src/data/stories.yaml', import.meta.url), 'utf8'));
+const cover = YAML.parse(await readFile(new URL('../src/data/cover.yaml', import.meta.url), 'utf8'));
+const offset = catalog.findIndex(s => s.slug === cover.story);
+assert.ok(offset >= 0);
+const stories = [...catalog.slice(offset), ...catalog.slice(0, offset)];
 
 async function checkStories(page, prefix, activate) {
   // 从首页翻完一圈，再反向翻篇并切换语言。篇数、顺序和问题均从导读取。
-  const checkPage = async (story, root) => {
+  const checkPage = async (story, root, home = false) => {
     const expected = story.question[root ? 'en' : 'zh'].replaceAll('*', '');
-    await page.waitForURL(root + (story === stories[0] ? '/' : `/stories/${story.slug}/`));
+    await page.waitForURL(root + (home ? '/' : `/stories/${story.slug}/`));
     assert.equal((await page.locator('h1').textContent()).trim(), expected);
     assert.equal(await page.locator('.moment [data-original]').count(), story.parts.length);
     const lang = root ? 'en' : 'zh';
@@ -31,7 +39,7 @@ async function checkStories(page, prefix, activate) {
     assert.ok(await page.locator('.cover-plate img').evaluate(img => img.naturalWidth > 0));
   };
   await page.goto(prefix + '/');
-  const read = page.locator('.opening a[href="#moments-h"]:visible');
+  const read = page.locator('.opening a[href$="#moments-h"]:visible');
   if (await read.count()) {
     await activate(read);
     await page.waitForURL('**/#moments-h');
@@ -42,7 +50,7 @@ async function checkStories(page, prefix, activate) {
     await page.goBack();
   }
   for (const story of stories) {
-    await checkPage(story, prefix);
+    await checkPage(story, prefix, story === stories[0]);
     if (story.slug === 'price') {
       const costs = () => page.locator('[data-story-cost] span:visible').allTextContents();
       assert.deepEqual(await costs(), ['$36.00', '$13.00', '$0.21']);
@@ -75,12 +83,14 @@ async function checkStories(page, prefix, activate) {
 async function checkRecordLinks(page, prefix, activate) {
   await page.goto(prefix + '/');
   assert.equal(await page.locator('.full-archive').getAttribute('href'), prefix + '/chronicle/');
+  await page.goto(prefix + '/stories/reasoning/');
   await activate('#moment-102 .record-link');
   await page.waitForURL(prefix + '/events/deepseek-r1-open-source/');
   const sources = await page.locator('.ms-faq dd a').evaluateAll(links => links.map(a => a.hostname));
   assert(sources.includes('api-docs.deepseek.com') && sources.includes('www.nature.com'));
   await page.goBack();
   await page.locator('#moment-102 .record-link').waitFor();
+  await page.goto(prefix + '/');
   await activate('.full-archive');
   await page.waitForURL(prefix + '/chronicle/');
 
@@ -119,7 +129,7 @@ async function checkComparisons(page, prefix, activate) {
   assert.deepEqual(await find('#sora-voice details li:has(a[data-original]) time').evaluateAll(ts => ts.map(t => t.dateTime)),
     ['2024-02-15', '2024-05-13', '2024-07-30', '2024-09-24', '2024-12-09']);
 
-  await page.goto(prefix + '/');
+  await page.goto(prefix + '/stories/reasoning/');
   await activate('.ending-links a[href$="#training-costs"]');
   await page.waitForURL(costs);
   assert.deepEqual(await find('#training-costs .amount strong').allTextContents(),
@@ -144,11 +154,11 @@ async function checkComparisons(page, prefix, activate) {
 }
 
 async function checkInterval(page, prefix, activate) {
-  const { slug, parts } = stories[0];
+  const { slug, parts } = stories.find(s => s.slug === 'reasoning');
   const events = await (await page.request.get(prefix + '/data/events.json')).json();
   const thread = events.filter(e => e.threads.includes(slug));
   const positions = parts.map(p => thread.findIndex(e => e.id === p.id));
-  await page.goto(prefix + '/');
+  await page.goto(prefix + '/stories/reasoning/');
   // 按线索顺序核对每一段，包含日期相同、编号不同的事件。
   for (const [i, part] of parts.entries()) {
     const interval = thread.slice(positions[i] + 1, positions[i + 1]);
@@ -195,7 +205,7 @@ async function checkInterval(page, prefix, activate) {
   assert.equal(await page.locator('.copy-manually input:visible').inputValue(), share.href);
   await page.keyboard.press('Escape');
   await activate('[data-return]');
-  await page.waitForURL(prefix + '/#' + origin);
+  await page.waitForURL(prefix + `/stories/${slug}/#` + origin);
   assert.equal(await dialog.count(), 0);
 }
 
@@ -255,19 +265,19 @@ async function checkSearch(page, prefix) {
   const menu = page.locator('.nav-menu');
   if (await menu.isVisible()) {
     await menu.click();
-    assert.equal(await page.locator('.nav-links a:visible').count(), 8);
+    assert.equal(await page.locator('.nav-links a:visible').count(), 10);
     await page.keyboard.press('Escape');
     assert.equal(await menu.getAttribute('aria-expanded'), 'false');
     assert.ok(await menu.evaluate(el => document.activeElement === el));
   }
   await page.locator('[data-search-open]').click();
   await hits.first().waitFor();
-  for (const [query, key] of [
-    ['金牌线', 'imo-cutoffs'], ['分词器', 'token-bill'], ['7 小时', 'two-clocks'],
+  for (const [query, ...keys] of [
+    ['金牌线', 'imo-cutoffs', 'research-case-math'], ['分词器', 'token-bill'], ['7 小时', 'two-clocks'],
     ['截图', 'image-signals'], ['Qwen 3B 商用', 'qwen-licenses'], ['washing machine', 'shopping-agent'],
   ]) {
     await input.fill(query);
-    assert.deepEqual(await hits.locator('a:only-child').evaluateAll(as => as.map(a => a.dataset.result)), [key], query);
+    assert.deepEqual(await hits.locator('a:only-child').evaluateAll(as => as.map(a => a.dataset.result)), keys, query);
   }
   await input.fill('对读');
   assert.equal(await hits.locator('a:only-child').count(), 2);
@@ -525,6 +535,13 @@ async function checkStaticComparisons(browser, baseURL) {
   assert.equal(await find('[data-metric]:visible, [data-chart-range]:visible').count(), 0);
   await find('#arc summary').click();
   assert.ok(await find('#arc .chart-src a').first().isVisible());
+  for (const prefix of ['', '/en']) {
+    await page.goto(prefix + '/research/#costs');
+    const bill = find('[data-cache-bill]');
+    assert.match(await bill.innerText(), /80%.*(10 万|100,000).*\$3\.50/s);
+    assert.match(await bill.innerText(), /\$2\.50.*28\.6%/s);
+    assert.equal(await bill.locator('input:visible').count(), 0);
+  }
   await page.close();
 
   // 小屏判分后，第四格的结果必须出现在当前视口，不靠读者继续往下翻。
@@ -561,8 +578,13 @@ try {
     const path = () => new URL(page.url()).pathname + new URL(page.url()).search;
     page.setDefaultTimeout(7000);
     const prefix = mobile ? '/en' : '';
+    if (!mobile) {
+      await checkReadingHistory(page);
+      await checkReaderStudy(browser);
+    }
     await checkStories(page, prefix, activate);
     await checkEvidence(page, prefix, activate);
+    await checkStudies(page, prefix, activate);
     await checkRingChoices(page, prefix, activate);
     await checkRecordLinks(page, prefix, activate);
     await checkComparisons(page, prefix, activate);
@@ -574,6 +596,7 @@ try {
     await checkYearbook(page, prefix, activate);
     await checkChartReading(page, prefix, activate);
     await checkChartComparisons(page, prefix, activate);
+    await checkEditionReading(page, prefix);
 
     await page.goto('/');
     assert.equal(await find('.moment').count(), 3);
@@ -632,7 +655,7 @@ try {
     }
 
     // 从指定段落漫游，经过换线、翻页、图表、语言切换后仍能返回同一段。
-    await page.goto('/');
+    await page.goto('/stories/reasoning/');
     const cited = await find('#moment-102 [data-original]').getAttribute('href');
     await activate('#moment-102 .verify-links a:last-child');
     await find('.explore[data-ready]').waitFor();
@@ -642,7 +665,7 @@ try {
     await find('.event-chain [data-event="255"]').press('Enter');
     assert.equal(path(), '/explore/?event=255&thread=reasoning&story=reasoning.102');
     assert.match(await find('h1:focus').textContent(), /R1/);
-    assert.equal(await find('[data-return]').getAttribute('href'), '/#moment-102');
+    assert.equal(await find('[data-return]').getAttribute('href'), '/stories/reasoning/#moment-102');
     await page.goBack();
     await find('.event-chain [data-event="255"]').waitFor();
     assert.equal(await find('.evidence [data-original]').getAttribute('href'), cited);
@@ -656,15 +679,15 @@ try {
     await activate('[data-lang-switch]');
     await activate('[data-marked-date] a:first-child');
     await find('.explore[data-ready]').waitFor();
-    assert.equal(await find('[data-return]').getAttribute('href'), '/en/#moment-102');
+    assert.equal(await find('[data-return]').getAttribute('href'), '/en/stories/reasoning/#moment-102');
     await activate('[data-return]');
-    await page.waitForURL('**/en/#moment-102');
+    await page.waitForURL('**/en/stories/reasoning/#moment-102');
     await activate('.all-link');
     await find('#t-events-h').waitFor();
     assert.match(await find('#t-events-h').innerText(), /reasoning/i);
     assert.equal(await find('.ev-guide').count(), 3);
     assert.equal(await find('.sp-bead.sp-story').count(), 3);
-    assert.equal(await find('#t-e102 .ev-guide').getAttribute('href'), '/en/#moment-102');
+    assert.equal(await find('#t-e102 .ev-guide').getAttribute('href'), '/en/stories/reasoning/#moment-102');
 
     // 延迟排版的月份高度会变化。分享链接的正文、手机提示和桌面标尺应当同步。
     for (const id of [102, 46]) {

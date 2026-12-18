@@ -12,6 +12,7 @@ import { SITE } from '../../config';
 import { getData } from '../../lib/data';
 import { DATASETS, getDatasetView, type DatasetSlug } from '../../lib/datasets';
 import { edition } from '../../lib/yearbook';
+import { archivedDates, matchingEdition } from '../../lib/chart-editions';
 import { dotDate } from '../../lib/dates';
 import { HTML_LANG, i18n } from '../../i18n';
 import { breadcrumbNode, buildGraph, orgId, websiteId } from '../../lib/schema';
@@ -28,8 +29,7 @@ const reading = pair ?? (slug === 'llm-api-pricing' || slug === 'model-context-w
   ? pairByKey('token-bill') : slug === 'computer-task-completion' ? pairByKey('shopping-agent')
     : slug === 'arc-agi-cost' ? pairByKey('imo-cutoffs') : undefined);
 const issue = edition(view, lang);
-const archiveDate = '2026-12-18';
-const hasArchive = ['ai-time-horizon', 'chatgpt-usage', 'llm-api-pricing'].includes(slug);
+const earlier = archivedDates(slug).filter(date => date !== matchingEdition(slug));
 const dateLabel = view.anchor === 'arc'
   ? t({ zh: '纪录模型发布月', en: 'Record models released' })
   : view.anchor === 'computer' ? t({ zh: '评测更新', en: 'Benchmark update' })
@@ -182,9 +182,10 @@ const jsonLd = buildGraph(siteBase, lang, [
       <div class="ds-main" id="chart">
         <h2 class="visually-hidden" id="ds-chart-h">{t({ zh: '交互图表与来源表', en: 'Interactive chart and source table' })}</h2>
         <DatasetChart anchor={view.anchor} openTable exportSlug={slug} />
-        {hasArchive && <a class="ds-archive link" data-archive-date={archiveDate} href={href(`/data/editions/${archiveDate}/${slug}.csv`)} download>
-          {t({ zh: `下载 ${dotDate(archiveDate)} 存档快照 · CSV`, en: `Download archived CSV · ${dotDate(archiveDate)}` })}
-        </a>}
+        {earlier.length > 0 && <div class="ds-archive">
+          {t({ zh: '过往版本', en: 'Previous editions' })}
+          {earlier.map(date => <a class="link" href={href(`/data/editions/${date}/${slug}/`)}>{dotDate(date)} →</a>)}
+        </div>}
       </div>
     </section>
 
@@ -418,7 +419,7 @@ const jsonLd = buildGraph(siteBase, lang, [
     line-height: 1.8;
     color: var(--ink-2);
   }
-  .ds-archive { display: inline-block; margin-top: 18px; font-size: var(--fs-small) }
+  .ds-archive { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 18px; font-size: var(--fs-small) }
   .ds-events {
     max-width: 46em;
     list-style: none;

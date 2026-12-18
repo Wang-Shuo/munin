@@ -1,0 +1,81 @@
+---
+// 独立的历史图页仅载入本地样式和读图、复制脚本。不加载快搜、跟踪器或实时数据。
+import '../styles/global.css';
+import '../styles/reader.css';
+import DatasetChart from './DatasetChart.astro';
+import { HTML_LANG, i18n, localePath } from '../i18n';
+import { chartArchive } from '../lib/chart-editions';
+import { dotDate } from '../lib/dates';
+
+const { lang, t, href } = i18n(Astro.url);
+const { date, slug, chart, metric } = chartArchive(Astro.url)!;
+const { first, last } = metric.coverage;
+const other = lang === 'zh' ? 'en' : 'zh';
+const label = t({ zh: '固定版', en: 'Fixed edition' }) + ' · ' + dotDate(date);
+const name = metric.title + ' · ' + label;
+const path = `/data/editions/${date}/${slug}/`;
+const live = href(`/data/${slug}/`);
+---
+<!doctype html>
+<html lang={HTML_LANG[lang]}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, follow" />
+    <title>{name} · Munin</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="canonical" href={new URL(live, Astro.site)} />
+    <meta property="og:title" content={name} />
+    <meta property="og:description" content={metric.note} />
+    <meta property="og:url" content={new URL(href(path), Astro.site)} />
+  </head>
+  <body>
+    <main class="ds edition" id="chart">
+      <header>
+        <a href={href('/data/')} class="mast">
+          <img src="/favicon.svg" width="35" height="31" alt="" />
+          <span lang="en">Munin</span>
+        </a>
+        <a data-chart-link data-latest href={live + '#chart'} class="link">{t({ zh: '查看最新版', en: 'View live chart' })} →</a>
+        <a data-chart-link data-lang-switch hreflang={HTML_LANG[other]} lang={HTML_LANG[other]}
+          href={localePath(other, path) + '#chart'}>{t({ zh: 'EN', en: '中文' })}</a>
+      </header>
+      <div class="issue">
+        <h1><span class="visually-hidden">{metric.title} · </span>{label}</h1>
+        <p>{t({ zh: '收录期', en: 'Coverage' })} {dotDate(first)}{last !== first && ' – ' + dotDate(last)}
+          · {t({ zh: metric.points.length + ' 条记录', en: metric.points.length + ' entries' })}</p>
+      </div>
+      <DatasetChart anchor={chart.anchor} openTable exportSlug={slug} />
+      <footer>
+        <span>{t({ zh: '本站核对', en: 'Checked' })} {dotDate(metric.checkedOn)}</span>
+        <a class="link" href={href('/about/#data-h')}>{t({ zh: '图表引用与复用', en: 'Chart reuse' })} · CC BY 4.0</a>
+      </footer>
+      <p class="visually-hidden" role="status" data-copy-live></p>
+    </main>
+    <script>
+      import { initCopy } from '../scripts/copy';
+      initCopy();
+    </script>
+  </body>
+</html>
+
+<style>
+  .edition { width: min(900px, 90%); margin: 0 auto; font: 500 14px/1.5 var(--sans); font-variant-numeric: tabular-nums }
+  header, .mast, .issue, footer { display: flex; align-items: center }
+  header { gap: 18px; border-bottom: 1px solid var(--rule); padding: 8px 0 }
+  header a, footer a { display: inline-flex; align-items: center; min-height: 44px }
+  .mast { gap: 7px; margin-right: auto; font: 600 25px/1 var(--serif) }
+  [data-lang-switch] { font-size: 13px; padding-inline: 6px }
+  .issue, footer { justify-content: space-between; gap: 4px 24px; flex-wrap: wrap; color: var(--ink-3); font-size: 13px }
+  .issue { margin: 26px 0 12px }
+  h1 { font: 600 14px/1.45 var(--sans); color: var(--accent-ink) }
+  .edition :global(.chart[data-export-slug] .chart-title) { font: 600 clamp(22px, 3vw, 32px)/1.25 var(--serif) }
+  .edition :global(.chart-meta) { max-width: 100% }
+  footer { margin: 30px 0; padding-top: 12px; border-top: 1px solid var(--rule) }
+  @media (max-width: 420px) {
+    header { gap: 10px; font-size: 13px }
+    .mast { font-size: 22px; gap: 4px }
+    .mast img { width: 29px }
+    .issue { margin-top: 20px }
+  }
+</style>

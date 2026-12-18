@@ -3,9 +3,15 @@
 # 里程碑正文用一对 * 包住档案链接的文字，普通事件仍由日期链接到大事记。
 # ending 接回开头的问题。links 只填 event 时到档案，source 指向原文，comparison 指向相关比较。
 # afterword 只选一个后续。重复使用已有事件的日期和出处，match 选定需要的原文。
-# 首页使用 OSWorld 榜单快照，正文中的模型名和读数随该数据源更新。
+# 推理篇使用 OSWorld 榜单快照，正文中的模型名和读数随该数据源更新。
 # 独立故事的搜索标题和摘要可以点出专有名词和具体答案，页面上仍使用 question 和 intro。
 - slug: reasoning
+  seoTitle:
+    zh: 推理模型为什么先想一想？从 o1、DeepSeek-R1 到 GPT-5
+    en: Why reasoning models pause, from o1 to DeepSeek-R1 and GPT-5
+  seoDescription:
+    zh: 球拍比球贵 10 元，两件共 11 元。用一道容易答错的题读懂推理模型，再对照 OSWorld 的五档成绩，看看多想一步能否办成更多事。
+    en: Start with a bat and a ball, follow three changes in reasoning models, then compare five OSWorld settings to see whether more effort helps finish tasks.
   question:
     zh: AI 为什么要先*「想一想」*？
     en: Why does AI pause to *“think”*?

@@ -10,6 +10,13 @@ export function initChronicle() {
   let rows = [...document.querySelectorAll<HTMLElement>('.ev[data-id]')];
   let months = [...document.querySelectorAll<HTMLElement>('.mo')];
   const years = [...document.querySelectorAll<HTMLElement>('.st')];
+  // 档案元数据在一次阅读期间固定。排序只重排节点，无需在每个按键后再解析属性。
+  const attributes = new Map(rows.map(row => [row, {
+    id: Number(row.dataset.id), date: row.dataset.date!, cat: row.dataset.cat!,
+    core: row.dataset.core === '1', video: row.dataset.video === '1',
+    threads: row.dataset.threads?.split(',') ?? [],
+    month: row.closest<HTMLElement>('.mo')!, year: row.closest<HTMLElement>('.st')!,
+  }]));
   const chips = [...document.querySelectorAll<HTMLButtonElement>('[data-f]')];
   const sortBtn = document.querySelector<HTMLButtonElement>('[data-f-sort]')!;
   const threadSelect = document.querySelector<HTMLSelectElement>('[data-f-thread]')!;
@@ -126,15 +133,13 @@ export function initChronicle() {
     const byCategory = new Map<string, number>();
     const byThread = new Map<string, number>();
     let milestones = 0, videos = 0, allCategories = 0, allThreads = 0;
+    const shown = new Set<HTMLElement>();
     for (const row of rows) {
-      const cat = row.dataset.cat!;
-      const core = row.dataset.core === '1';
-      const video = row.dataset.video === '1';
-      const threads = row.dataset.threads?.split(',') ?? [];
+      const { cat, core, video, threads, id, date, month, year } = attributes.get(row)!;
       const includeCat = !state.cat || state.cat === cat;
       const includeThread = !state.thread || threads.includes(state.thread);
       const metadata = (!state.core || core) && (!state.video || video);
-      const match = !onlyCharts && (!needle || query.matches(Number(row.dataset.id), row.dataset.date!, query.needsIndex ? textOf(row) : ''));
+      const match = !onlyCharts && (!needle || query.matches(id, date, query.needsIndex ? textOf(row) : ''));
       if (match && includeThread) {
         if (includeCat && core && (!state.video || video)) milestones++;
         if (includeCat && video && (!state.core || core)) videos++;
@@ -148,9 +153,15 @@ export function initChronicle() {
         for (const slug of threads) byThread.set(slug, (byThread.get(slug) ?? 0) + 1);
       }
       const ok = match && includeCat && includeThread && metadata;
-      row.hidden = !ok;
-      ticks.get(row.dataset.id!)?.classList.toggle('is-out', !ok);
-      if (ok) visible.push(row);
+      if (row.hidden === ok) {
+        row.hidden = !ok;
+        ticks.get(String(id))?.classList.toggle('is-out', !ok);
+      }
+      if (ok) {
+        visible.push(row);
+        shown.add(month);
+        shown.add(year);
+      }
     }
     for (const chip of chips) {
       const { f, cat } = chip.dataset;
@@ -168,11 +179,11 @@ export function initChronicle() {
     const parts = activeFilters();
     const filtered = !!(parts.length || needle);
     paintActive(parts);
-    for (const month of months) month.hidden = !month.querySelector('.ev:not([hidden])');
+    for (const month of months) if (month.hidden === shown.has(month)) month.hidden = !month.hidden;
     visibleMonths = months.filter(m => !m.hidden);
     for (const year of years) {
       // 在检索结果里直接读条目，清空筛选后再恢复卷首图文，包括刚开卷的空卷。
-      year.hidden = filtered && !year.querySelector('.ev:not([hidden])');
+      year.hidden = filtered && !shown.has(year);
       year.querySelector<HTMLElement>('[data-opener]')!.hidden = filtered;
     }
     for (const ry of railYears) {

@@ -1,0 +1,44 @@
+---
+import Base from './Base.astro';
+import { HTML_LANG, i18n } from '../i18n';
+import { pageDates } from '../lib/page-dates';
+import { buildGraph, orgId, websiteId } from '../lib/schema';
+import { shareImagePath } from '../lib/share-image';
+import { dotDate } from '../lib/dates';
+import '../styles/studies.css';
+
+interface Props { title: string; description: string; sources: string[]; kind: 'study' | 'revisited' | 'research' }
+const { kind, title, description, sources } = Astro.props;
+const { lang, t, href } = i18n(Astro.url);
+const site = Astro.site!;
+const url = new URL(Astro.url.pathname, site).href;
+const dates = pageDates(Astro.url.pathname);
+const article = kind === 'study';
+const jsonLd = buildGraph(site, lang, [{
+  '@type': article ? 'Article' : 'CollectionPage', '@id': url + (article ? '#article' : '#webpage'),
+  name: title, description, url, inLanguage: HTML_LANG[lang], ...dates,
+  isPartOf: { '@id': websiteId(site) }, citation: [...new Set(sources)],
+  ...(article && {
+    headline: title, author: { '@id': orgId(site) }, publisher: { '@id': orgId(site) },
+    image: { '@type': 'ImageObject', url: new URL(shareImagePath(Astro.url.pathname), site).href, width: 1200, height: 630 },
+  }),
+}]);
+---
+<Base current={kind === 'revisited' ? 'revisited' : 'research'} title={title} description={description} jsonLd={jsonLd} ogType={article ? 'article' : 'website'}>
+  <article class:list={['studies', { 'long-read': article }]}>
+    <header class="study-head">
+      <div class="dateline">
+        {kind === 'research' ? <span>{t({zh:'AI 纪年',en:'Munin'})}</span> : <a href={href('/research/')}>{t({zh:'全部专题',en:'All studies'})}</a>}
+        {dates.dateModified && <span>{t({zh:'核对至',en:'Checked through'})} <time data-modified datetime={dates.dateModified}>{dotDate(dates.dateModified)}</time></span>}
+      </div>
+      <h1>{article && lang === 'zh' ? title.split(/(?<=，)/).map(part => <span>{part}</span>) : title}</h1>
+      <p>{description}</p>
+      <slot name="jump" />
+    </header>
+    <slot />
+  </article>
+</Base>
+<style>
+  h1 span { display: block }
+  @media (max-width: 420px) { h1 span { font-size: 8.35vw } }
+</style>

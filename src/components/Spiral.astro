@@ -111,17 +111,21 @@ const lineThreads = guide ? [threadBySlug.get(guide)!] : lines === 'all' ? threa
 const radialOffset = (i: number) => Math.hypot(beads[i].x, beads[i].y) - polar(geo, events[i].day).r;
 const BEND = 10;
 const falloff = (u: number) => (u >= 1 ? 0 : (1 - u) * (1 - u) * (1 + 2 * u));
+const eventIndex = new Map(events.map((e, i) => [e.id, i]));
 const linePaths = lineThreads.map((t) => {
   const own = t.events.map((e) => {
-    const i = events.indexOf(e);
+    const i = eventIndex.get(e.id)!;
     return { day: e.day, off: radialOffset(i) };
   });
+  // 只在弯曲半径内取样。每条线的采样日按序递增。
+  let first = 0;
   const offsetAt = (d: number) => {
     let sw = 0.04;
     let so = 0;
-    for (const b of own) {
+    while (first < own.length && own[first].day <= d - BEND) first++;
+    for (let i = first; i < own.length && own[i].day < d + BEND; i++) {
+      const b = own[i];
       const dd = Math.abs(d - b.day);
-      if (dd >= BEND) continue;
       const w = falloff(dd / BEND) / (dd * dd + 0.25);
       sw += w;
       so += w * b.off;

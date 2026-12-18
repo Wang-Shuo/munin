@@ -1,0 +1,82 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+
+// Exercise the public navigation and the evidence a reader actually encounters.
+export async function checkStudies(page, prefix, activate) {
+  const get = selector => page.locator(selector);
+  const fits = async () => assert.ok(await page.evaluate(() =>
+    document.documentElement.scrollWidth <= innerWidth + 1), page.url());
+  const phone = async () => get('.nav-menu').isVisible();
+  await page.goto(prefix + '/');
+  if (await phone()) {
+    await activate('.nav-menu');
+    const extra = get('.nav-list a');
+    const xs = await extra.evaluateAll(as => as.map(a => a.getBoundingClientRect().left));
+    assert.equal(xs.length, 6);
+    assert.equal(new Set(xs).size, 2);
+  } else {
+    const more = get('.nav-more summary');
+    await more.press('Enter');
+    await page.keyboard.press('Tab');
+    assert.ok(await get('.nav-list a:focus').count());
+    await page.keyboard.press('Escape');
+    assert.ok(await get('.nav-more summary:focus').count());
+    assert.equal(await get('.nav-list a:visible').count(), 0);
+    await activate(more);
+    await activate('h1');
+    assert.equal(await get('.nav-list a:visible').count(), 0);
+  }
+  await activate('[data-nav=research]');
+  await page.waitForURL(prefix + '/research/');
+  const sliders = get('[data-cache-bill] input');
+  const bill = get('[data-cache-bill] output');
+  assert.match(await bill.innerText(), /28\.6%/);
+  await sliders.first().press('End');
+  await sliders.last().press('Home');
+  assert.match(await bill.innerText(), /50\.0%/);
+  await sliders.first().press('Home');
+  assert.match(await bill.innerText(), /\$2\.50.*\b0\.0%/);
+  assert.equal(await get('#reliability tbody tr').count(), 5);
+  await activate('#reliability summary');
+  await get('#reliability details p').waitFor();
+  for (const summary of await get('#open summary').all()) await activate(summary);
+  assert.equal(await get('#open details a[data-original]:visible').count(), 3);
+  await activate('#money details:last-of-type summary');
+  assert.match(await get('#money details:last-of-type').innerText(), /313,253,007/);
+  await fits();
+  await activate('.studies .lead');
+  await page.waitForURL(prefix + '/research/developer-productivity/');
+  await activate('a[href="#developer-test"]');
+  const calc = get('[data-developer-comparison]');
+  const total = calc.locator('[data-result]');
+  await calc.locator('input').last().fill('28');
+  assert.match(await total.innerText(), /70/);
+  await calc.locator('input').last().fill('-1');
+  assert.equal(await calc.locator('[aria-invalid=true]').count(), 1);
+  await activate(calc.locator('[data-restore]'));
+  assert.match(await total.innerText(), /7\.1%/);
+  await activate('#developer-reproduce summary');
+  const asset = await get('#developer-reproduce a[download]').getAttribute('href');
+  const script = await page.request.get(asset);
+  assert.ok(script.ok());
+  assert.equal(await script.text(), await readFile('src/components/research/reproduce-developer-study.py', 'utf8'));
+  assert.ok(await get('.study .sources li a[data-original]').count() >= 10);
+  await fits();
+  if (await phone()) await activate('.nav-menu');
+  else await activate('.nav-more summary');
+  await activate('[data-nav=revisited]');
+  await page.waitForURL(prefix + '/revisited/');
+  const statuses = await get('[data-verdict]').evaluateAll(nodes => nodes.map(n => n.dataset.verdict));
+  assert.deepEqual(new Set(statuses), new Set(['supported','refuted','changed','partial','pending']));
+  for (const year of [2023,2024,2025,2026]) {
+    assert.equal(await get('#year-' + year + ' .review').count(), 3);
+  }
+  await activate('#pause summary');
+  assert.equal(await get('#pause [data-original]:visible').count(), 2);
+  await activate('#year-2023 header a');
+  await page.waitForURL(prefix + '/year/2023/');
+  await activate('.yr-review a[href$="#pause"]');
+  await page.waitForURL(prefix + '/revisited/#pause');
+  await get('#pause:target').waitFor();
+  await fits();
+}
