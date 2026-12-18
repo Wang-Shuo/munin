@@ -4,9 +4,11 @@ import { pageDates } from '../lib/page-dates';
 import Icon from '../components/Icon.astro';
 import StoryInterval from '../components/StoryInterval.astro';
 import StoryBill from '../components/StoryBill.astro';
+import StoryCode from '../components/StoryCode.astro';
 import { SITE, categoryLabel } from '../config';
 import { countWord, HTML_LANG, i18n } from '../i18n';
 import { getData } from '../lib/data';
+import { codeComparison } from '../lib/comparisons';
 import { dotDate } from '../lib/dates';
 import { color, ink } from '../lib/ribbons';
 import { buildGraph, websiteId } from '../lib/schema';
@@ -20,6 +22,7 @@ const { lang, t, href } = i18n(Astro.url);
 const stories = getStories(lang);
 const story = stories.find((s) => s.slug === Astro.params.slug) ?? stories[0];
 const { slug, title, intro, moments, thread, ending } = story;
+const followup = slug === 'agents' && moments[2].event.id === 114 ? codeComparison(lang) : null;
 const { events, threads } = getData(lang);
 const storyCount = countWord(lang, stories.length);
 const home = story === stories[0];
@@ -37,6 +40,7 @@ const jsonLd = buildGraph(site, lang, [{
   '@type': 'WebPage', '@id': url + '#webpage', url, name: pageTitle, description,
   inLanguage: HTML_LANG[lang], ...pageDates(Astro.url.pathname),
   isPartOf: { '@id': websiteId(site) },
+  citation: followup ? [...moments.map(m => m.url), followup.release.sources[0]] : undefined,
   mainEntity: {
     '@type': 'ItemList', name: title.join(''),
     itemListElement: moments.map(({ event, path }, i) => ({
@@ -136,6 +140,7 @@ const readLabel = t({ zh: '读三个时刻', en: 'Read story' });
           </li>
         ))}
       </ol>
+      {followup && <StoryCode comparison={followup} />}
     </section>
     <section class="story-ending" aria-labelledby="ending-h">
       <h2 id="ending-h">{ending.heading}</h2>

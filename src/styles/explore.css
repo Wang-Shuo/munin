@@ -227,6 +227,10 @@
   .outline .event-chain a { display: grid; grid-template-columns: 8.8em 1fr; gap: 8px }
 }
 .references { margin-top: 6px; flex-wrap: wrap }
+.references [data-comparison] { color: var(--route-ink) }
+@media (max-width: 760px) {
+  .references [data-comparison] { order: 1; flex-basis: 100%; min-height: 44px }
+}
 .same-day h2 { font-family: var(--display-face); font-size: 23px }
 .same-day .quick-field { justify-content: space-between }
 .same-day li [data-event] { color: var(--ink); white-space: normal; font-size: 16px }

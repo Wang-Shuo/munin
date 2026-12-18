@@ -1,0 +1,184 @@
+---
+import Icon from './Icon.astro';
+import { i18n, monthDay } from '../i18n';
+import { hostOf } from '../lib/data';
+import { dotDate, parseDate } from '../lib/dates';
+import { type mediaComparison } from '../lib/comparisons';
+import { publisherName } from '../lib/source-labels';
+
+interface Props { comparison: ReturnType<typeof mediaComparison> }
+const { dates, film, voice, voicePlus, filmPlus, demoDays, rolloutDays } = Astro.props.comparison;
+const { lang, t } = i18n(Astro.url);
+function shortDate(date: string) {
+  const { m, d } = parseDate(date);
+  return lang === 'zh' ? dotDate(date).slice(5) : monthDay(lang, m, d);
+}
+const demo = t({ zh: '首次公开展示', en: 'First public demo' });
+const rollout = t({ zh: '向 Plus 分批开放', en: 'Wider Plus rollout' });
+---
+
+<section id="sora-voice" aria-labelledby="sv-heading">
+  <h2 id="sv-heading">
+    {lang === 'zh' ? <><span>Sora 和高级语音，</span><wbr />谁先发布？</> : 'Which came first, Sora or Advanced Voice?'}
+  </h2>
+  <fieldset>
+    <legend class="visually-hidden">{t({ zh: '选择 2024 年的比较日期', en: 'Choose which dates to compare in 2024' })}</legend>
+    <div class="modes">
+      <label><input type="radio" name="release" value="demo" aria-controls="sv-answer" checked />{demo}</label>
+      <label><input type="radio" name="release" value="rollout" aria-controls="sv-answer" />{rollout}</label>
+    </div>
+    <div class="order">
+      <ol aria-label={demo}>
+        <li class="film"><time datetime={film.date}>{shortDate(film.date)}</time>{t({ zh: 'Sora 样片', en: 'Sora' })}</li>
+        <li class="voice"><time datetime={voice.date}>{shortDate(voice.date)}</time>{t({ zh: '语音演示', en: 'Advanced Voice' })}</li>
+      </ol>
+      <svg viewBox="0 0 300 144" preserveAspectRatio="none" aria-hidden="true">
+        <g class="film">
+          <path d="M0 36 C130 36 170 108 300 108" />
+          <path d="M0 39 C130 39 170 111 300 111" />
+        </g>
+        <path class="paper" d="M0 108 C130 108 170 36 300 36" />
+        <g class="voice">
+          <path d="M0 108 C130 108 170 36 300 36" />
+          <path d="M0 111 C130 111 170 39 300 39" />
+        </g>
+      </svg>
+      <ol aria-label={rollout}>
+        <li class="voice"><time datetime={voicePlus.date}>{shortDate(voicePlus.date)}</time>{t({ zh: '高级语音', en: 'Advanced Voice' })}</li>
+        <li class="film"><time datetime={filmPlus.date}>{shortDate(filmPlus.date)}</time>{t({ zh: 'Sora 上线', en: 'Sora' })}</li>
+      </ol>
+    </div>
+    <div id="sv-answer" aria-live="polite" aria-atomic="true">
+      <div class="demo">
+        <h3>{lang === 'zh' ? <>Sora 先亮相，早了 <b>{demoDays} 天</b>。</> : <>Sora debuted <b>{demoDays} days</b> earlier.</>}</h3>
+        <p>{t({
+          zh: '2024 年 2 月，观众看到了 Sora 生成的东京雪景。到了 5 月，才听见演示者打断正在讲故事的 GPT‑4o。轮到订阅用户自己试，顺序就反了。',
+          en: 'In February, people watched snow fall on a Tokyo street in a Sora video. In May, they heard a presenter interrupt GPT-4o mid-story. For subscribers trying the tools themselves, the order reversed.',
+        })}</p>
+      </div>
+      <div class="rollout">
+        <h3>{lang === 'zh' ? <>高级语音先开放，早了 <b>{rolloutDays} 天</b>。</> : <>Advanced Voice rolled out <b>{rolloutDays} days</b> earlier.</>}</h3>
+        <p>{t({
+          zh: '2024 年 7 月，只有少数人试过高级语音。9 月起，支持地区的 Plus 用户陆续能在 ChatGPT 说话时插话。要用 Sora 制作自己的视频，还得等到 12 月。',
+          en: 'A small group tried Advanced Voice in July. The wider rollout to Plus users in supported regions began in September. They had to wait until December to make their own videos with Sora.',
+        })}</p>
+      </div>
+    </div>
+  </fieldset>
+  <details>
+    <summary>{t({ zh: '核对 5 个日期与出处', en: 'Check the five dates in 2024 and their sources' })}<Icon name="expand" /></summary>
+    <ol class="sources">
+      {dates.map(({ date, description, urls }) => (
+        <li>
+          <time datetime={date}>{dotDate(date)}</time>
+          <span>{description}</span>
+          <div>
+            {urls.map(url => (
+              <a data-original href={url} target="_blank" rel="noopener">
+                {hostOf(url) === 'x.com' ? 'OpenAI' : publisherName(hostOf(url))}
+                <span class="visually-hidden"> · {dotDate(date)}</span><Icon name="external" size={14} />
+              </a>
+            ))}
+          </div>
+        </li>
+      ))}
+    </ol>
+    <p>{t({
+      zh: `AI 纪年按 2024 年的日期相减，不计起始日。两次展示相隔 ${demoDays} 天，两次面向 Plus 用户扩大开放相隔 ${rolloutDays} 天。连线只表示先后顺序。`,
+      en: `Munin counts calendar days in 2024, excluding the start date. The demos were ${demoDays} days apart and the wider Plus rollouts were ${rolloutDays} days apart. The lines show the order of events.`,
+    })}</p>
+  </details>
+</section>
+
+<style>
+  section {
+    --film: light-dark(#116b5d, #88d4bf);
+    --voice: var(--story-ink);
+    margin-top: clamp(32px, 4vw, 56px);
+    max-width: 43rem;
+    font: 400 16px/1.75 var(--sans);
+    font-variant-numeric: tabular-nums;
+  }
+  h2 { font: 600 clamp(24px, 3vw, 35px)/1.4 var(--display-face); letter-spacing: -.03em; text-wrap: balance }
+  h2 span, h3 b { white-space: nowrap }
+  fieldset { padding: 0; margin: 14px 0 0; border: 0; min-width: 0 }
+  .modes, label, summary, a { display: flex; align-items: center; gap: 7px; min-height: 44px }
+  .modes, summary { justify-content: space-between }
+  label, summary, a { font-size: 14px; font-weight: 500; cursor: pointer; touch-action: manipulation }
+  label { color: var(--ink-3); border-bottom: 2px solid transparent; line-height: 1.4 }
+  label:first-child, .demo { --tone: var(--film) }
+  label:last-child, .rollout { --tone: var(--voice) }
+  label:has(:checked) { color: var(--tone); font-weight: 600; border-color: currentColor }
+  label:hover { color: var(--tone) }
+  input { margin: 0; accent-color: var(--tone); cursor: pointer; width: 15px; height: 15px }
+  .order {
+    display: grid;
+    grid-template-columns: minmax(5em, 19%) 1fr minmax(5em, 19%);
+    align-items: center;
+    border-block: 1px solid var(--rule);
+    padding-block: 12px;
+  }
+  .order:lang(en) { grid-template-columns: 7.6em 1fr 7.6em }
+  .order li {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    height: 4.6em;
+    font: 550 15px/1.35 var(--sans);
+    transition: color .25s;
+  }
+  .order time { font: 500 clamp(27px, 4vw, 38px)/1.14 var(--serif); letter-spacing: -.025em; font-variant-numeric: lining-nums tabular-nums }
+  .order ol:last-child { text-align: right }
+  .order li::before {
+    content: '';
+    position: absolute;
+    width: 9px;
+    height: 9px;
+    top: calc(50% - 4.5px);
+    border-radius: 50%;
+    background: currentColor;
+    border: 1px solid currentColor;
+    z-index: 1;
+  }
+  .order ol:first-child li::before { right: -4.5px }
+  .order ol:last-child li::before { left: -4.5px }
+  /* 由两行日期决定图高，避免宽屏上 SVG 的固有宽高比把线端推离圆点。 */
+  .order > svg { height: 0; min-height: 100%; width: 100% }
+  .order path { vector-effect: non-scaling-stroke; stroke: currentColor; stroke-width: 2; fill: none }
+  .order path + path { stroke-width: .65 }
+  .order .paper { stroke: var(--paper); stroke-width: 11 }
+  .film { color: var(--film) }
+  .voice { color: var(--voice) }
+  fieldset:has([value=demo]:checked) .order ol:last-child,
+  fieldset:has([value=rollout]:checked) .order ol:first-child { --film: var(--ink-3); --voice: var(--ink-3) }
+  fieldset:has([value=demo]:checked) .order ol:last-child li::before,
+  fieldset:has([value=rollout]:checked) .order ol:first-child li::before { background: var(--paper) }
+  fieldset:has([value=demo]:checked) .rollout,
+  fieldset:has([value=rollout]:checked) .demo { display: none }
+  h3 { margin: 17px 0 6px; font: 600 clamp(20px, 2vw, 25px)/1.4 var(--display-face); letter-spacing: -.02em; text-wrap: balance }
+  h3 b { color: var(--tone); font-weight: inherit }
+  p, .sources { color: var(--ink-2) }
+  details { margin-top: 16px; border-block: 1px solid var(--rule) }
+  summary, a { color: var(--accent-ink) }
+  summary { list-style: none; padding-block: 4px }
+  summary::-webkit-details-marker { display: none }
+  summary:hover, a:hover { text-decoration: underline; text-underline-offset: 4px }
+  .sources li { display: grid; grid-template-columns: 6em 1fr auto; gap: 0 14px; align-items: center; border-top: 1px solid var(--rule); font-size: 14px; line-height: 1.6 }
+  .sources li > span { padding-block: 8px }
+  .sources time, details p { color: var(--ink-3); font-size: var(--fs-small) }
+  .sources li > div { display: flex; flex-wrap: wrap; column-gap: 12px; justify-content: end }
+  .sources a { gap: 3px }
+  details p { border-top: 1px solid var(--rule); padding: 12px 0 16px }
+  @media (max-width: 520px) {
+    section { font-size: 15px }
+    .order li { font-size: 13px; height: 5.2em }
+    .order:lang(en) { grid-template-columns: 6.3em 1fr 6.3em }
+    .order:lang(en) li { font-size: 13px; padding-right: 7px }
+    .order:lang(en) ol:last-child li { padding: 0 0 0 7px }
+    label { font-size: 13px; gap: 5px }
+    .sources li { grid-template-columns: 5.5em 1fr; column-gap: 10px; align-items: baseline }
+    .sources li > span { padding: 11px 0 0 }
+    .sources li > div { grid-column: 2; justify-content: start }
+  }
+</style>

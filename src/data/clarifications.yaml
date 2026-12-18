@@ -121,9 +121,19 @@
       zh: 1 月发布的 R1，为什么 9 月又上了《自然》？
       en: Why did R1 appear in Nature eight months after its release?
     a:
-      zh: 1 月 20 日，开发者已经能下载模型和调用 API。9 月 17 日刊登的论文详细介绍了训练方法。附表 4 估算的 29.4 万美元是 R1 系列的后训练计算费用，V3 基座模型的预训练费用另计。
-      en: Developers could download the model and access the API on January 20. The September 17 paper detailed the training process. Its supplementary Table 4 estimates $294,000 for post-training compute across the R1 series, excluding pretraining of the underlying V3 model.
-    refs: [{event: 102, match: api-docs}, {event: 255, match: nature.com/articles/s41586-025-09422-z}, {event: 255, match: springer.com}]
+      zh: 2025 年 1 月 20 日，开发者已经能下载模型和调用 API。9 月 17 日，《自然》刊登了团队的研究论文，详细介绍了训练方法，并在补充材料里列出了计算费用。
+      en: Developers could download the model and use the API on January 20, 2025. On September 17, Nature published the team’s paper describing the training process, with compute costs in the supplement.
+    refs: [{event: 102, match: api-docs}, {event: 255, match: nature.com/articles/s41586-025-09422-z}]
+  - anchor: training-costs
+    q:
+      zh: 训练 DeepSeek-R1 只花了 29.4 万美元？
+      en: Did it cost just $294,000 to train DeepSeek-R1?
+    a:
+      zh: 29.4 万美元只算了 R1 系列后训练的计算费用。在这一步之前，团队已经训练好了 V3 基座模型，那笔费用另计。
+      en: DeepSeek’s $294,000 estimate covers only the computing time used for R1 post-training. It excludes the cost of training the underlying V3 base model.
+    refs:
+      - {event: 99, match: arxiv.org/abs/2412.19437, at: '/html/2412.19437v2#S1.T1'}
+      - {event: 255, match: 9422_MOESM1_ESM.pdf, at: '#page=28'}
 105:
   - q:
       zh: 5000 亿美元在宣布当天就投入了吗？

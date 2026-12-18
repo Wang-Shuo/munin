@@ -3,6 +3,7 @@ import type { Lang } from '../i18n';
 import { strands } from './ribbons';
 
 export interface Archive {
+  comparisons: Record<number, { path: string; title: string }>;
   events: Pick<ChronicleEvent, 'id' | 'title' | 'date' | 'day' | 'core' | 'threads' | 'summary' | 'sources' | 'follows' | 'echo' | 'video' | 'verify' | 'dateNote' | 'note'>[];
   titles: Record<string, string>;
   endingSources: string[];

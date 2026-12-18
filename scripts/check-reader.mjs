@@ -88,6 +88,53 @@ async function checkRecordLinks(page, prefix, activate) {
   }
 }
 
+async function checkComparisons(page, prefix, activate) {
+  const find = selector => page.locator(selector);
+  const media = prefix + '/threads/media/#sora-voice';
+  const costs = prefix + '/events/deepseek-r1-open-source/#training-costs';
+  const story = prefix + '/stories/agents/#claude-code-release';
+  await page.goto(prefix + '/stories/media/');
+  await activate('.ending-links a[href$="#sora-voice"]');
+  await page.waitForURL(media);
+  const answer = () => find('#sv-answer h3:visible b').innerText();
+  assert.match(await answer(), /^88 /);
+  await find('#sora-voice input:checked').press('ArrowRight');
+  assert.match(await answer(), /^76 /);
+  await activate('#sora-voice label:first-child');
+  assert.match(await answer(), /^88 /);
+  assert.ok(await find('#sora-voice .order').evaluate(el => {
+    const graphic = el.querySelector('svg').getBoundingClientRect();
+    const column = el.querySelector('ol').getBoundingClientRect();
+    return graphic.height > 0 && Math.abs(graphic.height - column.height) < 1;
+  }));
+  await activate('#sora-voice summary');
+  assert.deepEqual(await find('#sora-voice details li:has(a[data-original]) time').evaluateAll(ts => ts.map(t => t.dateTime)),
+    ['2024-02-15', '2024-05-13', '2024-07-30', '2024-09-24', '2024-12-09']);
+
+  await page.goto(prefix + '/');
+  await activate('.ending-links a[href$="#training-costs"]');
+  await page.waitForURL(costs);
+  assert.deepEqual(await find('#training-costs .amount strong').allTextContents(),
+    prefix ? ['$5,576,000', '$294,000'] : ['557.6', '29.4']);
+  await activate('#training-costs summary');
+  assert.deepEqual(await find('#training-costs a[data-original]:visible').evaluateAll(as => as.map(a => a.hash)),
+    ['#S1.T1', '#page=28']);
+  assert.equal(await find('#training-costs .formula:visible').count(), 2);
+
+  await page.goto(prefix + '/explore/?event=114');
+  await activate('[data-comparison]');
+  await page.waitForURL(story);
+  const note = find('#claude-code-release');
+  await note.waitFor();
+  assert.equal(await note.locator('.span b').textContent(), '87');
+  assert.deepEqual(await note.locator('a[data-original]').evaluateAll(as => as.map(a => a.pathname)),
+    ['/news/claude-3-7-sonnet', '/news/claude-4']);
+  await activate('.code-followup summary');
+  assert.ok(await note.isHidden());
+  await activate('.code-followup summary');
+  assert.ok(await note.isVisible());
+}
+
 async function checkInterval(page, prefix, activate) {
   const { slug, parts } = stories[0];
   const events = await (await page.request.get(prefix + '/data/events.json')).json();
@@ -414,11 +461,34 @@ async function checkFallbacks(page, prefix) {
   await page.unroute('**/_astro/*.js');
 }
 
+async function checkStaticComparisons(browser, baseURL) {
+  const page = await browser.newPage({ baseURL, javaScriptEnabled: false, viewport: { width: 320, height: 640 } });
+  const find = selector => page.locator(selector);
+  for (const [path, heading] of [
+    ['/events/deepseek-r1-open-source/#training-costs', '#training-costs dt'],
+    ['/stories/agents/#claude-code-release', '.code-followup summary'],
+    ['/threads/media/#sora-voice', '#sv-heading'],
+  ]) {
+    await page.goto(path);
+    await page.evaluate(() => document.fonts.ready);
+    const nav = await find('.nav-links').boundingBox();
+    const box = await find(heading).boundingBox();
+    assert.ok(box.y >= nav.y + nav.height && box.y < 640, path);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), path);
+  }
+  await find('#sora-voice label').last().click();
+  assert.match(await find('#sv-answer').innerText(), /76 天/);
+  await find('#sora-voice summary').click();
+  assert.equal(await find('#sora-voice details li:visible').count(), 5);
+  await page.close();
+}
+
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
 let server;
 try {
   server = await preview({ server: { host: '127.0.0.1', port: 4321 }, logLevel: 'silent' });
   const baseURL = `http://127.0.0.1:${server.server.address().port}`;
+  await checkStaticComparisons(browser, baseURL);
   for (const mobile of [false, true]) {
     const page = await browser.newPage({
       baseURL, isMobile: mobile, hasTouch: mobile, reducedMotion: 'reduce',
@@ -437,6 +507,7 @@ try {
     const prefix = mobile ? '/en' : '';
     await checkStories(page, prefix, activate);
     await checkRecordLinks(page, prefix, activate);
+    await checkComparisons(page, prefix, activate);
     await checkInterval(page, prefix, activate);
     await checkFilters(page, prefix, activate);
     await checkArchiveReturn(page, prefix, activate);

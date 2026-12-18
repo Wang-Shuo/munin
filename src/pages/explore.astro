@@ -10,12 +10,14 @@ import { explore, gapText, startId, titleSize, type Archive } from '../lib/explo
 import { color, ink } from '../lib/ribbons';
 import { getStories } from '../lib/stories';
 import { recordPath } from '../lib/milestones';
+import { comparisons } from '../lib/comparisons';
 import '../styles/explore.css';
 
 const { lang, t, href } = i18n(Astro.url);
 const { events, threads } = getData(lang);
 const stories = getStories(lang);
 const archive: Archive = {
+  comparisons: Object.fromEntries(comparisons.flatMap(c => c.ids.map(id => [id, { path: c.path, title: c.title[lang] }]))),
   endingSources: stories.flatMap(s => s.ending.links.filter(l => l.external).map(l => l.url)),
   stories: Object.fromEntries(stories.flatMap((story) => story.moments.map(({ event, url }) => [
     `${story.slug}.${event.id}`, { url: href(`${story.path}#moment-${event.id}`), question: story.title.join(''), source: url },
@@ -167,6 +169,7 @@ const jsonLd = buildGraph(site, lang, [{
         <nav class="event-chain" aria-label={t({zh: '同一件事的进展', en: 'Follow this development'})} hidden></nav>
         <div class="references">
           <a data-archive href={href(`/chronicle/#e${event.id}`)}>{t({ zh: '在大事记中查看', en: 'View in archive' })}<Icon name="arrow" /></a>
+          <a data-comparison hidden><span></span><Icon name="arrow" /></a>
           <a data-compare href={href(`/data/?event=${event.id}`)}>{t({ zh: '在图表中标出这一天', en: 'Mark this date on charts' })}<Icon name="arrow" /></a>
         </div>
       </section>

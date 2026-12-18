@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import DeepSeekCosts from '../../components/DeepSeekCosts.astro';
 import EditorialDates from '../../components/EditorialDates.astro';
 import { pageDates } from '../../lib/page-dates';
 import { SITE } from '../../config';
@@ -151,16 +152,20 @@ const citeText =
         <div class="ms-main">
           <h2 class="visually-hidden" id="ms-faq-h">{t({ zh: '相关问题与原始资料', en: 'Questions and sources' })}</h2>
           <dl class="ms-faq">
-            {questions.map(({ question, answer, links }) => (
-              <div>
+            {questions.map(({ anchor, question, answer, links }) => (
+              <div id={anchor}>
                 <dt>{question}</dt>
                 <dd>
                   {answer}
-                  <span class="ms-srcs">
-                    {links.map(({ url, label }) => (
-                      <a class="ev-src" href={url} target="_blank" rel="noopener">{label}</a>
-                    ))}
-                  </span>
+                  {anchor === 'training-costs' ? (
+                    <DeepSeekCosts links={links} />
+                  ) : (
+                    <span class="ms-srcs">
+                      {links.map(({ url, label }) => (
+                        <a class="ev-src" href={url} target="_blank" rel="noopener">{label}</a>
+                      ))}
+                    </span>
+                  )}
                 </dd>
               </div>
             ))}

@@ -5,6 +5,7 @@ import { DATASETS, getDatasetView } from '../lib/datasets';
 import { ENTITIES, getEntityView } from '../lib/entities';
 import { getMilestoneSlugs, getMilestoneView } from '../lib/milestones';
 import { getCalendarYears } from '../lib/years';
+import { comparisons } from '../lib/comparisons';
 
 // 面向 AI 搜索引擎与研究代理的标准化站点索引（llms.txt 规范），构建时从 YAML 自动派生。
 export const GET: APIRoute = ({ site }) => {
@@ -61,6 +62,10 @@ export const GET: APIRoute = ({ site }) => {
 - [Companies & Models Directory](${base}/en/entities/): ${ENTITIES.length} dedicated entity timelines
 - [AI Data & Charts Hub](${base}/en/data/): Overview of all six sourced quantitative curves
 - [Methodology & Citation](${base}/en/about/): Sourcing standards, field definitions & RSS feeds
+
+## Sourced Comparisons
+
+${comparisons.map(c => `- [${c.title.en}](${base}/en${c.path}) · [${c.title.zh}](${base}${c.path})`).join('\n')}
 
 ## Quantitative Datasets (Sourced Charts + CSV)
 

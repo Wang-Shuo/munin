@@ -1,7 +1,7 @@
 # 一条导读引用同一条线索上的三件事。日期、出处和线索总数取自档案。
 # 问题中用一对 * 包住强调的词。source 是来源的下标，默认取第一条。
 # 里程碑正文用一对 * 包住档案链接的文字，普通事件仍由日期链接到大事记。
-# ending 接回开头的问题。links 只填 event 时到档案，另填 source 时到该条记录的指定出处。
+# ending 接回开头的问题。links 只填 event 时到档案，source 指向原文，comparison 指向相关比较。
 # 独立故事的搜索标题和摘要可以点出专有名词和具体答案，页面上仍使用 question 和 intro。
 - slug: reasoning
   question:
@@ -46,6 +46,9 @@
     links:
       - event: 149
         label: { zh: 换成奥数题，AI 做对了几道？, en: How many Olympiad problems did AI solve? }
+      - event: 102
+        comparison: true
+        label: { zh: 训练 R1 只花了 29.4 万美元？, en: 'Did training R1 cost just $294,000?' }
 - slug: agents
   seoTitle:
     zh: AI 智能体如何操作电脑？从 ChatGPT 插件到 Claude Code
@@ -86,9 +89,6 @@
     body:
       zh: ChatGPT 写了画图的程序，代码解释器负责运行。图画好了，可上个月买的鞋，这个月才收到退款。该从哪个月的开销里扣掉这笔钱？这条规则，还得你来定。
       en: ChatGPT wrote the program and Code Interpreter ran it. Now look at the shoes you bought last month and returned this month. Which month gets the refund? You still get to set that rule.
-    links:
-      - event: 134
-        label: { zh: 三个月后，Claude Code 正式发布, en: 'Three months later, Claude Code goes live' }
 - slug: media
   seoTitle:
     zh: AI 语音对话何时能被打断？从 ChatGPT 到 GPT-4o 和 Moshi
@@ -137,6 +137,9 @@
       - event: 71
         source: 2
         label: { zh: 9 月开放公告, en: September rollout announcement }
+      - event: 71
+        comparison: true
+        label: { zh: 高级语音和 Sora，谁先开放？, en: 'Which came first, Sora or Advanced Voice?' }
 - slug: embodied
   seoTitle:
     zh: 机器人怎么学会做家务？从 RT-2、Figure 01 到 π0

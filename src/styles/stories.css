@@ -133,8 +133,10 @@
 }
 .section-title svg, .verify-links svg, .shelf svg, .recent svg { transition: transform .2s var(--ease) }
 .section-title a:hover svg, .verify-links a:last-child:hover svg, .shelf a:hover svg, .recent a:first-child:hover svg { transform: translateX(4px) }
-.moments, .story-ending {
+.episode, .story-ending {
   --gap: clamp(28px, 4.2vw, 72px);
+}
+.moments, .story-ending {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   column-gap: var(--gap);
@@ -276,7 +278,7 @@
   .opening h1 { font-size: 5.9vw }
   .story-intro { line-height: 1.73 }
   .turn { gap: 11px }
-  .moments, .story-ending { --gap: 3vw }
+  .episode, .story-ending { --gap: 3vw }
   .moment p { line-height: 1.75 }
   .verify-links { column-gap: 12px }
   .verify-links a { font-size: 13px }

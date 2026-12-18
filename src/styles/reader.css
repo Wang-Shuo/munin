@@ -142,6 +142,8 @@
   .nav-menu[hidden] + .nav-links a { font-size: 13px; height: 39px }
   .nav-menu[hidden] + .nav-links a::after { display: none }
   .nav:has(.nav-menu[hidden]) { margin-bottom: 40px }
+  /* 无脚本时导航第二行常驻，直达正文的锚点也要避开它。 */
+  html:has(.nav-menu[hidden]) { scroll-padding-top: calc(var(--nav-h) + 40px + 24px) }
 }
 @media (max-width: 355px) {
   .brand span { display: none }

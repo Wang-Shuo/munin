@@ -1,0 +1,138 @@
+---
+import Icon from './Icon.astro';
+import { i18n, monthShort } from '../i18n';
+import type { codeComparison } from '../lib/comparisons';
+import { dotDate, isoOfDay, parseDate } from '../lib/dates';
+import { recordPath } from '../lib/milestones';
+
+interface Props { comparison: ReturnType<typeof codeComparison> }
+const { preview, release, days } = Astro.props.comparison;
+const { lang, t, href } = i18n(Astro.url);
+
+const months = new Map<string, number>();
+for (let day = preview.day + 1; day <= release.day; day++) {
+  const month = monthShort(lang, parseDate(isoOfDay(day)).m);
+  months.set(month, (months.get(month) ?? 0) + 1);
+}
+const stages = [
+  {
+    event: preview,
+    title: t({ zh: '在终端里修故障', en: 'Fix a bug in the terminal' }),
+    copy: t({
+      zh: '假如记账程序把一笔退款扣了两次，受邀试用的开发者可以让 Claude Code 找到原因，改好代码再跑测试。',
+      en: 'Suppose a budget app counted a refund twice. Developers in the limited preview could ask Claude Code to find the bug, fix it and run the tests.',
+    }),
+    source: t({ zh: 'Anthropic 预览公告', en: 'Anthropic preview announcement' }),
+  },
+  {
+    event: release,
+    title: t({ zh: '在编辑器里核对改动', en: 'Review the fix in an editor' }),
+    copy: t({
+      zh: '正式发布时，开发者已经能在 VS Code 或 JetBrains 里直接看到它改了哪几行，还能用 GitHub Actions 在后台运行任务。',
+      en: 'At launch, developers could see the exact changes in VS Code or JetBrains. They could also run tasks in the background with GitHub Actions.',
+    }),
+    source: t({ zh: 'Anthropic 正式发布公告', en: 'Anthropic launch announcement' }),
+  },
+];
+---
+
+<details class="code-followup">
+  <summary>
+    {t({ zh: `${days} 天后，Claude Code 正式发布。多了什么？`, en: `Claude Code launched ${days} days later. What changed?` })}
+    <Icon name="expand" />
+  </summary>
+  <div class="comparison" id="claude-code-release">
+    <div>
+      <div class="span">
+        <time datetime={preview.date}>{dotDate(preview.date).slice(5)}</time>
+        <span><b>{days}</b> {t({ zh: '天', en: 'days' })}</span>
+        <time datetime={release.date}>{dotDate(release.date).slice(5)}</time>
+      </div>
+      <dl>
+        {Array.from(months, ([month, count]) => (
+          <div><dt>{month}</dt><dd>{t({ zh: `${count} 天`, en: `${count} days` })}</dd></div>
+        ))}
+      </dl>
+      <p class="method">{t({
+        zh: 'AI 纪年按两篇公告的日期计算，不计预览当天。',
+        en: 'Munin counts the days between the announcements, excluding the first day.',
+      })}</p>
+      <a href={href(recordPath(release.id))}>{t({ zh: '查看正式发布档案', en: 'View the launch record' })}<Icon name="arrow" /></a>
+    </div>
+    {stages.map(({ event, title, copy, source }) => (
+      <div>
+        <time datetime={event.date}>{dotDate(event.date)}</time>
+        <h3>{title}</h3>
+        <p>{copy}</p>
+        <a href={event.sources[0]} data-original target="_blank" rel="noopener">{source}<Icon name="external" size={14} /></a>
+      </div>
+    ))}
+  </div>
+</details>
+
+<style>
+  details { margin-top: 5px }
+  summary, a {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    font-size: 14px;
+    font-weight: 550;
+    color: var(--story-ink);
+  }
+  /* 沿用三个时刻的栏宽。收起时只接在第三段下，展开时两篇公告能并排读。 */
+  summary {
+    width: calc((100% - 2 * var(--gap)) / 3);
+    margin-left: auto;
+    padding-block: 8px;
+    justify-content: space-between;
+    border-top: 1px solid var(--rule);
+    cursor: pointer;
+    list-style: none;
+    text-wrap: pretty;
+    touch-action: manipulation;
+  }
+  summary::-webkit-details-marker { display: none }
+  summary:hover, a:hover { text-decoration: underline; text-underline-offset: 4px }
+  .comparison {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--gap);
+    scroll-margin-top: 68px;
+  }
+  .comparison > div {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    border-top: 1px solid var(--rule);
+    padding-top: 17px;
+  }
+  time, dt, .method { font-size: 13px; color: var(--ink-3) }
+  h3 { font: 600 clamp(18px, 1.5vw, 22px)/1.4 var(--titles); margin-top: 6px; text-wrap: balance }
+  p { font-size: 15px; line-height: 1.75; color: var(--ink-2); margin: 7px 0 3px }
+  a { margin-top: auto; font-size: 13.5px; text-wrap: balance }
+  .span, dl { display: flex; align-items: baseline; justify-content: space-between; width: 100% }
+  .span { gap: 8px; color: var(--story-ink); font-size: 14px; white-space: nowrap }
+  .span b { font: 600 36px/1.2 var(--titles); letter-spacing: -.04em }
+  .span time { color: inherit }
+  .span::before, .span::after {
+    content: '';
+    flex: 1;
+    height: 7px;
+    border-bottom: 1px solid;
+    background: repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px 4px);
+    opacity: .6;
+  }
+  .span time:first-child { order: -1 }
+  .span time:last-child { order: 1 }
+  dl { margin: 12px 0 3px }
+  dd { margin: 2px 0 0; font-size: 14px; white-space: nowrap }
+  @media (max-width: 760px) {
+    details { margin-left: 28px }
+    summary { width: 100% }
+    .comparison { grid-template-columns: 1fr }
+    .comparison > div { padding-top: 12px }
+    .comparison > div + div { margin-top: 5px }
+  }
+</style>

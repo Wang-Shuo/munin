@@ -2,6 +2,7 @@ import YAML from 'yaml';
 import source from '../data/stories.yaml?raw';
 import type { Lang, Text } from '../i18n';
 import { getData } from './data';
+import { comparisonFor } from './comparisons';
 import { recordPath } from './milestones';
 import { sourceKind } from './source-labels';
 
@@ -16,7 +17,7 @@ interface Story {
   ending: {
     heading: Text;
     body: Text;
-    links?: { event: number; source?: number; label: Text }[];
+    links?: { event: number; source?: number; comparison?: boolean; label: Text }[];
   };
 }
 
@@ -51,11 +52,11 @@ export function getStories(lang: Lang) {
     const caption = aside ? { label: aside.label[lang], text: aside.text[lang] } : null;
     if (caption && (!caption.label || !caption.text)) throw new Error(`stories.yaml: invalid ${lang} aside for ${slug}`);
     if (!ending?.heading[lang] || !ending.body[lang]) throw new Error(`stories.yaml: invalid ${lang} ending for ${slug}`);
-    const links = (ending.links ?? []).map(({ event, source, label }) => {
+    const links = (ending.links ?? []).map(({ event, source, comparison, label }) => {
       const record = eventById.get(event);
       const external = source !== undefined;
-      const url = external ? record?.sources[source] : recordPath(event);
-      if (!record || !url || !label[lang]) throw new Error(`stories.yaml: invalid ${lang} link to #${event} in ${slug}`);
+      const url = external ? record?.sources[source] : comparison ? comparisonFor(event, lang)?.path : recordPath(event);
+      if (!record || !url || !label[lang] || (external && comparison)) throw new Error(`stories.yaml: invalid ${lang} link to #${event} in ${slug}`);
       return { url, external, label: label[lang] };
     });
     return {

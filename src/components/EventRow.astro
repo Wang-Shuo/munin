@@ -3,6 +3,7 @@ import type { ChronicleEvent } from '../lib/data';
 import { sourceLabels } from '../lib/source-labels';
 import { fmtClock, getData, videoHref } from '../lib/data';
 import { milestoneSlugOf } from '../lib/milestones';
+import { comparisonFor } from '../lib/comparisons';
 import { dotDate } from '../lib/dates';
 import { categoryLabel } from '../config';
 import { dayName, i18n } from '../i18n';
@@ -24,6 +25,7 @@ const { threadBySlug } = getData(lang);
 const category = categoryLabel(e.category, lang);
 const tags = e.threads.filter((t) => t !== exceptThread).map((t) => threadBySlug.get(t)!);
 const milestoneSlug = e.core ? milestoneSlugOf(e.id) : undefined;
+const comparison = !compact && comparisonFor(e.id, lang);
 const exploreHref = href(`/explore/?event=${e.id}${exceptThread ? `&thread=${exceptThread}` : ''}`);
 // 年度页没有跨年的条目，跨年引用要回到完整大事记。
 const relatedHref = ({ id, date }: { id: number; date: string }) =>
@@ -172,6 +174,7 @@ const labels = sourceLabels(e.sources, lang);
           </a>
         )
       }
+      {comparison && <a class="ev-thread" href={href(comparison.path)}>{comparison.title} →</a>}
       <button
         class="ev-copy"
         type="button"
@@ -544,7 +547,7 @@ const labels = sourceLabels(e.sources, lang);
   @media (max-width: 640px) {
     .ev,
     .ev--compact {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: 6px;
     }
     .ev-when {

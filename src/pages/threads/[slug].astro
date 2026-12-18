@@ -1,6 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
 import EditorialDates from '../../components/EditorialDates.astro';
+import MediaComparison from '../../components/MediaComparison.astro';
+import { mediaComparison } from '../../lib/comparisons';
 import { pageDates } from '../../lib/page-dates';
 import Spiral from '../../components/Spiral.astro';
 import EventRow from '../../components/EventRow.astro';
@@ -30,6 +32,7 @@ const dates = pageDates(Astro.url.pathname);
 const { threads } = getData(lang);
 const i = threads.findIndex((th) => th.slug === Astro.params.slug);
 const th = threads[i];
+const comparison = th.slug === 'media' ? mediaComparison(lang) : null;
 const story = getStories(lang).find((s) => s.slug === th.slug);
 const chartComponents = { price: PriceChart, users: UsersChart, capital: CapitalChart, compute: ComputeChart, horizon: HorizonChart, context: ContextChart };
 const chartNotes = {
@@ -73,6 +76,7 @@ const threadJsonLd = buildGraph(siteBase, lang, [
     author: { '@id': orgId(siteBase) },
     publisher: { '@id': orgId(siteBase) },
     isPartOf: { '@id': websiteId(siteBase) },
+    citation: comparison?.dates.flatMap(d => d.urls),
   },
 ]);
 ---
@@ -142,6 +146,8 @@ const threadJsonLd = buildGraph(siteBase, lang, [
       <div class="prose t-prose">
         {paras.map((p) => <p>{p}</p>)}
       </div>
+
+      {comparison && <MediaComparison comparison={comparison} />}
 
       {charts.map(({ anchor, slug }) => {
         const Chart = chartComponents[anchor];
