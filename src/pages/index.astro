@@ -1,55 +1,52 @@
 ---
-import Comparison from '../components/pairs/Comparison.astro';
-import TokenBill from '../components/pairs/TokenBill.astro';
-import Laundry from '../components/pairs/Laundry.astro';
 import Directory from '../components/pairs/Directory.astro';
-import { citations, pairElement, pairForPage } from '../lib/pairs';
 import Base from '../layouts/Base.astro';
 import { pageDates } from '../lib/page-dates';
 import Icon from '../components/Icon.astro';
-import StoryInterval from '../components/StoryInterval.astro';
-import StoryBill from '../components/StoryBill.astro';
-import StoryCode from '../components/StoryCode.astro';
 import EditorialUpdate from '../components/EditorialUpdate.astro';
+import ReadingHistory from '../components/ReadingHistory.astro';
 import { SITE, categoryLabel } from '../config';
 import { countWord, HTML_LANG, i18n } from '../i18n';
-import { getData } from '../lib/data';
-import { codeComparison, comparisons } from '../lib/comparisons';
+import { BUILD_DAY, getData } from '../lib/data';
+import { CHAPTERS, DATASETS, getDatasetView, type DatasetSlug } from '../lib/datasets';
+import { ENTITIES } from '../lib/entities';
+import { comparisons } from '../lib/comparisons';
 import { dotDate } from '../lib/dates';
-import { color, ink } from '../lib/ribbons';
+import { ink } from '../lib/ribbons';
 import { buildGraph, websiteId } from '../lib/schema';
 import { sourceKind } from '../lib/source-labels';
-import ReadingHistory from '../components/ReadingHistory.astro';
 import { coverSlug, getStories } from '../lib/stories';
 import { recordPath } from '../lib/milestones';
 import { storyImage } from '../lib/story-images';
-import '../styles/stories.css';
+import { developer, shortStudies } from '../lib/research';
+import { revisits, verdicts } from '../lib/revisits';
+import { getCalendarYears } from '../lib/years';
+import '../styles/home.css';
 
 const { lang, t, href } = i18n(Astro.url);
-const pair = pairForPage(Astro.url);
+const zh = lang === 'zh';
 const stories = getStories(lang);
-const home = !Astro.params.slug;
-const story = stories.find((s) => s.slug === (Astro.params.slug ?? coverSlug))!;
-const { slug, title, intro, moments, thread, ending, afterword } = story;
-const followup = slug === 'agents' && moments[2].event.id === 114 ? codeComparison(lang) : null;
+const coverStory = stories.find((s) => s.slug === coverSlug) ?? stories[0];
 const { events, threads } = getData(lang);
+const sourceCount = new Set(events.flatMap((e) => e.sources)).size;
 const storyCount = countWord(lang, stories.length);
-const pageTitle = home ? t({
-  zh: `${SITE.name} ${SITE.nameEn}｜从${storyCount}个问题读懂 ChatGPT 以来的 AI 发展史`,
-  en: `AI history since ChatGPT in ${storyCount} short stories · ${SITE.nameEn}`,
-}) : `${story.seoTitle} · ${t({ zh: SITE.name, en: SITE.nameEn })}`;
-const description = home ? t({
-  zh: `AI 为什么要先想一想？读 100 万个 token 要多少钱？从${storyCount}个故事出发，沿时间线查阅 ${events.length} 件 AI 大事的原始资料与报道。`,
-  en: `Why do reasoning models pause? What does a million tokens cost? Read ${storyCount} short stories and check the sources behind ${events.length} events in AI history.`,
-}) : story.seoDescription;
+
+const pageTitle = t({
+  zh: `${SITE.name} ${SITE.nameEn}｜AI 发展史年鉴、可核实大事记与数据图表`,
+  en: `${SITE.nameEn} · Sourced AI History, Studies & Data Yearbook`,
+});
+const description = t({
+  zh: `自 2022 年 11 月 30 日 ChatGPT 发布起，逐日整理 ${events.length} 件 AI 大事、${DATASETS.length} 组可引用数据、${storyCount}篇导读故事与原创专题，附 ${sourceCount} 个来源。`,
+  en: `Explore ${events.length} sourced AI events, ${DATASETS.length} citable datasets, ${storyCount} short stories and original studies since ChatGPT launched on November 30, 2022.`,
+});
+
 const site = Astro.site!;
 const url = new URL(Astro.url.pathname, site).href;
 const jsonLd = buildGraph(site, lang, [{
   '@type': 'WebPage', '@id': url + '#webpage', url, name: pageTitle, description,
   inLanguage: HTML_LANG[lang], ...pageDates(Astro.url.pathname),
   isPartOf: { '@id': websiteId(site) },
-  citation: [...new Set([...moments.map(m => m.url), afterword.url, ...(followup ? [followup.release.sources[0]] : []), ...citations(pair)])],
-  hasPart: home ? {
+  hasPart: {
     '@type': 'WebPageElement', '@id': url + '#comparisons',
     name: t({ zh: '原创对读', en: 'Comparisons' }),
     mainEntity: {
@@ -58,264 +55,245 @@ const jsonLd = buildGraph(site, lang, [{
         '@type': 'ListItem', position: index + 1, name: t(item.title), url: new URL(href(item.path), site).href,
       })),
     },
-  } : pairElement(pair, url, lang),
+  },
   mainEntity: {
-    '@type': 'ItemList', name: title.join(''),
-    itemListElement: moments.map(({ event, path }, i) => ({
-      '@type': 'ListItem', position: i + 1, name: event.title, url: new URL(href(path), site).href,
+    '@type': 'ItemList',
+    name: t({ zh: 'AI 纪年故事导读', en: 'Munin AI stories' }),
+    numberOfItems: stories.length,
+    itemListElement: stories.map((s, i) => ({
+      '@type': 'ListItem', position: i + 1, name: s.title.join(''), url: new URL(href(s.path), site).href,
     })),
   },
 }]);
 
-const index = stories.indexOf(story);
-const previous = stories.at(index - 1)!;
-const next = stories[(index + 1) % stories.length];
-const folio = (n: number) => String(n).padStart(2, '0');
-const latest = events.slice(-4).reverse();
-const period = (s: typeof story) => {
+const period = (s: (typeof stories)[number]) => {
   const years = s.moments.map(m => m.event.year);
   return years[0] === years[2] ? years[0] : `${years[0]} — ${years[2]}`;
 };
-const breakAt = ([lead]: string[]) => lead.indexOf('，') + 1 || lead.length;
-const headingBreak = breakAt(title);
-const moreLabel = t({ zh: '更多故事', en: 'More stories' });
-// 早期首页的通用段落书签属于推理篇。换封后用当前故事的固定路径生成新书签。
-const sectionBase = home && slug !== 'reasoning' ? href(story.path) : '';
-const readLabel = t({ zh: '读三个时刻', en: 'Read story' });
+const firstSentence = (text: string) =>
+  (zh ? text.split(/(?<=[。？])/)[0] : text.split(/(?<=[.?])\s+/)[0]) ?? text;
+
+// 数据年鉴四章各取一张代表图，读数与口径和年鉴同源。
+const spotlightSlugs: DatasetSlug[] = ['chatgpt-users', 'ai-time-horizon', 'llm-api-pricing', 'nvidia-datacenter-revenue'];
+const spotlights = spotlightSlugs.map((slug, idx) => ({
+  chapter: CHAPTERS[idx],
+  numeral: ['I', 'II', 'III', 'IV'][idx],
+  view: getDatasetView(slug, lang),
+}));
+
+const featuredRevisits = ['pause', 'stargate'].map(slug => revisits.find(r => r.slug === slug)!);
+const licenseStudy = shortStudies.find(s => s.slug === 'open')!;
+const latest = events.slice(-6).reverse();
+const quickEntities = ENTITIES.slice(0, 8);
+const calendarYears = getCalendarYears();
 ---
 <Base current="home" exactTitle={pageTitle} description={description} jsonLd={jsonLd}>
-  <article class="story-page reading" data-story={slug} style={`--story-ink:${ink(slug)};--strand:${color(slug)}`}>
-    <div class="story-top">
-      <header class="opening">
-        <div class="cover-copy">
-          <div class="byline">
-            {home ? (
-              <a class="purpose" href={href('/about/#collect-h')}>
-                {t({ zh: 'ChatGPT 发布以来的 AI 大事与出处', en: 'AI since ChatGPT, with sources' })}
-              </a>
-            ) : (
-              <><a href={href(`/threads/${slug}/`)}>{thread.title}</a><span>{period(story)}</span></>
-            )}
-            <a class="read-story" href={sectionBase + '#moments-h'}>{readLabel}<Icon name="arrow" size={15} /></a>
-          </div>
-          <h1>
-            {lang === 'zh' ? <>{title[0].slice(0, headingBreak)}<br />{title[0].slice(headingBreak)}</> : title[0]}<em>{title[1]}</em>{title[2]}
-          </h1>
-          <div class="story-intro">
-            <p>{intro}</p>
-            {story.caption && (
-              <details class="answer">
-                <summary>{story.caption.label}<Icon name="down" size={14} /></summary>
-                <p>{story.caption.text}</p>
-              </details>
-            )}
-          </div>
-        </div>
-        <figure class="cover-plate">
-          <img class="print" {...storyImage(slug)} width="1374" height="916" fetchpriority="high" alt="" />
-        </figure>
-        {stories.length > 1 && (
-          <nav class="turn" aria-label={t({ zh: '翻阅故事', en: 'Turn the page' })}>
-            <a class="turn-page" rel="prev" aria-keyshortcuts="ArrowLeft" href={href(previous.path)} aria-label={t({ zh: '上一篇', en: 'Previous story' }) + ' · ' + previous.title.join('')} title={previous.title.join('')}><Icon name="back" size={19} /></a>
-            <span class="folio" role="img" aria-label={t({ zh: `第 ${index+1} 篇，共 ${stories.length} 篇`, en: `Story ${index+1} of ${stories.length}` })}>
-              <b>{folio(index + 1)}</b><i style={`--read:${100 * (index + 1) / stories.length}%`}></i>{folio(stories.length)}
-            </span>
-            <a class="turn-page" rel="next" aria-keyshortcuts="ArrowRight" href={href(next.path)} aria-label={t({ zh: '下一篇', en: 'Next story' }) + ' · ' + next.title.join('')} title={next.title.join('')}><Icon name="arrow" size={19} /></a>
-            <a class="browse" href="#stories">
-              <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                <path d="M1.8 3.5h2m3 0h11.5M1.8 10h2m3 0h11.5M1.8 16.5h2m3 0h11.5"/>
-              </svg>{t({ zh: '故事目录', en: 'Story index' })}
-            </a>
-            <a class="browse compare-index" href={home ? '#comparisons' : href('/#comparisons')}>
-              {t({ zh: '原创对读', en: 'Comparisons' })}
-            </a>
-            <a class="turn-read" href={sectionBase + '#moments-h'}>{readLabel}<Icon name="arrow" size={15} /></a>
-            <span class="visually-hidden" role="status"></span>
-          </nav>
-        )}
-      </header>
-      <ReadingHistory placement={home ? 'home' : 'stories'} />
-    </div>
-    {home && <EditorialUpdate />}
-    <section class="episode" aria-labelledby="moments-h">
-      <header class="section-title">
-        <h2 id="moments-h" tabindex="-1">{t({ zh: '三个时刻', en: 'Three moments' })}{home && <small class="story-period">{period(story)}</small>}</h2>
-        <div class="timeline-links">
-          <a class="all-link" href={href(`/threads/${slug}/#t-events-h`)}>
-            <span>{home ? thread.title : t({ zh: '本条线索', en: 'This thread' })}<span class="timeline-count">{t({ zh: ` · ${thread.events.length} 件事`, en: ` · ${thread.events.length} events` })}</span></span><Icon name="arrow" size={17} />
+  <div class="home-page reading">
+    <header class="home-hero">
+      <div class="hero-copy">
+        <div class="hero-kicker">
+          <span class="kicker-day num">
+            {zh ? <>2022.11.30 起 · 第 <span data-today-count>{BUILD_DAY}</span> 天</> : <>Since 2022.11.30 · Day <span data-today-count>{BUILD_DAY}</span></>}
+          </span>
+          <a href={href('/about/#collect-h')}>
+            {t({ zh: `${events.length} 件事 · ${sourceCount} 个来源`, en: `${events.length} events · ${sourceCount} sources` })}
           </a>
-          {home && <a class="full-archive" href={href('/chronicle/')}>
-            {t({ zh: `全部 ${events.length} 件大事`, en: `All ${events.length} events` })}<Icon name="arrow" size={17} />
-          </a>}
+        </div>
+        <h1>
+          {zh ? (
+            <>在变化中，<br /><em>看见脉络</em>。</>
+          ) : (
+            <>Explore the milestones.<br /><em>Follow the threads.</em></>
+          )}
+        </h1>
+        <p class="hero-deck">
+          {t({
+            zh: `自 ChatGPT 发布起，逐日整理 ${events.length} 件 AI 大事、${DATASETS.length} 组可引用数据与原创专题。每条事实均附一手来源，供普通读者读懂，也供研究者随时查证。`,
+            en: `A continuously updated archive of ${events.length} AI events, ${DATASETS.length} citable datasets and original studies since ChatGPT launched. Built to read clearly and check against primary sources.`,
+          })}
+        </p>
+        <a class="hero-search" href={href('/chronicle/#search')} data-search-trigger aria-label={t({ zh: '搜索事件、型号、日期或编号', en: 'Search events, models, dates or IDs' })}>
+          <Icon name="search" size={18} />
+          <span>{t({ zh: '搜事件、型号、日期或 #编号…', en: 'Search events, models, dates or #ID…' })}</span>
+          <kbd aria-hidden="true">/</kbd>
+        </a>
+        <div class="hero-paths">
+          <a href="#stories">{t({ zh: `从${storyCount}个问题读起`, en: `Start with ${storyCount} stories` })}<Icon name="arrow" size={15} /></a>
+          <a class="full-archive" href={href('/chronicle/')}>{t({ zh: '查阅完整大事记', en: 'Browse the archive' })}<Icon name="arrow" size={15} /></a>
+          <a href={href('/data/')}>{t({ zh: 'AI 数据年鉴', en: 'Data yearbook' })}<Icon name="arrow" size={15} /></a>
+        </div>
+      </div>
+      <figure class="hero-plate">
+        <img class="print" {...storyImage(coverStory.slug)} width="1374" height="916" fetchpriority="high" alt="" />
+        <a class="hero-caption" href={href(coverStory.path)}>
+          <span>{t({ zh: '本期导读', en: 'Featured story' })}</span>
+          <strong>{coverStory.title.join('')}</strong>
+          <Icon name="arrow" size={15} />
+        </a>
+      </figure>
+    </header>
+
+    <div class="home-dispatch">
+      <ReadingHistory placement="home" />
+      <EditorialUpdate />
+    </div>
+
+    <section class="home-band home-band--first" aria-labelledby="studies-h">
+      <header class="band-head">
+        <h2 id="studies-h">{t({ zh: '原创专题与回看', en: 'Original studies & revisited' })}</h2>
+        <div class="band-head-links">
+          <a href={href('/research/')}>{t({ zh: '全部原创专题', en: 'All studies' })}<Icon name="arrow" size={16} /></a>
+          <a href={href('/revisited/')}>{t({ zh: '后来呢？年度回看', en: 'What happened next?' })}<Icon name="arrow" size={16} /></a>
         </div>
       </header>
-      <ol class="moments">
-        {moments.map(({ event, url, credit, publisher, heading, copy, path }, i) => (
-          <li class="moment" id={`moment-${event.id}`}>
-            <a href={href(`/chronicle/#e${event.id}`)} class="moment-date" title={event.title}
-              aria-label={t({zh:'在大事记中查看',en:'View in archive'}) + ' · ' + dotDate(event.date) + ' · ' + event.title}>
-              <time datetime={event.date}>{dotDate(event.date)}</time>
-            </a>
-            <h3>{heading}</h3>
-            <p>{copy[0]}{copy[1] && <a class="record-link" href={href(path)} title={event.title}>{copy[1]}</a>}{copy[2]}</p>
-            <div class="verify-links">
-              <a class="original" target="_blank" rel="noopener" href={url} data-original title={publisher} aria-label={[credit, publisher, event.title].join(' · ')}>
-                {credit}<Icon name="external" size={14} />
-              </a>
-              <a href={href(`/explore/?event=${event.id}&thread=${slug}&story=${slug}.${event.id}`)} aria-label={t({ zh: `从这里漫游 · ${event.title}`, en: `Explore from here · ${event.title}` })}>
-                <span>{lang === 'zh' ? <><span class="from-here">从这里</span>漫游</> : <>Explore<span class="from-here"> from here</span></>}</span><Icon name="arrow" size={15} />
-              </a>
+      <div class="studies-grid">
+        <a class="study-lead" href={href(developer.path)}>
+          <div class="study-kicker">
+            {t({ zh: '编程实测', en: 'Coding study' })}
+            <span>METR · {t({ zh: '246 项任务复算', en: '246 tasks reanalyzed' })}</span>
+          </div>
+          <h3>{t(developer.title)}</h3>
+          <p>{t(developer.excerpt)}</p>
+          <div class="study-stat">
+            <b class="num">+19%</b>
+            <span>{t({ zh: '首轮估计耗时变化 · 附复算脚本与双任务自测工具', en: 'First-trial time estimate · With Python script & self-test' })}</span>
+          </div>
+          <span class="study-cta">{t({ zh: '读研究，算自己的时间账', en: 'Read the study and time your own tasks' })}<Icon name="arrow" size={16} /></span>
+        </a>
+        <div class="study-stack">
+          <article class="study-card">
+            <div class="study-kicker">
+              {t({ zh: '年度回看', en: 'Revisited' })}
+              <span>2023 — 2026 · {t({ zh: `${revisits.length} 个判断`, en: `${revisits.length} claims` })}</span>
             </div>
-            {story.intervals[i].length > 0 && (
-              <StoryInterval slug={slug} title={thread.title} from={event} to={moments[i + 1]?.event} items={story.intervals[i]} />
-            )}
+            <h3>
+              <a class="card-title" href={href('/revisited/')}>
+                {t({ zh: '后来呢？对照旧材料与后续证据', en: 'What happened next? Checking old claims' })}
+                <Icon name="arrow" size={17} />
+              </a>
+            </h3>
+            <p>{t({
+              zh: '从六个月暂停公开信到 Stargate 与 Cursor 收购，逐条回到当年原文，写明哪些成立、哪些被反驳、哪些仍待验证。',
+              en: 'From the six-month pause letter to Stargate and the Cursor deal, check original claims against later evidence.',
+            })}</p>
+            <div class="verdict-row">
+              {featuredRevisits.map(r => (
+                <a href={href('/revisited/#' + r.slug)}>
+                  <em data-v={r.status}>{t(verdicts[r.status])}</em>
+                  <span>{t(r.title)}</span>
+                </a>
+              ))}
+            </div>
+          </article>
+          <article class="study-card">
+            <div class="study-kicker">
+              {t({ zh: '短专题 · 许可与实测', en: 'Short studies · Licenses & use' })}
+              <span>{t({ zh: '附条款与数据复算', en: 'With primary terms' })}</span>
+            </div>
+            <h3>
+              <a class="card-title" href={href('/research/open/')}>
+                {t(licenseStudy.title)}
+                <Icon name="arrow" size={17} />
+              </a>
+            </h3>
+            <p>{t({
+              zh: '对照 Mistral 5 预览版、DeepSeek-R1、Qwen2.5-3B 与 Llama 2 原文许可，分清“能下载权重”和“可商用”的边界。',
+              en: 'Compare original licenses for Mistral 5 Preview, DeepSeek-R1, Qwen2.5-3B and Llama 2 to see where commercial terms change.',
+            })}</p>
+            <div class="verdict-row">
+              <a href={href('/research/reliability/')}><em>{t({ zh: '真实使用', en: 'Real-world use' })}</em><span>{t({ zh: '医疗模拟问诊为何人机不如模型独答？', en: 'When models pass but assisted users miss' })}</span></a>
+              <a href={href('/research/costs/')}><em>{t({ zh: '账单', en: 'Costs' })}</em><span>{t({ zh: '输入半价，账单能减半吗？', en: 'Half-price input, half the bill?' })}</span></a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="home-band" id="stories" aria-labelledby="stories-h">
+      <header class="band-head">
+        <h2 id="stories-h">{t({ zh: `从${storyCount}个问题读懂 AI 历史`, en: `Start with ${storyCount} questions` })}</h2>
+        <div class="band-head-links">
+          <a href={href('/threads/')}>{t({ zh: `全部 ${threads.length} 条主题线索`, en: `All ${threads.length} threads` })}<Icon name="arrow" size={16} /></a>
+          <a href={href('/explore/')}>{t({ zh: '沿线索漫游', en: 'Explore threads' })}<Icon name="arrow" size={16} /></a>
+        </div>
+      </header>
+      <div class="story-grid">
+        {stories.map((s) => (
+          <a class="story-card" href={href(s.path)} style={`--card-ink:${ink(s.slug)}`}>
+            <div class="story-card-art">
+              <img class="print" {...storyImage(s.slug, true)} width="480" height="320" alt="" loading="lazy" />
+            </div>
+            <div class="story-card-meta">
+              <span class="story-card-thread">{s.thread.title}</span>
+              <span class="story-card-period num">{period(s)}</span>
+            </div>
+            <h3>{s.title[0]}<em>{s.title[1]}</em>{s.title[2]}</h3>
+            <p>{firstSentence(s.intro)}</p>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <section class="home-band" aria-labelledby="data-h">
+      <header class="band-head">
+        <h2 id="data-h">{t({ zh: 'AI 数据年鉴', en: 'AI Data Yearbook' })}</h2>
+        <div class="band-head-links">
+          <a href={href('/data/')}>{t({ zh: `全部 ${DATASETS.length} 张图与 CSV / JSON`, en: `All ${DATASETS.length} charts & CSV / JSON` })}<Icon name="arrow" size={16} /></a>
+          <a href={href('/rings/')}>{t({ zh: '年轮全景与能力线', en: 'Rings & capability stack' })}<Icon name="arrow" size={16} /></a>
+        </div>
+      </header>
+      <div class="data-strip">
+        {spotlights.map(({ chapter, numeral, view }) => (
+          <a class="data-card" href={href(`/data/${view.slug}/`)}>
+            <div class="data-chapter">
+              <span>{numeral}</span>
+              <span>{t(chapter)}</span>
+            </div>
+            <p class="data-stat num">{view.stat}</p>
+            <h3>{view.shortLabel}</h3>
+            <p class="data-sub">{view.sub}</p>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <section class="home-band" aria-labelledby="recent-h">
+      <header class="band-head">
+        <h2 id="recent-h">{t({ zh: '近期发生', en: 'Recent events' })}</h2>
+        <a href={href('/chronicle/')}>{t({ zh: `大事记 · ${events.length} 件事`, en: `Archive · ${events.length} events` })}<Icon name="arrow" size={16} /></a>
+      </header>
+      <ol class="recent-list">
+        {latest.map(e => (
+          <li>
+            <a href={href(recordPath(e.id))}>
+              <time datetime={e.date}>{dotDate(e.date)}</time>
+              <span>{categoryLabel(e.category, lang)}</span>
+              <strong>{e.title}{e.verify && <small>{t({ zh: '待核实', en: 'Unverified' })}</small>}</strong>
+              <Icon name="arrow" size={18} />
+            </a>
+            <a href={e.sources[0]} data-original target="_blank" rel="noopener" aria-label={sourceKind(e.sources[0], lang) + ' · ' + e.title}>
+              {sourceKind(e.sources[0], lang)}<Icon name="external" size={14} />
+            </a>
           </li>
         ))}
       </ol>
-      {followup && <StoryCode comparison={followup} />}
-    </section>
-    <section class="story-ending" aria-labelledby="ending-h">
-      <h2 id="ending-h">{ending.heading}</h2>
-      <div class="ending-copy">
-        <p>{ending.body}</p>
-        {ending.links.length > 0 && <div class="ending-links">
-          {ending.links.map(({ url, external, label }) => (
-            <a href={external ? url : href(url)} target={external ? '_blank' : undefined} rel={external ? 'noopener' : undefined}>
-              {label}<Icon name={external ? 'external' : 'arrow'} />
-            </a>
+      <div class="quick-browse">
+        <nav class="browse-group" aria-label={t({ zh: '按公司与模型查阅', en: 'Browse by company or model' })}>
+          <span class="browse-label">{t({ zh: '公司与模型', en: 'Entities' })}</span>
+          {quickEntities.map(ent => (
+            <a href={href(`/entities/${ent.slug}/`)}>{ent[lang].shortName}</a>
           ))}
-        </div>}
-      </div>
-      {slug === 'price' && <StoryBill />}
-    </section>
-    <section class="story-afterword" id="afterword" aria-labelledby="afterword-h">
-      <header>
-        <div class="afterword-caption">
-          <span>{t({ zh: '后来', en: 'Since then' })}</span>
-          <time datetime={afterword.date}>{dotDate(afterword.date)}</time>
-          {afterword.chart && <span>{t({ zh: '榜单快照', en: 'Leaderboard snapshot' })}</span>}
-        </div>
-        <h2 id="afterword-h">{afterword.heading}</h2>
-        <a class="afterword-return" href={sectionBase + '#ending-h'}><Icon name="back" size={14} />{t({ zh: slug === 'reasoning' ? '回到球拍题' : '回到故事结尾', en: slug === 'reasoning' ? 'Back to the puzzle' : 'Back to the story' })}</a>
-      </header>
-      <div class="afterword-text">
-        <p>{afterword.body}</p>
-        <div class="afterword-links">
-          <a href={href(afterword.path)}>{afterword.chart
-            ? t({ zh: '对照五档成绩', en: 'Compare all five settings' })
-            : t({ zh: '查看事件记录', en: 'View event' })}<Icon name="arrow" size={15} /></a>
-          <a href={afterword.url} target="_blank" rel="noopener" data-original>
-            {afterword.label}<Icon name="external" size={14} />
-          </a>
-          {home && <a href={href(story.path)}>{t({ zh: '本篇固定网址', en: 'Story permalink' })}<Icon name="arrow" size={15} /></a>}
-          {slug === 'agents' && <a href={href('/research/developer-productivity/')}>{t({ zh: '实测编程耗时', en: 'Coding time study' })}<Icon name="arrow" size={15} /></a>}
-          <button type="button" data-copy={href(story.path + '#afterword')} data-done={t({zh: '已复制', en: 'Copied'})}>
-            {t({zh: '复制后续链接', en: 'Copy link'})}
-          </button>
-        </div>
+          <a class="browse-all" href={href('/entities/')}>{t({ zh: `全部 ${ENTITIES.length} 个`, en: `All ${ENTITIES.length}` })}<Icon name="arrow" size={14} /></a>
+        </nav>
+        <nav class="browse-group" aria-label={t({ zh: '按年份查阅', en: 'Browse by year' })}>
+          <span class="browse-label">{t({ zh: '年度档案', en: 'By year' })}</span>
+          {calendarYears.map(y => (
+            <a class="num" href={href(`/year/${y}/`)}>{y}</a>
+          ))}
+        </nav>
       </div>
     </section>
-    {pair && (
-      <Comparison pair={pair}>
-        {pair.key === 'token-bill' && <TokenBill />}
-        {pair.key === 'laundry-score' && <Laundry pair={pair} />}
-      </Comparison>
-    )}
-    {home && <Directory />}
-    {stories.length > 1 && <section class="other-stories" id="stories" aria-labelledby="stories-h">
-      <header class="section-title">
-        <h2 id="stories-h">{moreLabel}</h2>
-        <a href={href('/threads/')}>{t({zh: `全部 ${threads.length} 条线索`, en: `All ${threads.length} threads`})}<Icon name="arrow" size={17} /></a>
-      </header>
-      <div class="shelf">
-        {stories.filter((s) => s !== story).map((s) => (
-          <a href={href(s.path)} style={`--other:${ink(s.slug)}`}>
-            <img class="print" {...storyImage(s.slug, true)} width="480" height="320" alt="" loading="lazy" />
-            <span>{s.thread.title}</span>
-            <h3>{lang === 'zh' ? (
-              <><span>{s.title[0].slice(0, breakAt(s.title))}</span><wbr /><span>{s.title.join('').slice(breakAt(s.title))}<Icon name="arrow" size={17} /></span></>
-            ) : <>{s.title.join('')}<Icon name="arrow" size={17} /></>}</h3>
-          </a>
-        ))}
-      </div>
-    </section>}
-  </article>
-  {home && <section class="recent reading" aria-labelledby="recent-h">
-    <header class="section-title">
-      <h2 id="recent-h">{t({zh:'近期发生',en:'Recent events'})}</h2>
-      <a href={href('/chronicle/')}>{t({zh:`大事记 · ${events.length} 件事`,en:`Archive · ${events.length} events`})}<Icon name="arrow" size={17} /></a>
-    </header>
-    <ol>
-      {latest.map(e => <li>
-        <a href={href(recordPath(e.id))}>
-          <time datetime={e.date}>{dotDate(e.date)}</time>
-          <span>{categoryLabel(e.category,lang)}</span>
-          <strong>{e.title}{e.verify && <small>{t({zh:'待核实',en:'Unverified'})}</small>}</strong>
-          <Icon name="arrow" size={18} />
-        </a>
-        <a href={e.sources[0]} data-original target="_blank" rel="noopener" aria-label={sourceKind(e.sources[0], lang) + ' · ' + e.title}>
-          {sourceKind(e.sources[0], lang)}<Icon name="external" size={14}/>
-        </a>
-      </li>)}
-    </ol>
-  </section>}
+
+    <Directory />
+  </div>
 </Base>
-
-
-<script>
-  import { basePath } from '../i18n';
-
-  // 只有另一篇故事也提供封面快照。去漫游或档案时不启动翻篇过渡。
-  window.addEventListener('pageswap', ({ activation, viewTransition }) => {
-    const url = activation?.entry.url;
-    if (!viewTransition || !url) return;
-    const path = basePath(new URL(url).pathname);
-    if (path !== '/' && !path.startsWith('/stories/')) {
-      viewTransition.skipTransition();
-      void viewTransition.ready.catch(() => {});
-    }
-  });
-
-  const cover = document.querySelector<HTMLElement>('.cover-plate')!;
-  const turn = document.querySelector<HTMLElement>('.turn');
-  const arrow = (rel: 'prev' | 'next') => turn?.querySelector<HTMLAnchorElement>(`[rel="${rel}"]`);
-  // 只把键盘翻篇的焦点带到下一份静态文档。一次性标记不进入地址或分享链接。
-  const focusKey = 'munin-story-turn';
-  try {
-    const saved = sessionStorage.getItem(focusKey);
-    sessionStorage.removeItem(focusKey);
-    const direction = saved === 'next:' + location.href ? 'next' : saved === 'prev:' + location.href ? 'prev' : null;
-    if (turn && direction) {
-      arrow(direction)?.focus();
-      turn.querySelector('[role=status]')!.textContent =
-        turn.querySelector('.folio')!.getAttribute('aria-label') + ' · ' + document.querySelector('h1')!.textContent;
-    }
-  } catch { /* 禁止存储时仍可用普通链接翻篇。 */ }
-
-  // 仅在翻篇控件内处理方向键。封面上的单指横划保留浏览器的纵向滚动和双指缩放。
-  turn?.addEventListener('keydown', (ev) => {
-    if (ev.repeat || ev.altKey || ev.metaKey || ev.ctrlKey || ev.shiftKey) return;
-    const direction = ev.key === 'ArrowRight' ? 'next' : ev.key === 'ArrowLeft' ? 'prev'
-      : ev.key === 'Enter' && ev.target instanceof HTMLAnchorElement ? ev.target.rel : '';
-    if (direction !== 'next' && direction !== 'prev') return;
-    const link = arrow(direction)!;
-    try { sessionStorage.setItem(focusKey, direction + ':' + link.href); } catch {}
-    if (ev.key === 'Enter') return;
-    ev.preventDefault();
-    link.click();
-  });
-  let start: PointerEvent | undefined;
-  cover.addEventListener('pointerdown', (ev) => {
-    start = ev.isPrimary && ev.pointerType === 'touch' ? ev : undefined;
-  });
-  cover.addEventListener('pointercancel', () => { start = undefined; });
-  cover.addEventListener('pointerup', (ev) => {
-    const origin = start;
-    start = undefined;
-    if (!origin || ev.pointerId !== origin.pointerId) return;
-    const dx = ev.clientX - origin.clientX;
-    if (Math.abs(dx) > 64 && Math.abs(dx) > 2.5 * Math.abs(ev.clientY - origin.clientY)) {
-      arrow(dx < 0 ? 'next' : 'prev')?.click();
-    }
-  });
-</script>

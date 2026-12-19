@@ -512,65 +512,6 @@ function initGrow(spiral: Spiral) {
   setMode();
 }
 
-// ---- 线索：悬停或滚到哪一条，左侧年轮就串起哪一条 ----
-function initThreads() {
-  const side = getSpiral(document.querySelector('.axis-side .spiral'));
-  if (!side) return;
-  const rows = [...document.querySelectorAll<HTMLElement>('.trow')];
-  const center = side.root.querySelector<HTMLElement>('.sp-center-default');
-  const caption = center?.querySelector<HTMLElement>('.sp-caption');
-  const count = center?.querySelector<HTMLElement>('.sp-count');
-  const unit = center?.querySelector<HTMLElement>('.sp-unit');
-  const original = [caption?.textContent, count?.textContent, unit?.textContent];
-  const live = side.root.querySelector<HTMLElement>('[data-sp-live]');
-  // 窄屏上年轮中心太小，当前线索写在年轮旁边这一行
-  const now = document.querySelector<HTMLElement>('[data-axis-now]');
-  const nowDefault = now?.textContent ?? '';
-  let hover: string | null = null;
-  let current: string | null = null;
-  const apply = () => {
-    const key = hover ?? current;
-    if (key) side.setThread(key);
-    else side.clearMode();
-    // 只有一行算“当前”：悬停的那行优先，滚动带来的高亮让开
-    rows.forEach((r) => r.classList.toggle('is-current', !hover && r.dataset.thread === current));
-    const row = rows.find((r) => r.dataset.thread === key);
-    if (caption && count && unit) {
-      caption.textContent = row ? row.dataset.title! : original[0]!;
-      count.textContent = row ? row.dataset.count! : original[1]!;
-      unit.textContent = row ? t({ zh: '件事', en: 'events' }) : original[2]!;
-    }
-    if (now) now.textContent = row ? t({ zh: `${row.dataset.title}，${row.dataset.count} 件事`, en: `${row.dataset.title}: ${row.dataset.count} events` }) : nowDefault;
-  };
-  rows.forEach((row) => {
-    const key = row.dataset.thread!;
-    row.addEventListener('pointerenter', () => ((hover = key), apply()));
-    row.addEventListener('pointerleave', () => ((hover = null), apply()));
-    row.addEventListener('focusin', () => {
-      hover = key;
-      apply();
-      if (live) live.textContent = t({ zh: `年轮上串起了“${row.dataset.title}”的 ${row.dataset.count} 件事`, en: `The rings now string together ${row.dataset.count} events of “${row.dataset.title}”` });
-    });
-    row.addEventListener('focusout', () => ((hover = null), apply()));
-  });
-  const inBand = new Set<string>();
-  // 宽屏和窄屏都按滚动位置串起当前那条线（窄屏上年轮是吸顶的一条）
-  const io = new IntersectionObserver(
-    (entries) => {
-      for (const en of entries) {
-        const key = (en.target as HTMLElement).dataset.thread!;
-        if (en.isIntersecting) inBand.add(key);
-        else inBand.delete(key);
-      }
-      // 读线中间那条窄带里同时有两行时，取靠下的那行（刚滚进来的）
-      current = rows.filter((r) => inBand.has(r.dataset.thread!)).pop()?.dataset.thread ?? null;
-      apply();
-    },
-    { rootMargin: '-46% 0px -46% 0px' },
-  );
-  rows.forEach((r) => io.observe(r));
-}
-
 // ---- 页面收尾：离下一卷还有几天，按访客当天计算，不重新构建也会每天减一 ----
 function initDaysLeft() {
   const head = document.querySelector<HTMLElement>('[data-days-left]');
@@ -608,5 +549,4 @@ if (hero) {
   run('ambient', () => initAmbient(hero));
   run('grow', () => initGrow(hero));
 }
-run('threads', initThreads);
 run('days left', initDaysLeft);

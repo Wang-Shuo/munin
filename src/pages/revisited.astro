@@ -64,7 +64,7 @@ const sources = revisits.flatMap(r => [r.start, ...r.later].map(e => e.url));
   </section>
 </Study>
 <style>
-  .volume { display: grid; grid-template-columns: minmax(150px,1fr) minmax(0,3fr); gap: 24px; border-top: 2px solid var(--ink); padding-bottom: 36px }
+  .volume { display: grid; grid-template-columns: minmax(150px, 240px) minmax(0, 48rem); justify-content: space-between; gap: 24px clamp(24px, 4vw, 64px); border-top: 2px solid var(--ink); padding-bottom: 36px }
   .volume header { align-self: start; position: sticky; top: calc(var(--nav-h) + 16px); padding-top: 21px }
   .volume h2 { font: 500 clamp(48px,6vw,76px)/1 var(--display-face); letter-spacing: -.045em }
   .volume header a, summary, .rubric, li a { display: flex; align-items: center; gap: 8px; font: 500 14px/1.5 var(--sans); color: var(--study-link); min-height: 44px }
@@ -72,6 +72,7 @@ const sources = revisits.flatMap(r => [r.start, ...r.later].map(e => e.url));
   .review + .review, #method { border-top: 1px solid var(--rule) }
   .rubric { gap: 20px; font-variant-numeric: tabular-nums; min-height: unset; margin-bottom: 10px }
   time { color: var(--ink-3) }
+  [data-verdict="supported"], [data-verdict="partial"] { color: var(--study-positive) }
   [data-verdict="refuted"] { color: var(--accent-ink) }
   [data-verdict="pending"], [data-verdict="changed"] { color: var(--ink-2) }
   .review p, #method p { margin-top: 12px; text-wrap: pretty }

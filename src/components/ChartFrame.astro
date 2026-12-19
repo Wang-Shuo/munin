@@ -290,11 +290,11 @@ const sharedSource = sources.length > 1 && sources.every(source => source === so
     background: var(--ink);
   }
   .lg--line-muted {
-    background: var(--ink-4);
+    background: var(--chart-s2);
   }
   .lg--line-muted::after {
     border-radius: 1px;
-    background: var(--ink-4);
+    background: var(--chart-s2);
   }
   .lg--dash {
     width: 18px;
@@ -310,7 +310,7 @@ const sharedSource = sources.length > 1 && sources.every(source => source === so
   .lg--line-faint {
     width: 18px;
     height: 0;
-    border-top: 1.5px dashed var(--ink-4);
+    border-top: 1.75px dashed var(--chart-s3);
     position: relative;
   }
   .lg--line-faint::after {
@@ -321,7 +321,7 @@ const sharedSource = sources.length > 1 && sources.every(source => source === so
     width: 7px;
     height: 7px;
     border-radius: 1px;
-    box-shadow: inset 0 0 0 1.5px var(--ink-3); /* taste-skill-ignore: 图例里的空心符号 */
+    box-shadow: inset 0 0 0 1.6px var(--chart-s3); /* taste-skill-ignore: 图例里的空心符号 */
     background: var(--paper);
   }
   .lg--hollow {
@@ -334,7 +334,7 @@ const sharedSource = sources.length > 1 && sources.every(source => source === so
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    background: var(--ink-4);
+    background: var(--ink-3);
   }
   .lg--diamond {
     width: 7px;
@@ -404,13 +404,13 @@ const sharedSource = sources.length > 1 && sources.every(source => source === so
     stroke-linecap: round;
   }
   .c-line--muted {
-    stroke: var(--ink-4);
+    stroke: var(--chart-s2);
   }
-  /* 第三条线（Anthropic Haiku）：浅一级的墨色虚线，对比度够 3:1，又和两条实线分得开 */
+  /* 第三系列（如 Haiku / 第三条用途）：克制的青绿色虚线，与墨黑主线、石板蓝次线及朱红强调线均清晰区分 */
   .c-line--faint {
-    stroke: var(--ink-4);
-    stroke-width: 1.5;
-    stroke-dasharray: 5 4;
+    stroke: var(--chart-s3);
+    stroke-width: 1.75;
+    stroke-dasharray: 6 4;
   }
   .c-line--accent {
     stroke: var(--accent);
@@ -428,7 +428,13 @@ const sharedSource = sources.length > 1 && sources.every(source => source === so
     stroke-width: 2;
   }
   .c-dot--muted {
-    fill: var(--ink-4);
+    fill: var(--chart-s2);
+  }
+  .c-dot--faint {
+    fill: var(--chart-s3);
+  }
+  .c-dot--neutral {
+    fill: var(--ink-3);
   }
   .c-dot--accent {
     fill: var(--accent);
@@ -437,6 +443,11 @@ const sharedSource = sources.length > 1 && sources.every(source => source === so
     fill: var(--paper);
     stroke: var(--ink-3);
     stroke-width: 1.5;
+  }
+  .c-dot--hollow-s3 {
+    fill: var(--paper);
+    stroke: var(--chart-s3);
+    stroke-width: 1.75;
   }
   .c-label {
     fill: var(--ink-2);
@@ -489,6 +500,33 @@ const sharedSource = sources.length > 1 && sources.every(source => source === so
     font: 400 13px/1.45 var(--sans, system-ui, sans-serif);
     font-variant-numeric: tabular-nums;
     -webkit-tap-highlight-color: transparent;
+    transition: border-color 0.18s;
+  }
+  @media (min-width: 761px) and (pointer: fine) {
+    .chart-probe {
+      min-height: 34px;
+      margin: 2px 0;
+      border-top: 0;
+      border-bottom-color: var(--rule-2);
+    }
+    .chart-probe .chart-hint {
+      font-size: 12px;
+      opacity: 0.72;
+      transition: opacity 0.18s;
+    }
+    .chart-probe button {
+      height: 32px;
+      opacity: 0.48;
+      transition: opacity 0.18s, color 0.18s, background 0.18s;
+    }
+    .chart:is(:hover, :focus-within) .chart-probe .chart-hint,
+    .chart:is(:hover, :focus-within) .chart-probe button,
+    .chart-probe:has(.chart-tip:not([hidden])) button {
+      opacity: 1;
+    }
+    .chart-probe:has(.chart-tip:not([hidden])) {
+      border-bottom-color: var(--rule);
+    }
   }
   .chart:not([data-ready]) :is(.chart-probe, .seg, button.chart-act) { visibility: hidden }
   @media (scripting: none) { .chart:not([data-ready]) :is(.chart-probe, .seg, button.chart-act) { display: none } }

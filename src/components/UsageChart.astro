@@ -114,7 +114,7 @@ const rail = views.map(v => {
         <g data-topic-line={l.key === 'multimedia' ? '' : undefined}>
           <path class:list={['c-line', { 'c-line--accent': l.key === 'guidance', 'c-line--faint': l.key === 'multimedia' }]} d={l.path} />
           {l.xy.map(([px, py]) => l.key === 'multimedia'
-            ? <rect class="c-dot c-dot--muted" x={px - 3} y={py - 3} width="6" height="6" rx=".8" />
+            ? <rect class="c-dot c-dot--faint" x={px - 3} y={py - 3} width="6" height="6" rx=".8" />
             : <circle class:list={['c-dot', {'c-dot--accent': l.key === 'guidance'}]} cx={px} cy={py} r={v.wide ? 4 : 3.3} />)}
           <text class:list={['c-label', { 'c-label--strong': l.key === 'guidance' }]} x={v.lastX + 13} y={l.labelY}>{l.label}</text>
         </g>

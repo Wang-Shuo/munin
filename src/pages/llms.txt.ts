@@ -6,6 +6,7 @@ import { ENTITIES, getEntityView } from '../lib/entities';
 import { getMilestoneSlugs, getMilestoneView } from '../lib/milestones';
 import { getCalendarYears } from '../lib/years';
 import { comparisons } from '../lib/comparisons';
+import { shortStudies } from '../lib/research';
 
 // 面向 AI 搜索引擎与研究代理的标准化站点索引（llms.txt 规范），构建时从 YAML 自动派生。
 export const GET: APIRoute = ({ site }) => {
@@ -58,12 +59,13 @@ export const GET: APIRoute = ({ site }) => {
 
 ## Core Pages
 
-- [English Home](${base}/en/): Short, sourced stories about AI milestones
+- [English Home](${base}/en/): Sourced AI history front page with search, original studies, stories, data highlights & comparisons
 - [Original studies](${base}/en/research/) on coding, costs, reliability, licenses and finance
 - [Developer productivity](${base}/en/research/developer-productivity/) with reanalysis code and trial sources
+${shortStudies.map(s => `- [${s.title.en}](${base}/en${s.path}): ${s.excerpt.en}`).join('\n')}
 - [Revisited](${base}/en/revisited/) follows past claims through later evidence
 - [Explore](${base}/en/explore/): Follow an event across different story threads
-- [Rings](${base}/en/rings/): Interactive ring timeline, milestones, capability stack & six curves
+- [Rings](${base}/en/rings/): Interactive ring timeline, milestones & four overlapping capability lines
 - [Chinese Home (中文首页)](${base}/): 中文底本首页
 - [Complete AI Timeline](${base}/en/chronicle/): Full searchable, filterable archive of all ${en.events.length} events
 - [Companies & Models Directory](${base}/en/entities/): ${ENTITIES.length} dedicated entity timelines

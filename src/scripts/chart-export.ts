@@ -46,7 +46,11 @@ function drawKey(ctx: CanvasRenderingContext2D, kind: string, x: number, y: numb
   const hollow = kind === 'hollow' || kind === 'line-faint' || kind === 'diamond';
   ctx.lineWidth = 1.6;
   ctx.strokeStyle = kind === 'accent' ? color('--accent')
-    : kind === 'line' || kind === 'diamond' ? color('--ink') : color('--ink-4');
+    : kind === 'line' || kind === 'diamond' ? color('--ink')
+    : kind === 'line-muted' ? color('--chart-s2')
+    : kind === 'line-faint' ? color('--chart-s3')
+    : kind === 'dot-muted' ? color('--ink-3')
+    : color('--ink-4');
   if (kind.startsWith('line') || kind === 'accent') {
     if (kind === 'line-faint') ctx.setLineDash([4, 3]);
     ctx.beginPath();

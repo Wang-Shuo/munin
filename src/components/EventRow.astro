@@ -6,7 +6,7 @@ import { milestoneSlugOf } from '../lib/milestones';
 import { studyForEvent } from '../lib/research';
 import { comparisonsFor } from '../lib/comparisons';
 import { dotDate } from '../lib/dates';
-import { categoryLabel } from '../config';
+import { categoryLabel, SITE } from '../config';
 import { dayName, i18n } from '../i18n';
 
 interface Props {
@@ -33,6 +33,13 @@ const exploreHref = href(`/explore/?event=${e.id}${exceptThread ? `&thread=${exc
 const relatedHref = ({ id, date }: { id: number; date: string }) =>
   compact || (Astro.params.year && !date.startsWith(Astro.params.year)) ? href(`/chronicle/#e${id}`) : `#e${id}`;
 const labels = sourceLabels(e.sources, lang);
+const canonicalUrl = new URL(href(milestoneSlug ? `/events/${milestoneSlug}/` : `/chronicle/#e${e.id}`), Astro.site ?? 'https://aimunin.com').href;
+const citeText = [
+  t({ zh: `${SITE.name}（${SITE.nameEn}）· 档案 #${e.id}《${e.title}》`, en: `${SITE.nameEn} (${SITE.name}), entry #${e.id}, “${e.title}”` }),
+  t({ zh: `发生于 ${e.date}`, en: `Event date ${e.date}` }),
+  canonicalUrl,
+  e.sources.length && (t({ zh: '来源 ', en: 'Sources ' }) + e.sources[0]),
+].filter(Boolean).join('  ');
 ---
 
 <article
@@ -135,11 +142,22 @@ const labels = sourceLabels(e.sources, lang);
     <div class="ev-meta">
       <span class="ev-sources" role="group" aria-label={t({ zh: '出处', en: 'Sources' })}>
         {
-          e.sources.map((s, i) => (
-            <a class="ev-src num" href={s} target="_blank" rel="noopener" title={s}>
-              {labels[i]}
-            </a>
-          ))
+          e.sources.map((s, i) => {
+            const snap = e.archives?.[s];
+            return (
+              <span class="ev-src-wrap">
+                <a class="ev-src num" href={s} target="_blank" rel="noopener" title={s}>
+                  {labels[i]}
+                </a>
+                {snap && (
+                  <a class="ev-arch num" href={snap} target="_blank" rel="noopener" title={snap}
+                    aria-label={t({ zh: `${labels[i]} 的网页存档`, en: `Archived copy of ${labels[i]}` })}>
+                    [{t({ zh: '存档', en: 'Archive' })}]
+                  </a>
+                )}
+              </span>
+            );
+          })
         }
       </span>
       {compact && <span class="ev-cat">{category}</span>}
@@ -186,6 +204,17 @@ const labels = sourceLabels(e.sources, lang);
         aria-label={t({ zh: `复制“${e.title}”的链接`, en: `Copy link to “${e.title}”` })}
       >
         {t({ zh: '复制链接', en: 'Copy link' })}
+      </button>
+      <button
+        class="ev-cite"
+        type="button"
+        data-copy={citeText}
+        data-copy-kind="citation"
+        data-cite-entry
+        data-done={t({ zh: '已复制引用', en: 'Citation copied' })}
+        aria-label={t({ zh: `复制“${e.title}”的标准引用`, en: `Copy citation for “${e.title}”` })}
+      >
+        {t({ zh: '复制引用', en: 'Copy citation' })}
       </button>
     </div>
     {
@@ -475,6 +504,20 @@ const labels = sourceLabels(e.sources, lang);
     flex-wrap: wrap;
     gap: 4px 12px;
   }
+  .ev-src-wrap {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 5px;
+  }
+  .ev-arch {
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+  .ev-arch:hover {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
   .ev-src {
     font-size: var(--fs-small);
     overflow-wrap: anywhere;
@@ -489,7 +532,8 @@ const labels = sourceLabels(e.sources, lang);
     text-decoration: underline;
     text-underline-offset: 3px;
   }
-  .ev-copy {
+  .ev-copy,
+  .ev-cite {
     font-size: var(--fs-small);
     color: var(--ink-3);
     text-decoration: underline;
@@ -497,9 +541,21 @@ const labels = sourceLabels(e.sources, lang);
     text-underline-offset: 0.25em;
     transition: color 0.18s;
   }
-  .ev-copy:hover {
+  .ev-copy:hover,
+  .ev-cite:hover {
     color: var(--ink);
     text-decoration-color: currentColor;
+  }
+  @media (scripting: none) {
+    .ev-cite {
+      display: none;
+    }
+  }
+  mark.ev-hit {
+    background: color-mix(in srgb, var(--accent) 16%, transparent);
+    color: inherit;
+    padding: 0 2px;
+    border-radius: 2px;
   }
   .ev-verify {
     margin-top: 10px;
@@ -525,6 +581,7 @@ const labels = sourceLabels(e.sources, lang);
     .ev-video,
     .ev-src,
     .ev-copy,
+    .ev-cite,
     .ev-chain-link,
     .ev-echo-by a {
       padding-block: 11px;

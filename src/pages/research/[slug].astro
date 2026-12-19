@@ -1,0 +1,20 @@
+---
+import Study from '../../layouts/Study.astro';
+import ShortStudyBody from '../../components/research/ShortStudyBody.astro';
+import { i18n } from '../../i18n';
+import { shortStudies, shortStudyBySlug, type ShortStudySlug } from '../../lib/research';
+import { getShortStudyData } from '../../lib/short-study-sources';
+
+export function getStaticPaths() {
+  return shortStudies.map((s) => ({ params: { slug: s.slug } }));
+}
+
+const slug = Astro.params.slug as ShortStudySlug;
+const study = shortStudyBySlug(slug)!;
+const { lang, t } = i18n(Astro.url);
+const { sourcesBySlug } = getShortStudyData(lang);
+---
+
+<Study kind="study" title={t(study.title)} description={t(study.excerpt)} sources={sourcesBySlug[slug]}>
+  <ShortStudyBody slug={slug} />
+</Study>

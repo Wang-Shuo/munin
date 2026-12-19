@@ -1,4 +1,4 @@
-// 核心实体时间线矩阵（16 个高搜索量机构/产品生态，自动从 events.yaml 与 en/events.yaml 匹配归类，零日常维护成本）。
+// 核心实体时间线矩阵（自动从 events.yaml 与 en/events.yaml 匹配归类，支持事件级 entities / excludeEntities 精准覆写）。
 import { getData, type ChronicleEvent } from './data';
 import { type DatasetSlug } from './datasets';
 import { type Lang } from '../i18n';
@@ -205,6 +205,79 @@ export const ENTITIES: EntityDef[] = [
       seoTitle: 'xAI timeline of Grok releases and the SpaceX acquisition',
       seoDescription: 'Find Grok launch dates and follow xAI’s computing investments, Elon Musk’s lawsuit against OpenAI and the SpaceX acquisition of xAI.',
       keywords: ['xAI timeline', 'Grok release history', 'SpaceX acquires xAI', 'Musk OpenAI lawsuit'],
+    },
+  },
+  {
+    slug: 'mistral',
+    group: 'frontier',
+    match: /\b(mistral|mixtral|nemochonk)\b/i,
+    threads: ['open', 'price'],
+    zh: {
+      name: 'Mistral AI',
+      shortName: 'Mistral',
+      dek: '从 Mistral 7B、Mixtral 8x7B 开源 MoE 到万亿参数 Large 4 与 Mistral 5 预览版许可',
+      intro: '追踪法国 AI 实验室 Mistral AI 从 7B 与 Mixtral 8x7B 混合专家模型起步，经由 Mistral Large 商业合作，到开放万亿参数权重与 Mistral 5 预览版许可条款的演进。',
+      seoTitle: 'Mistral AI 时间线｜Mistral 7B、Mixtral 与 Mistral 5 发布记录',
+      seoDescription: '查阅 Mistral 7B、Mixtral 8x7B、Mistral Large 4 与 Mistral 5 Flash/Nano 预览版的发布日期、权重许可与原始出处。',
+      keywords: ['Mistral AI 时间线', 'Mistral 7B', 'Mixtral 8x7B', 'Mistral Large'],
+    },
+    en: {
+      name: 'Mistral AI',
+      shortName: 'Mistral',
+      dek: 'From Mistral 7B and Mixtral 8x7B MoE to trillion-parameter Large 4 and Mistral 5 previews',
+      intro: 'Follow French lab Mistral AI from Mistral 7B and Mixtral 8x7B through Mistral Large, trillion-parameter open weights in Large 4, and the Mistral 5 Flash and Nano preview licenses.',
+      seoTitle: 'Mistral AI timeline, from Mistral 7B to Mistral 5 previews',
+      seoDescription: 'Look up release dates, open-weight terms and primary sources for Mistral 7B, Mixtral 8x7B, Mistral Large 4 and Mistral 5 previews.',
+      keywords: ['Mistral AI timeline', 'Mistral 7B release', 'Mixtral 8x7B', 'Mistral Large'],
+    },
+  },
+  {
+    slug: 'apple',
+    group: 'ecosystem',
+    match: /\b(apple intelligence|siri)\b|\bapple\b(?=.*(?:siri|ai|intelligence|gemini))/i,
+    threads: ['entry', 'agents'],
+    zh: {
+      name: 'Apple 与 Siri AI',
+      shortName: 'Apple',
+      dek: '从 WWDC 发布 Apple Intelligence、引入 Gemini 底层能力到推出新版 Siri AI',
+      intro: '梳理苹果将生成式 AI 融入系统级入口与语音助手的路径：2024 年 WWDC 公布 Apple Intelligence，2026 年确认引入 Gemini 能力并推出新版 Siri AI。',
+      seoTitle: '苹果 Apple AI 时间线｜Apple Intelligence 与新版 Siri AI',
+      seoDescription: '按日期查阅苹果发布 Apple Intelligence、选用 Gemini 升级底层能力以及推出 Siri AI 的关键记录与出处。',
+      keywords: ['Apple Intelligence 时间线', '苹果 AI 大事记', 'Siri AI', 'Apple Gemini'],
+    },
+    en: {
+      name: 'Apple & Siri AI',
+      shortName: 'Apple',
+      dek: 'From Apple Intelligence at WWDC to adopting Gemini and launching Siri AI',
+      intro: 'Track Apple’s path into system-wide generative AI: announcing Apple Intelligence in June 2024, partnering on Gemini for a rebuilt Siri, and launching Siri AI in June 2026.',
+      seoTitle: 'Apple AI timeline, from Apple Intelligence to Siri AI',
+      seoDescription: 'Check dates and primary sources for Apple Intelligence, Apple’s Gemini partnership for Siri and the launch of Siri AI.',
+      keywords: ['Apple AI timeline', 'Apple Intelligence launch', 'Siri AI', 'Apple Gemini'],
+    },
+  },
+  {
+    slug: 'perplexity',
+    group: 'ecosystem',
+    match: /\bperplexity\b/i,
+    datasets: ['ai-valuations'],
+    threads: ['entry', 'capital'],
+    zh: {
+      name: 'Perplexity',
+      shortName: 'Perplexity',
+      dek: '从 2022 年底推出带引用的答案引擎，到估值连续跃升至 350 亿美元',
+      intro: '记录 Perplexity 自 2022 年 12 月上线带引用的答案搜索引擎以来，在搜索入口竞争与多轮高额融资估值中的关键节点，每条附原始出处。',
+      seoTitle: 'Perplexity 时间线｜AI 答案搜索上线与多轮融资估值',
+      seoDescription: 'Perplexity 何时上线，又在哪些节点披露 200 亿至 350 亿美元估值？按日期查阅完整来源与估值对照。',
+      keywords: ['Perplexity 时间线', 'Perplexity 估值', 'AI 搜索引擎历史', 'Perplexity 融资'],
+    },
+    en: {
+      name: 'Perplexity',
+      shortName: 'Perplexity',
+      dek: 'From launching a citation-backed answer engine in late 2022 to a $35B valuation',
+      intro: 'A sourced chronology of Perplexity from its December 2022 answer-engine launch through successive valuation milestones reaching $35 billion in December 2026.',
+      seoTitle: 'Perplexity timeline, from launch to $35B valuation',
+      seoDescription: 'When did Perplexity launch, and how did its valuation move from $20B to $35B? Check sourced dates and valuation records.',
+      keywords: ['Perplexity timeline', 'Perplexity valuation', 'AI answer engine history', 'Perplexity funding'],
     },
   },
   {
@@ -434,6 +507,11 @@ function buildMatchCache(): Map<string, Set<number>> {
   for (const def of ENTITIES) {
     const ids = new Set<number>();
     for (const e of zh) {
+      if (e.excludeEntities?.includes(def.slug)) continue;
+      if (e.entities?.includes(def.slug)) {
+        ids.add(e.id);
+        continue;
+      }
       const ee = enById.get(e.id);
       const hay = [e.title, e.summary, ee?.title, ee?.summary].filter(Boolean).join(' ');
       if (def.match.test(hay)) ids.add(e.id);

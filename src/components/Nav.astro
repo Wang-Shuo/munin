@@ -1,26 +1,69 @@
 ---
+import BrandMark from './BrandMark.astro';
 import Icon from './Icon.astro';
 import { SITE } from '../config';
-import { BUILD_DAY } from '../lib/data';
+import { BUILD_DAY, getData } from '../lib/data';
+import { ENTITIES } from '../lib/entities';
+import { comparisons } from '../lib/comparisons';
+import { revisits } from '../lib/revisits';
+import { coverSlug } from '../lib/stories';
 import { basePath, i18n, localePath } from '../i18n';
 
 interface Props { current: string }
 const { current } = Astro.props;
 const { lang, t, href } = i18n(Astro.url);
+const { threads } = getData(lang);
 const links = [
-  { key: 'home', path: '/', label: t({ zh: '故事', en: 'Stories' }) },
+  { key: 'stories', path: `/stories/${coverSlug}/`, label: t({ zh: '故事', en: 'Stories' }) },
   { key: 'research', path: '/research/', label: t({ zh: '专题', en: 'Studies' }) },
   { key: 'chronicle', path: '/chronicle/', label: t({ zh: '大事记', en: 'Archive' }) },
   { key: 'data', path: '/data/', label: t({ zh: '数据', en: 'Data' }) },
 ];
-const more = [
-  { key: 'revisited', path: '/revisited/', label: t({ zh: '后来呢？', en: 'Revisited' }) },
-  { key: 'comparisons', path: '/#comparisons', label: t({ zh: '原创对读', en: 'Comparisons' }) },
-  { key: 'threads', path: '/threads/', label: t({ zh: '线索', en: 'Threads' }) },
-  { key: 'entities', path: '/entities/', label: t({ zh: '公司与模型', en: 'Companies & models' }) },
-  { key: 'explore', path: '/explore/', label: t({ zh: '漫游', en: 'Explore' }) },
-  { key: 'rings', path: '/rings/', label: t({ zh: '年轮', en: 'Rings' }) },
+const moreGroups = [
+  {
+    id: 'browse',
+    heading: t({ zh: '按维度查阅', en: 'Browse by' }),
+    items: [
+      {
+        key: 'threads', path: '/threads/',
+        label: t({ zh: '线索', en: 'Threads' }),
+        desc: t({ zh: `${threads.length} 条主题时间演进`, en: `${threads.length} themes over time` }),
+      },
+      {
+        key: 'entities', path: '/entities/',
+        label: t({ zh: '公司与模型', en: 'Companies & models' }),
+        desc: t({ zh: `${ENTITIES.length} 个机构与产品档案`, en: `${ENTITIES.length} labs & model lines` }),
+      },
+      {
+        key: 'rings', path: '/rings/',
+        label: t({ zh: '年轮', en: 'Rings' }),
+        desc: t({ zh: '螺旋全景与往年今日', en: 'Spiral replay & on this day' }),
+      },
+    ],
+  },
+  {
+    id: 'deeper',
+    heading: t({ zh: '深度回看', en: 'Go deeper' }),
+    items: [
+      {
+        key: 'revisited', path: '/revisited/',
+        label: t({ zh: '后来呢？', en: 'Revisited' }),
+        desc: t({ zh: `${revisits.length} 个旧判断与后续证据`, en: `${revisits.length} claims checked later` }),
+      },
+      {
+        key: 'comparisons', path: '/#comparisons',
+        label: t({ zh: '原创对读', en: 'Comparisons' }),
+        desc: t({ zh: `${comparisons.length} 组一手材料对照`, en: `${comparisons.length} sourced comparisons` }),
+      },
+      {
+        key: 'explore', path: '/explore/',
+        label: t({ zh: '沿线漫游', en: 'Explore' }),
+        desc: t({ zh: '在同一事件上切换线索', en: 'Switch threads at one event' }),
+      },
+    ],
+  },
 ];
+const more = moreGroups.flatMap(g => g.items);
 const moreLabel = more.find(l => l.key === current)?.label ?? t({ zh: '更多', en: 'More' });
 const other = lang === 'zh' ? 'en' : 'zh';
 const alternate = localePath(other, basePath(Astro.url.pathname));
@@ -29,8 +72,8 @@ const search = t({ zh: '搜索', en: 'Search' });
 ---
 <header class="nav">
   <div class="nav-inner">
-    <a class="brand" href={href('/')} aria-label={t({ zh: `${SITE.name} ${SITE.nameEn} 首页`, en: `${SITE.nameEn} home` })}>
-      <img src="/favicon.svg" alt="" width="48" height="42" />
+    <a class="brand" href={href('/')} aria-current={current === 'home' ? 'page' : undefined} aria-label={t({ zh: `${SITE.name} ${SITE.nameEn} 首页`, en: `${SITE.nameEn} home` })}>
+      <BrandMark width={48} height={42} />
       <b lang="en">{SITE.nameEn}</b>
       {lang === 'zh' && <span>{SITE.name}</span>}
     </a>
@@ -40,11 +83,21 @@ const search = t({ zh: '搜索', en: 'Search' });
       </svg>
     </button>
     <nav id="site-links" class="nav-links" aria-label={t({ zh: '主导航', en: 'Main' })}>
-      {links.map((l) => <a href={href(l.path)} data-nav={l.key} aria-current={current === l.key ? 'page' : undefined}>{l.label}</a>)}
+      {links.map((l) => <a class="nav-primary" href={href(l.path)} data-nav={l.key} aria-current={current === l.key ? 'page' : undefined}>{l.label}</a>)}
       <details class="nav-more">
         <summary class:list={[more.some(l => l.key === current) && 'here']}>{moreLabel}<Icon name="down" size={15}/></summary>
         <div class="nav-list">
-          {more.map((l) => <a href={href(l.path)} data-nav={l.key} aria-current={current === l.key ? 'page' : undefined}>{l.label}</a>)}
+          {moreGroups.map((group) => (
+            <div class="nav-group" role="group" aria-labelledby={`nav-group-${group.id}`}>
+              <p class="nav-group-h" id={`nav-group-${group.id}`}>{group.heading}</p>
+              {group.items.map((l) => (
+                <a href={href(l.path)} data-nav={l.key} aria-current={current === l.key ? 'page' : undefined}>
+                  <span class="nav-item-label">{l.label}</span>
+                  <small class="nav-item-desc">{l.desc}</small>
+                </a>
+              ))}
+            </div>
+          ))}
         </div>
       </details>
     </nav>
@@ -133,21 +186,75 @@ const search = t({ zh: '搜索', en: 'Search' });
     .nav-more summary::-webkit-details-marker { display: none }
     .nav-more[open] summary, .nav-more summary:is(:hover,.here) { color: var(--brand-red) }
     .nav-more[open] summary svg { transform: rotate(180deg) }
-    .nav-list { position: absolute; top: 100%; inset-inline-end: -20px; width: max-content; min-width: 195px; padding: 8px 22px; background: var(--nav-bg); box-shadow: 0 12px 20px -12px #150e0640; border: 1px solid var(--rule); max-height: calc(100dvh - var(--nav-h)); overflow-y: auto }
-    .nav-list a { height: auto; min-height: 45px; line-height: 1.4 }
+    .nav-list {
+      position: absolute;
+      top: 100%;
+      inset-inline-start: -90px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(185px, 1fr));
+      gap: 16px;
+      width: max-content;
+      max-width: min(440px, calc(100vw - 2 * var(--reader-pad)));
+      padding: 14px 16px 12px;
+      background: var(--nav-bg);
+      box-shadow: 0 14px 28px -12px #150e0638;
+      border: 1px solid var(--rule);
+      border-radius: 4px;
+      max-height: calc(100dvh - var(--nav-h) - 12px);
+      overflow-y: auto;
+    }
+    .nav-group + .nav-group {
+      border-inline-start: 1px solid var(--rule);
+      padding-inline-start: 16px;
+    }
+    .nav-group-h {
+      font: 600 12px/1.4 var(--sans);
+      letter-spacing: .04em;
+      color: var(--ink-3);
+      padding: 0 8px 8px;
+      border-bottom: 1px solid var(--rule);
+      margin-bottom: 6px;
+    }
+    .nav-list a {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 2px;
+      height: auto;
+      min-height: 52px;
+      padding: 7px 8px;
+      border-radius: 4px;
+      white-space: normal;
+      line-height: 1.35;
+      transition: background .15s, color .15s;
+    }
+    .nav-list a:hover { background: var(--paper-2) }
     .nav-list a::after { display: none }
-    .nav-list a:nth-child(2n+3) { border-top: 1px solid var(--rule) }
+    .nav-item-label { font-size: 14.5px; font-weight: 550 }
+    .nav-list a[aria-current] .nav-item-label { font-weight: 650 }
+    .nav-item-desc { font-size: 12px; font-weight: 400; color: var(--ink-3); line-height: 1.4 }
+  }
+  @media (min-width: 761px) and (max-width: 970px) {
+    .nav-list { inset-inline-start: auto; inset-inline-end: -48px; grid-template-columns: repeat(2, minmax(175px, 1fr)) }
   }
   @media (max-width: 760px) {
     .nav-menu:not([hidden]) + .nav-links { max-height: calc(100dvh - var(--nav-h)); overflow-y: auto }
-    .nav-menu:not([hidden]) + .nav-links a { min-width: 0; white-space: normal; line-height: 1.2 }
+    .nav-menu:not([hidden]) + .nav-links a { min-width: 0; white-space: normal; line-height: 1.25 }
+    .nav-menu:not([hidden]) + .nav-links .nav-primary { font-size: 17px; font-weight: 600 }
     .nav-more { grid-column: 1 / -1 }
-    .nav-menu:not([hidden]) + .nav-links .nav-list { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 0 7% }
-    .nav-menu[hidden] + .nav-links .nav-more { display: contents }
+    .nav-menu:not([hidden]) + .nav-links .nav-list { display: grid; gap: 10px; margin-top: 6px; padding-top: 12px; border-top: 1px solid var(--rule) }
+    .nav-menu:not([hidden]) + .nav-links .nav-group { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 7% }
+    .nav-menu:not([hidden]) + .nav-links .nav-group + .nav-group { padding-top: 10px; border-top: 1px solid var(--rule) }
+    .nav-menu:not([hidden]) + .nav-links .nav-group-h { grid-column: 1 / -1; font: 600 12px/1.4 var(--sans); color: var(--ink-3); letter-spacing: .04em; margin-bottom: 2px }
+    .nav-menu:not([hidden]) + .nav-links .nav-list a { height: auto; min-height: 44px; padding-block: 8px; font-size: 15px; font-weight: 500 }
+    .nav-item-desc { display: none }
+    .nav-menu[hidden] + .nav-links .nav-more,
+    .nav-menu[hidden] + .nav-links .nav-group { display: contents }
+    .nav-menu[hidden] + .nav-links .nav-group-h { display: none }
     .nav-menu[hidden] + .nav-links .nav-list { display: flex; gap: 22px }
     .nav-menu:not([hidden]) + .nav-links summary { display: none }
     .nav-menu[hidden] + .nav-links summary { white-space: nowrap; font: 500 13px var(--sans) }
-    .nav-list a:nth-child(-n+2) { border-top: 1px solid var(--rule) }
   }
   @media (max-width: 390px) {
     .nav-menu:not([hidden]) + .nav-links a:lang(en) { font-size: 15px }

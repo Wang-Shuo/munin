@@ -207,7 +207,7 @@ export function initReadingHistory() {
 
   // Only the initial visit sets a baseline. Refreshes, language changes and reading
   // another story never advance the list of acknowledged IDs.
-  if (state && !state.paused && !state.editions && article) save(() => {});
+  if (state && !state.paused && !state.editions && (placement === 'home' || article)) save(() => {});
   render();
   if (!state) return;
   for (const control of controls) {
@@ -232,7 +232,7 @@ export function initReadingHistory() {
     details.open = false;
     render();
     // Keep focus on a visible control after removing a batch.
-    const target = panel!.hidden ? document.querySelector<HTMLElement>('.opening a, .ab-head a')
+    const target = panel!.hidden ? document.querySelector<HTMLElement>('.home-hero a, .home-hero button, .opening a, .ab-head a')
       : panel!.querySelector<HTMLElement>('details:not([hidden]) summary, [data-resume]:not([hidden]), .local, [data-pause]');
     target?.focus({ preventScroll: true });
   }

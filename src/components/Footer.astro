@@ -1,4 +1,5 @@
 ---
+import BrandMark from './BrandMark.astro';
 import { SITE } from '../config';
 import { getData } from '../lib/data';
 import { getCalendarYears } from '../lib/years';
@@ -25,7 +26,7 @@ const feed = new URL(href('/rss.xml'), Astro.site ?? 'https://aimunin.com').href
     <div class="footer-top">
       <div class="colophon">
         <a class="brand" href={href('/')}>
-          <img src="/favicon.svg" width="42" height="36" alt="" />
+          <BrandMark width={42} height={36} />
           <b lang="en">{SITE.nameEn}</b>
           {lang === 'zh' && <span>{SITE.name}</span>}
         </a>
@@ -102,7 +103,7 @@ const feed = new URL(href('/rss.xml'), Astro.site ?? 'https://aimunin.com').href
   .footer-inner { padding: clamp(28px,3.2vw,48px) var(--reader-pad) 20px; max-width: var(--reader-width) }
   .footer-top { display: grid; grid-template-columns: 1.25fr 1fr minmax(275px,1.1fr); gap: 4vw; align-items: start }
   .brand { width: fit-content; margin-bottom: 14px }
-  .brand img { width: 37px }
+  .brand :global(.brand-mark) { width: 37px; height: auto }
   .brand b { font-size: 24px }
   .brand span { display: inline; font-size: 13px }
   .footer-links { display: grid; grid-template-columns: max-content auto; gap: 0 13%; margin-top: -6px }

@@ -1,6 +1,7 @@
 .studies {
-  --study-link: light-dark(#146d60,#87cdbc);
-  max-width: 66rem;
+  --study-link: var(--brand-red);
+  --study-positive: light-dark(#147969, #72cbb9);
+  max-width: var(--reader-width);
   margin-inline: auto;
   padding: clamp(30px,5vw,76px) var(--reader-pad) clamp(48px,8vw,112px);
   font: 400 clamp(16px,1.2vw,18px)/1.85 var(--sans);

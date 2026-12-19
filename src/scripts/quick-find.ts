@@ -23,8 +23,8 @@ export function fromSearchResult() {
 // 沿用大事记的双语索引。只在第一次搜索时获取，失败时仍能提交页面上的 GET 表单。
 export function initQuickFind() {
   const dialog = document.querySelector<HTMLDialogElement>('[data-search-dialog]');
-  const open = document.querySelector<HTMLAnchorElement>('[data-search-open]');
-  if (!dialog?.showModal || !open) return;
+  const openers = [...document.querySelectorAll<HTMLElement>('[data-search-open], [data-search-trigger]')];
+  if (!dialog?.showModal || !openers.length) return;
   const q = dialog.querySelector('input')!;
   const status = dialog.querySelector<HTMLElement>('[data-search-count]')!;
   const results = dialog.querySelector('ul')!;
@@ -131,6 +131,7 @@ export function initQuickFind() {
     };
     const reading = ({ title, url, id, kind, source, excerpt }: Reading) => {
       const item = document.createElement('li');
+      item.dataset.resultGroup = 'guide';
       const link = document.createElement('a');
       link.dataset.result = id;
       link.href = url;
@@ -150,11 +151,13 @@ export function initQuickFind() {
       if (source) item.append(sourceLink(source, title));
       return item;
     };
-    // 展开目录按图表顺序显示，其余查询优先保留型号命中及不同类型的阅读入口。
+    // 展开目录按图表顺序显示，其余查询优先保留型号命中及不同类型的阅读入口，并保持同类结果连续排布。
     const related = others.filter(item => item.kind === 'comparison').slice(0, 2);
     const guides = others.filter(item => item.kind !== 'comparison');
-    const preview = matches.slice(0, 6).map(({ event }) => {
+    const eventItems = matches.slice(0, 6).map(({ event }) => {
       const item = document.createElement('li');
+      item.dataset.resultGroup = 'event';
+      if (event.core) item.dataset.core = '1';
       const date = document.createElement('time');
       date.dateTime = event.date;
       date.textContent = dotDate(event.date);
@@ -178,7 +181,7 @@ export function initQuickFind() {
       item.append(link, sourceLink(event.sources[0], event.title));
       return item;
     });
-    const slots = Math.max(4, 6 - preview.length);
+    const slots = Math.max(4, 6 - eventItems.length);
     const extras = [...guides, ...related, ...charts];
     const firstOfEach = extras.filter((item, i) => extras.findIndex(r => r.kind === item.kind) === i);
     const ordered = allCharts ? charts : [...new Set([...firstOfEach, ...extras])].slice(0, slots);
@@ -191,10 +194,33 @@ export function initQuickFind() {
       return item.kind === 'comparison' && !titleMatch;
     });
     const remaining = ordered.filter(item => !leading.includes(item));
-    // 全年结果先连续列出当年的事件，跨年提及单独放在预览末尾。
-    preview.splice(leading.some(item => item.kind === 'year') ? 4 : 2, 0, ...remaining.map(reading));
-    preview.unshift(...leading.map(reading));
-    if (!allCharts) preview.splice(6);
+    const preview: HTMLLIElement[] = [];
+    if (allCharts) {
+      preview.push(...charts.map(reading));
+    } else {
+      const yearLead = leading.some(item => item.kind === 'year');
+      const minEvents = yearLead ? 4 : 2;
+      const eventSlots = Math.max(minEvents, 6 - leading.length - remaining.length);
+      const keptEvents = eventItems.slice(0, eventSlots);
+      const keptRemaining = remaining.slice(0, Math.max(0, 6 - leading.length - keptEvents.length));
+      preview.push(...leading.map(reading), ...keptEvents, ...keptRemaining.map(reading));
+      if (preview.length > 6) preview.splice(6);
+      // 混合命中事件与专题/图表时，用 CSS 分组眉标分隔，不插入额外列表项以保持键盘导航与索引一致。
+      const hasEvents = preview.some(li => li.dataset.resultGroup === 'event');
+      const hasGuides = preview.some(li => li.dataset.resultGroup === 'guide');
+      if (hasEvents && hasGuides) {
+        let prevGroup = '';
+        for (const li of preview) {
+          const group = li.dataset.resultGroup ?? '';
+          if (group && group !== prevGroup) {
+            li.dataset.groupHead = group === 'event'
+              ? (zh ? '事件档案' : 'Archive events')
+              : (zh ? '专题、图表与时间线' : 'Studies, charts & timelines');
+            prevGroup = group;
+          }
+        }
+      }
+    }
     singleReading = !toDirectory && (preferChart || (!matches.length && readings.length === 1))
       ? (preferChart ? preview.find(item => item.querySelector('[data-resource-kind="chart"]')) : preview[0])?.querySelector('a') ?? null : null;
     results.replaceChildren(...preview);
@@ -286,11 +312,13 @@ export function initQuickFind() {
     dismiss();
     document.querySelector<HTMLElement>('[data-f-q]')?.focus();
   });
-  open.addEventListener('click', (ev) => {
-    if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
-    ev.preventDefault();
-    show();
-  });
+  for (const trigger of openers) {
+    trigger.addEventListener('click', (ev) => {
+      if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+      ev.preventDefault();
+      show();
+    });
+  }
   suggestions.querySelectorAll('button').forEach(button => button.addEventListener('click', () => {
     q.value = button.textContent ?? '';
     q.focus();

@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import ReadingHistory from '../components/ReadingHistory.astro';
-import { updates } from '../lib/updates';
+import { editorialUpdates, updateKind, updates } from '../lib/updates';
 import { pageDates } from '../lib/page-dates';
 import { SITE } from '../config';
 import { BUILD_DAY, getData } from '../lib/data';
@@ -105,6 +105,7 @@ const fields: [string, string, string][] = [
   ['echo', '当年回响：与本条事件对照的一手历史原话（date、who、quote、source），只列原文与出处，不作评判', 'Echo: a primary-source historical quote juxtaposed with the entry (date, who, quote, source), presented without editorial judgment'],
   ['follows, prev, next', '同一事件链的前后关联：follows 为前序事件 id，构建时自动生成双向的 prev 与 next（id、date、title）', 'Causal links along a multi-part story: follows is the earlier event’s id; prev and next (id, date, title) are derived automatically on build'],
   ['sources', '来源链接', 'Source links'],
+  ['archives', '可选的网页归档映射（原始来源链接 → 长期存档快照链接），用于防范新闻与社交链接失效', 'Optional archive map (original source URL → archived snapshot URL) to guard against link rot'],
 ];
 const aboutUrl = new URL(href('/about/'), site).href;
 const aboutTitle = t({
@@ -238,6 +239,7 @@ const aboutJsonLd = buildGraph(site, lang, [
         lang === 'zh' ? (
           <div class="prose">
             <p>选一件事，先看它改变了什么。谁从这天起可以用上某项功能？同样的任务，能力或成本有多大变化？哪条规则或市场决定影响了后来的选择？只有版本号变化、没有说明实际影响的例行更新，通常并入已有记录。</p>
+            <p>标为「里程碑」的条目需满足三条之一：改变技术或产品范式、关键可比指标出现跨量级跃迁、或形成具长期约束的法规、司法裁决与格局转折。每年年底会回看前两年的里程碑名单做降温复核，保持各卷的入选标尺一致。</p>
             <p>这里收录了 {events.length} 件事，引用 {sourceCount} 个来源页面。同一个网址只数一次。能找到发布公告、研究论文、法规或演示时，我们优先链接这些材料。引用报道时，注明媒体。涉及转述的消息，尽量交代消息最初来自哪里。</p>
             <p><span class="ab-tag">待核实</span> 表示关键事实仍有疑问。例如，<a class="link" href={href('/chronicle/#e272')}>一项数学证明</a>中，代码验证的命题和论文写下来的是否一致？<span class="ab-tag">日期说明</span> 则解释为什么选这一天。{dateNoteCount} 条记录说明了时间差异，例如产品的演示、试用与正式开放可能相隔几个月。</p>
             <p>例如，<a class="link" href={href('/chronicle/#e71')}>GPT-4o 的语音演示</a>、7 月小范围试用和 9 月分批开放属于同一次发布的不同阶段。可以按这三个日期检索，统计里只计一件。重要更正会写入<a class="link" href="#log-h">更新记录</a>，说明改了什么和依据。</p>
@@ -249,6 +251,7 @@ const aboutJsonLd = buildGraph(site, lang, [
         ) : (
           <div class="prose">
             <p>We look for changes in who can use a product, comparable shifts in capability or cost, and policy or market decisions with lasting effects. A version bump with no documented change in use usually goes into an existing entry.</p>
+            <p>An entry is marked as a milestone when it meets at least one of three criteria: a shift in technical or product paradigm, an order-of-magnitude move in comparable capability or cost, or a binding regulatory, legal or structural turning point. At the end of each year we review the prior two years’ milestones to keep standards consistent across volumes.</p>
             <p>The archive cites {sourceCount} source pages across {events.length} events. Each URL counts once. We prefer announcements, research papers, legal texts and demonstrations when available. When we cite reporting, we name the outlet and trace the claim back to its origin where possible.</p>
             <p>The <span class="ab-tag">Unverified</span> tag on {verifyCount} entries explains what remains uncertain, such as whether the code in <a class="link" href={href('/chronicle/#e272')}>a mathematical proof</a> establishes the same claim as the paper. A <span class="ab-tag">Date note</span> on {dateNoteCount} entries explains why we chose that date. A demo, a limited trial and a wider release can fall months apart.</p>
             <p>The <a class="link" href={href('/chronicle/#e71')}>GPT-4o voice demo</a>, July trial and September rollout count as one release. Each date is searchable. We explain substantive corrections and their evidence in the <a class="link" href="#log-h">changelog</a>.</p>
@@ -388,7 +391,7 @@ const aboutJsonLd = buildGraph(site, lang, [
           )
         }
       </p>
-      <p class="ab-note">{t({ zh: '引用单件事时，写明事件编号和发生日期，链接到里程碑档案或大事记中的 /chronicle/#e 加编号。图表默认分享最新数据。要引用已存档的读数，选择「固定于」的日期，再复制引用、链接或嵌入码。最新数据尚未存档时，「过往版本」只保留当时的读数、出处、CSV 和 JSON。', en: 'Include the event number and occurrence date. Link to the entry or /chronicle/#e plus the ID. Charts share live data by default. To cite an archived reading, select a fixed date before copying a citation, link or embed. If the latest data has yet to be archived, Previous editions retain only the readings, sources, CSV and JSON available at the time.' })}</p>
+      <p class="ab-note">{t({ zh: '引用单件事时，写明事件编号和发生日期，链接到里程碑档案或大事记中的 /chronicle/#e 加编号。图表默认分享最新数据。要引用已存档的读数，选择「固定于」的日期，再复制引用、链接或嵌入码。最新数据尚未存档时，「过往版本」只保留当时的读数、出处、CSV 和 JSON。除重大数据修订外，数据年鉴计划按季度末（3、6、9、12 月）固定冻版归档，便于长期稳定引用。', en: 'Include the event number and occurrence date. Link to the entry or /chronicle/#e plus the ID. Charts share live data by default. To cite an archived reading, select a fixed date before copying a citation, link or embed. If the latest data has yet to be archived, Previous editions retain only the readings, sources, CSV and JSON available at the time. Alongside major revisions, fixed chart editions are scheduled at the close of each quarter (March, June, September, December) for stable long-term citation.' })}</p>
 
       <h3 class="ab-h3" id="metrics-h">{t({ zh: '怎样引用一条数据', en: 'Citing one observation' })}</h3>
       <p class="ab-cite">{example}</p>
@@ -450,17 +453,33 @@ const aboutJsonLd = buildGraph(site, lang, [
     <p class="side ab-side">
       <a class="link" href="#subscribe-updates">{t({ zh: '订阅编辑更新', en: 'Subscribe to editorial updates' })}</a>
     </p>
-    <div class="ab-main">
+    <div class="ab-main ab-log-wrap">
+      <input class="visually-hidden" type="radio" name="log-kind" id="log-all" checked />
+      <input class="visually-hidden" type="radio" name="log-kind" id="log-content" />
+      <input class="visually-hidden" type="radio" name="log-kind" id="log-site" />
+      <div class="ab-log-tabs" role="group" aria-label={t({ zh: '筛选更新类型', en: 'Filter updates' })}>
+        <label for="log-all">{t({ zh: '全部', en: 'All' })} <span class="num">{updates.length}</span></label>
+        <label for="log-content">{t({ zh: '内容与史料', en: 'Editorial & data' })} <span class="num">{editorialUpdates.length}</span></label>
+        <label for="log-site">{t({ zh: '站点改版', en: 'Site updates' })} <span class="num">{updates.length - editorialUpdates.length}</span></label>
+      </div>
       <ol class="ab-log">
-        {updates.map(note => (
-          <li class="reveal" id={`update-${note.id}`}>
-            <time class="num" datetime={note.date}>{dotDate(note.date)}</time>
-            <div>
-              <h3>{note.path ? <a class="link" href={href(note.path)}>{t(note.title)} →</a> : t(note.title)}</h3>
-              <p>{t(note.body)}</p>
-            </div>
-          </li>
-        ))}
+        {updates.map(note => {
+          const kind = updateKind(note);
+          return (
+            <li class="reveal" id={`update-${note.id}`} data-update-kind={kind}>
+              <div class="ab-log-meta">
+                <time class="num" datetime={note.date}>{dotDate(note.date)}</time>
+                <span class:list={['ab-log-kind', `ab-log-kind--${kind}`]}>
+                  {kind === 'content' ? t({ zh: '内容与史料', en: 'Editorial' }) : t({ zh: '站点改版', en: 'Site' })}
+                </span>
+              </div>
+              <div>
+                <h3>{note.path ? <a class="link" href={href(note.path)}>{t(note.title)} →</a> : t(note.title)}</h3>
+                <p>{t(note.body)}</p>
+              </div>
+            </li>
+          );
+        })}
       </ol>
     </div>
   </section>
@@ -764,17 +783,86 @@ const aboutJsonLd = buildGraph(site, lang, [
     text-decoration-color: currentColor;
   }
 
-  /* 更新记录是附录：标题降一档 */
+  /* 更新记录是附录：标题降一档；用纯 CSS 单选区分内容更新与站点改版 */
   .ab-sec--log > h2 {
     font-size: var(--fs-h3);
   }
+  .ab-log-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 20px;
+  }
+  .ab-log-tabs label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 0 14px;
+    background: var(--paper-2);
+    font-size: var(--fs-small);
+    color: var(--ink-2);
+    cursor: pointer;
+    transition: background 0.18s, color 0.18s;
+  }
+  .ab-log-tabs label:hover {
+    background: var(--paper-3);
+    color: var(--ink);
+  }
+  .ab-log-tabs label .num {
+    color: var(--ink-3);
+  }
+  #log-all:checked ~ .ab-log-tabs label[for="log-all"],
+  #log-content:checked ~ .ab-log-tabs label[for="log-content"],
+  #log-site:checked ~ .ab-log-tabs label[for="log-site"] {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  #log-all:checked ~ .ab-log-tabs label[for="log-all"] .num,
+  #log-content:checked ~ .ab-log-tabs label[for="log-content"] .num,
+  #log-site:checked ~ .ab-log-tabs label[for="log-site"] .num {
+    color: inherit;
+    opacity: 0.78;
+  }
+  #log-all:focus-visible ~ .ab-log-tabs label[for="log-all"],
+  #log-content:focus-visible ~ .ab-log-tabs label[for="log-content"],
+  #log-site:focus-visible ~ .ab-log-tabs label[for="log-site"] {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  #log-content:checked ~ .ab-log li[data-update-kind="site"],
+  #log-site:checked ~ .ab-log li[data-update-kind="content"] {
+    display: none;
+  }
   .ab-log li {
     display: grid;
-    grid-template-columns: 96px 1fr;
+    grid-template-columns: 112px 1fr;
     gap: 14px;
     padding: 6px 0;
     font-size: var(--fs-ui);
     line-height: 1.8;
+  }
+  .ab-log-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding-top: 3px;
+  }
+  .ab-log-kind {
+    display: inline-block;
+    padding: 1px 7px;
+    border-radius: 3px;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+  .ab-log-kind--content {
+    background: var(--accent-wash);
+    color: var(--accent-ink);
+  }
+  .ab-log-kind--site {
+    background: var(--paper-2);
+    color: var(--ink-3);
   }
   .ab-log h3 { font: 550 1em/1.6 var(--text); margin-bottom: 4px }
   .ab-log li + li { margin-top: 12px }
@@ -782,7 +870,6 @@ const aboutJsonLd = buildGraph(site, lang, [
   .ab-log .num {
     font-size: var(--fs-small);
     color: var(--ink-3);
-    padding-top: 3px;
   }
 
   @media (max-width: 1023px) {
@@ -830,6 +917,7 @@ const aboutJsonLd = buildGraph(site, lang, [
     .ab-feed-url { grid-column: 1; font-size: 15px }
     .ab-feeds .ab-copy { grid-column: 2; grid-row: 1 / 3; padding-inline: 14px }
     .ab-log li { grid-template-columns: minmax(0, 1fr); gap: 4px }
+    .ab-log-meta { flex-direction: row; align-items: center; gap: 10px }
     .ab-credits {
       columns: 1;
     }
@@ -842,6 +930,9 @@ const aboutJsonLd = buildGraph(site, lang, [
   @media (hover: none), (max-width: 720px) {
     .ab-toc a {
       padding-block: 11px;
+    }
+    .ab-log-tabs label {
+      min-height: 44px;
     }
     .ab-credits li {
       padding-block: 0;

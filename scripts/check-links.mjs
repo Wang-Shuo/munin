@@ -26,8 +26,13 @@ const add = (url, where) => {
   refs.get(url).push(where);
 };
 
+const archivedSources = new Set();
 for (const e of events) {
   for (const s of e.sources ?? []) add(s, `event #${e.id}`);
+  for (const [orig, snap] of Object.entries(e.archives ?? {})) {
+    archivedSources.add(orig);
+    add(snap, `event #${e.id} archive`);
+  }
   if (e.video?.url) add(e.video.url, `event #${e.id} video`);
   if (e.echo?.source) add(e.echo.source, `event #${e.id} echo`);
 }
@@ -101,5 +106,13 @@ if (failed.length) {
   console.error(`\n✗ 疑似失效（${failed.length} 个）：`);
   for (const f of failed) console.error(`  [${f.status}] ${f.url}  (${f.where})`);
 }
+const FRAGILE_HOSTS = new Set(['news.qq.com', 'x.com', 'twitter.com', 'reuters.com', 'techcrunch.com', 'cnbc.com', 'bloomberg.com']);
+const unarchivedFragile = [...refs.keys()].filter((u) => {
+  try { return FRAGILE_HOSTS.has(new URL(u).hostname.replace(/^www\./, '')) && !archivedSources.has(u); }
+  catch { return false; }
+});
 console.log(`\n完成：正常 ${ok.length}、受限提醒 ${warned.length}、失效 ${failed.length}（共 ${urls.length}）`);
+if (unarchivedFragile.length) {
+  console.log(`ℹ 易失效/付费墙域名尚无 archives 归档链接：${unarchivedFragile.length} 条（建议在 events.yaml 逐步补录 Wayback 快照）`);
+}
 if (failed.length && !SOFT) process.exit(1);

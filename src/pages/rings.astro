@@ -2,12 +2,11 @@
 import Base from '../layouts/Base.astro';
 import { pageDates } from '../lib/page-dates';
 import Spiral from '../components/Spiral.astro';
-import Strip from '../components/Strip.astro';
 import CapabilityChart from '../components/CapabilityChart.astro';
 import { SITE } from '../config';
 import { BUILD_DAY, getData, YEARS_SINCE } from '../lib/data';
+import { DATASETS } from '../lib/datasets';
 import { anniversaryOffset, dayOf, dotDate, isoOfDay } from '../lib/dates';
-import { CW, CH, CP, ringCurves } from '../lib/ring-curves';
 import { periodStats } from '../lib/years';
 import { countWord, HTML_LANG, i18n, monthDay, volumeName } from '../i18n';
 import { buildGraph, websiteId } from '../lib/schema';
@@ -17,14 +16,11 @@ const { lang, t, href } = i18n(Astro.url);
 const { eraEvents, eras, events, LAST_EVENT, metrics, threads } = getData(lang);
 
 const core = events.filter((e) => e.core);
-const threadTitle = (slug: string) => threads.find((x) => x.slug === slug)!.title;
-const eraStarts = eras.slice(1).map((e) => e.startDay);
 
-// 文案里的“四年”“十条”都从数据算（年数见 YEARS_SINCE）
+// 文案里的“四年”从数据算（年数见 YEARS_SINCE）
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const yearsZh = `${countWord('zh', YEARS_SINCE)}年`;
 const yearsEn = `${countWord('en', YEARS_SINCE)} year${YEARS_SINCE === 1 ? '' : 's'}`;
-const threadsHead = t({ zh: `${countWord('zh', threads.length)}条线索`, en: `${cap(countWord('en', threads.length))} threads` });
 
 // 每一圈年轮是一卷，每卷一张卡
 const rings = eras.map((e) => {
@@ -69,10 +65,6 @@ const todayGap = gapOf(BUILD_DAY - lastDayOf(rings[rings.length - 1]));
 const nextVolumeDay = eras[eras.length - 1].endDay + 1;
 const nextVolume = dotDate(isoOfDay(nextVolumeDay));
 const nextVolumeName = volumeName(lang, eras.length + 1);
-
-// 年轮页的曲线和关键数字由 metrics.yaml 派生，点击直达完整交互图与数据表
-const curves = ringCurves(metrics, lang);
-const curvesHead = t({ zh: `${countWord('zh', curves.length)}条曲线`, en: `${cap(countWord('en', curves.length))} curves` });
 
 const siteBase = Astro.site ?? new URL('https://aimunin.com');
 const lastYear = Number(LAST_EVENT.date.slice(0, 4));
@@ -191,7 +183,7 @@ const homeJsonLd = buildGraph(siteBase, lang, [
       </div>
       {/* 年鉴的逐年翻开：一卷卷封面，封面里的里程碑按日子排开；读到哪一件，右边的年轮就长到那一天 */}
       <div class="grow" data-grow>
-        <a class="grow-skip" href="#threads-h">{t({ zh: '跳到主题线索 ↓', en: 'Skip to the threads ↓' })}</a>
+        <a class="grow-skip" href="#cap-h">{t({ zh: '跳到四条能力线 ↓', en: 'Skip to capability lines ↓' })}</a>
         <p class="grow-intro">
           {t({
             zh: '从每年 11 月 30 日起，一圈年轮记一卷。点开里程碑，可以查阅当时的资料。',
@@ -307,52 +299,6 @@ const homeJsonLd = buildGraph(siteBase, lang, [
     </div>
   </section>
 
-  <section class="threads wrap axis" aria-labelledby="threads-h">
-    <div class="axis-side">
-      <div class="axis-sticky">
-        <Spiral
-          variant="page"
-          lines="all"
-          beadsId="sp-beads-shared"
-          emitBeads={false}
-          kicker={t({ zh: `跨越${yearsZh}`, en: `across ${yearsEn}` })}
-          value={String(threads.length)}
-          unit={t({ zh: '条线索', en: 'threads' })}
-          label={t({ zh: '年轮：悬停一条线索，属于它的事件会被串起来', en: 'The rings: hover a thread to string its events together' })}
-        />
-        <p class="axis-now" data-axis-now aria-hidden="true">{t({ zh: `跨越${yearsZh}`, en: `Across ${yearsEn}` })}</p>
-        <p class="axis-note">
-          {t({
-            zh: '悬停或滚动一条线索，在年轮上串起它的事件。',
-            en: 'Hover or scroll a thread to string its events on the rings.',
-          })}
-        </p>
-      </div>
-    </div>
-    <div class="axis-main">
-      <div class="section-head reveal">
-        <h2 id="threads-h">{threadsHead}</h2>
-        <a class="note link" href={href('/threads/')}>{t({ zh: '全部线索 →', en: 'All threads →' })}</a>
-      </div>
-      <ul class="trows">
-        {
-          threads.map((th) => (
-            <li class="reveal">
-              <a class="trow" href={href(`/threads/${th.slug}/`)} data-thread={th.slug} data-title={th.title} data-count={th.events.length}>
-                <span class="trow-head">
-                  <span class="trow-title">{th.title}</span>
-                  <span class="trow-n num">{t({ zh: `${th.events.length} 件`, en: `${th.events.length} events` })}</span>
-                </span>
-                <span class="trow-dek">{th.dek}</span>
-                <Strip days={th.events} marks={eraStarts} class="trow-strip" />
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-    </div>
-  </section>
-
   <section class="wrap section" aria-labelledby="cap-h">
     <div class="section-head reveal">
       <h2 id="cap-h">{t({ zh: '能力是一层层叠上去的', en: 'Capabilities stack up, layer on layer' })}</h2>
@@ -369,27 +315,30 @@ const homeJsonLd = buildGraph(siteBase, lang, [
     </div>
   </section>
 
-  <section class="wrap section" aria-labelledby="curves-h">
+  <section class="wrap section" aria-labelledby="continue-h">
     <div class="section-head reveal">
-      <h2 id="curves-h">{curvesHead}</h2>
-      <a class="note link" href={href('/data/')}>{t({ zh: '全部图表与数据 →', en: 'All charts & data →' })}</a>
+      <h2 id="continue-h">{t({ zh: '换一种方式继续读', en: 'Keep exploring' })}</h2>
+      <a class="note link" href={href('/chronicle/')}>{t({ zh: `完整大事记 · ${events.length} 件事 →`, en: `Full archive · ${events.length} events →` })}</a>
     </div>
-    <div class="curves-grid">
-      {
-        curves.map((c) => (
-          <a class="curve-card reveal" href={c.href}>
-            <span class="curve-title">{c.title}</span>
-            <span class="curve-val num">{c.value}</span>
-            <svg class="curve-svg" viewBox={`0 0 ${CW} ${CH}`} aria-hidden="true">
-              <line class="curve-base" x1={CP} x2={CW - CP} y1={CH - CP} y2={CH - CP} />
-              <path class="curve-line" d={c.primary} />
-              {c.dot && <circle class="curve-dot" cx={c.dot[0]} cy={c.dot[1]} r="4" />}
-            </svg>
-            <span class="curve-sub num">{c.sub}</span>
-            <span class="curve-more">{t({ zh: '完整图表与来源 →', en: 'Full chart & sources →' })}</span>
-          </a>
-        ))
-      }
+    <div class="rings-bridges">
+      <a class="rings-bridge reveal" href={href('/threads/')}>
+        <span class="rings-bridge-kicker num">{t({ zh: `${threads.length} 条主题线索`, en: `${threads.length} thematic threads` })}</span>
+        <h3>{t({ zh: '沿单一主题把事件串起来', en: 'Follow one topic across all rings' })}</h3>
+        <p>{t({
+          zh: '按能力、产品与资本规则分组查阅，把相关事件放回年轮位置，支持在本机关注后续收录。',
+          en: 'Browse by capability, product or policy, see each thread mapped onto the rings and follow updates locally.',
+        })}</p>
+        <span class="rings-bridge-more">{t({ zh: '进入线索目录 →', en: 'Browse threads →' })}</span>
+      </a>
+      <a class="rings-bridge reveal" href={href('/data/')}>
+        <span class="rings-bridge-kicker num">{t({ zh: `${DATASETS.length} 张可引用图表`, en: `${DATASETS.length} citable charts` })}</span>
+        <h3>{t({ zh: '进入 AI 数据年鉴核对数字', en: 'Check the numbers in the AI Data Yearbook' })}</h3>
+        <p>{t({
+          zh: '涵盖用途、周活、中国普及率、任务时长、API 标价、估值与算力营收，附固定日期引用、CSV 与 JSON。',
+          en: 'Adoption, task horizons, API prices, valuations and Nvidia revenue, with fixed-date citations, CSV and JSON.',
+        })}</p>
+        <span class="rings-bridge-more">{t({ zh: '查看全部图表 →', en: 'Open data yearbook →' })}</span>
+      </a>
     </div>
   </section>
 
@@ -517,7 +466,7 @@ const homeJsonLd = buildGraph(siteBase, lang, [
     min-height: min(880px, 100svh - var(--nav-h));
     padding-block: clamp(28px, 5svh, 64px);
   }
-  .mast-period, .mast-actions, .mast-day, .visual-hint, .mast-latest, .grow, .grow-note, .gv, .axis-note, .trow-dek, .next-note {
+  .mast-period, .mast-actions, .mast-day, .visual-hint, .mast-latest, .grow, .grow-note, .gv, .rings-bridge, .next-note {
     font-family: var(--sans);
   }
   .mast-period {
@@ -1119,73 +1068,6 @@ const homeJsonLd = buildGraph(siteBase, lang, [
     color: var(--ink-3);
   }
 
-  /* ---- 轴线：标题从 42% 起笔，左侧放旁注（.axis 在全局样式里） ---- */
-  .axis-side {
-    padding-right: clamp(32px, 4vw, 64px);
-  }
-  .axis-sticky {
-    position: sticky;
-    top: calc(var(--nav-h) + 32px);
-  }
-  .axis-now {
-    display: none;
-  }
-  .axis-note {
-    margin-top: 16px;
-    max-width: 24em;
-    font-size: var(--fs-ui);
-    line-height: 1.7;
-    color: var(--ink-2);
-  }
-  .threads {
-    padding-top: clamp(96px, 8vw, 120px);
-  }
-  .trows {
-    display: grid;
-    gap: 4px;
-  }
-  .trow {
-    --bleed: min(20px, var(--gutter));
-    display: block;
-    padding: 20px var(--bleed) 18px;
-    margin: 0 calc(-1 * var(--bleed));
-    transition: background 0.25s;
-  }
-  .trow-head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 16px;
-  }
-  .trow-title {
-    font: 500 var(--fs-h3) / 1.3 var(--serif);
-    transition: color 0.2s;
-  }
-  .trow-dek {
-    display: block;
-    margin-top: 4px;
-    font-size: var(--fs-ui);
-    color: var(--ink-2);
-  }
-  .trow :global(.trow-strip) {
-    margin-top: 14px;
-  }
-  .trow-n {
-    font-size: var(--fs-small);
-    color: var(--ink-3);
-    white-space: nowrap;
-  }
-  .trow:hover,
-  .trow:focus-visible,
-  .trow.is-current {
-    background: var(--paper-2);
-  }
-  .trow:hover .trow-title,
-  .trow:focus-visible .trow-title,
-  .trow.is-current .trow-title {
-    color: var(--accent-ink);
-  }
-
   /* ---- 能力线 ---- */
   .cap-section {
     display: grid;
@@ -1197,84 +1079,46 @@ const homeJsonLd = buildGraph(siteBase, lang, [
     font: 500 var(--fs-lead) / 1.75 var(--serif);
   }
 
-  /* ---- 三条曲线：平、方角、二号纸底，直达带图线索页 ---- */
-  .curves-grid {
+  /* ---- 延伸入口：指向独立的线索目录与 10 图数据年鉴，避免与年轮页重复维护 ---- */
+  .rings-bridges {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(16px, 2.4vw, 32px);
   }
-  .curve-card {
+  .rings-bridge {
     display: flex;
     flex-direction: column;
-    padding: 28px;
+    padding: clamp(22px, 2.5vw, 32px);
     background: var(--paper-2);
     transition: background 0.2s;
   }
-  .curve-card:hover {
-    background: var(--paper-3);
-  }
-  .curve-title {
+  .rings-bridge:hover { background: var(--paper-3) }
+  .rings-bridge-kicker {
     font-size: var(--fs-small);
-    color: var(--ink-3);
-  }
-  .curve-val {
-    margin-top: 8px;
-    font: 500 var(--fs-h3) / 1.1 var(--serif);
-    letter-spacing: -0.02em;
-  }
-  .curve-svg {
-    width: 100%;
-    height: 76px;
-    margin-top: 20px;
-    overflow: visible;
-  }
-  .curve-base {
-    stroke: var(--rule);
-    stroke-width: 1;
-    vector-effect: non-scaling-stroke;
-  }
-  .curve-line {
-    fill: none;
-    stroke: var(--ink);
-    stroke-width: 1.75;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    vector-effect: non-scaling-stroke;
-  }
-  .curve-dot {
-    fill: var(--accent);
-    stroke: var(--paper-2);
-    stroke-width: 2;
-    transition: stroke 0.2s;
-  }
-  .curve-card:hover .curve-dot {
-    stroke: var(--paper-3);
-  }
-  .curve-sub {
-    margin-top: 14px;
-    font-size: var(--fs-small);
-    line-height: 1.6;
-    color: var(--ink-2);
-  }
-  .curve-more {
-    margin-top: auto;
-    padding-top: 16px;
-    font-size: var(--fs-small);
-    color: var(--ink-3);
-    transition: color 0.2s;
-  }
-  .curve-card:hover .curve-more {
+    font-weight: 600;
     color: var(--accent-ink);
   }
-  @media (max-width: 1023px) {
-    .curves-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
+  .rings-bridge h3 {
+    margin-top: 10px;
+    font: 600 clamp(22px, 2vw, 30px) / 1.32 var(--display-face);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
   }
-  @media (max-width: 640px) {
-    .curves-grid {
-      grid-template-columns: minmax(0, 1fr);
-    }
+  .rings-bridge p {
+    margin-top: 10px;
+    font-size: 15px;
+    line-height: 1.75;
+    color: var(--ink-2);
+  }
+  .rings-bridge-more {
+    margin-top: auto;
+    padding-top: 16px;
+    font-size: 14px;
+    font-weight: 550;
+    color: var(--accent-ink);
+  }
+  @media (max-width: 760px) {
+    .rings-bridges { grid-template-columns: minmax(0, 1fr) }
   }
 
   /* ---- 收尾：下一卷 ---- */
@@ -1379,34 +1223,6 @@ const homeJsonLd = buildGraph(siteBase, lang, [
     .grow { grid-row: 5; padding-top: 32px }
     .grow-end { grid-row: 6; padding-top: 52px }
     .grow-end-text { grid-column: auto }
-    /* 窄屏：线索区的年轮不藏起来，缩成吸顶的一条：左边小年轮，右边写着现在串起的是哪条线 */
-    .axis-side {
-      position: sticky;
-      top: var(--nav-h);
-      z-index: 2;
-      margin: 0 calc(-1 * var(--gutter));
-      padding: 10px var(--gutter);
-      background: var(--paper);
-    }
-    .axis-sticky {
-      position: static;
-      display: flex;
-      align-items: center;
-      gap: 16px;
-    }
-    .axis-sticky :global(.spiral) {
-      flex: none;
-      width: 128px;
-    }
-    .axis-sticky :global(.sp-center),
-    .axis-sticky :global(.sp-labels),
-    .axis-note {
-      display: none;
-    }
-    .axis-now {
-      display: block;
-      font: 500 var(--fs-lead) / 1.35 var(--serif);
-    }
     .next-side {
       padding: 0 0 8px;
       text-align: left;
@@ -1540,7 +1356,7 @@ const homeJsonLd = buildGraph(siteBase, lang, [
 
   /* 大字号的标题里，全角逗号、句号会留出半个字的空洞：标题一律做标点挤压。
      各标题用 font 简写定字号，简写会把 font-feature-settings 重置掉，所以这条放在最后、选择器也更具体 */
-  :is(.mast, .threads, .section) :is(h1, h2, h3) {
+  :is(.mast, .section) :is(h1, h2, h3) {
     font-feature-settings: 'halt';
   }
 </style>

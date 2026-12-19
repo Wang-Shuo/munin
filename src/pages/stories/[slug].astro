@@ -1,10 +1,275 @@
 ---
-import Page from '../index.astro';
-import { storyPaths } from '../../lib/stories';
+import Comparison from '../../components/pairs/Comparison.astro';
+import TokenBill from '../../components/pairs/TokenBill.astro';
+import Laundry from '../../components/pairs/Laundry.astro';
+import { citations, pairElement, pairForPage } from '../../lib/pairs';
+import Base from '../../layouts/Base.astro';
+import { pageDates } from '../../lib/page-dates';
+import Icon from '../../components/Icon.astro';
+import StoryInterval from '../../components/StoryInterval.astro';
+import StoryBill from '../../components/StoryBill.astro';
+import StoryCode from '../../components/StoryCode.astro';
+import { SITE } from '../../config';
+import { HTML_LANG, i18n } from '../../i18n';
+import { getData } from '../../lib/data';
+import { codeComparison } from '../../lib/comparisons';
+import { dotDate } from '../../lib/dates';
+import { color, ink } from '../../lib/ribbons';
+import { breadcrumbNode, buildGraph, websiteId } from '../../lib/schema';
+import ReadingHistory from '../../components/ReadingHistory.astro';
+import { coverSlug, getStories, storyPaths } from '../../lib/stories';
+import { storyImage } from '../../lib/story-images';
+import '../../styles/stories.css';
 
 export function getStaticPaths() {
   return storyPaths();
 }
----
 
-<Page />
+const { lang, t, href } = i18n(Astro.url);
+const pair = pairForPage(Astro.url);
+const stories = getStories(lang);
+const story = stories.find((s) => s.slug === (Astro.params.slug ?? coverSlug))!;
+const { slug, title, intro, moments, thread, ending, afterword } = story;
+const followup = slug === 'agents' && moments[2].event.id === 114 ? codeComparison(lang) : null;
+const { threads } = getData(lang);
+const pageTitle = `${story.seoTitle} · ${t({ zh: SITE.name, en: SITE.nameEn })}`;
+const description = story.seoDescription;
+const site = Astro.site!;
+const url = new URL(Astro.url.pathname, site).href;
+const jsonLd = buildGraph(site, lang, [
+  breadcrumbNode([
+    { name: t({ zh: SITE.name, en: SITE.nameEn }), url: new URL(href('/'), site).href },
+    { name: t({ zh: '故事', en: 'Stories' }), url: new URL(href('/#stories'), site).href },
+    { name: title.join(''), url },
+  ]),
+  {
+    '@type': 'WebPage', '@id': url + '#webpage', url, name: pageTitle, description,
+    inLanguage: HTML_LANG[lang], ...pageDates(Astro.url.pathname),
+    isPartOf: { '@id': websiteId(site) },
+    citation: [...new Set([...moments.map(m => m.url), afterword.url, ...(followup ? [followup.release.sources[0]] : []), ...citations(pair)])],
+    hasPart: pairElement(pair, url, lang),
+    mainEntity: {
+      '@type': 'ItemList', name: title.join(''),
+      itemListElement: moments.map(({ event, path }, i) => ({
+        '@type': 'ListItem', position: i + 1, name: event.title, url: new URL(href(path), site).href,
+      })),
+    },
+  },
+]);
+
+const index = stories.indexOf(story);
+const previous = stories.at(index - 1)!;
+const next = stories[(index + 1) % stories.length];
+const folio = (n: number) => String(n).padStart(2, '0');
+const period = (s: typeof story) => {
+  const years = s.moments.map(m => m.event.year);
+  return years[0] === years[2] ? years[0] : `${years[0]} — ${years[2]}`;
+};
+const breakAt = ([lead]: string[]) => lead.indexOf('，') + 1 || lead.length;
+const headingBreak = breakAt(title);
+const moreLabel = t({ zh: '更多故事', en: 'More stories' });
+const readLabel = t({ zh: '读三个时刻', en: 'Read story' });
+---
+<Base current="stories" exactTitle={pageTitle} description={description} jsonLd={jsonLd}>
+  <article class="story-page reading" data-story={slug} style={`--story-ink:${ink(slug)};--strand:${color(slug)}`}>
+    <div class="story-top">
+      <header class="opening">
+        <div class="cover-copy">
+          <div class="byline">
+            <a href={href(`/threads/${slug}/`)}>{thread.title}</a>
+            <span>{period(story)}</span>
+            <a class="read-story" href="#moments-h">{readLabel}<Icon name="arrow" size={15} /></a>
+          </div>
+          <h1>
+            {lang === 'zh' ? <>{title[0].slice(0, headingBreak)}<br />{title[0].slice(headingBreak)}</> : title[0]}<em>{title[1]}</em>{title[2]}
+          </h1>
+          <div class="story-intro">
+            <p>{intro}</p>
+            {story.caption && (
+              <details class="answer">
+                <summary>{story.caption.label}<Icon name="down" size={14} /></summary>
+                <p>{story.caption.text}</p>
+              </details>
+            )}
+          </div>
+        </div>
+        <figure class="cover-plate">
+          <img class="print" {...storyImage(slug)} width="1374" height="916" fetchpriority="high" alt="" />
+        </figure>
+        {stories.length > 1 && (
+          <nav class="turn" aria-label={t({ zh: '翻阅故事', en: 'Turn the page' })}>
+            <a class="turn-page" rel="prev" aria-keyshortcuts="ArrowLeft" href={href(previous.path)} aria-label={t({ zh: '上一篇', en: 'Previous story' }) + ' · ' + previous.title.join('')} title={previous.title.join('')}><Icon name="back" size={19} /></a>
+            <span class="folio" role="img" aria-label={t({ zh: `第 ${index+1} 篇，共 ${stories.length} 篇`, en: `Story ${index+1} of ${stories.length}` })}>
+              <b>{folio(index + 1)}</b><i style={`--read:${100 * (index + 1) / stories.length}%`}></i>{folio(stories.length)}
+            </span>
+            <a class="turn-page" rel="next" aria-keyshortcuts="ArrowRight" href={href(next.path)} aria-label={t({ zh: '下一篇', en: 'Next story' }) + ' · ' + next.title.join('')} title={next.title.join('')}><Icon name="arrow" size={19} /></a>
+            <a class="browse" href="#stories">
+              <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <path d="M1.8 3.5h2m3 0h11.5M1.8 10h2m3 0h11.5M1.8 16.5h2m3 0h11.5"/>
+              </svg>{t({ zh: '故事目录', en: 'Story index' })}
+            </a>
+            <a class="turn-read" href="#moments-h">{readLabel}<Icon name="arrow" size={15} /></a>
+            <span class="visually-hidden" role="status"></span>
+          </nav>
+        )}
+      </header>
+      <ReadingHistory placement="stories" />
+    </div>
+    <section class="episode" aria-labelledby="moments-h">
+      <header class="section-title">
+        <h2 id="moments-h" tabindex="-1">{t({ zh: '三个时刻', en: 'Three moments' })}</h2>
+        <div class="timeline-links">
+          <a class="all-link" href={href(`/threads/${slug}/#t-events-h`)}>
+            <span>{t({ zh: '本条线索', en: 'This thread' })}<span class="timeline-count">{t({ zh: ` · ${thread.events.length} 件事`, en: ` · ${thread.events.length} events` })}</span></span><Icon name="arrow" size={17} />
+          </a>
+        </div>
+      </header>
+      <ol class="moments">
+        {moments.map(({ event, url, credit, publisher, heading, copy, path }, i) => (
+          <li class="moment" id={`moment-${event.id}`}>
+            <a href={href(`/chronicle/#e${event.id}`)} class="moment-date" title={event.title}
+              aria-label={t({zh:'在大事记中查看',en:'View in archive'}) + ' · ' + dotDate(event.date) + ' · ' + event.title}>
+              <time datetime={event.date}>{dotDate(event.date)}</time>
+            </a>
+            <h3>{heading}</h3>
+            <p>{copy[0]}{copy[1] && <a class="record-link" href={href(path)} title={event.title}>{copy[1]}</a>}{copy[2]}</p>
+            <div class="verify-links">
+              <a class="original" target="_blank" rel="noopener" href={url} data-original title={publisher} aria-label={[credit, publisher, event.title].join(' · ')}>
+                {credit}<Icon name="external" size={14} />
+              </a>
+              <a href={href(`/explore/?event=${event.id}&thread=${slug}&story=${slug}.${event.id}`)} aria-label={t({ zh: `从这里漫游 · ${event.title}`, en: `Explore from here · ${event.title}` })}>
+                <span>{lang === 'zh' ? <><span class="from-here">从这里</span>漫游</> : <>Explore<span class="from-here"> from here</span></>}</span><Icon name="arrow" size={15} />
+              </a>
+            </div>
+            {story.intervals[i].length > 0 && (
+              <StoryInterval slug={slug} title={thread.title} from={event} to={moments[i + 1]?.event} items={story.intervals[i]} />
+            )}
+          </li>
+        ))}
+      </ol>
+      {followup && <StoryCode comparison={followup} />}
+    </section>
+    <section class="story-ending" aria-labelledby="ending-h">
+      <h2 id="ending-h">{ending.heading}</h2>
+      <div class="ending-copy">
+        <p>{ending.body}</p>
+        {ending.links.length > 0 && <div class="ending-links">
+          {ending.links.map(({ url, external, label }) => (
+            <a href={external ? url : href(url)} target={external ? '_blank' : undefined} rel={external ? 'noopener' : undefined}>
+              {label}<Icon name={external ? 'external' : 'arrow'} />
+            </a>
+          ))}
+        </div>}
+      </div>
+      {slug === 'price' && <StoryBill />}
+    </section>
+    <section class="story-afterword" id="afterword" aria-labelledby="afterword-h">
+      <header>
+        <div class="afterword-caption">
+          <span>{t({ zh: '后来', en: 'Since then' })}</span>
+          <time datetime={afterword.date}>{dotDate(afterword.date)}</time>
+          {afterword.chart && <span>{t({ zh: '榜单快照', en: 'Leaderboard snapshot' })}</span>}
+        </div>
+        <h2 id="afterword-h">{afterword.heading}</h2>
+        <a class="afterword-return" href="#ending-h"><Icon name="back" size={14} />{t({ zh: slug === 'reasoning' ? '回到球拍题' : '回到故事结尾', en: slug === 'reasoning' ? 'Back to the puzzle' : 'Back to the story' })}</a>
+      </header>
+      <div class="afterword-text">
+        <p>{afterword.body}</p>
+        <div class="afterword-links">
+          <a href={href(afterword.path)}>{afterword.chart
+            ? t({ zh: '对照五档成绩', en: 'Compare all five settings' })
+            : t({ zh: '查看事件记录', en: 'View event' })}<Icon name="arrow" size={15} /></a>
+          <a href={afterword.url} target="_blank" rel="noopener" data-original>
+            {afterword.label}<Icon name="external" size={14} />
+          </a>
+          {slug === 'agents' && <a href={href('/research/developer-productivity/')}>{t({ zh: '实测编程耗时', en: 'Coding time study' })}<Icon name="arrow" size={15} /></a>}
+          <button type="button" data-copy={href(story.path + '#afterword')} data-done={t({zh: '已复制', en: 'Copied'})}>
+            {t({zh: '复制后续链接', en: 'Copy link'})}
+          </button>
+        </div>
+      </div>
+    </section>
+    {pair && (
+      <Comparison pair={pair}>
+        {pair.key === 'token-bill' && <TokenBill />}
+        {pair.key === 'laundry-score' && <Laundry pair={pair} />}
+      </Comparison>
+    )}
+    <div class="story-endmark" aria-hidden="true"><span>◆</span></div>
+    {stories.length > 1 && <section class="other-stories" id="stories" aria-labelledby="stories-h">
+      <header class="section-title">
+        <h2 id="stories-h">{moreLabel}</h2>
+        <a href={href('/threads/')}>{t({zh: `全部 ${threads.length} 条线索`, en: `All ${threads.length} threads`})}<Icon name="arrow" size={17} /></a>
+      </header>
+      <div class="shelf">
+        {stories.filter((s) => s !== story).map((s) => (
+          <a href={href(s.path)} style={`--other:${ink(s.slug)}`}>
+            <img class="print" {...storyImage(s.slug, true)} width="480" height="320" alt="" loading="lazy" />
+            <span>{s.thread.title}</span>
+            <h3>{lang === 'zh' ? (
+              <><span>{s.title[0].slice(0, breakAt(s.title))}</span><wbr /><span>{s.title.join('').slice(breakAt(s.title))}<Icon name="arrow" size={17} /></span></>
+            ) : <>{s.title.join('')}<Icon name="arrow" size={17} /></>}</h3>
+          </a>
+        ))}
+      </div>
+    </section>}
+  </article>
+</Base>
+
+<script>
+  import { basePath } from '../../i18n';
+
+  // 只有另一篇故事也提供封面快照。离开故事页时不启动翻篇过渡。
+  window.addEventListener('pageswap', ({ activation, viewTransition }) => {
+    const url = activation?.entry.url;
+    if (!viewTransition || !url) return;
+    const path = basePath(new URL(url).pathname);
+    if (!path.startsWith('/stories/')) {
+      viewTransition.skipTransition();
+      void viewTransition.ready.catch(() => {});
+    }
+  });
+
+  const cover = document.querySelector<HTMLElement>('.cover-plate')!;
+  const turn = document.querySelector<HTMLElement>('.turn');
+  const arrow = (rel: 'prev' | 'next') => turn?.querySelector<HTMLAnchorElement>(`[rel="${rel}"]`);
+  // 只把键盘翻篇的焦点带到下一份静态文档。一次性标记不进入地址或分享链接。
+  const focusKey = 'munin-story-turn';
+  try {
+    const saved = sessionStorage.getItem(focusKey);
+    sessionStorage.removeItem(focusKey);
+    const direction = saved === 'next:' + location.href ? 'next' : saved === 'prev:' + location.href ? 'prev' : null;
+    if (turn && direction) {
+      arrow(direction)?.focus();
+      turn.querySelector('[role=status]')!.textContent =
+        turn.querySelector('.folio')!.getAttribute('aria-label') + ' · ' + document.querySelector('h1')!.textContent;
+    }
+  } catch { /* 禁止存储时仍可用普通链接翻篇。 */ }
+
+  // 仅在翻篇控件内处理方向键。封面上的单指横划保留浏览器的纵向滚动和双指缩放。
+  turn?.addEventListener('keydown', (ev) => {
+    if (ev.repeat || ev.altKey || ev.metaKey || ev.ctrlKey || ev.shiftKey) return;
+    const direction = ev.key === 'ArrowRight' ? 'next' : ev.key === 'ArrowLeft' ? 'prev'
+      : ev.key === 'Enter' && ev.target instanceof HTMLAnchorElement ? ev.target.rel : '';
+    if (direction !== 'next' && direction !== 'prev') return;
+    const link = arrow(direction)!;
+    try { sessionStorage.setItem(focusKey, direction + ':' + link.href); } catch {}
+    if (ev.key === 'Enter') return;
+    ev.preventDefault();
+    link.click();
+  });
+  let start: PointerEvent | undefined;
+  cover.addEventListener('pointerdown', (ev) => {
+    start = ev.isPrimary && ev.pointerType === 'touch' ? ev : undefined;
+  });
+  cover.addEventListener('pointercancel', () => { start = undefined; });
+  cover.addEventListener('pointerup', (ev) => {
+    const origin = start;
+    start = undefined;
+    if (!origin || ev.pointerId !== origin.pointerId) return;
+    const dx = ev.clientX - origin.clientX;
+    if (Math.abs(dx) > 64 && Math.abs(dx) > 2.5 * Math.abs(ev.clientY - origin.clientY)) {
+      arrow(dx < 0 ? 'next' : 'prev')?.click();
+    }
+  });
+</script>

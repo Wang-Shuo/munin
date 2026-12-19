@@ -41,6 +41,20 @@ for (const e of events) {
   else if (e.sources.every((s) => typeof s === 'string' && s.includes('wikipedia.org')))
     warn.push(`${at}：仅引用了维基百科，建议补充一手原始来源`);
   for (const s of e.sources ?? []) if (!/^https?:\/\//.test(s)) err(`${at}：来源必须是完整链接：${s}`);
+  if (e.archives !== undefined) {
+    if (!e.archives || typeof e.archives !== 'object' || Array.isArray(e.archives)) err(`${at}：archives 必须是 原始链接 -> 归档链接 的对象`);
+    else {
+      for (const [orig, snap] of Object.entries(e.archives)) {
+        if (!(e.sources ?? []).includes(orig)) err(`${at}：archives 中的键不在 sources 列表内：${orig}`);
+        if (typeof snap !== 'string' || !/^https:\/\//.test(snap)) err(`${at}：archives 的归档地址必须是 https:// 链接：${snap}`);
+      }
+    }
+  }
+  for (const k of ['entities', 'excludeEntities']) {
+    if (e[k] !== undefined && (!Array.isArray(e[k]) || e[k].some(v => typeof v !== 'string' || !/^[a-z0-9-]+$/.test(v)))) {
+      err(`${at}：${k} 必须是实体 slug 数组`);
+    }
+  }
   if (e.video && (!e.video.url || !e.video.title)) err(`${at}：video 需要 title 与 url`);
   if (e.echo !== undefined) {
     if (!e.echo || typeof e.echo !== 'object') err(`${at}：echo 必须是对象`);
@@ -251,6 +265,39 @@ for (const c of eras.capabilities ?? []) {
     const em = ec.milestones?.find((x) => x.id === m.id);
     if (!em?.label) warn.push(`en/eras.yaml 能力线 ${c.key}：缺少节点 #${m.id} 的英文 label`);
     else if (HAN.test(String(em.label))) warn.push(`en/eras.yaml 能力线 ${c.key} 节点 #${m.id}：label 里还有中文`);
+  }
+}
+
+// 校验原创专题目录（studies.yaml）与年度回看（revisits.yaml）
+const studiesData = load('studies.yaml');
+const studySlugs = new Set();
+for (const s of [studiesData?.developer, ...(studiesData?.shortStudies ?? [])].filter(Boolean)) {
+  if (!s.slug || studySlugs.has(s.slug)) err(`studies.yaml：slug 缺失或重复（${s.slug ?? '?'}）`);
+  studySlugs.add(s.slug);
+  if (!/^\/research\/[a-z0-9-]+\/$/.test(String(s.path ?? ''))) err(`studies.yaml ${s.slug}：path 需为 /research/<slug>/`);
+  for (const l of ['zh', 'en']) {
+    if (!s.title?.[l]?.trim() || !s.excerpt?.[l]?.trim() || !s.label?.[l]?.trim()) err(`studies.yaml ${s.slug}：缺少 ${l} 文案`);
+  }
+  for (const id of s.eventIds ?? []) if (!eventIds.has(id)) err(`studies.yaml ${s.slug}：关联了不存在的事件 #${id}`);
+}
+const revisitsData = load('revisits.yaml');
+const revisitSlugs = new Set();
+const VALID_VERDICTS = new Set(['supported', 'partial', 'changed', 'refuted', 'pending']);
+if (!isValidDate(revisitsData?.reviewed ?? '')) err('revisits.yaml：reviewed 需为有效的 YYYY-MM-DD');
+for (const r of revisitsData?.items ?? []) {
+  if (!r.slug || revisitSlugs.has(r.slug)) err(`revisits.yaml：slug 缺失或重复（${r.slug ?? '?'}）`);
+  revisitSlugs.add(r.slug);
+  if (!VALID_VERDICTS.has(r.status)) err(`revisits.yaml ${r.slug}：status 无效（${r.status}）`);
+  for (const l of ['zh', 'en']) {
+    for (const f of ['title', 'then', 'now', 'limit']) if (!r[f]?.[l]?.trim()) err(`revisits.yaml ${r.slug}：缺少 ${f}.${l}`);
+  }
+  if (!Array.isArray(r.later) || !r.later.length) err(`revisits.yaml ${r.slug}：需要至少一条后续证据`);
+  for (const ref of [r.start, ...(r.later ?? [])].filter(Boolean)) {
+    if ('id' in ref) {
+      if (!eventIds.has(ref.id)) err(`revisits.yaml ${r.slug}：引用了不存在的事件 #${ref.id}`);
+    } else if (!isValidDate(ref.date) || !/^https:\/\//.test(String(ref.url ?? ''))) {
+      err(`revisits.yaml ${r.slug}：外部证据需要有效的 date 与 https url`);
+    }
   }
 }
 

@@ -12,11 +12,10 @@
   --reader-width: 1520px;
   --sans: 'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', Arial, sans-serif;
   --display-face: 'Erode Display', 'Iowan Old Style', Georgia, 'Songti SC', 'STSong', 'Noto Serif SC', serif;
-  --brand-red: light-dark(#bc321e, #ff8e75);
+  --brand-red: light-dark(#bf331f, #ff8e75);
   --nav-h: 80px;
 }
 :root[data-reader] {
-  --brand-red: light-dark(#bf331f, #ff8e75);
   --paper: light-dark(#faf9f4, #151613);
   --paper-2: light-dark(#f1f0e9, #21231f);
   --ink: light-dark(#1d201e, #f5f4ea);
@@ -62,7 +61,7 @@
 }
 .brand, .nav-links, .nav-actions, .nav-actions a, .nav-actions button { display: flex; align-items: center }
 .brand { gap: 9px; justify-self: start; white-space: nowrap; color: var(--ink) }
-.brand img { width: 47px; height: auto }
+.brand .brand-mark { width: 47px; height: auto; flex: none }
 .brand b { font: 700 29px/1 var(--display-face); letter-spacing: -.04em }
 .brand span { font: 600 15px var(--sans); color: var(--ink-2); letter-spacing: .045em; margin: 4px 0 0 2px }
 .nav-links { gap: clamp(23px, 2.65vw, 42px); height: 100% }
@@ -105,7 +104,7 @@
   :root { --nav-h: 66px }
   .nav-actions { gap: 9px }
   .brand span { display: none }
-  .brand img { width: 38px }
+  .brand .brand-mark { width: 38px }
   .brand b { font-size: 24px }
   .nav-links a { font-size: 14px }
   .nav-inner { display: flex; justify-content: space-between }
@@ -114,7 +113,7 @@
   :root { --nav-h: 60px; --reader-pad: clamp(18px, 5vw, 30px) }
   .nav-inner { gap: 5px }
   .brand { gap: 6px }
-  .brand img { width: 35px }
+  .brand .brand-mark { width: 35px }
   .brand span { display: block; font-size: 12px; margin-top: 2px }
   .nav-actions { margin-left: auto; gap: 4px }
   .nav-actions > a, .nav-actions > button, .nav-menu { min-width: 34px; min-height: 44px }
@@ -175,10 +174,30 @@ html:has(.quick-find[open]) { overflow: hidden }
 .quick-field input { min-width: 0; flex: 1; border: 0; background: transparent; padding: 12px 0; font-size: 18px; outline: none }
 .quick-field input::placeholder, .quick-find time, .quick-find p { color: var(--ink-3) }
 .quick-find p { font-size: 13px; padding-block: 17px 6px }
-.quick-find li { justify-content: space-between; border-bottom: 1px solid var(--rule) }
+.quick-find li { justify-content: space-between; flex-wrap: wrap; border-bottom: 1px solid var(--rule) }
+.quick-find li[data-group-head]::before {
+  content: attr(data-group-head);
+  flex: 1 0 100%;
+  padding: 10px 5px 2px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .05em;
+  color: var(--ink-3);
+}
+.quick-find li[data-group-head]:first-child::before { padding-top: 2px }
+.quick-find li[data-core="1"] time::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: var(--brand-red);
+  vertical-align: 1px;
+}
 .quick-find a { padding: 12px 0; min-height: 44px; overflow-wrap: anywhere }
 [data-search-results] a { padding-inline: 5px }
-.quick-find a:first-child { flex: 1 }
+.quick-find a:first-child { flex: 1; min-width: 0 }
 .quick-find li:focus-within { background: color-mix(in srgb, var(--paper-2) 45%, var(--paper)) }
 .quick-find a:focus-visible { color: var(--brand-red); outline-color: var(--brand-red); outline-offset: -2px }
 .quick-find a[data-original], .quick-find button, .quick-find a:hover { color: var(--brand-red) }
@@ -186,9 +205,9 @@ html:has(.quick-find[open]) { overflow: hidden }
 .quick-find button { font-size: 14px; min-height: 44px; margin: 7px 0 0 auto }
 .quick-field button { color: var(--ink); margin: 0; min-width: 30px; justify-content: center }
 .print { display: block; width: 100%; height: auto; mix-blend-mode: multiply; filter: brightness(1.025) }
-:root[data-theme=dark] :is(.print,.brand img) { filter: brightness(1.025) invert(1) hue-rotate(180deg); mix-blend-mode: screen }
+:root[data-theme=dark] .print { filter: brightness(1.025) invert(1) hue-rotate(180deg); mix-blend-mode: screen }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme=light]) :is(.print,.brand img) { filter: brightness(1.025) invert(1) hue-rotate(180deg); mix-blend-mode: screen }
+  :root:not([data-theme=light]) .print { filter: brightness(1.025) invert(1) hue-rotate(180deg); mix-blend-mode: screen }
 }
 .quick-find small { margin-left: 8px; color: var(--brand-red) }
 .quick-find [data-id-match] { margin: 0 8px 0 0; font-size: 13px; font-weight: 600 }

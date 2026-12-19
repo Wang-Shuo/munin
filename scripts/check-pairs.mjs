@@ -13,7 +13,8 @@ export async function checkPairs(page, prefix, activate) {
     await activate('.nav-links [data-nav=comparisons]');
     assert.equal(await menu.getAttribute('aria-expanded'), 'false');
   } else {
-    await activate('.turn a[href="#comparisons"]');
+    await activate('.nav-more summary');
+    await activate('.nav-list [data-nav=comparisons]');
   }
   await page.waitForURL(prefix + '/#comparisons');
   const paths = new Map(await find('#comparisons ol a:visible').evaluateAll(as => as.map(a => [a.hash.slice(1), a.getAttribute('href')])));

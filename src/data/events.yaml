@@ -32,8 +32,8 @@
   category: 产品
   threads: [ entry ]
   sources:
-    - https://en.wikipedia.org/wiki/Perplexity_AI
     - https://x.com/perplexity_ai/status/1600551871554338816
+    - https://en.wikipedia.org/wiki/Perplexity_AI
 - id: 3
   date: 2023-01-23
   title: Microsoft 扩大对 OpenAI 的投资
@@ -758,6 +758,7 @@
   summary: 有人问能不能给他拿点吃的，接入 OpenAI 模型的 Figure 01 递来一只苹果。它一边把垃圾放进桶里，一边解释苹果是眼前唯一能吃的东西。
   category: 产品
   threads: [ agents, embodied ]
+  excludeEntities: [ apple ]
   sources:
     - https://www.youtube.com/watch?v=Sq1QZB5baNw
     - https://mashable.com/article/figure-01-open-ai

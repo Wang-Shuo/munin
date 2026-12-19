@@ -121,6 +121,73 @@ export function initChronicle() {
   };
   const catLabel = (cat: string) => chips.find((c) => c.dataset.cat === cat)?.title || cat;
   const zh = lang !== 'en';
+  const highlighted = new Set<HTMLElement>();
+
+  function clearHighlights() {
+    for (const row of highlighted) {
+      row.querySelectorAll('mark.ev-hit').forEach((mark) => {
+        const parent = mark.parentNode;
+        if (!parent) return;
+        parent.replaceChild(document.createTextNode(mark.textContent ?? ''), mark);
+        parent.normalize();
+      });
+    }
+    highlighted.clear();
+  }
+
+  function highlightTerms(rawQuery: string): RegExp | null {
+    const cleaned = rawQuery.replace(/#e?\d+/gi, ' ').trim();
+    if (!cleaned) return null;
+    const rawTokens = cleaned.match(/[A-Za-z0-9][A-Za-z0-9.+-]*|[\p{Script=Han}]+/gu) ?? [];
+    const tokens = [...new Set(rawTokens.filter((tok) =>
+      /[\p{Script=Han}]/u.test(tok) ? tok.length >= 1 : (tok.length >= 2 && !/^\d{4}$/.test(tok)),
+    ))].sort((a, b) => b.length - a.length);
+    if (!tokens.length) return null;
+    const escaped = tokens.map((tok) => tok.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+    return new RegExp(`(${escaped.join('|')})`, 'gi');
+  }
+
+  function paintHighlights(rowsToMark: HTMLElement[], queryText: string) {
+    clearHighlights();
+    const re = highlightTerms(queryText);
+    if (!re || !rowsToMark.length) return;
+    for (const row of rowsToMark) {
+      let touched = false;
+      const targets = row.querySelectorAll<HTMLElement>('.ev-title a, .ev-sum, .ev-note');
+      for (const target of targets) {
+        const walker = document.createTreeWalker(target, NodeFilter.SHOW_TEXT);
+        const textNodes: Text[] = [];
+        let node: Node | null;
+        while ((node = walker.nextNode())) {
+          const parent = node.parentElement;
+          if (parent?.closest('.ev-note > span')) continue;
+          if (node.nodeValue && re.test(node.nodeValue)) {
+            re.lastIndex = 0;
+            textNodes.push(node as Text);
+          }
+        }
+        for (const textNode of textNodes) {
+          const text = textNode.nodeValue ?? '';
+          const frag = document.createDocumentFragment();
+          let last = 0;
+          re.lastIndex = 0;
+          let m: RegExpExecArray | null;
+          while ((m = re.exec(text))) {
+            if (m.index > last) frag.append(text.slice(last, m.index));
+            const mark = document.createElement('mark');
+            mark.className = 'ev-hit';
+            mark.textContent = m[0];
+            frag.append(mark);
+            last = m.index + m[0].length;
+          }
+          if (last < text.length) frag.append(text.slice(last));
+          textNode.parentNode?.replaceChild(frag, textNode);
+          touched = true;
+        }
+      }
+      if (touched) highlighted.add(row);
+    }
+  }
 
   function apply(push = true) {
     syncOrder();
@@ -223,6 +290,7 @@ export function initChronicle() {
       return item;
     }));
     empty.hidden = n > 0 || !!found.length;
+    paintHighlights(query.needsIndex && !query.invalidDate ? visible : [], query.text);
     if (!n) {
       renderEmpty(query, parts);
       pill?.classList.remove('on');

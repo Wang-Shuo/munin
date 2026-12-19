@@ -11,6 +11,10 @@
 /stories/reasoning/: { revised: 2026-12-18 }
 /research/: { revised: 2026-12-18 }
 /research/developer-productivity/: { revised: 2026-12-18 }
+/research/costs/: { revised: 2026-12-18 }
+/research/reliability/: { revised: 2026-12-18 }
+/research/open/: { revised: 2026-12-18 }
+/research/money/: { revised: 2026-12-18 }
 /revisited/: { revised: 2026-12-18 }
 /stories/agents/: { published: 2026-12-15, revised: 2026-12-18 }
 /stories/media/: { published: 2026-12-15, revised: 2026-12-18 }
@@ -44,7 +48,7 @@
 /threads/rules/: { revised: 2026-12-18 }
 /threads/people/: { revised: 2026-12-18 }
 
-/entities/: { published: 2026-12-07, revised: 2026-12-16 }
+/entities/: { published: 2026-12-07, revised: 2026-12-19 }
 
 /entities/openai/: { published: 2026-12-07, revised: 2026-12-18 }
 /entities/anthropic/: { published: 2026-12-07, revised: 2026-12-18 }
@@ -53,6 +57,9 @@
 /entities/coding-agents/: { published: 2026-12-07, revised: 2026-12-18 }
 /entities/meta-llama/: { published: 2026-12-07, revised: 2026-12-18 }
 /entities/xai/: { published: 2026-12-07, revised: 2026-12-18 }
+/entities/mistral/: { published: 2026-12-19, revised: 2026-12-19 }
+/entities/apple/: { published: 2026-12-19, revised: 2026-12-19 }
+/entities/perplexity/: { published: 2026-12-19, revised: 2026-12-19 }
 /entities/microsoft/: { published: 2026-12-07, revised: 2026-12-18 }
 /entities/deepseek/: { published: 2026-12-07, revised: 2026-12-18 }
 /entities/alibaba-qwen/: { published: 2026-12-07, revised: 2026-12-18 }

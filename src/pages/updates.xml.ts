@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { HTML_LANG, i18n } from '../i18n';
-import { updatePath, updates } from '../lib/updates';
+import { updateKind, updatePath, updates } from '../lib/updates';
 
 const xml = (s: string) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 
@@ -13,7 +13,7 @@ export const GET: APIRoute = ({ site, url }) => {
       <link>${absolute(updatePath(note))}</link>
       <guid isPermaLink="false">munin-${lang}-update-${note.id}</guid>
       <pubDate>${new Date(note.date + 'T12:00:00+08:00').toUTCString()}</pubDate>
-      <category>${t({ zh: '编辑更新', en: 'Editorial update' })}</category>
+      <category>${updateKind(note) === 'site' ? t({ zh: '站点改版', en: 'Site changelog' }) : t({ zh: '内容与史料', en: 'Editorial update' })}</category>
       <description>${xml(t(note.body))}</description>
     </item>`).join('\n');
   return new Response(`<?xml version="1.0" encoding="UTF-8"?>

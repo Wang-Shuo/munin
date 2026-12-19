@@ -1,0 +1,80 @@
+# 原创专题目录元数据：主专题（developer-productivity）与四篇独立专题页共用。
+# 修改标题、摘要、检索词或关联事件只需维护此文件。
+mistralPreviewId: 338
+
+developer:
+  slug: developer-productivity
+  path: /research/developer-productivity/
+  label: { zh: 编程实测, en: Developer productivity }
+  dateLabel: { zh: METR · 2025 — 2026, en: METR · 2025 — 2026 }
+  stat: { zh: +19% 估计耗时, en: +19% est. time }
+  title:
+    zh: AI 能写代码，为什么有人反而更慢？
+    en: If AI can write code, why did some developers take longer?
+  excerpt:
+    zh: METR 的 16 名开源开发者做了 246 项任务。允许使用 AI 时，估计耗时增加了 19%。我们重算了原始数据，看看时间花在了哪里。
+    en: In a METR trial, 16 open-source developers took an estimated 19% longer on 246 tasks when AI was allowed. We reanalyzed the data to see where the time went.
+  keywords: METR 编程效率 开发者生产率 AI写代码 编程耗时 代码审查 developer productivity coding time code review
+  threadSlug: agents
+  eventIds: [323, 324, 326]
+
+shortStudies:
+  - slug: costs
+    path: /research/costs/
+    label: { zh: 账单, en: Costs }
+    dateLabel: { zh: 2024.10.01, en: 2024.10.01 }
+    stat: { zh: 总账单省不到 50%, en: Under 50% total savings }
+    title:
+      zh: 输入半价，账单能减半吗？
+      en: Half-price input, half the bill?
+    excerpt:
+      zh: 用 GPT-4o 历史价目表拆开提示词缓存账单：为什么即使输入 100% 命中半价缓存，只要有付费输出，总费用仍减不到一半。
+      en: Break down a prompt-caching bill with historical GPT-4o rates to see why paid output keeps total savings below half even at 100% cache hit.
+    keywords: API token 缓存命中 输出价格 prompt caching GPT-4o
+    threadSlug: price
+    eventIds: [71, 86, 100]
+
+  - slug: reliability
+    path: /research/reliability/
+    label: { zh: 真实使用, en: Real-world use }
+    dateLabel: { zh: 2026.02.09, en: 2026.02.09 }
+    stat: { zh: 94.9% → 34.5%, en: 94.9% → 34.5% }
+    title:
+      zh: 模型答对了，人为什么没选对？
+      en: When the model gets it right, does the user?
+    excerpt:
+      zh: 对照 Nature Medicine 1,298 名英国成年人的随机实验：模型独答识别率 94.9%，但真实用户对话求助时降到约三分之一，为何不能直接归咎于 AI。
+      en: In a Nature Medicine trial with 1,298 UK adults, models alone identified 94.9% of conditions while assisted users reached ~34%. Why the proper baseline is the human control group.
+    keywords: Nature Medicine 就医 真实用户 医疗 AI 失败 可靠性 基准测试 medical advice reliability
+    threadSlug: users
+    eventIds: [325]
+
+  - slug: open
+    path: /research/open/
+    label: { zh: 许可, en: Licenses }
+    dateLabel: { zh: 按发布版本, en: At release }
+    stat: { zh: 4 份权重许可对照, en: 4 weight licenses compared }
+    title:
+      zh: 能下载权重，就能发布收费产品吗？
+      en: Can you sell an app built on downloadable weights?
+    excerpt:
+      zh: 逐条核对 Mistral 5 Flash/Nano 预览版、DeepSeek-R1、Qwen2.5-3B 与 Llama 2 原始许可，厘清营收门槛、模型即服务界定与豁免条件。
+      en: Compare primary licenses for Mistral 5 Flash/Nano Preview, DeepSeek-R1, Qwen2.5-3B and Llama 2 on revenue thresholds, Model-as-a-Service limits and exemptions.
+    keywords: 模型许可 开源 商用 Llama 2 DeepSeek-R1 Qwen2.5-3B Mistral 5 Flash Mistral 5 Nano NemoChonk Mistral 5 商用 Mistral 5 许可 Mistral 5 license 模型即服务 MaaS MIT OSI open weights
+    threadSlug: open
+    eventIds: [28, 102, 338]
+
+  - slug: money
+    path: /research/money/
+    label: { zh: 资金流向, en: Money }
+    dateLabel: { zh: 2026.11.20, en: 2026.11.20 }
+    stat: { zh: 19.63 亿美元老股, en: $1.963B selling holders }
+    title:
+      zh: 一笔 IPO，谁收到了钱？
+      en: Where did the IPO proceeds go?
+    excerpt:
+      zh: 把 Anthropic 上市定价、交割公告与同期私募按每股 83 美元逐股复算，分清公司新股、超额配售、老股股东套现与同期私募四笔资金。
+      en: Reconcile Anthropic’s $83/share IPO pricing, closing and concurrent private placement share-by-share to separate company proceeds from selling shareholders.
+    keywords: Anthropic IPO 发行 融资 股东 估值 老股 私募 proceeds capital
+    threadSlug: capital
+    eventIds: [309]

@@ -2,6 +2,7 @@ import { getData } from './data';
 import { DATASETS } from './datasets';
 import { ENTITIES } from './entities';
 import { getMilestoneSlugs } from './milestones';
+import { shortStudies } from './research';
 import { storyPaths } from './stories';
 import { getCalendarYears } from './years';
 
@@ -12,6 +13,7 @@ export function getPagePaths(): string[] {
     ...storyPaths().map(({ params }) => `/stories/${params.slug}/`),
     '/research/',
     '/research/developer-productivity/',
+    ...shortStudies.map((s) => `/research/${s.slug}/`),
     '/revisited/',
     '/explore/',
     '/rings/',

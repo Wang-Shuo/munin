@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 async function covers(page, stories) {
   for (const [width, prefix] of [[1024, ''], [1280, '/en']]) {
     await page.setViewportSize({ width, height: 720 });
-    await page.goto(prefix + '/');
+    await page.goto(prefix + `/stories/${stories[0].slug}/`);
     const next = page.locator('.turn [rel=next]');
     await page.evaluate(() => document.fonts.ready);
     const first = await next.boundingBox();

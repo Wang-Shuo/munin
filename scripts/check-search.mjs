@@ -48,7 +48,7 @@ export async function checkSearchJourneys(page, prefix) {
   for (const [query, key, path, expectedSource] of [
     ['球拍', 'story-reasoning', '/stories/reasoning/'], ['想一想', 'story-reasoning', '/stories/reasoning/'], ['bat and ball', 'story-reasoning', '/stories/reasoning/'],
     ['编程耗时', 'research-developer-productivity', '/research/developer-productivity/'],
-    ['prompt caching', 'research-costs', '/research/#costs'],
+    ['prompt caching', 'research-costs', '/research/costs/'],
     ['后来呢', 'research-revisited', '/revisited/'],
     ['bookshop', 'story-price', '/stories/price/'],
     ['书店', 'story-price', '/stories/price/'], ['DeepSeek', 'entity-deepseek', '/entities/deepseek/'],

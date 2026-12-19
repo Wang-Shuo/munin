@@ -243,7 +243,13 @@ for (const file of readdirSync('dist', { recursive: true }).filter(f => f.endsWi
     }
     pairs.set(href, { name, refs });
   }
-  if (zhPath === '/' || zhPath.startsWith('/stories/')) {
+  if (zhPath === '/') {
+    const storySection = nodes.find(n => attr(n, 'id') === 'stories');
+    const storyCards = storySection ? [...elements(storySection)].filter(n => n.tagName === 'a' && attr(n, 'class') === 'story-card') : [];
+    const storyList = page.mainEntity;
+    assert(storyCards.length > 0 && storyList?.['@type'] === 'ItemList' && storyList.itemListElement.length === storyCards.length, path + ' 首页故事索引与结构化数据不符');
+  }
+  if (zhPath.startsWith('/stories/')) {
     const parts = byTag('li').filter(n => attr(n, 'class') === 'moment');
     const items = page.mainEntity.itemListElement;
     assert(parts.length && parts.length === items.length, path + ' 故事与结构化数据不符');

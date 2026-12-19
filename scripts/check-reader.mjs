@@ -38,11 +38,11 @@ async function checkStories(page, prefix, activate) {
     assert.equal(await page.locator('.shelf a').count(), stories.length - 1);
     assert.ok(await page.locator('.cover-plate img').evaluate(img => img.naturalWidth > 0));
   };
-  await page.goto(prefix + '/');
+  await page.goto(prefix + `/stories/${stories[0].slug}/`);
   const read = page.locator('.opening a[href$="#moments-h"]:visible');
   if (await read.count()) {
     await activate(read);
-    await page.waitForURL('**/#moments-h');
+    await page.waitForURL(`**/stories/${stories[0].slug}/#moments-h`);
     await page.waitForFunction(() => {
       const title = document.querySelector('.moment h3').getBoundingClientRect();
       return title.top >= document.querySelector('.nav').getBoundingClientRect().bottom && title.bottom < innerHeight;
@@ -50,7 +50,7 @@ async function checkStories(page, prefix, activate) {
     await page.goBack();
   }
   for (const story of stories) {
-    await checkPage(story, prefix, story === stories[0]);
+    await checkPage(story, prefix, false);
     if (story.slug === 'price') {
       const costs = () => page.locator('[data-story-cost] span:visible').allTextContents();
       assert.deepEqual(await costs(), ['$36.00', '$13.00', '$0.21']);
@@ -462,7 +462,9 @@ async function checkReadingContext(page, prefix, activate) {
   assert.deepEqual(await find('#olympiad a').evaluateAll(links => links.map(a => a.hash)), ['#e82', '#e149']);
   const finalColumn = await find('.chart-milestones thead tr > :last-child').textContent();
   assert.match(finalColumn, /首尾间隔|between first and last/);
-  await activate('.curve-card[href*="ai-time-horizon"]');
+  assert.equal(await find('.rings-bridge').count(), 2);
+  await page.goto(prefix + '/');
+  await activate('.data-card[href*="ai-time-horizon"]');
   await find('#chart [data-group=p80]').waitFor();
   assert.match(await find('.ds-head .ds-sub:visible').innerText(), /80%/);
   await activate('[data-group-btn=p50]');
@@ -537,7 +539,7 @@ async function checkStaticComparisons(browser, baseURL) {
   await find('#arc summary').click();
   assert.ok(await find('#arc .chart-src a').first().isVisible());
   for (const prefix of ['', '/en']) {
-    await page.goto(prefix + '/research/#costs');
+    await page.goto(prefix + '/research/costs/');
     const bill = find('[data-cache-bill]');
     assert.match(await bill.innerText(), /80%.*(10 万|100,000).*\$3\.50/s);
     assert.match(await bill.innerText(), /\$2\.50.*28\.6%/s);
@@ -600,8 +602,8 @@ try {
     await checkEditionReading(page, prefix);
 
     await page.goto('/');
-    assert.equal(await find('.moment').count(), 3);
-    assert.equal(await find('.moment [data-original][href^="https://"]').count(), 3);
+    assert.equal(await find('.story-card').count(), stories.length);
+    assert.equal(await find('.recent-list [data-original][href^="https://"]').count(), 6);
     await activate('[data-search-open]');
     const input = find('[data-search-dialog] input');
     await input.fill('#e102');

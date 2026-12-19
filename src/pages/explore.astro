@@ -4,29 +4,21 @@ import Icon from '../components/Icon.astro';
 import { i18n, HTML_LANG } from '../i18n';
 import { buildGraph, websiteId } from '../lib/schema';
 import { pageDates } from '../lib/page-dates';
-import { getData, videoHref } from '../lib/data';
+import { getData } from '../lib/data';
 import { dotDate } from '../lib/dates';
-import { explore, gapText, startId, titleSize, type Archive } from '../lib/explore';
+import { explore, gapText, startId, titleSize } from '../lib/explore';
+import { buildExploreArchive } from '../lib/explore-archive';
 import { color, ink } from '../lib/ribbons';
-import { getStories } from '../lib/stories';
 import { recordPath } from '../lib/milestones';
-import { comparisons, comparisonsFor } from '../lib/comparisons';
 import '../styles/explore.css';
 
 const { lang, t, href } = i18n(Astro.url);
-const { events, threads } = getData(lang);
-const stories = getStories(lang);
-const archive: Archive = {
-  comparisons: Object.fromEntries([...new Set(comparisons.flatMap(c => c.ids))].map(id => [id, comparisonsFor(id, lang)])),
-  endingSources: stories.flatMap(s => s.ending.links.filter(l => l.external).map(l => l.url)),
-  stories: Object.fromEntries(stories.flatMap((story) => story.moments.map(({ event, url }) => [
-    `${story.slug}.${event.id}`, { url: href(`${story.path}#moment-${event.id}`), question: story.title.join(''), source: url },
-  ]))),
-  titles: { all: t({ zh: '大事记', en: 'Archive' }), ...Object.fromEntries(threads.map((s) => [s.slug, s.title])) },
-  events: events.map(({ id, date, day, title, summary, threads, core, note, verify, dateNote, sources, follows, video, echo }) => ({
-    id, date, day, title, summary, threads, core, note, verify, dateNote, sources, follows, echo,
-    video: video && { ...video, url: videoHref(video) },
-  })),
+const archive = buildExploreArchive(lang);
+const fallbackArchive = {
+  stories: Object.fromEntries(Object.entries(archive.stories).map(([k, v]) => [k, v.source])),
+  events: archive.events.map(({ id, date, title, summary, sources, verify }) =>
+    verify ? [id, date, title, summary, sources[0], verify] : [id, date, title, summary, sources[0]],
+  ),
 };
 const { event, previous, next, sameDay, slug, items, index, title, routes, ribbons } = explore(archive, startId);
 const count = t({ zh: `第 ${index + 1} 件，共 ${items.length} 件`, en: `${index + 1} of ${items.length}` });
@@ -80,6 +72,9 @@ const jsonLd = buildGraph(site, lang, [{
             <span>{t({ zh: '相关资料', en: 'More' })}</span><Icon name="down" size={13} />
           </button>
         </div>
+        <p class="explore-guide" data-explore-guide hidden>
+          {t({ zh: '点下方彩线可在同一事件上切换线索，也可点右上角「换一件」换个起点。', en: 'Click a colored line below to switch threads at this event, or use Shuffle to start elsewhere.' })}
+        </p>
         <div class="proof-rail">
           <aside class="inline-proof" hidden aria-label={t({ zh: '事件资料', en: 'Event details' })}>
             <header>
@@ -221,38 +216,39 @@ const jsonLd = buildGraph(site, lang, [{
     <a class="link" data-archive href={href('/chronicle/')}>{t({ zh: '阅读完整大事记', en: 'Read the archive' })}</a>
     <noscript><p><a class="link" href={href(recordPath(event.id))}>{t({ zh: '漫游起点', en: 'Starting event' })} · {event.title}</a></p></noscript>
   </section>
-  <script is:inline type="application/json" id="archive" set:html={JSON.stringify(archive).replace(/</g, '\\u003c')} />
+  <script is:inline type="application/json" id="archive-fallback" data-archive-url={href('/data/explore.json')} set:html={JSON.stringify(fallbackArchive).replace(/</g, '\\u003c')} />
   <script is:inline>
-    // 静态托管不读取查询参数。即使交互脚本下载失败，也只展示链接指向的记录。
+    // 静态托管不读取查询参数。只内联极简降级索引；完整档案由独立 JSON 缓存加载。
     (() => {
       const params = new URLSearchParams(location.search);
       const id = params.get('event');
       const fallback = document.querySelector('[data-explore-fallback]');
+      const data = document.getElementById('archive-fallback');
+      data.dataset.baseTitle = document.title;
       if (id === null) {
         fallback.replaceWith(document.getElementById('explore-view').content);
         return;
       }
-      const data = document.getElementById('archive');
-      data.archive = JSON.parse(data.textContent);
-      data.dataset.baseTitle = document.title;
-      const event = data.archive.events.find(e => String(e.id) === id);
+      const slim = JSON.parse(data.textContent);
+      const row = slim.events.find(e => String(e[0]) === id);
       const zh = document.documentElement.lang.startsWith('zh');
       const link = fallback.querySelector('[data-archive]');
       const title = fallback.querySelector('h1');
       const description = fallback.querySelector('p');
-      if (event) {
-        title.textContent = event.title;
-        description.textContent = event.date.replaceAll('-', '.') + ' · ' + event.summary;
-        if (event.verify) {
-          fallback.querySelector('.warning span').textContent = event.verify;
+      if (row) {
+        const [evId, evDate, evTitle, evSummary, evSource, evVerify] = row;
+        title.textContent = evTitle;
+        description.textContent = evDate.replaceAll('-', '.') + ' · ' + evSummary;
+        if (evVerify) {
+          fallback.querySelector('.warning span').textContent = evVerify;
           fallback.querySelector('.warning').hidden = false;
         }
         const original = fallback.querySelector('[data-original]');
         const origin = params.get('story') ?? '';
-        const cited = origin.endsWith('.' + event.id) && data.archive.stories[origin]?.source;
-        original.href = event.sources.includes(cited) ? cited : event.sources[0];
+        const cited = origin.endsWith('.' + evId) && slim.stories[origin];
+        original.href = cited || evSource;
         original.hidden = false;
-        link.href += '#e' + event.id;
+        link.href += '#e' + evId;
         link.textContent = zh ? '在大事记中查看' : 'View in archive';
       } else {
         title.textContent = zh ? '没有找到这条记录' : 'Event not found';

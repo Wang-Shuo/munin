@@ -115,9 +115,20 @@ const words = e.title.split(/([A-Za-z0-9]+(?:[-.][A-Za-z0-9]+)+|[\u4e00-\u9fff]{
         <div class="ms-evidence">
           <span>{t({ zh: '查阅来源', en: 'Sources' })}</span>
           <div class="ms-srcs">
-            {e.sources.map((src, i) => (
-              <a class="ev-src" href={src} target="_blank" rel="noopener" title={src}>{labels[i]}</a>
-            ))}
+            {e.sources.map((src, i) => {
+              const snap = e.archives?.[src];
+              return (
+                <span class="ev-src-wrap">
+                  <a class="ev-src" href={src} target="_blank" rel="noopener" title={src}>{labels[i]}</a>
+                  {snap && (
+                    <a class="ev-arch num" href={snap} target="_blank" rel="noopener" title={snap}
+                      aria-label={t({ zh: `${labels[i]} 的网页存档`, en: `Archived copy of ${labels[i]}` })}>
+                      [{t({ zh: '存档', en: 'Archive' })}]
+                    </a>
+                  )}
+                </span>
+              );
+            })}
           </div>
           <button type="button" class="ms-act" data-copy-kind="citation" data-cite-entry data-copy={citeText} data-done={t({ zh: '已复制引用', en: 'Citation copied' })}>
             {t({ zh: '复制引用', en: 'Copy citation' })}

@@ -47,6 +47,12 @@ export interface RawEvent {
   /** 前序事件编号（用于同一事件链的连续演进与反转），构建时自动反向生成 next */
   follows?: number;
   sources: string[];
+  /** 可选：原始来源链接 -> 归档快照链接（如 Wayback Machine / archive.ph），防范长期链接失效 */
+  archives?: Record<string, string>;
+  /** 可选：显式指定归属的实体 slug，补充或覆写正则匹配 */
+  entities?: string[];
+  /** 可选：显式排除误匹配的实体 slug（如标题中出现同名普通词） */
+  excludeEntities?: string[];
 }
 
 export interface ChronicleEvent extends RawEvent {

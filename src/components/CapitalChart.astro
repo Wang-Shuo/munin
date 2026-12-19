@@ -124,7 +124,7 @@ const views = SIZES.map((s) => {
         {v.oaPendLine && <path class="c-line c-line--pending" d={v.oaPendLine} />}
         {/* 其余公司的点只在宽图上显示，距零线近，须标出金额。 */}
         {v.otherDots.map((d) => (
-          <circle class:list={['c-dot', d.p.reported ? 'c-dot--hollow' : 'c-dot--muted']} cx={d.c[0]} cy={d.c[1]} r="3.5" />
+          <circle class:list={['c-dot', d.p.reported ? 'c-dot--hollow' : 'c-dot--neutral']} cx={d.c[0]} cy={d.c[1]} r="3.5" />
         ))}
         {v.otherDots.map((d, k) => (
           <text class="c-label" x={d.c[0] + (d.right ? 6 : -6)} y={d.c[1] + (k === 0 ? 14 : -10)} text-anchor={d.right ? 'start' : 'end'}>

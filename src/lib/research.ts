@@ -1,29 +1,62 @@
-import type { Text } from '../i18n';
-export const developer = {
-  slug: 'developer-productivity', path: '/research/developer-productivity/',
-  title: { zh: 'AI 能写代码，为什么有人反而更慢？', en: 'If AI can write code, why did some developers take longer?' },
-  excerpt: {
-    zh: 'METR 的 16 名开源开发者做了 246 项任务。允许使用 AI 时，估计耗时增加了 19%。我们重算了原始数据，看看时间花在了哪里。',
-    en: 'In a METR trial, 16 open-source developers took an estimated 19% longer on 246 tasks when AI was allowed. We reanalyzed the data to see where the time went.',
-  },
-  keywords: 'METR 编程效率 开发者生产率 AI写代码 编程耗时 代码审查 developer productivity coding time code review',
-};
-export const shortStudies = [
-  { slug: 'costs', title: { zh: '输入半价，账单能减半吗？', en: 'Half-price input, half the bill?' }, keywords: 'API token 缓存命中 输出价格 prompt caching GPT-4o' },
-  { slug: 'reliability', title: { zh: '模型答对了，人为什么没选对？', en: 'When the model gets it right, does the user?' }, keywords: 'Nature Medicine 就医 真实用户 医疗 AI 失败 可靠性 基准测试 medical advice reliability' },
-  { slug: 'open', title: { zh: '能下载权重，就能发布收费产品吗？', en: 'Can you sell an app built on downloadable weights?' }, keywords: '模型许可 开源 商用 Llama 2 DeepSeek-R1 Qwen2.5-3B Mistral 5 Flash Mistral 5 Nano NemoChonk Mistral 5 商用 Mistral 5 许可 Mistral 5 license 模型即服务 MaaS MIT OSI open weights' },
-  { slug: 'money', title: { zh: '一笔 IPO，谁收到了钱？', en: 'Where did the IPO proceeds go?' }, keywords: 'Anthropic IPO 发行 融资 股东 估值 老股 私募 proceeds capital' },
-] satisfies { slug: string; title: Text; keywords: string }[];
-export const studyGuides = [
-  developer, ...shortStudies.map(s => ({ ...s, path: '/research/#' + s.slug })),
-  { slug: 'revisited', path: '/revisited/', title: { zh: '后来呢？', en: 'What happened next?' }, keywords: '年度回看 预测 复盘 revisited follow-up' },
-];
+import YAML from 'yaml';
+import studiesYaml from '../data/studies.yaml?raw';
+import { LANGS, type Text } from '../i18n';
 
-export const mistralPreviewId = 338;
+export type ShortStudySlug = 'costs' | 'reliability' | 'open' | 'money';
+
+export interface StudyMeta {
+  slug: string;
+  path: string;
+  label: Text;
+  dateLabel: Text;
+  stat: Text;
+  title: Text;
+  excerpt: Text;
+  keywords: string;
+  threadSlug: string;
+  eventIds: number[];
+}
+
+interface StudiesFile {
+  mistralPreviewId: number;
+  developer: StudyMeta;
+  shortStudies: (StudyMeta & { slug: ShortStudySlug })[];
+}
+
+const parsed: StudiesFile = YAML.parse(studiesYaml);
+
+export const mistralPreviewId = parsed.mistralPreviewId;
+export const developer = parsed.developer;
+export const shortStudies = parsed.shortStudies;
+export const allStudies: StudyMeta[] = [developer, ...shortStudies];
+
+const seen = new Set<string>();
+for (const item of allStudies) {
+  if (
+    !item.slug || seen.has(item.slug) || !/^\/research\/[a-z0-9-]+\/$/.test(item.path) ||
+    LANGS.some(lang => !item.title?.[lang]?.trim() || !item.excerpt?.[lang]?.trim() || !item.label?.[lang]?.trim())
+  ) {
+    throw new Error(`studies.yaml: check study ${item.slug}`);
+  }
+  seen.add(item.slug);
+}
+
+export const shortStudyBySlug = (slug: string) => shortStudies.find(s => s.slug === slug);
+
+export const studyGuides = [
+  developer,
+  ...shortStudies,
+  {
+    slug: 'revisited',
+    path: '/revisited/',
+    title: { zh: '后来呢？', en: 'What happened next?' },
+    keywords: '年度回看 预测 复盘 revisited follow-up',
+  },
+];
 
 // 在查证原始事件时也能读到研究方法和适用边界。
 export function studyForEvent(id: number) {
-  if ([323, 324, 326].includes(id)) return developer;
-  const anchor = id === 325 ? 'reliability' : id === 309 ? 'money' : [28, mistralPreviewId].includes(id) ? 'open' : '';
-  return anchor ? studyGuides.find(s => s.slug === anchor) : undefined;
+  if (developer.eventIds.includes(id)) return developer;
+  const slug = id === 325 ? 'reliability' : id === 309 ? 'money' : [28, mistralPreviewId].includes(id) ? 'open' : '';
+  return slug ? shortStudyBySlug(slug) : undefined;
 }

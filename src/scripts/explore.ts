@@ -16,12 +16,20 @@ function svg<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string,
   return node;
 }
 
-export function initExplore() {
-  const data = document.querySelector<HTMLScriptElement & { archive?: Archive }>('#archive')!;
-  const archive: Archive = data.archive ?? JSON.parse(data.textContent!);
+export async function initExplore() {
+  const data = document.querySelector<HTMLScriptElement>('#archive-fallback')!;
   const lang = docLang();
   const zh = lang === 'zh';
   const href = (path: string) => localePath(lang, path);
+  const archiveUrl = data.dataset.archiveUrl ?? href('/data/explore.json');
+  let archive: Archive;
+  try {
+    const res = await fetch(archiveUrl);
+    if (!res.ok) return;
+    archive = await res.json();
+  } catch {
+    return;
+  }
   const view = document.querySelector<HTMLTemplateElement>('#explore-view')!;
   const page = document.querySelector<HTMLElement>('.explore') ?? view.content.querySelector<HTMLElement>('.explore')!;
   const get = <T extends Element = HTMLElement>(selector: string) => page.querySelector<T>(selector)!;
@@ -218,6 +226,9 @@ export function initExplore() {
     tip.hidden = true;
     if (popup.open) popup.close();
     if (changed) showEvent(current);
+    const directEntry = !new URLSearchParams(location.search).has('event') && !story;
+    const guide = page.querySelector<HTMLElement>('[data-explore-guide]');
+    if (guide) guide.hidden = !initial || !directEntry;
     // 默认入口保留页面标题。换线或后退时即使事件相同，地址也可能已经变了。
     document.title = new URLSearchParams(location.search).has('event')
       ? current.event.title + ' · ' + originalTitle : originalTitle;

@@ -9,7 +9,7 @@ import { dotDate } from '../../lib/dates';
 import { ENTITIES, getEntityView } from '../../lib/entities';
 import { getMilestoneSlugs } from '../../lib/milestones';
 import { getPagePaths } from '../../lib/page-paths';
-import { developer } from '../../lib/research';
+import { developer, shortStudyBySlug } from '../../lib/research';
 import { revisits } from '../../lib/revisits';
 import { color } from '../../lib/ribbons';
 import { shareChart } from '../../lib/share-chart';
@@ -80,10 +80,20 @@ function cardFor(path: string, lang: Lang): Card {
     const sources = new Set(list.flatMap(e => e.sources)).size;
     return t(`${list.length} 件事  ·  ${sources} 个来源`, `${list.length} events  ·  ${sources} sources`);
   };
-  if (!type || type === 'stories') {
-    const story = getStories(lang).find(s => type ? s.path === path : s.slug === coverSlug)!;
+  if (!type) {
     return {
-      section: type ? t('故事', 'Stories') : t('本期故事', 'Cover story'), kicker: story.thread.title, title: story.title.join(''),
+      section: t('AI 档案与数据年鉴', 'AI archive & yearbook'),
+      kicker: t('2022.11.30 起 · 逐日记录', 'Since Nov 30, 2022'),
+      title: t(SITE.tagline, SITE.taglineEn),
+      emphasis: t('看见脉络', 'Follow the threads.'),
+      foot: t(`${events.length} 件事  ·  ${DATASETS.length} 组数据  ·  每条附出处`, `${events.length} events  ·  ${DATASETS.length} datasets  ·  Sourced`),
+      art: storyImage(coverSlug).src,
+    };
+  }
+  if (type === 'stories') {
+    const story = getStories(lang).find(s => s.path === path)!;
+    return {
+      section: t('故事', 'Stories'), kicker: story.thread.title, title: story.title.join(''),
       foot: range(story.moments.map(m => m.event)) + t('  ·  三个时刻', '  ·  Three moments'),
       accent: color(story.slug), emphasis: story.title[1], art: storyImage(story.slug).src,
     };
@@ -91,6 +101,20 @@ function cardFor(path: string, lang: Lang): Card {
   if (type === 'research' && slug === developer.slug) {
     return { section: t('原创专题', 'Research'), kicker: 'METR · 2025 — 2026', title: developer.title[lang],
       foot: t('16 名开发者 · 246 项任务', '16 developers · 246 tasks'), art: storyImage('agents').src, accent: color('agents') };
+  }
+  if (type === 'research' && slug) {
+    const study = shortStudyBySlug(slug);
+    if (study) {
+      const linked = study.eventIds.map(id => eventById.get(id)).filter((e): e is ChronicleEvent => !!e);
+      return {
+        section: t('原创专题', 'Studies'),
+        kicker: `${study.label[lang]}  ·  ${study.dateLabel[lang]}`,
+        title: study.title[lang],
+        foot: `${study.stat[lang]}  ·  ${t('附一手出处与复算', 'Primary sources & breakdown')}`,
+        accent: color(study.threadSlug),
+        items: linked.length ? linked : events,
+      };
+    }
   }
   if (type === 'revisited') {
     return { section: t('年度回看', 'Revisited'), kicker: '2023 — 2026', title: t('后来呢？', 'What happened next?'),

@@ -35,8 +35,8 @@ export async function checkReadingHistory(host) {
     assert.ok(await checkFit());
     await resume.click();
     await page.waitForURL('**/en/stories/agents/#moment-91');
-    await page.goto('/');
     await page.goto('/#moment-102');
+    await page.waitForURL('**/stories/reasoning/#moment-102');
     await page.locator('[data-story=reasoning] #moment-102:target').waitFor();
     await page.waitForFunction(k => JSON.parse(localStorage.getItem(k)).position?.part === 'moment-102', key);
     await page.goto('/en/stories/reasoning/');
@@ -60,9 +60,11 @@ export async function checkReadingHistory(host) {
       localStorage.setItem(k, JSON.stringify(s));
       return id;
     }, key);
+    requests.length = 0;
     await page.goto('/');
     await page.reload();
     assert.equal(await get('[data-edition]:not([hidden])').count(), 2);
+    assert.equal(await get('.edition').isVisible(), false);
     await get('[data-editions] summary').click();
     assert.equal(await get('[data-edition]:visible a').count(), 2);
     await page.goto('/en/');

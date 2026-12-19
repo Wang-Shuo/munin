@@ -158,7 +158,7 @@ const views = SIZES.map((s) => {
               d.kind === 'opus' ? (
                 <rect class="c-dot c-dot--muted" x={d.px - 4.5} y={d.py - 4.5} width="9" height="9" rx="1" />
               ) : d.kind === 'haiku' ? (
-                <rect class="c-dot c-dot--hollow" x={d.px - 4} y={d.py - 4} width="8" height="8" rx="1" />
+                <rect class="c-dot c-dot--hollow-s3" x={d.px - 4} y={d.py - 4} width="8" height="8" rx="1" />
               ) : (
                 <circle class:list={['c-dot', { 'c-dot--hollow': d.kind === 'other' }]} cx={d.px} cy={d.py} r="4.5" />
               ),

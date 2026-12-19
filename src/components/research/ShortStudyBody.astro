@@ -1,0 +1,225 @@
+---
+import Icon from '../Icon.astro';
+import { SITE } from '../../config';
+import { i18n } from '../../i18n';
+import { allStudies, shortStudyBySlug, type ShortStudySlug } from '../../lib/research';
+import { getShortStudyData, studyArticles } from '../../lib/short-study-sources';
+
+interface Props {
+  slug: ShortStudySlug;
+}
+const { slug } = Astro.props;
+const { lang, t, href } = i18n(Astro.url);
+const zh = lang === 'zh';
+const study = shortStudyBySlug(slug)!;
+const { preview, mistral, ipo, grants, groups, flows } = getShortStudyData(lang);
+const usd = (shares: number) => zh ? (shares * 83 / 1e8).toFixed(2) + ' 亿美元' : '$' + (shares * 83 / 1e9).toFixed(3) + 'B';
+const site = Astro.site ?? new URL('https://aimunin.com');
+const canonicalUrl = new URL(href(study.path), site).href;
+const citeText = zh
+  ? `${SITE.name}（${SITE.nameEn}），《${study.title.zh}》，${canonicalUrl}`
+  : `${SITE.nameEn} (${SITE.name}), “${study.title.en},” ${canonicalUrl}`;
+const otherStudies = allStudies.filter(item => item.slug !== slug);
+---
+
+<div class="short-study" id={slug}>
+  {slug === 'costs' && (
+    <section class="short-body">
+      <p>{zh ? '同一段上下文反复发送，只有命中缓存的输入能享受折扣。按 GPT-4o 2024 年 8 月版的历史报价，每百万 token 的普通输入、缓存输入、输出分别是 2.50、1.25 和 10 美元。' : 'When you reuse context, only cached input gets the discount. Historical GPT-4o rates for the August 2024 version were $2.50 for regular input, $1.25 for cached input and $10 for output per million tokens.'}</p>
+      <div class="bill" data-cache-bill>
+        <h2>{zh ? '每月共输入 100 万 token' : 'One million input tokens per month'}</h2>
+        <noscript><p>{zh ? '其中 80% 命中缓存，另有 10 万个输出 token。无缓存时合计 $3.50。' : '80% of input is cached, with 100,000 output tokens. Without caching, the bill would be $3.50.'}</p></noscript>
+        <div data-bill-controls hidden>
+          <label>{zh ? '已命中的输入比例' : 'Share of input cached'}<span data-hit>80%</span>
+            <input type="range" min="0" max="100" step="5" value="80" />
+          </label>
+          <label>{zh ? '输出 token 数' : 'Output tokens'}<span data-output>100,000</span>
+            <input type="range" min="0" max="1000000" step="10000" value="100000" />
+          </label>
+        </div>
+        <output aria-live="polite">{zh ? '输入 $1.50 ＋ 输出 $1.00，合计 $2.50。比无缓存省 28.6%。' : 'Input $1.50 + output $1.00 = $2.50. Savings vs. no cache: 28.6%.'}</output>
+      </div>
+      <p>{zh ? '即使输入全命中，只要还有付费输出，总账单就省不到一半。请从用量记录里取 cached_tokens，除以全部输入量。能重复的前缀不一定命中，历史价也只适用于这个算例。' : 'Even with all input cached, paid output keeps total savings below half. Divide logged cached_tokens by all input tokens. Reusable prefixes can miss the cache. These historical prices apply to this example only.'}</p>
+      <div class="references">
+        <a href={studyArticles.cache} data-original>OpenAI · {zh ? '原始价目表' : 'Original rates'}<Icon name="external" /></a>
+        <a href={href('/data/llm-api-pricing/?price=output#chart')}>{zh ? '对比输出价' : 'Compare output rates'} →</a>
+        <a href={href('/stories/price/')}>{zh ? '读故事：书店的 AI 账单' : 'Story: The bookshop’s bill'} →</a>
+        <button type="button" data-copy={citeText} data-copy-kind="citation" data-cite-entry data-done={zh ? '已复制引用' : 'Citation copied'}>{zh ? '复制引用' : 'Copy citation'}</button>
+      </div>
+    </section>
+  )}
+
+  {slug === 'reliability' && (
+    <section class="short-body">
+      <p>{zh ? '一项预注册随机研究请 1,298 名英国成年人处理模拟医疗情境。三组分别和 GPT-4o、Llama 3 或 Command R+ 对话，对照组自选信息来源。研究者也把完整情境直接交给模型。' : 'A preregistered randomized study asked 1,298 UK adults to handle simulated medical scenarios. Three groups used GPT-4o, Llama 3 or Command R+. Controls chose their own information sources. Researchers also gave models the complete scenarios directly.'}</p>
+      <table>
+        <caption>{zh ? '每个人类参与组各有 600 次情境作答，同一人可回答多题。' : 'Each human group supplied 600 scenario responses. A person could answer more than once.'}</caption>
+        <thead><tr><th scope="col">{zh ? '十种情境' : 'Ten scenarios'}</th><th scope="col">{zh ? '识别病症' : 'Identify condition'}</th><th scope="col">{zh ? '选择就医行动' : 'Choose action'}</th></tr></thead>
+        <tbody>{groups.map(([label, condition, action]) => <tr><th scope="row">{label}</th><td>{condition}</td><td>{action}</td></tr>)}</tbody>
+      </table>
+      <details>
+        <summary>{zh ? '模型独答与人机协作的差距，能当成 AI 的负面影响吗？' : 'Does the gap between models and assisted users measure harm from AI?'}<Icon name="expand" /></summary>
+        <p>{zh ? '不能。模型独答时拿到完整题干，参与者则要选取信息、提问、理解回答后再决定。恰当的参照是随机分到自选工具组的人。对照组更常识别出相关病症，差异有统计显著性。各组在选择就医行动上的准确率没有显著差异。' : 'No. The model saw the whole prompt. People selected information, asked questions, interpreted replies and decided. Compare them with participants randomized to choose their own tools. Controls were significantly more likely to identify a relevant condition. There was no statistically significant difference in choosing the right course of action.'}</p>
+      </details>
+      <p>{zh ? '研究者在对话中看到，用户会遗漏线索，模型也会误解问题。评估一款助手时，值得单列一道测试，让普通用户从描述问题一直做到最后决定。这里测的是模拟任务，不能据此估算临床误诊率。' : 'Participants sometimes left information out, and models sometimes misunderstood them. Test an assistant end to end, from a user’s first description to their decision. These simulated tasks cannot establish clinical misdiagnosis rates.'}</p>
+      <div class="references">
+        <a href={studyArticles.trial} data-original>Nature Medicine · {zh ? '研究与图 2' : 'Study and Fig. 2'}<Icon name="external" /></a>
+        <a href={studyArticles.analysis} data-original>{zh ? '逐组复算' : 'Group analysis'}<Icon name="external" /></a>
+        <a href={href('/chronicle/#e325')}>{zh ? '查看研究档案' : 'Study record'} →</a>
+        <button type="button" data-copy={citeText} data-copy-kind="citation" data-cite-entry data-done={zh ? '已复制引用' : 'Citation copied'}>{zh ? '复制引用' : 'Copy citation'}</button>
+      </div>
+    </section>
+  )}
+
+  {slug === 'open' && (
+    <section class="short-body">
+      <p>{zh ? '要看具体版本、谁在用，以及客户能操作什么。假设你做了一款收费的报销软件，用户拍一张发票，软件自动填入金额。把这个功能改成对外提供模型接口，许可条件会变吗？' : 'Check the exact release, who uses it and what customers control. Imagine a paid expense app that reads the total from a photo of a receipt. What changes if you offer customers direct access to the model instead?'}</p>
+      <details id="mistral-5" open>
+        <summary>{zh ? 'Mistral 5 Flash 和 Nano 预览版' : 'Mistral 5 Flash and Nano Preview'}<Icon name="expand" /></summary>
+        <p><strong>{zh ? '客户能控制什么？' : 'What does the customer control? '}</strong>{zh ? '按两款预览版共用的许可第 2 条，模型只嵌入发票识别等特定功能，或软件仅向他人托管的模型转发请求，都不算经营“模型即服务”。若客户能用模型或衍生版本做推理或后训练，并实质控制输入、参数或训练数据，就属于这类服务。' : 'Under Section 2 of the Mistral 5 Ecosystem Open-Weight License, embedding the model solely in a feature like receipt scanning falls outside “Model as a Service.” So does simply forwarding requests to a model hosted by someone else. The definition covers customers running inference or post-training on the model or a derivative with meaningful control over inputs, parameters or training data.'}</p>
+        <p><strong>{zh ? '谁要另签商业许可？' : 'Who needs a separate commercial license? '}</strong>{zh ? '模型卡把营收门槛简写为“年营收超过 10 亿美元”。按正文，只要你或任一关联方经营上述服务，或你与关联方在任意连续 12 个月的合计营收超过 10 亿美元，原则上就须在使用模型或衍生版本前另签许可。即便只做发票识别，营收这条也适用。' : 'The model cards say annual revenue above $1 billion. The license counts combined revenue across you and your affiliates over any consecutive 12 months. If that total exceeds $1 billion, or if you or any affiliate runs such a model service, you generally need a separate license before using the model or a derivative for any purpose. The revenue test applies even to the receipt app.'}</p>
+        <p><strong>{zh ? '哪些使用可以豁免？' : 'Which uses are exempt? '}</strong>{zh ? '第 3 条豁免两种情况。一是仅为测试、评估或基准测试而临时在内部使用，且不向第三方提供模型或衍生版本。二是通过 Mistral 官方产品访问模型，按产品条款使用。两项豁免仅针对第 2 条，复制模型或其实质部分时仍须保留版权和许可声明。' : 'Section 3 exempts temporary internal use solely for testing, evaluation or benchmarking if no third party gets access to the model or derivative. Access through official Mistral products under their own terms also qualifies. Both exemptions apply only to Section 2. Keep the copyright and permission notices in copies of the model or substantial portions of it.'}</p>
+        <div class="references">
+          {mistral.map(m => <>
+            <a href={m.terms} data-original>{m.name} · {zh ? '许可正文' : 'License'}<Icon name="external" /></a>
+            <a href={m.card} data-original>{m.name} · {zh ? '模型卡' : 'Model card'}<Icon name="external" /></a>
+          </>)}
+          <a href={href(`/chronicle/#e${preview.id}`)}>{zh ? '查看发布记录' : 'Release record'} →</a>
+        </div>
+      </details>
+      {grants.map(g => (
+        <details>
+          <summary>{g.name}<Icon name="expand" /></summary>
+          <p>{g.note}</p>
+          <div class="references"><a href={g.url} data-original>{zh ? '核对原条款' : 'Check the terms'}<Icon name="external" /></a></div>
+        </details>
+      ))}
+      <p>{zh ? '再看训练代码与数据信息是否充分披露。OSI 的开放源代码 AI 定义还考察研究、修改和分享的自由。以上只核对权重许可，托管 API、数据和再分发都要另查。' : 'Next check for training code and data information. The OSI definition also considers freedom to study, modify and share. This comparison covers weights only. Review hosted APIs, data and redistribution separately.'}</p>
+      <div class="references">
+        <a href={studyArticles.osi} data-original>OSI · {zh ? '定义 1.0' : 'Definition 1.0'}<Icon name="external" /></a>
+        <a href={href('/threads/open/#qwen-licenses')}>{zh ? '逐个比较 Qwen 版本' : 'Compare Qwen releases'} →</a>
+        <button type="button" data-copy={citeText} data-copy-kind="citation" data-cite-entry data-done={zh ? '已复制引用' : 'Citation copied'}>{zh ? '复制引用' : 'Copy citation'}</button>
+      </div>
+    </section>
+  )}
+
+  {slug === 'money' && (
+    <section class="short-body">
+      <p>{zh ? 'Anthropic 上市时每股 83 美元。把定价和交割公告放在一起看，承销商行使了增购选择权，公司多卖出 1.47 亿股。老股股东出售的 23,648,646 股一直没变。' : 'Anthropic priced its IPO at $83 a share. Between pricing and closing, underwriters exercised an option to buy another 147 million shares from the company. Existing shareholders sold the same 23,648,646 shares in both accounts.'}</p>
+      {flows.map(([label, issued, placement], i) => (
+        <details open={i === 1}>
+          <summary>{label}<Icon name="expand" /></summary>
+          <dl>
+            <div><dt>{zh ? '公司新股' : 'Primary shares'} · {issued.toLocaleString('en-US')}</dt><dd>{usd(issued)}</dd></div>
+            <div><dt>{zh ? '归售股股东' : 'Selling shareholders'}</dt><dd>{usd(23648646)}</dd></div>
+            {placement > 0 && <div><dt>{zh ? '公司私募' : 'Private placement'} · {placement.toLocaleString('en-US')}</dt><dd>{usd(placement)}</dd></div>}
+            <div><dt>{zh ? '公司所得，未扣费' : 'Gross to company'}</dt><dd>{usd(issued + placement)}</dd></div>
+          </dl>
+        </details>
+      ))}
+      <p>{zh ? '复算时用股数乘发行价。若直接用公告四舍五入后的 935 亿减 916 亿，只会得到 19 亿美元。按股数算，老股股东实际分得的毛额约为 19.63 亿美元。同期私募另计。' : 'Multiply shares by the offer price. Subtracting the rounded $91.6B from $93.5B gives $1.9B. Counting shares instead puts gross proceeds to selling holders near $1.963B. The concurrent private placement is separate.'}</p>
+      <div class="references">
+        <a href={ipo[1].url} data-original>{zh ? '定价公告' : 'Pricing'}<Icon name="external" /></a>
+        <a href={ipo[2].url} data-original>{zh ? '交割公告' : 'Closing'}<Icon name="external" /></a>
+        <a href={href('/data/ai-valuations/#funding-flows')}>{zh ? '再看两笔老股与融资交易' : 'Compare two OpenAI deals'} →</a>
+        <button type="button" data-copy={citeText} data-copy-kind="citation" data-cite-entry data-done={zh ? '已复制引用' : 'Citation copied'}>{zh ? '复制引用' : 'Copy citation'}</button>
+      </div>
+    </section>
+  )}
+
+  <nav class="more-studies" aria-labelledby="more-studies-h">
+    <h2 id="more-studies-h">{zh ? '更多原创专题' : 'More original studies'}</h2>
+    <div class="more-grid">
+      {otherStudies.map(item => (
+        <a href={href(item.path)}>
+          <span class="more-label">{t(item.label)}</span>
+          <strong>{t(item.title)}</strong>
+          <small>{t(item.stat)}</small>
+        </a>
+      ))}
+    </div>
+  </nav>
+</div>
+
+{slug === 'costs' && (
+  <script>
+    const bill = document.querySelector('[data-cache-bill]');
+    if (bill) {
+      const [hit, tokens] = bill.querySelectorAll('input');
+      const zh = document.documentElement.lang.startsWith('zh');
+      const readBill = () => {
+        const share = hit.valueAsNumber / 100;
+        const input = (1 - share) * 2.5 + share * 1.25;
+        const output = tokens.valueAsNumber / 1e6 * 10;
+        const total = input + output;
+        const saved = ((1 - total / (2.5 + output)) * 100).toFixed(1) + '%';
+        const money = (x: number) => '$' + x.toFixed(2);
+        bill.querySelector('[data-hit]')!.textContent = hit.value + '%';
+        bill.querySelector('[data-output]')!.textContent = tokens.valueAsNumber.toLocaleString('en-US');
+        bill.querySelector('output')!.textContent = zh
+          ? `输入 ${money(input)} ＋ 输出 ${money(output)}，合计 ${money(total)}。比无缓存省 ${saved}。`
+          : `Input ${money(input)} + output ${money(output)} = ${money(total)}. Savings vs. no cache: ${saved}.`;
+      };
+      bill.querySelector<HTMLElement>('[data-bill-controls]')!.hidden = false;
+      bill.addEventListener('input', readBill);
+      readBill();
+    }
+  </script>
+)}
+
+<style>
+  .short-study {
+    max-width: 46rem;
+    margin-inline: auto;
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+  }
+  .short-body > p { margin: 16px 0; text-wrap: pretty }
+  .short-body > p:first-child { margin-top: 0 }
+  .bill { margin: 26px 0; padding: clamp(18px, 3vw, 28px); background: var(--paper-2) }
+  .bill h2 { font: 600 20px/1.45 var(--display-face); color: var(--ink) }
+  .bill label { display: grid; grid-template-columns: 1fr auto; margin-top: 14px; font-size: 15px; color: var(--ink) }
+  .bill input { width: 100%; min-height: 36px; margin: 0; grid-column: 1 / -1; accent-color: var(--brand-red) }
+  .bill output { color: var(--brand-red); font-weight: 600; display: block; margin-top: 14px }
+  table, dl { width: 100%; border-collapse: collapse; font-size: 15px; text-align: start; line-height: 1.6; font-variant-numeric: tabular-nums }
+  table { margin-block: 24px }
+  caption { text-align: start; caption-side: bottom; padding-top: 10px; color: var(--ink-3); font: 400 14px/1.6 var(--sans) }
+  tbody tr:first-child { border-bottom: 2px solid var(--rule) }
+  td, th { border-bottom: 1px solid var(--rule); padding: 12px 6px; text-align: right; font-weight: 450 }
+  th:first-child { text-align: start; padding-left: 0; color: var(--ink) }
+  tbody td { font-size: 18px; font-weight: 600; color: var(--brand-red) }
+  details { border-bottom: 1px solid var(--rule) }
+  details:first-of-type { border-top: 1px solid var(--rule); margin-top: 22px }
+  summary, dl div { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 0 }
+  dl div { flex-wrap: wrap; padding-block: 6px }
+  dl div:last-child { border-top: 1px solid var(--rule); color: var(--brand-red); font-weight: 600 }
+  dd { margin: 0 0 0 auto }
+  summary { min-height: 50px; cursor: pointer; font-weight: 600; color: var(--ink); list-style: none }
+  summary:hover { color: var(--brand-red) }
+  summary::-webkit-details-marker { display: none }
+  summary :global(svg) { flex: none; color: var(--brand-red) }
+  details p { margin: 0 0 14px; text-wrap: pretty }
+  details strong { color: var(--ink); font-weight: 600 }
+  .short-body > .references { margin-top: 24px; padding-top: 8px; border-top: 1px solid var(--rule) }
+  .more-studies { margin-top: clamp(44px, 6vw, 72px); padding-top: 24px; border-top: 1px solid var(--ink-2) }
+  .more-studies h2 { font: 600 15px/1.4 var(--sans); color: var(--ink-3); margin-bottom: 14px; letter-spacing: .02em }
+  .more-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px }
+  .more-grid a {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 16px 18px;
+    background: var(--paper-2);
+    border-top: 2px solid transparent;
+    transition: border-color .18s, background .18s;
+  }
+  .more-grid a:hover { border-top-color: var(--brand-red); text-decoration: none }
+  .more-label { font-size: 12px; font-weight: 600; color: var(--brand-red) }
+  .more-grid strong { font: 600 17px/1.4 var(--display-face); color: var(--ink); text-wrap: pretty }
+  .more-grid small { font-size: 13px; color: var(--ink-3); margin-top: auto }
+  @media (max-width: 640px) {
+    .more-grid { grid-template-columns: 1fr }
+    td, th { padding-inline: 4px; font-size: 13px }
+    tbody td { font-size: 16px }
+  }
+</style>

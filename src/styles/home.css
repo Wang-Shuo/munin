@@ -1,0 +1,572 @@
+/* 首页：双人群封面门户（普通读者从问题和专题进入，研究者直接检索、查证和读数）。 */
+@font-face {
+  font-family: 'Munin Titles';
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/munin-titles.woff2') format('woff2');
+}
+
+.home-page {
+  --titles: 'Erode Display', 'Munin Titles', var(--display-face);
+  padding-inline: var(--reader-pad);
+}
+
+/* ---- 1. 首屏：刊名定位 + 搜索入口 + 渡鸦版画 ---- */
+.home-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 49%) minmax(0, 47%);
+  justify-content: space-between;
+  align-items: center;
+  gap: clamp(24px, 3vw, 48px);
+  padding-block: clamp(32px, 3.6vw, 62px) clamp(26px, 3vw, 46px);
+}
+.hero-kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  font-size: clamp(13px, 1vw, 14.5px);
+  font-weight: 500;
+  color: var(--ink-3);
+  letter-spacing: .03em;
+}
+.hero-kicker .kicker-day {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--brand-red);
+  font-weight: 600;
+}
+.hero-kicker .kicker-day::before {
+  content: '';
+  width: 26px;
+  height: 2px;
+  background: currentColor;
+  flex: none;
+}
+.hero-kicker a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding-inline-start: 14px;
+  border-inline-start: 1px solid var(--rule);
+  color: var(--ink-3);
+}
+.hero-kicker a:hover { color: var(--brand-red); text-decoration: underline; text-underline-offset: 4px }
+
+.home-hero h1 {
+  font: 600 clamp(38px, 5.1vw, 76px)/1.15 var(--titles);
+  letter-spacing: -.04em;
+  margin: clamp(14px, 1.4vw, 22px) 0 clamp(14px, 1.5vw, 22px) -.03em;
+  text-wrap: balance;
+}
+.home-hero h1:lang(en) {
+  font-size: clamp(36px, 4.35vw, 66px);
+  line-height: 1.07;
+  letter-spacing: -.035em;
+}
+.home-hero h1 em { font-style: normal; color: var(--brand-red) }
+
+.hero-deck {
+  max-width: 31em;
+  font-size: clamp(15.5px, 1.18vw, 18px);
+  line-height: 1.78;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+.hero-deck:lang(en) { line-height: 1.62; max-width: 33em }
+
+.hero-search {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: min(100%, 460px);
+  min-height: 48px;
+  margin-top: clamp(20px, 2vw, 28px);
+  padding: 0 14px 0 16px;
+  background: var(--paper-2);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  color: var(--ink-3);
+  font-size: 15px;
+  transition: border-color .18s, color .18s, background-color .18s;
+}
+.hero-search:hover, .hero-search:focus-visible {
+  border-color: var(--brand-red);
+  color: var(--ink);
+}
+.hero-search svg { color: var(--brand-red); flex: none }
+.hero-search span { flex: 1; text-align: start; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.hero-search kbd {
+  font: 13px/20px var(--sans);
+  min-width: 22px;
+  text-align: center;
+  border-radius: 4px;
+  border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
+  color: var(--ink-3);
+}
+
+.hero-paths {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px clamp(16px, 2vw, 28px);
+  margin-top: 10px;
+}
+.hero-paths a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-size: 14.5px;
+  font-weight: 550;
+  color: var(--ink-2);
+}
+.hero-paths a:first-child { color: var(--brand-red) }
+.hero-paths a:hover { color: var(--brand-red); text-decoration: underline; text-underline-offset: 4px }
+.hero-paths a svg { transition: transform .2s var(--ease) }
+.hero-paths a:hover svg { transform: translateX(3px) }
+.hero-paths a[href="#stories"] svg { transform: rotate(90deg) }
+.hero-paths a[href="#stories"]:hover svg { transform: rotate(90deg) translateX(3px) }
+
+.hero-plate { align-self: center }
+.hero-plate img { width: 100%; height: auto }
+.hero-caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px 12px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--rule);
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+.hero-caption span { color: var(--brand-red); font-weight: 600; letter-spacing: .03em }
+.hero-caption strong { font-weight: 550; color: var(--ink) }
+.hero-caption svg { color: var(--brand-red); transition: transform .2s var(--ease) }
+.hero-caption:hover strong { color: var(--brand-red); text-decoration: underline; text-underline-offset: 4px }
+.hero-caption:hover svg { transform: translateX(3px) }
+
+/* ---- 2. 合并后的顶部状态与编辑更新带（杜绝双条重复） ---- */
+.home-dispatch {
+  margin-bottom: clamp(28px, 3.2vw, 48px);
+}
+.home-dispatch [data-reading="home"]:not([hidden]) {
+  border-top: 1px solid var(--rule);
+}
+/* 个人收件箱已列出未读编辑更新时，收起下方重复的公共更新条。 */
+.home-dispatch:has([data-reading="home"]:not([hidden]) [data-editions]:not([hidden])) .edition {
+  display: none;
+}
+.home-dispatch:has([data-reading="home"]:not([hidden])) .edition {
+  border-top: 0;
+}
+
+/* ---- 共用栏目标题 ---- */
+.home-band {
+  margin-top: clamp(40px, 4.8vw, 76px);
+  padding-top: clamp(22px, 2.4vw, 36px);
+  border-top: 1px solid var(--rule);
+}
+.home-band--first {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+.band-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 20px;
+  margin-bottom: clamp(18px, 2vw, 28px);
+}
+.band-head h2 {
+  font: 600 clamp(24px, 2.2vw, 34px)/1.3 var(--display-face);
+  letter-spacing: -.028em;
+}
+.band-head-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 20px;
+}
+.band-head a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+.band-head a:hover { color: var(--brand-red) }
+.band-head a svg { transition: transform .2s var(--ease) }
+.band-head a:hover svg { transform: translateX(3px) }
+
+/* ---- 3. 专题与回看（原创深度置顶露出） ---- */
+.studies-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
+  gap: clamp(24px, 3.6vw, 56px);
+  align-items: stretch;
+}
+.study-lead {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(22px, 2.4vw, 34px);
+  background: var(--paper-2);
+  border-radius: 4px;
+  transition: background-color .18s;
+}
+.study-lead:hover { background: color-mix(in srgb, var(--paper-2) 78%, var(--ink) 5%) }
+.study-kicker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--brand-red);
+  letter-spacing: .03em;
+}
+.study-kicker span { color: var(--ink-3); font-weight: 450; letter-spacing: 0 }
+.study-lead h3 {
+  font: 600 clamp(24px, 2.3vw, 34px)/1.3 var(--display-face);
+  letter-spacing: -.022em;
+  margin-top: 12px;
+  text-wrap: balance;
+}
+.study-lead:hover h3 { color: var(--brand-red) }
+.study-lead > p {
+  margin-top: 12px;
+  font-size: clamp(15px, 1.12vw, 17px);
+  line-height: 1.8;
+  color: var(--ink-2);
+  max-width: 36em;
+}
+.study-stat {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--rule);
+}
+.study-stat b {
+  font: 600 clamp(24px, 2.1vw, 32px)/1.1 var(--display-face);
+  color: var(--brand-red);
+}
+.study-stat span { font-size: 13.5px; color: var(--ink-3) }
+.study-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 16px;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--brand-red);
+}
+.study-lead:hover .study-cta svg { transform: translateX(3px) }
+.study-cta svg { transition: transform .2s var(--ease) }
+
+.study-stack {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  gap: 0;
+  border-top: 1px solid var(--rule);
+}
+.study-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(18px, 2vw, 26px) 0;
+  border-bottom: 1px solid var(--rule);
+}
+.study-card h3 {
+  font: 600 clamp(20px, 1.65vw, 25px)/1.35 var(--display-face);
+  letter-spacing: -.02em;
+  margin-top: 8px;
+  text-wrap: balance;
+}
+.study-card a.card-title { display: inline-flex; align-items: baseline; gap: 8px }
+.study-card a.card-title:hover { color: var(--brand-red) }
+.study-card > p {
+  margin-top: 8px;
+  font-size: 14.5px;
+  line-height: 1.72;
+  color: var(--ink-2);
+}
+.verdict-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin-top: 10px;
+  font-size: 13px;
+}
+.verdict-row a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  color: var(--ink-2);
+}
+.verdict-row a:hover { color: var(--brand-red); text-decoration: underline; text-underline-offset: 4px }
+.verdict-row em {
+  font-style: normal;
+  font-weight: 600;
+  color: var(--brand-red);
+}
+.verdict-row em[data-v="pending"] { color: var(--ink-3) }
+
+/* ---- 4. 六篇版画故事（3×2 均衡陈列） ---- */
+.story-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(28px, 3.4vw, 48px) clamp(22px, 3vw, 48px);
+}
+.story-card {
+  display: flex;
+  flex-direction: column;
+  color: inherit;
+}
+.story-card-art {
+  margin-bottom: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--rule);
+}
+.story-card img {
+  width: 90%;
+  margin: 0 auto;
+  transition: transform .32s var(--ease);
+}
+.story-card:hover img { transform: translateY(-4px) }
+.story-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+}
+.story-card-thread { font-weight: 600; color: var(--card-ink) }
+.story-card-period { color: var(--ink-3) }
+.story-card h3 {
+  font: 600 clamp(20px, 1.6vw, 24px)/1.36 var(--display-face);
+  letter-spacing: -.02em;
+  margin-top: 7px;
+  text-wrap: balance;
+}
+.story-card h3 em { font-style: normal; color: var(--card-ink) }
+.story-card:hover h3 { color: var(--card-ink) }
+.story-card p {
+  margin-top: 8px;
+  font-size: 14.5px;
+  line-height: 1.72;
+  color: var(--ink-2);
+}
+
+/* ---- 5. 数据年鉴四章快照 ---- */
+.data-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(16px, 2.2vw, 34px);
+}
+.data-card {
+  display: flex;
+  flex-direction: column;
+  padding-top: 14px;
+  border-top: 2px solid var(--ink);
+  transition: border-color .18s;
+}
+.data-card:hover { border-top-color: var(--brand-red) }
+.data-chapter {
+  font-size: 12.5px;
+  font-weight: 550;
+  color: var(--ink-3);
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.data-chapter span:first-child { color: var(--brand-red); font-weight: 650 }
+.data-stat {
+  font: 600 clamp(28px, 2.5vw, 40px)/1.14 var(--display-face);
+  letter-spacing: -.025em;
+  color: var(--brand-red);
+  margin-top: 12px;
+}
+.data-card h3 {
+  font: 600 16px/1.45 var(--sans);
+  color: var(--ink);
+  margin-top: 8px;
+}
+.data-card:hover h3 { color: var(--brand-red) }
+.data-sub {
+  margin-top: 5px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--ink-3);
+}
+
+/* ---- 6. 近期发生 + 实体与年份快捷入口 ---- */
+.recent-list li {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  border-bottom: 1px solid var(--rule);
+}
+.recent-list li:first-child { border-top: 1px solid var(--rule) }
+.recent-list a {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding-block: 11px;
+}
+.recent-list a:first-child { flex: 1; gap: 14px 3%; font-size: 16px }
+.recent-list time, .recent-list li span, .recent-list li a:last-child { font-size: 14px; color: var(--ink-3) }
+.recent-list li span { width: 12%; font-size: 13px; white-space: nowrap }
+.recent-list li strong { flex: 1; font-weight: 500 }
+.recent-list li small { color: var(--brand-red); margin-left: 8px }
+.recent-list li a:last-child { gap: 6px; color: var(--brand-red); white-space: nowrap }
+.recent-list a:hover { color: var(--brand-red) }
+.recent-list a:first-child svg { transition: transform .2s var(--ease) }
+.recent-list a:first-child:hover svg { transform: translateX(4px) }
+
+.quick-browse {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 16px clamp(24px, 4vw, 56px);
+  margin-top: clamp(22px, 2.4vw, 32px);
+  padding-top: clamp(16px, 1.8vw, 24px);
+}
+.browse-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+}
+.browse-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-3);
+  margin-inline-end: 4px;
+}
+.browse-group a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 2px 10px;
+  background: var(--paper-2);
+  border-radius: 4px;
+  font-size: 13.5px;
+  color: var(--ink-2);
+  transition: background-color .16s, color .16s;
+}
+.browse-group a:hover { color: var(--brand-red); background: color-mix(in srgb, var(--paper-2) 70%, var(--brand-red) 10%) }
+.browse-group a.browse-all {
+  background: none;
+  padding-inline: 4px;
+  color: var(--brand-red);
+  font-weight: 550;
+}
+.browse-group a.browse-all:hover { text-decoration: underline; text-underline-offset: 4px }
+
+/* ---- 响应式适配 ---- */
+@media (min-width: 761px) and (max-height: 820px) {
+  .home-hero { padding-block: 22px 20px }
+  .home-hero h1 { margin-block: 10px 12px }
+  .hero-search { margin-top: 16px }
+}
+
+@media (max-width: 1080px) {
+  .story-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .data-strip { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .quick-browse { grid-template-columns: 1fr }
+}
+
+@media (max-width: 900px) {
+  .studies-grid { grid-template-columns: 1fr }
+}
+
+@media (max-width: 760px) {
+  .home-hero {
+    grid-template-columns: 1fr;
+    padding-block: 16px 14px;
+    gap: 14px;
+  }
+  .hero-kicker { font-size: 12.5px; gap: 4px 10px }
+  .hero-kicker a { min-height: 32px; padding-inline-start: 10px }
+  .home-hero h1 { font-size: clamp(32px, 8.8vw, 44px); line-height: 1.15; margin-block: 10px }
+  .home-hero h1:lang(en) { font-size: clamp(30px, 8.2vw, 42px); line-height: 1.08 }
+  .hero-deck { font-size: 14.5px; line-height: 1.66 }
+  .hero-search { width: 100%; min-height: 44px; margin-top: 14px; font-size: 14.5px }
+  .hero-search kbd { display: none }
+  .hero-paths { margin-top: 6px; gap: 0 16px }
+  .hero-paths a { font-size: 14px }
+  .hero-plate {
+    display: grid;
+    grid-template-columns: 108px minmax(0, 1fr);
+    gap: 14px;
+    align-items: center;
+    width: 100%;
+    margin: 0;
+    padding-top: 14px;
+    border-top: 1px solid var(--rule);
+  }
+  .hero-caption {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 3px 10px;
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+    min-height: 44px;
+  }
+  .hero-caption span { grid-column: 1 / -1; font-size: 12.5px }
+  .hero-caption strong { font-size: 15px; line-height: 1.38 }
+  .home-dispatch { margin-bottom: 24px }
+  .home-band { margin-top: 34px; padding-top: 20px }
+  .band-head h2 { font-size: clamp(21px, 5.8vw, 27px) }
+  .story-grid { grid-template-columns: 1fr; gap: 22px }
+  .story-card {
+    display: grid;
+    grid-template-columns: min(30%, 132px) minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    gap: 0 16px;
+    align-items: start;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .story-card:last-child { border-bottom: 0; padding-bottom: 0 }
+  .story-card-art { grid-row: 1 / 4; margin: 0; padding: 0; border: 0; align-self: center }
+  .story-card img { width: 100% }
+  .story-card h3 { font-size: 18.5px; margin-top: 4px }
+  .story-card p { font-size: 13.5px; line-height: 1.6; margin-top: 5px }
+  .data-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 14px }
+  .data-stat { font-size: 25px; margin-top: 8px }
+  .data-card h3 { font-size: 14.5px }
+  .recent-list li { gap: 12px }
+  .recent-list a:first-child { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; font-size: 15px }
+  .recent-list time, .recent-list li span, .recent-list li a:last-child { font-size: 12.5px }
+  .recent-list li span { width: auto }
+  .recent-list li strong { grid-column: 1 / -1 }
+  .recent-list a:first-child svg { display: none }
+}
+
+@media (max-width: 420px) {
+  .data-strip { grid-template-columns: 1fr }
+  .hero-kicker a { padding-inline-start: 0; border: 0 }
+  .hero-plate { grid-template-columns: 96px minmax(0, 1fr); gap: 12px }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story-card:hover img,
+  .hero-paths a:hover svg,
+  .band-head a:hover svg,
+  .study-lead:hover .study-cta svg,
+  .recent-list a:first-child:hover svg { transform: none }
+}

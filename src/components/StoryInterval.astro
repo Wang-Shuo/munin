@@ -96,16 +96,24 @@ const range = `${dotDate(from.date)} — ${dotDate((to ?? items.at(-1)!).date)}`
     transition: transform .2s var(--ease);
   }
   .interval-name {
-    font: 400 12px/1 var(--sans);
+    font: 500 12px/1 var(--sans);
     white-space: nowrap;
-    background: var(--paper);
-    padding-left: 9px;
+    background: var(--paper-2);
+    color: var(--ink-2);
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    padding: 6px 10px;
     display: flex;
     gap: 5px;
     align-items: center;
+    transition: border-color .18s, color .18s, background .18s;
   }
-  :global(.moment:not(:last-child)) .interval-name { padding-right: 9px }
   .interval-open:is(:hover,:focus-visible) { color: var(--story-ink) }
+  .interval-open:is(:hover,:focus-visible) .interval-name {
+    border-color: var(--story-ink);
+    color: var(--story-ink);
+    background: var(--paper);
+  }
   .interval-open:is(:hover,:focus-visible) i { background: currentColor; transform: scale(1.5) }
   /* 按点阵的实际可用宽度收起，件数和展开入口不受影响。 */
   @container (max-width: 64px) {
@@ -148,7 +156,7 @@ const range = `${dotDate(from.date)} — ${dotDate((to ?? items.at(-1)!).date)}`
   .interval a:focus-visible { outline-offset: -2px }
   @media(max-width: 760px) {
     .interval-open { top: -10px; right: 0; left: auto; height: 40px }
-    .interval-open .interval-name { padding: 0 }
+    .interval-open .interval-name { padding: 5px 9px }
     .interval-track { display: none }
     .interval li a:first-child, .interval time { display: block }
     .interval time { margin-bottom: 4px }

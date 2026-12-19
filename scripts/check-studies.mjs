@@ -28,6 +28,10 @@ export async function checkStudies(page, prefix, activate) {
   }
   await activate('[data-nav=research]');
   await page.waitForURL(prefix + '/research/');
+  assert.equal(await get('.catalog-card').count(), 4);
+  await fits();
+  await activate('#costs a');
+  await page.waitForURL(prefix + '/research/costs/');
   const sliders = get('[data-cache-bill] input');
   const bill = get('[data-cache-bill] output');
   assert.match(await bill.innerText(), /28\.6%/);
@@ -36,9 +40,13 @@ export async function checkStudies(page, prefix, activate) {
   assert.match(await bill.innerText(), /50\.0%/);
   await sliders.first().press('Home');
   assert.match(await bill.innerText(), /\$2\.50.*\b0\.0%/);
+  await fits();
+  await page.goto(prefix + '/research/reliability/');
   assert.equal(await get('#reliability tbody tr').count(), 5);
   await activate('#reliability summary');
   await get('#reliability details p').waitFor();
+  await fits();
+  await page.goto(prefix + '/research/open/');
   const preview = get('#open #mistral-5');
   assert.ok(await preview.locator('p').first().isVisible());
   const terms = await preview.innerText();
@@ -53,14 +61,18 @@ export async function checkStudies(page, prefix, activate) {
   }
   for (const summary of await get('#open details:not(#mistral-5) summary').all()) await activate(summary);
   assert.equal(await get('#open details a[data-original]:visible').count(), 7);
+  await fits();
+  await page.goto(prefix + '/research/money/');
   await activate('#money details:last-of-type summary');
   assert.match(await get('#money details:last-of-type').innerText(), /313,253,007/);
   await fits();
+  await page.goto(prefix + '/research/open/');
   await activate(preview.locator('a[href$="#e338"]'));
   await page.waitForURL(prefix + '/chronicle/#e338');
   await activate('#e338 .ev-study');
-  await page.waitForURL(prefix + '/research/#open');
+  await page.waitForURL(prefix + '/research/open/');
   await preview.locator('p').first().waitFor();
+  await page.goto(prefix + '/research/');
   await activate('.studies .lead');
   await page.waitForURL(prefix + '/research/developer-productivity/');
   await activate('a[href="#developer-test"]');

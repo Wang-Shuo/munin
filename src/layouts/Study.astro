@@ -29,7 +29,10 @@ const jsonLd = buildGraph(site, lang, [{
     <header class="study-head">
       <div class="dateline">
         {kind === 'research' ? <span>{t({zh:'AI 纪年',en:'Munin'})}</span> : <a href={href('/research/')}>{t({zh:'全部专题',en:'All studies'})}</a>}
-        {dates.dateModified && <span>{t({zh:'核对至',en:'Checked through'})} <time data-modified datetime={dates.dateModified}>{dotDate(dates.dateModified)}</time></span>}
+        <span class="dateline-dates">
+          {dates.datePublished && <span>{t({zh:'首发',en:'Published'})} <time data-published datetime={dates.datePublished}>{dotDate(dates.datePublished)}</time></span>}
+          {dates.dateModified && <span>{t({zh:'核对至',en:'Checked through'})} <time data-modified datetime={dates.dateModified}>{dotDate(dates.dateModified)}</time></span>}
+        </span>
       </div>
       <h1>{article && lang === 'zh' ? title.split(/(?<=，)/).map(part => <span>{part}</span>) : title}</h1>
       <p>{description}</p>
