@@ -46,8 +46,12 @@ export async function checkEvidence(page, prefix, activate) {
   await page.goto(prefix + '/data/llm-api-pricing/?point=5#chart');
   assert.match(await page.locator('[data-chart-tip]').innerText(), /GPT-4o/);
   const citation = await page.locator('[data-copy-kind=citation]').getAttribute('data-copy');
-  assert.ok(citation.includes('/data/editions/2026-12-18/llm-api-pricing.csv'));
+  assert.ok(!citation.includes('/editions/2026-12-18/'), '新数据不能借用首期存档');
   assert.ok(citation.includes('2024.05.13') && citation.includes('point=5') && citation.includes('$5'));
+  await page.goto(prefix + '/data/editions/2026-12-18/llm-api-pricing/?point=5#chart');
+  const fixed = await page.locator('[data-copy-kind=citation]').getAttribute('data-copy');
+  assert.ok(fixed.includes('/data/editions/2026-12-18/llm-api-pricing.csv'));
+  assert.ok(fixed.includes('GPT-4o') && fixed.includes('point=5') && fixed.includes('$5'));
   await page.goto(prefix + '/data/llm-api-pricing/?point=retired#chart');
   await page.locator('[data-point-missing]:visible').waitFor();
   assert.equal(await page.locator('[data-table-row][aria-current=true]').count(), 0);

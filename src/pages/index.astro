@@ -196,10 +196,7 @@ const calendarYears = getCalendarYears();
                 <Icon name="arrow" size={17} />
               </a>
             </h3>
-            <p>{t({
-              zh: '对照 Mistral 5 预览版、DeepSeek-R1、Qwen2.5-3B 与 Llama 2 原文许可，分清“能下载权重”和“可商用”的边界。',
-              en: 'Compare original licenses for Mistral 5 Preview, DeepSeek-R1, Qwen2.5-3B and Llama 2 to see where commercial terms change.',
-            })}</p>
+            <p>{t(licenseStudy.excerpt)}</p>
             <div class="verdict-row">
               <a href={href('/research/reliability/')}><em>{t({ zh: '真实使用', en: 'Real-world use' })}</em><span>{t({ zh: '医疗模拟问诊为何人机不如模型独答？', en: 'When models pass but assisted users miss' })}</span></a>
               <a href={href('/research/costs/')}><em>{t({ zh: '账单', en: 'Costs' })}</em><span>{t({ zh: '输入半价，账单能减半吗？', en: 'Half-price input, half the bill?' })}</span></a>

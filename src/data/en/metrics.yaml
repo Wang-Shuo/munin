@@ -16,6 +16,7 @@ prices:
     "研究预览": "research preview"
     "单次输入不超过 20 万 token，超过后每百万输入 $4、输出 $12": "up to 200K input tokens per request, then $4 input and $12 output per million"
     "单次输入不超过 10 万 token，超过后每百万输入 $0.50、输出 $2.50": "up to 100K input tokens per request, then $0.50 input and $2.50 output per million"
+    "标准付费档，输出价含思考 token": "Standard paid tier. The output price includes thinking tokens."
 valuations:
   title: Valuation milestones
   unit: USD billions
@@ -41,7 +42,7 @@ horizon:
 context:
   title: Model context windows
   unit: thousand tokens
-  note: "Window sizes come from release notes or API documentation. Some launched in preview or share capacity across input, reasoning and output."
+  note: "Window sizes follow the labels in release notes or API documentation. Gemini Helium shares its 1M window across input and output. Its default output limit is 64K per request."
   sourceNotes:
     "另提供 32K 有限访问版": "32K edition offered in limited access"
     "实验性支持 100 万 token": "experimental 1M-token support"
@@ -51,3 +52,5 @@ context:
     "API 400K 窗口": "400K API context window"
     "1M 上下文（beta）": "1M context (beta)"
     "统一 1M 窗口（输入、思考与输出共享）": "unified 1M window across input, thinking and output"
+    "输入和输出共享 1,048,576 token，单次输出默认上限为 65,536 token": "Input and output share 1,048,576 tokens. The default output limit is 65,536 tokens per request."
+    "单次输出上限为 128K token": "Maximum output of 128K tokens per request"

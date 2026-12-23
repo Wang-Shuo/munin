@@ -3,7 +3,7 @@ const normalize = (s: string) => s.normalize('NFKC').toLowerCase().replace(/[\s\
 
 const aliases: Record<string, string> = {
   深度求索: 'deepseek', 通义千问: 'qwen', 千问: 'qwen', 文心一言: 'ernie', 豆包: 'doubao', 可灵: 'kling',
-  月之暗面: 'moonshot', 字节跳动: 'bytedance', 阿里巴巴: 'alibaba', 智谱: 'zhipu', 百度: 'baidu',
+  月之暗面: 'moonshot', 字节跳动: 'bytedance', 阿里巴巴: 'alibaba', 智谱: 'zhipu', 百度: 'baidu', 面壁智能: 'modelbest',
   谷歌: 'google', 微软: 'microsoft', 英伟达: 'nvidia', 苹果: 'apple', 亚马逊: 'amazon',
 };
 const aliasPattern = new RegExp(Object.keys(aliases).join('|'), 'g');
@@ -48,8 +48,11 @@ export function releaseSubject(index: string, phrase: string) {
   const after = title.slice(pos + phrase.length);
   if ((!before || /[与和、,]$/.test(before)) &&
     /^(?:正式|研究|预览版|订阅)?(?:发布|开源|上线|推出|开放(?:(?:模型)?权重|研究预览)?|公布|预览版?|正式版)(?:[,:]|$)/.test(after)) return true;
-  return /(?:发布|开源|上线|推出|开放|公布|宣布)(?:推理模型|小模型|模型)?$/.test(before) &&
-    /^(?:权重|预览|app)?(?:[,:]|$)/.test(after);
+  if (/(?:发布|开源|上线|推出|开放|公布|宣布)(?:推理模型|小模型|模型)?$/.test(before) &&
+      /^(?:权重|预览|app)?(?:[,:]|$)/.test(after)) return true;
+  // 同场发布的多个完整型号可分别查询，避免把型号前缀或正文里的产品算进来。
+  const models = title.match(/发布([a-z0-9]+(?:[和与、][a-z0-9]+)+)(?:[,:]|$)/)?.[1];
+  return models?.split(/[和与、]/).includes(phrase) ?? false;
 }
 
 export function parseSearchQuery(raw: string) {

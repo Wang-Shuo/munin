@@ -2,6 +2,7 @@
 // API 标价（对数轴）：同一旗舰系列的起点、低点和最新标价。
 import ChartDate from './ChartDate.astro';
 import ChartFrame from './ChartFrame.astro';
+import ChartModelList from './ChartModelList.astro';
 import { chartMetrics } from '../lib/chart-editions';
 import { dayOf, dotDate } from '../lib/dates';
 import { linePath, log, logDecadeScale, linear, priceTier, r1, SIZES, yearRange } from '../lib/chart';
@@ -31,12 +32,17 @@ const PLACE_WIDE: Record<string, string> = {
   'GPT-4 (8K)': 'r', 'GPT-4 Turbo': 'bl', 'GPT-4o': 'a', 'GPT-4o mini': 'b', 'GPT-5': 'a', 'GPT-5.4': 'b', 'GPT-5.5': 'al',
   'GPT-6 Astra': 'al', 'GPT-6.2 Astra': 'b', 'GPT-6.3 Astra': 'r', 'GPT-4.5': 'r', 'Claude 3 Opus': 'a', 'Claude Opus 4': 'r', 'Claude Opus 4.5': 'l',
   'Grok 4.7': 'b', 'Claude Opus 5.5': 'l', 'Gemini 4 Neon': 'r', 'Claude 3 Haiku': 'a', 'Claude Haiku 4.5': 'r', 'Claude Haiku 5.5': 'r', 'DeepSeek-V3': 'a',
+  'Gemini Helium': 'r', 'Claude Opus 5.6': 'r', 'Claude Sonnet 5.6': 'r',
 };
-const PLACE_NARROW: Record<string, string> = { 'GPT-4 (8K)': 'r', 'GPT-4o mini': 'r', 'GPT-6.3 Astra': 'l', 'Claude Haiku 5.5': 'l' };
+const PLACE_NARROW: Record<string, string> = { 'GPT-4 (8K)': 'r', 'GPT-4o mini': 'r', 'GPT-6.3 Astra': 'l', 'Claude Haiku 5.5': 'l', 'Gemini Helium': 'bl' };
 
 const pts = [...metrics.prices.points]
   .map((p) => ({ ...p, day: dayOf(p.date), name: SHORT[p.model] ?? p.model.replace(/^Claude /, '') }))
   .sort((a, b) => a.day - b.day);
+const month = pts.at(-1)!.date.slice(0, 7);
+const recent = pts.filter(p => p.date.startsWith(month));
+const hasSonnet = pts.some(p => p.model.startsWith('Claude Sonnet'));
+const hasHelium = pts.some(p => p.model === 'Gemini Helium');
 const bySeries = (s: 'flagship' | 'opus' | 'haiku') => pts.filter((p) => p.series === s);
 const flagshipPts = bySeries('flagship');
 const opusPts = bySeries('opus');
@@ -70,7 +76,8 @@ const views = SIZES.map((s) => {
       dots: pts.map((p) => {
         const [px, py] = xyOf(p);
         const kind = p.series === 'flagship' ? 'flag' : p.series ?? 'other';
-        const pl = place[p.model] ?? (s.name === 'wide' ? 'r' : undefined);
+        // 只标最近的 Gemini。Neon 的点、读数和来源仍可单独选取。
+        const pl = hasHelium && p.model === 'Gemini 4 Neon' ? undefined : place[p.model] ?? (s.name === 'wide' ? 'r' : undefined);
         const left = pl === 'l' || pl === 'al' || pl === 'bl';
         const ringPad = milestones.includes(p) ? 4 : 0;
         const lab = pl
@@ -81,7 +88,8 @@ const views = SIZES.map((s) => {
               anchor: pl === 'r' ? 'start' : left ? 'end' : 'middle',
             }
           : null;
-        return { p, px: r1(px), py: r1(py), kind, lab };
+        const label = s.name === 'narrow' && p.model === 'Gemini Helium' ? 'Helium' : p.name;
+        return { p, px: r1(px), py: r1(py), kind, lab, label };
       }),
     };
   });
@@ -117,7 +125,9 @@ const views = SIZES.map((s) => {
     { label: t({ zh: 'OpenAI 旗舰', en: 'OpenAI flagship' }), kind: 'line' },
     { label: 'Anthropic Opus', kind: 'line-muted' },
     { label: 'Anthropic Haiku', kind: 'line-faint' },
-    { label: t({ zh: '其他（GPT-4o mini、GPT-4.5、DeepSeek-V3、Grok、Gemini）', en: 'Others (GPT-4o mini, GPT-4.5, DeepSeek-V3, Grok, Gemini)' }), kind: 'hollow' },
+    { label: hasSonnet
+      ? t({ zh: '其他模型（含 Gemini 和 Claude Sonnet）', en: 'Other models, including Gemini and Claude Sonnet' })
+      : t({ zh: '其他（GPT-4o mini、GPT-4.5、DeepSeek-V3、Grok、Gemini）', en: 'Others (GPT-4o mini, GPT-4.5, DeepSeek-V3, Grok, Gemini)' }), kind: 'hollow' },
   ]}
   table={{
     head: t({ zh: ['发布', '模型', '输入', '输出', '来源'], en: ['Released', 'Model', 'Input', 'Output', 'Source'] }),
@@ -167,7 +177,7 @@ const views = SIZES.map((s) => {
               (d) =>
                 d.lab && (
                   <text class="c-label" x={d.lab.x} y={d.lab.y} text-anchor={d.lab.anchor}>
-                    {d.p.name}
+                    {d.label}
                   </text>
                 ),
             )}
@@ -177,6 +187,16 @@ const views = SIZES.map((s) => {
       </svg>
     ))
   }
+  {recent.length > 1 && (
+    <ChartModelList
+      compare="context"
+      title={t({
+        zh: `查看 ${dotDate(month)} 收录的 ${recent.length} 款模型`,
+        en: `See the ${recent.length} models released in ${dotDate(month)}`,
+      })}
+      models={recent.map(p => ({ ...p, row: pts.indexOf(p) }))}
+    />
+  )}
 </ChartFrame>
 
 <style is:global>

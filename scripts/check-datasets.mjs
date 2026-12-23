@@ -79,6 +79,10 @@ function checkMeasures(key, metric, rows, stats, en, displayed) {
     const bound = points.find(p => p.month === '2026-06');
     assert(bound?.method === 'estimate' && bound.qualifier === 'over' && bound.rate === 50 && bound.users === 700,
       'CNNIC 2026 年 6 月的平台测算仅给出两个下限');
+    const sept = points.find(p => p.month === '2026-09');
+    assert(sept?.method === 'unconfirmed' && !sept.qualifier && sept.rate === 50.6 && sept.users === 711,
+      'CNNIC 2026 年 9 月披露了人数和普及率，统计方法仍待确认');
+    assert(displayed[points.indexOf(sept)].includes(en ? 'Method unconfirmed' : '抽样方法待核实'));
     const prefix = last.qualifier === 'over' ? (en ? 'Over ' : '超 ') : '';
     assert.equal(stats.get('rate'), prefix + last.rate + '%', '普及率限定有误');
     assert.equal(stats.get('users'), prefix + (en ? last.users + 'M' : last.users / 100 + ' 亿'), '用户规模或限定有误');
@@ -169,6 +173,17 @@ export function checkDatasets({ pages, read, origin, elements, attr, text, llms,
           path + ' 下载地址与结构化数据不一致 ' + url);
       }
       const metric = metrics[key];
+      if (key === 'china') {
+        const report = JSON.parse(read(base + 'events.json')).find(e => e.id === 353);
+        const sept = metric.points.find(p => p.month === '2026-09');
+        assert.equal(report.date, '2026-12-23');
+        assert(metric.sourceDate >= report.date, 'CNNIC 报告发布日期晚于来源日期');
+        assert.equal(sept.source, report.sources[0], 'CNNIC 数据和档案应引用同一篇报道');
+        const entry = byClass(detail.nodes, 'ds-events').flatMap(list => [...elements(list)]).find(n =>
+          n.tagName === 'li' && hrefs([...elements(n)]).includes((en ? '/en' : '') + '/chronicle/#e353'));
+        assert(entry && hrefs([...elements(entry)]).includes(sept.source) && text(entry).includes('50.6%'),
+          '中国生成式 AI 详情缺少 9 月读数、发布档案或报道');
+      }
       if (key === 'valuations') {
         // 同一家公司有媒体报道、洽谈、已完成三种状态。带下限的洽谈不能成为精确样本。
         const events = JSON.parse(read(base + 'events.json'));

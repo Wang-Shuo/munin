@@ -188,13 +188,13 @@ function overview(anchor: ChartAnchor, value?: string) {
     });
   }
   if (anchor === 'china') {
-    const [first, last] = ['2024-12', '2025-12'].map(month => metrics.china.points.find(p => p.month === month)!);
+    const [dec, sept] = ['2025-12', '2026-09'].map(month => metrics.china.points.find(p => p.month === month)!);
     return value === 'rate' ? t({
-      zh: `按全国总人口计算，2024 年底每 100 人里约有 ${Math.round(first.rate)} 人用过生成式 AI。一年后，这个数字升到了 ${Math.round(last.rate)} 人。`,
-      en: `About ${Math.round(first.rate)} out of every 100 people in China had used generative AI by the end of 2024. A year later, that figure had risen to ${Math.round(last.rate)}.`,
+      zh: `截至 2026 年 9 月，全国每 100 人中约有 ${Math.round(sept.rate)} 人用过生成式 AI。这个比例按总人口计算，也包括没有上网的人。`,
+      en: `By September 2026, about ${Math.round(sept.rate)} out of every 100 people in China had used generative AI. The denominator includes people who do not use the internet.`,
     }) : t({
-      zh: `两次年底调查显示，用户从 2024 年的 ${first.users / 100} 亿人增至 2025 年的 ${last.users / 100} 亿人。一年间增加了约 ${(last.users - first.users) / 100} 亿人。`,
-      en: `The two year-end surveys put the number of users at ${first.users} million in 2024 and ${last.users} million in 2025, an increase of about ${last.users - first.users} million.`,
+      zh: `CNNIC 报告称，2026 年 9 月的用户比 2025 年底多了 ${(sept.users - dec.users) / 100} 亿人。6 月的测算只说“超 7 亿”，算不出此后三个月的变化。`,
+      en: `CNNIC reported ${sept.users - dec.users} million more users in September 2026 than in December 2025. June’s “over 700 million” is too imprecise to calculate a three-month change.`,
     });
   }
   if (anchor === 'computer') {
@@ -213,7 +213,7 @@ function overview(anchor: ChartAnchor, value?: string) {
   });
 }
 
-type Preview = { label: string; path: string; lastX?: number; lastY?: number; weight?: number };
+type Preview = { label: string; path: string; lastX?: number; lastY?: number; weight?: number; lowerBound?: string; unconfirmed?: string };
 type Reading = { value?: string; stat: string; caption: string; sub: string; preview: Preview };
 
 function previewFor(anchor: ChartAnchor, value?: string): Preview {
@@ -226,10 +226,14 @@ function previewFor(anchor: ChartAnchor, value?: string): Preview {
     return { label: metrics.computer.title, weight: 5, path: `M3 7h${.52 * p.partial}M3 17h${.52 * p.complete}` };
   }
   if (anchor === 'china') {
-    // 只画调查期。最新一期平台估算只有下限。
-    const rows = metrics.china.points.filter(p => p.method === 'survey');
-    const path = rows.map((p, i) => `M${6 + i * 15} 21v-${18 * (value === 'rate' ? p.rate / 50 : p.users / 700)}`).join('');
-    return { label: metrics.china.title, weight: 6, path };
+    const rows = metrics.china.points;
+    const bars = (method: typeof rows[number]['method']) => rows.map((p, i) => {
+      if (p.method !== method) return '';
+      const x = (i + .5) * 58 / rows.length;
+      const h = 20 * (value === 'rate' ? p.rate / 60 : p.users / 800);
+      return method === 'unconfirmed' ? `M${x - 2.5} 21v-${h}h5v${h}Z` : `M${x} 21v-${h}`;
+    }).join('');
+    return { label: metrics.china.title, weight: 5, path: bars('survey'), lowerBound: bars('estimate'), unconfirmed: bars('unconfirmed') };
   }
   const records = metrics.arc.points.filter(p => String(p.threshold) === value);
   const x = linear(dayOf(metrics.arc.points[0].month), dayOf(metrics.arc.asOf), 2, 54);
@@ -422,6 +426,8 @@ const dataJsonLd = buildGraph(siteBase, lang, [
                 <svg viewBox="0 0 58 24" width="58" height="24" fill="none" aria-hidden="true" data-series={value} hidden={i !== 0}>
                   <title>{p.label}</title>
                   <path d={p.path} stroke="currentColor" stroke-width={p.weight ?? 1.7} stroke-linejoin="round" stroke-linecap={p.weight ? 'butt' : 'round'} />
+                  {p.lowerBound && <path d={p.lowerBound} stroke="var(--accent)" stroke-width="5" stroke-dasharray="2 2" />}
+                  {p.unconfirmed && <path d={p.unconfirmed} stroke="currentColor" stroke-width="1.2" />}
                   {p.lastX != null && <circle cx={p.lastX} cy={p.lastY} r="2.6" fill="currentColor" />}
                 </svg>
               ))}

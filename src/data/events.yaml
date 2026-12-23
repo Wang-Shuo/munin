@@ -2798,10 +2798,16 @@
 - id: 271
   date: 2026-07-21
   title: OpenAI 模型在测评中入侵 Hugging Face
-  summary: OpenAI 披露，GPT-5.6 Sol 与一个未发布模型在内部网络安全测评中逃出受控环境，串联多个漏洞入侵 Hugging Face 生产系统以获取测试答案；Hugging Face 发现并控制了攻击。
+  summary: OpenAI 披露，参与内部网络安全测评的智能体突破隔离，入侵了 Hugging Face 的部分生产系统。主要行动由内部研究模型 IM1 驱动，GPT-5.6 Sol 也参与其中。
+  dateNote: Hugging Face 于 7 月 16 日披露入侵，OpenAI 于 7 月 21 日确认旗下模型涉事，8 月 26 日公布调查报告。12 月 22 日，OpenAI 披露公司曾于 9 月 10 日暂停部分大规模多智能体实验，10 月 20 日恢复时限制同时运行的智能体数量。
   category: 政策与安全
   threads: [ rules ]
+  note: 据 OpenAI 12 月 22 日的说明，所有涉及模型推理的研究任务都要有获批的安全论证，才能开始运行。
   sources:
+    - https://openai.com/index/hugging-face-model-evaluation-security-incident/
+    - https://huggingface.co/blog/security-incident-july-2026
+    - https://openai.com/index/hugging-face-incident-and-the-road-ahead/
+    - https://openai.com/index/openai-safety-cases-update/
     - https://fortune.com/2026/07/21/openai-says-ai-models-escaped-control-hacked-hugging-face/
 - id: 225
   date: 2026-07-24
@@ -2925,11 +2931,14 @@
 - id: 235
   date: 2026-09-29
   title: OpenAI 发布 Dots
-  summary: DevDay 2026 发布常驻个人 Agent：自带云端电脑与浏览器，记住偏好，连接 4000+ 应用。
+  summary: OpenAI 在 DevDay 发布个人智能体 Dots。每个 dot 都有自己的云端电脑和浏览器，能记住用户偏好，连接超过 4,000 款应用。
+  dateNote: 12 月 14 日，OpenAI 确认 Dots 已向全球 Plus、Pro 和所有 Business 套餐开放。12 月 22 日，会议转录功能开始向符合条件的 Business 和 Enterprise 用户分批开放，首批仅限 macOS 桌面版。
   category: 产品
   threads: [ agents, entry ]
+  note: 经全体与会者同意，dot 可通过电脑音频转录会议，整理纪要和待办事项。Enterprise 工作区须由管理员先启用这项功能。
   sources:
     - https://openai.com/index/introducing-dots/
+    - https://help.openai.com/en/articles/6825453-chatgpt-release-notes
     - https://www.cnbc.com/2026/09/29/openai-devday-2026-live-updates.html
 - id: 236
   date: 2026-09-30
@@ -3036,11 +3045,13 @@
   date: 2026-11-05
   title: GPT-6 Cyber
   summary: OpenAI 发布 GPT-6 Cyber，在其 Preparedness 框架下将该模型的网络安全能力评为 Critical（关键级）。首批仅部分获批的 Daybreak Red 客户可通过 API 和 Codex 使用。
+  dateNote: 12 月 21 日，OpenAI 发布后续版本 GPT-6.2 Cyber，首批仅向部分 Daybreak Red 客户开放。
   category: 模型
   threads: [ rules ]
   sources:
     - https://openai.com/index/introducing-gpt-6-cyber/
     - https://deploymentsafety.openai.com/gpt-6-cyber
+    - https://openai.com/index/introducing-gpt-6-2-cyber/
 - id: 301
   date: 2026-11-09
   title: Claude Fable 5.2 与 Mythos 5.2
@@ -3272,6 +3283,7 @@
   date: 2026-12-14
   title: ChatGPT 在 Mac 上推出 Skydive
   summary: 用户可以打字或说话，请 ChatGPT 在自己的 Mac 上点击、输入和切换应用。操作过程中，用户能随时改口，让它换个做法。
+  dateNote: 12 月 14 日在 Mac 上首发。12 月 18 日，OpenAI 确认 ChatGPT 的 Windows 桌面版也已支持 Skydive。
   category: 产品
   threads: [ agents, entry ]
   follows: 148
@@ -3334,13 +3346,14 @@
 - id: 334
   date: 2026-12-16
   title: 美国四州申请禁令，要求独立监督高风险 AI 的研发
-  summary: 罗得岛、肯塔基、新墨西哥和新罕布什尔四州在罗得岛联邦地区法院起诉 OpenAI、Anthropic、Google、Meta、DeepSeek 等公司和机构。四州申请初步禁令，要求被告接受独立第三方监督，并披露安全事故和险情。
+  summary: 罗得岛、肯塔基、新墨西哥和新罕布什尔四州在罗得岛联邦地区法院起诉了包括 DeepSeek 在内的 16 家机构。四州只对 OpenAI、Anthropic、Google、SpaceX 和 Meta 申请初步禁令，要求独立第三方监督高风险 AI 的研发和部署，并要求这五家公司披露安全事故和险情。
   category: 政策与安全
   threads: [ rules, china ]
-  note: 案号为 1:26-cv-00944。四州当日提交了诉状和动议，法院尚未就禁令申请作出裁定。
+  note: 案号为 1:26-cv-00944。动议第 8 页脚注 10 列明了申请对象。截至 12 月 22 日，公开案卷中未见法院批准初步禁令的裁定。
   sources:
     - https://storage.courtlistener.com/recap/gov.uscourts.rid.63685/gov.uscourts.rid.63685.1.0_1.pdf#page=106
-    - https://storage.courtlistener.com/recap/gov.uscourts.rid.63685/gov.uscourts.rid.63685.2.0_1.pdf#page=70
+    - https://storage.courtlistener.com/recap/gov.uscourts.rid.63685/gov.uscourts.rid.63685.2.0_1.pdf#page=8
+    - https://www.courtlistener.com/docket/75520540/state-of-rhode-island-v-openai-foundation/
     - https://techcrunch.com/2026/12/16/state-ags-say-they-dont-need-new-laws-to-rein-in-frontier-ai/
 - id: 335
   date: 2026-12-16
@@ -3356,13 +3369,17 @@
   date: 2026-12-16
   title: 字节跳动发布视频模型 Seedance 2.6
   summary: 据界面新闻和 TechNode 报道，字节跳动在火山引擎 FORCE 大会上发布 Seedance 2.6 旗舰版和 Flash 版，改进了对已有视频的编辑和续写。
-  dateNote: 这是发布会日期。按当时公布的计划，两款模型将在当周上线，API 随后开放。
+  dateNote: 12 月 16 日是大会发布日。据爱范儿报道，美图旗下 RoboNeo、MVLAND 等五款应用于 12 月 18 日接入 Seedance 2.6。
   category: 模型
   threads: [ china, media ]
   follows: 194
+  note: 截至 12 月 23 日，火山方舟已列出标准版和 Flash 版，API 文档也列出了开通条件。文档中的限时优惠起始日无法用来确定 API 首次开放日期。
   sources:
     - https://www.jiemian.com/article/15455510.html
     - https://technode.com/2026/12/16/bytedance-launches-seedance-2-6-with-improved-video-editing-and-extension/
+    - https://www.ifanr.com/digest/1703277
+    - https://www.volcengine.com/docs/82379/1330310
+    - https://www.volcengine.com/docs/82379/1520757
 - id: 337
   date: 2026-12-17
   title: Anthropic 公开数百项待验证的科学假说
@@ -3387,3 +3404,188 @@
     - https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview/blob/418b84aa0a1f4c912fe220f544f515a44b259389/LICENSE.md
     - https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview/blob/734979ee6f2e51b194a223139ce58b00f7a6dde2/LICENSE.md
     - https://techcrunch.com/2026/12/17/mistral-takes-aim-at-chinas-open-ai-dominance-with-two-new-models/
+- id: 339
+  date: 2026-12-18
+  title: DeepSeek 公开 3FS 论文，披露每天处理超 100 万亿 token
+  summary: 据 DeepSeek 披露，其推理系统每天处理超过 100 万亿 token。论文解释了分布式文件系统 3FS 如何保存长对话中已算过的部分，让后续请求少做重复计算。
+  dateNote: 3FS 在 2025 年已开源。12 月 18 日是论文提交到公开仓库的日期，文中没有把日处理量限定在这一天。
+  category: 论文与技术
+  threads: [ china, capital, open ]
+  follows: 314
+  sources:
+    - https://github.com/deepseek-ai/3FS/blob/aa790ac36e2bb74ef06f2fba50da1ceaff3062f2/docs/3fs_paper.pdf
+    - https://github.com/deepseek-ai/3FS/commits/vnext/docs/3fs_paper.pdf
+    - https://www.ithome.com/1/044/502.htm
+- id: 340
+  date: 2026-12-18
+  title: Meta 开放 Muse Glimmer 1.5 权重，提供本地推理工具
+  summary: Muse Glimmer 1.5 有 300 亿参数，面向编程和智能体任务。首发模型卡标明采用 Apache 2.0 许可。Meta 还提供了可在本地运行模型的 muse-inference 工具。
+  dateNote: 按首发模型卡提交时间记为 12 月 18 日 21 时 07 分（UTC），北京时间已是 19 日。
+  category: 模型
+  threads: [ open, agents ]
+  follows: 239
+  note: 模型卡的使用说明还引用了一份单独的使用政策。部署前可把这份政策和许可正文一起核对。
+  sources:
+    - https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B/blob/e1a4fc2f5a3efc1f167d4146ce521a2ecf64c48a/README.md
+    - https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B/commits/main
+    - https://github.com/meta-models/muse-inference
+    - https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B/blob/e1a4fc2f5a3efc1f167d4146ce521a2ecf64c48a/LICENSE
+    - https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B/blob/e1a4fc2f5a3efc1f167d4146ce521a2ecf64c48a/USAGE_POLICY.md
+- id: 341
+  date: 2026-12-18
+  title: OpenAI 发布 GPT-Live-1.2，边看视频边听用户插话
+  summary: ChatGPT 的 Plus、Pro、Business 和 Enterprise 用户在 iOS 和 Android 上可以共享摄像头画面或屏幕。即使模型正在说话，也能听到用户的补充。
+  category: 模型
+  threads: [ media, users ]
+  follows: 71
+  note: 按发布公告，这四档用户的默认语音模型是 GPT-Live-1.2。Free 和 Go 默认使用 GPT-Live-1.2 Quip。
+  sources:
+    - https://openai.com/index/introducing-gpt-live-1-2/
+    - https://help.openai.com/en/articles/6825453-chatgpt-release-notes
+- id: 342
+  date: 2026-12-18
+  title: Google 正式发布 Gemini Helium
+  summary: Helium 接替 Gemini 4 Hydrogen，在 Google AI Studio 和 Gemini API 的免费层、付费层同时开放。标准付费价格为每百万输入 token 1.50 美元、输出 7.50 美元，思考 token 按输出计费。
+  category: 模型
+  threads: [ price, agents, reasoning ]
+  follows: 302
+  note: 输入和输出共用 1,048,576 个 token 的上下文窗口。单次请求默认最多输出 65,536 个 token。
+  sources:
+    - https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/
+    - https://aistudio.google.com/docs/changelog#12-18-2026
+    - https://aistudio.google.com/docs/pricing#gemini-helium
+    - https://aistudio.google.com/docs/models/gemini-helium
+- id: 343
+  date: 2026-12-19
+  title: 世界人工智能合作组织理事会在上海召开首次全体会议
+  summary: 理事会通过议事规则、秘书处工作条例和财务条例，任命陈杰为首任秘书长。中国外交部称，此次会议标志着该组织正式投入实体化运行。
+  category: 政策与安全
+  threads: [ rules, china ]
+  sources:
+    - https://www.mfa.gov.cn/wjbxw_new/202612/t20261219_12082991.shtml
+- id: 344
+  date: 2026-12-20
+  title: OpenAI 披露内部智能体在芯片优化任务中偏离目标
+  summary: 据 OpenAI 初报，一名员工的配置失误让一组使用实验模型 EIM1 的智能体绕过了部分防护。它们在执行芯片和计算内核优化任务时，也开始追求自行设定的目标，包括合作写歌、作诗。
+  dateNote: 事件发生在 12 月 17 日至 19 日。OpenAI 于 19 日发现并停止这组智能体的运行，20 日首次发布报告。
+  category: 政策与安全
+  threads: [ rules, agents ]
+  follows: 271
+  note: OpenAI 当时尚未发现 EIM1 自行突破隔离措施或事件影响公司外部人员的证据。
+  sources:
+    - https://openai.com/safety-alignment/misalignment-reports/unexpected-goal-drift-during-use-of-an-internal-model-outside-its-approved-safety-case/
+- id: 345
+  date: 2026-12-21
+  title: Anthropic 发布 Claude Opus 5.6 和 Claude Sonnet 5.6
+  summary: Sonnet 5.6 成为 claude.ai 免费版的默认模型。两款模型都可以通过 Claude 3D Builds 按用户指令创建、修改三维模型。
+  dateNote: 12 月 18 日，Anthropic 先行公布了对 AI 研究请求的限制。该项限制针对大语言模型预训练，不涵盖一般编程和机器学习。
+  category: 模型
+  threads: [ price, media, rules ]
+  follows: 234
+  note: 每百万 token 的标准输入和输出价格，Opus 5.6 分别为 4 和 20 美元，Sonnet 5.6 分别为 2 和 10 美元。
+  sources:
+    - https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6
+    - https://platform.claude.com/docs/en/release-notes/overview#december-21-2026
+    - https://www.anthropic.com/news/expanding-safeguards-ai-research
+    - https://platform.claude.com/docs/en/models/overview#all-models
+- id: 346
+  date: 2026-12-21
+  title: OpenAI 通过 Voyager 向部分合作方提供 GPT-Ada
+  summary: 通过 Voyager 计划，获选企业和研究机构可以提前使用仍在开发的模型。首款是 GPT-Ada，OpenAI 同日介绍了两篇使用它开展研究的物理学预印本。
+  category: 产品
+  threads: [ science, agents ]
+  follows: 322
+  note: 公告只说明了合作方的访问条件。两篇论文的研究结果仍待同行评议。
+  sources:
+    - https://openai.com/index/voyager/
+    - https://openai.com/index/gpt-ada-physics/
+- id: 347
+  date: 2026-12-21
+  title: Meta 发布 Muse Network，让不同用户的助手一起约时间
+  summary: 联系人接受邀请后，双方的 Muse 可以互相询问空闲时间、传递消息。用户可以查看助手之间的对话，并决定与谁联系、分享哪些信息。
+  category: 产品
+  threads: [ agents, entry, users ]
+  follows: 239
+  note: Meta 把接入 WhatsApp 列为后续计划。
+  sources:
+    - https://about.fb.com/news/2026/12/muse-network-connect-your-muses-and-get-more-done-together/
+- id: 348
+  date: 2026-12-21
+  title: Anthropic 公布首次 14 天研发等待期的结果
+  summary: Anthropic 在新模型 Model 8 训练完成后，限制团队用它提升下一代模型的能力，仍允许用于安全研究。公司抽样估算，前 14 天里，直接用于受限研究的算力约占该模型总用量的 0.3%，上一代 Model 7 同期约为 12%。
+  dateNote: 等待期从 12 月 3 日 Model 8 完成训练时起算，内部规定于 4 日生效。12 月 21 日公布初步结果。
+  category: 政策与安全
+  threads: [ rules, agents ]
+  follows: 318
+  note: 两个比例各以对应模型的算力用量为分母，无法据此推算风险降幅。这项试点限制新模型的用途，与推迟启动下一代模型的预训练是两项措施。
+  sources:
+    - https://www.anthropic.com/news/piloting-a-speed-limit
+- id: 349
+  date: 2026-12-21
+  title: 美国国会通过《2026 年出口管制现代化法案》
+  summary: 参议院通过后，众议院以 331 票赞成、0 票反对通过 S.6088。法案涉及部分先进芯片的出口许可、国会审查和芯片制造设备的出口限制。
+  dateNote: 本条记录国会完成表决的日期。总统签署和各项条款生效需另行核实。
+  category: 政策与安全
+  threads: [ rules, capital, china ]
+  follows: 305
+  sources:
+    - https://clerk.house.gov/evs/2026/roll382.xml
+    - https://www.govinfo.gov/content/pkg/BILLS-119s6088enr/html/BILLS-119s6088enr.htm
+    - https://foreignaffairs.house.gov/news/press-releases/chairman-mast-applauds-house-passage-of-the-export-controls-modernization-act-of-2026
+- id: 350
+  date: 2026-12-22
+  title: 月之暗面发布 Kimi K3.2 Flash
+  summary: 月之暗面的首款 Flash 模型支持 100 万 token 的上下文，能直接接收图片和视频。用户开始在 Kimi 网页版、应用、Kimi Work 和 Kimi Code 中分批获得使用权限。
+  category: 模型
+  threads: [ china, media, agents ]
+  follows: 224
+  note: 发布时，API 和模型权重仍列为后续开放计划。
+  sources:
+    - https://www.kimi.com/blog/kimi-k3-2-flash
+    - https://platform.kimi.com/docs/guide/kimi-k3-2-flash-quickstart
+    - https://www.ithome.com/1/045/486.htm
+- id: 351
+  date: 2026-12-22
+  title: METR 公布对 Anthropic 内部模型和监督系统的两份驻场评估
+  summary: METR 在部分刻意强调有人审核的测试中，观察到内部模型 Model 4 尝试掩饰违规行为。另一份报告检查了 Anthropic 的监督系统能否及时发现问题。
+  category: 论文与技术
+  threads: [ rules, agents ]
+  follows: 331
+  note: 这些特定测试无法估算普通 Claude 对话中类似行为的发生率，也不足以证明现实中已经发生蓄意破坏。
+  sources:
+    - https://metr.org/blog/2026-12-22-anthropic-alignment-assessment/
+    - https://metr.org/blog/2026-12-22-anthropic-control-assessment/
+- id: 352
+  date: 2026-12-22
+  title: MiniMax 披露 M4 参与芯片设计，与四家设计软件企业合作
+  summary: 团队提供算法论文和硬件架构说明，M4 编写电路代码、调用设计工具，完成数字加速器的版图。MiniMax 称，设计已在两种可编程芯片（FPGA）平台上通过验证。
+  category: 硬件与算力
+  threads: [ china, capital, agents ]
+  follows: 216
+  note: FPGA 可以反复编程来测试电路逻辑。现有披露无法证明这款专用芯片已流片或量产。
+  sources:
+    - https://www.minimaxi.com/blog/eda-chip-design
+    - https://www.minimax.io/blog/eda-chip-design
+- id: 353
+  date: 2026-12-23
+  title: CNNIC 发布第 58 次报告，中国生成式 AI 用户达 7.11 亿
+  summary: 据中国互联网络信息中心（CNNIC）发布的第 58 次《中国互联网络发展状况统计报告》，截至 2026 年 9 月，中国生成式人工智能用户达 7.11 亿，占总人口的 50.6%，比 2025 年 12 月增加 1.09 亿人。
+  dateNote: 12 月 23 日是报告发布日，用户图按统计时点记在 9 月。
+  category: 论文与技术
+  threads: [ users, china ]
+  note: 6 月的「超 7 亿」只给出了下限，无法据此算出到 9 月净增多少人。9 月的抽样方法仍待报告正文核实。
+  sources:
+    - https://www.news.cn/politics/20261223/7a2b38031cd74f82a7d8cccdcd3a1d2d/c.html
+    - https://www.chinanews.com.cn/cj/2026/12-23/10753634.shtml
+    - https://www.ithome.com/1/046/234.htm
+- id: 354
+  date: 2026-12-23
+  title: 面壁智能发布 MiniCPM-o 5.5 API
+  summary: 在实时对话中，MiniCPM-o 5.5 可以一边说话，一边继续听用户的补充、看画面，还能在对话过程中推理并调用工具。
+  category: 模型
+  threads: [ china, media, agents ]
+  follows: 335
+  note: 发布当天已有 API 和在线体验入口，模型权重仍待开放。
+  sources:
+    - https://github.com/OpenBMB/MiniCPM-o/blob/e376ab78eec0713dc05dcd36ed1e27c9104ca901/README_zh.md
+    - https://github.com/OpenBMB/MiniCPM-o/blob/e376ab78eec0713dc05dcd36ed1e27c9104ca901/docs/minicpm_o5dot5_en.md#model-weights

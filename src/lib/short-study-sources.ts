@@ -1,7 +1,7 @@
 import type { Lang } from '../i18n';
 import { getData } from './data';
 import { qwenFamilies } from './pairs/threads';
-import { mistralPreviewId, type ShortStudySlug } from './research';
+import { mistralPreviewId, museGlimmerId, type ShortStudySlug } from './research';
 import { revisits } from './revisits';
 
 export const studyArticles = {
@@ -25,6 +25,17 @@ export function getShortStudyData(lang: Lang) {
       throw new Error('Missing matching Mistral 5 ' + name + ' model card and license at a fixed revision');
     return { name, card, terms };
   });
+  const glimmer = eventById.get(museGlimmerId)!;
+  const card = glimmer.sources.find(s =>
+    /^https:\/\/huggingface\.co\/meta-models\/Muse-Glimmer-1\.5-30B\/blob\/[a-f0-9]{40}\/README\.md$/.test(s));
+  if (!card) throw new Error('Missing Muse Glimmer 1.5 model card at a fixed revision');
+  const muse = {
+    id: glimmer.id, card,
+    terms: card.replace(/README\.md$/, 'LICENSE'),
+    policy: card.replace(/README\.md$/, 'USAGE_POLICY.md'),
+  };
+  if (![muse.terms, muse.policy].every(url => glimmer.sources.includes(url)))
+    throw new Error('Muse Glimmer 1.5 model card, license and usage policy must share a revision');
   const qwen = qwenFamilies[0].models.find(m => m.size === '3B')!;
   const ipo = revisits.find(r => r.slug === 'ipo')!.later;
   if (!license || qwen.grant !== 'research' || !ipo[2].url.endsWith('ipo-close')) {
@@ -70,9 +81,9 @@ export function getShortStudyData(lang: Lang) {
   const sourcesBySlug: Record<ShortStudySlug, string[]> = {
     costs: [studyArticles.cache],
     reliability: [studyArticles.trial, studyArticles.analysis],
-    open: [studyArticles.osi, studyArticles.r1, license, qwen.source.url, ...mistral.flatMap(m => [m.terms, m.card])],
+    open: [studyArticles.osi, studyArticles.r1, license, qwen.source.url, ...mistral.flatMap(m => [m.terms, m.card]), muse.terms, muse.card, muse.policy],
     money: [ipo[1].url, ipo[2].url],
   };
 
-  return { license, preview, mistral, qwen, ipo, grants, groups, flows, sourcesBySlug };
+  return { license, preview, mistral, muse, qwen, ipo, grants, groups, flows, sourcesBySlug };
 }

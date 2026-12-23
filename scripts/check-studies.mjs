@@ -48,6 +48,7 @@ export async function checkStudies(page, prefix, activate) {
   await fits();
   await page.goto(prefix + '/research/open/');
   const preview = get('#open #mistral-5');
+  const muse = get('#open #muse-glimmer');
   assert.ok(await preview.locator('p').first().isVisible());
   const terms = await preview.innerText();
   assert.match(terms, prefix ? /any consecutive 12 months/ : /任意连续 12 个月/);
@@ -59,8 +60,21 @@ export async function checkStudies(page, prefix, activate) {
     assert.match(card, /\/blob\/[a-f0-9]{40}\/README\.md$/);
     assert.ok(evidence.includes(card.replace('/README.md', '/LICENSE.md')));
   }
-  for (const summary of await get('#open details:not(#mistral-5) summary').all()) await activate(summary);
-  assert.equal(await get('#open details a[data-original]:visible').count(), 7);
+  assert.ok(await muse.locator('p').first().isVisible());
+  const glimmerTerms = await muse.innerText();
+  assert.match(glimmerTerms, /Apache 2\.0/);
+  assert.match(glimmerTerms, prefix ? /[Rr]edistribution/ : /再分发/);
+  assert.match(glimmerTerms, prefix ? /Meta’s separate Usage Policy/ : /Meta 单独列出的《使用政策》/);
+  assert.match(glimmerTerms, prefix ? /private or sensitive information/ : /私密或敏感信息/);
+  const glimmerEvidence = await muse.locator('a[data-original]:visible').evaluateAll(as => as.map(a => a.href));
+  const revision = 'https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B/blob/e1a4fc2f5a3efc1f167d4146ce521a2ecf64c48a/';
+  assert.deepEqual(glimmerEvidence.toSorted(), ['LICENSE', 'README.md', 'USAGE_POLICY.md'].map(file => revision + file));
+  const schema = await get('script[type="application/ld+json"]').evaluateAll(nodes =>
+    nodes.flatMap(node => JSON.parse(node.textContent)['@graph'] ?? []));
+  const citations = schema.find(item => item['@type'] === 'Article')?.citation ?? [];
+  for (const url of [...evidence, ...glimmerEvidence]) assert.ok(citations.includes(url), url);
+  for (const summary of await get('#open details:not(#mistral-5):not(#muse-glimmer) summary').all()) await activate(summary);
+  assert.equal(await get('#open details a[data-original]:visible').count(), 10);
   await fits();
   await page.goto(prefix + '/research/money/');
   await activate('#money details:last-of-type summary');
@@ -72,6 +86,12 @@ export async function checkStudies(page, prefix, activate) {
   await activate('#e338 .ev-study');
   await page.waitForURL(prefix + '/research/open/');
   await preview.locator('p').first().waitFor();
+  await activate(muse.locator('a[href$="#e340"]'));
+  await page.waitForURL(prefix + '/chronicle/#e340');
+  await activate('#e340 .ev-study');
+  await page.waitForURL(prefix + '/research/open/#muse-glimmer');
+  await get('#muse-glimmer:target[open]').waitFor();
+  await fits();
   await page.goto(prefix + '/research/');
   await activate('.studies .lead');
   await page.waitForURL(prefix + '/research/developer-productivity/');

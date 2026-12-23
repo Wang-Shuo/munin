@@ -16,21 +16,31 @@ const { lang, t } = i18n(Astro.url);
 const { china } = chartMetrics(Astro.url);
 const pts = china.points;
 const keys = ['rate', 'users'] as const;
-const method = (p: typeof pts[number]) => p.method === 'survey'
-  ? t({ zh: '调查', en: 'Survey' }) : t({ zh: '平台测算', en: 'Platform data' });
+const method = (p: typeof pts[number]) => p.method === 'survey' ? t({ zh: '调查', en: 'Survey' })
+  : p.method === 'estimate' ? t({ zh: '平台测算', en: 'Platform data' })
+  : t({ zh: '抽样方法待核实', en: 'Method unconfirmed' });
 const labels = t({ zh: { rate: '普及率', users: '用户数' }, en: { rate: 'Adoption', users: 'Users' } });
 const first = pts[0];
 const last = pts.at(-1)!;
-// Center each column on its reference month, allowing half a reporting interval on each side.
+const unconfirmed = pts.some(p => p.method === 'unconfirmed');
+// Keep dates proportional so the yearbook's event marker stays on the same time scale.
 const midpoint = (month: string) => dayOf(month + '-15');
 const start = midpoint(first.month) - 92;
-const end = midpoint(last.month) + 92;
+// 9 月的数字在 12 月下旬发布。右侧留四个月，让对照线能标出发布日。
+const end = midpoint(last.month) + 122;
 const views = SIZES.map(s => {
   const wide = s.name === 'wide';
   const right = s.w - (wide ? 36 : 22);
   const x = linear(start, end, s.m.l, right);
   const base = s.h - s.m.b;
-  const width = wide ? 58 : 28;
+  const centers = pts.map(p => r1(x(midpoint(p.month))));
+  const spacing = Math.min(...centers.slice(1).map((cx, i) => cx - centers[i]));
+  const width = Math.min(wide ? 58 : 28, Math.floor(spacing * .78));
+  const compact = spacing < 56;
+  const years = [...new Set(pts.map(p => p.month.slice(0, 4)))].map(year => {
+    const positions = centers.filter((_, i) => pts[i].month.startsWith(year));
+    return { year, x: (positions[0] + positions.at(-1)!) / 2 };
+  });
   const groups = keys.map(key => {
     const rate = key === 'rate';
     const steps = [0, 1, 2, 3, 4].map(i => i * (rate ? 15 : 200));
@@ -40,15 +50,15 @@ const views = SIZES.map(s => {
       label: !n ? '0' : rate ? `${n}%` : lang === 'zh' ? `${n / 100} 亿` : `${n}M`,
     }));
     const bars = pts.map((p, i) => ({
-      px: r1(x(midpoint(p.month))), py: r1(y(p[key])),
+      px: centers[i], py: r1(y(p[key])),
       date: dotDate(p.month), value: formatChina(p, key, lang),
-      estimate: p.qualifier === 'over', method: method(p),
+      estimate: p.qualifier === 'over', method: method(p), unconfirmed: p.method === 'unconfirmed',
       startsEstimate: p.method === 'estimate' && pts[i - 1]?.method === 'survey',
     }));
     return { key, ticks, bars };
   });
   return {
-    s, base, width, right, groups,
+    s, base, width, right, groups, compact, years,
     hover: groups.flatMap(g => g.bars.map((b, row) => ({
       row, x: b.px, y: b.py, v: b.value, l: `${labels[g.key]} · ${b.method}`, s: b.date, g: g.key,
     }))),
@@ -59,9 +69,12 @@ const views = SIZES.map(s => {
 <ChartFrame
   datasetSlug="china-generative-ai"
   title={china.title}
-  unit={t({ zh: 'CNNIC · 每半年', en: 'CNNIC · every six months' })}
+  unit={t({ zh: 'CNNIC · 统计月', en: 'CNNIC · Reference month' })}
   note={china.note}
-  citationNote={t({
+  citationNote={unconfirmed ? t({
+    zh: '普及率按总人口计算。2026.06 为平台测算下限。2026.09 数据据新华社报道，抽样方法待核实。',
+    en: 'Adoption uses the total population. June 2026 is a lower bound. Xinhua did not report September’s sampling method.',
+  }) : t({
     zh: 'CNNIC 以总人口计算普及率。2026.06 为网络平台测算，只公布下限。',
     en: 'CNNIC measures adoption across the population. June 2026 platform data gives lower bounds.',
   })}
@@ -80,8 +93,8 @@ const views = SIZES.map(s => {
     <svg class={`chart-svg chart-svg--${v.s.name}`} viewBox={`0 0 ${v.s.w} ${v.s.h}`}
       data-points={JSON.stringify(v.hover)} role="img"
       aria-label={t({
-        zh: `中国生成式 AI 普及率与用户数。${dotDate(first.month)} 调查为 ${formatChina(first, 'rate', lang)}、${formatChina(first, 'users', lang)}人。${dotDate(last.month)} 平台测算为${formatChina(last, 'rate', lang)}、${formatChina(last, 'users', lang)}人。`,
-        en: `Generative AI in China. Survey in ${dotDate(first.month)}: ${formatChina(first, 'rate', lang)}, ${formatChina(first, 'users', lang)} users. Platform estimate in ${dotDate(last.month)}: over ${last.rate}%, over ${last.users}M users.`,
+        zh: `中国生成式 AI 普及率与用户数。${dotDate(first.month)} 调查为 ${formatChina(first, 'rate', lang)}、${formatChina(first, 'users', lang)}人。${dotDate(last.month)} 为 ${formatChina(last, 'rate', lang)}、${formatChina(last, 'users', lang)}人，${method(last)}。`,
+        en: `Generative AI in China. In ${dotDate(first.month)}, the survey found ${formatChina(first, 'rate', lang)} adoption and ${formatChina(first, 'users', lang)} users. In ${dotDate(last.month)}, ${formatChina(last, 'rate', lang)} adoption and ${formatChina(last, 'users', lang)} users. ${method(last)}.`,
       })}>
       {v.groups.map(g => (
         <g class={`adoption-${g.key}`}>
@@ -95,21 +108,23 @@ const views = SIZES.map(s => {
           {g.bars.map(b => (
             <g>
               <rect x={b.px - v.width / 2} y={b.py} width={v.width} height={v.base - b.py}
-                fill={b.estimate ? 'var(--accent)' : 'var(--ink)'} fill-opacity={b.estimate ? '.09' : '.8'}
-                stroke={b.estimate ? 'var(--accent)' : 'none'} stroke-dasharray="4 3" stroke-width="1.5" />
+                fill={b.estimate ? 'var(--accent)' : 'var(--ink)'} fill-opacity={b.estimate ? '.09' : b.unconfirmed ? '.12' : '.8'}
+                stroke={b.estimate ? 'var(--accent)' : b.unconfirmed ? 'var(--ink)' : 'none'} stroke-dasharray={b.estimate ? '4 3' : undefined} stroke-width="1.5" />
               {b.estimate && (
                 <path d={`M${b.px} ${b.py + 14} v-25 m-6 6 l6 -6 6 6`} fill="none" stroke="var(--accent)" stroke-width="2" />
               )}
               <circle class:list={['c-dot', { 'c-dot--accent': b.estimate }]} cx={b.px} cy={b.py} r="3.5" />
               {b.startsEstimate && (
-                <text class="c-anno-text" text-anchor="end" x={b.px + v.width / 2} y={b.py - 44}>
-                  {t({ zh: '调查 → 平台测算', en: 'Survey → platform estimate' })}
+                <text class="c-anno-text" text-anchor="end" x={b.px + v.width / 2} y={Math.min(b.py - 44, v.s.m.t + 12)}>
+                  {t({ zh: '平台测算下限', en: 'Platform estimate · lower bound' })}
                 </text>
               )}
-              <text class:list={['c-label', { 'c-label--strong': b.estimate }]} text-anchor="middle" x={b.px} y={b.py - (b.estimate ? 25 : 15)}>{b.value}</text>
-              <text class="c-tick" text-anchor="middle" x={b.px} y={v.base + 20}>{b.date}</text>
+              <text class:list={['c-label', { 'c-label--strong': b.estimate }]} text-anchor={v.compact && b.estimate ? 'end' : 'middle'}
+                x={b.px} y={b.py - (b.estimate ? 25 : 15)}>{b.value}</text>
+              <text class="c-tick" text-anchor="middle" x={b.px} y={v.base + (v.compact ? 13 : 20)}>{v.compact ? b.date.slice(5) : b.date}</text>
             </g>
           ))}
+          {v.compact && v.years.map(({ year, x }) => <text class="c-tick" text-anchor="middle" x={x} y={v.base + 30}>{year}</text>)}
         </g>
       ))}
       <ChartDate size={v.s} start={start} end={end} right={v.right} />

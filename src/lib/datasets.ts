@@ -92,13 +92,21 @@ export function getDatasetView(slug: DatasetSlug, lang: Lang): DatasetView {
 
   // 精选能对应具体数据点的报道，避免把同一主题下的其他大事误写成变化原因。
   function related<P extends { source: string }>(
-    points: P[], key: (p: P) => string, reading: (p: P) => string, picks: [number, string][],
+    points: P[], key: (p: P) => string, reading: (p: P) => string, picks: [number, string, ...string[]][],
   ) {
-    return picks.map(([id, observation]) => {
+    return picks.map(([id, ...observations]) => {
       const event = eventById.get(id);
-      const point = points.find(p => key(p) === observation);
-      if (!event || !point) throw new Error(`${slug}: missing event #${id} or data point ${observation}`);
-      return { event, reading: reading(point), row: points.indexOf(point), source: point.source };
+      if (!event) throw new Error(`${slug}: missing event #${id}`);
+      const selected = observations.map(observation => {
+        const point = points.find(p => key(p) === observation);
+        if (!point) throw new Error(`${slug}: missing data point ${observation} for #${id}`);
+        return point;
+      });
+      // 同一公告可对应多款模型。合并显示公告，但不把整组读数定位到其中一款。
+      const source = selected[0].source;
+      if (selected.some(p => p.source !== source)) throw new Error(`${slug}: #${id} needs separate sources`);
+      const row = selected.length === 1 ? points.indexOf(selected[0]) : undefined;
+      return { event, reading: selected.map(reading).join(' / '), row, source };
     });
   }
 
@@ -223,8 +231,8 @@ export function getDatasetView(slug: DatasetSlug, lang: Lang): DatasetView {
             { q: 'How do I estimate a single API bill?', a: 'Select the tier for your request length. Divide input and output tokens by a million, multiply each by its own rate, then add the charges. The table uses launch or published list prices. Caching, batches and discounts may change your bill.' },
           ],
       relatedEvents: related(pts, p => p.model,
-        p => zh ? `每百万 token · 输入 ${usdPrice(p.input)}，输出 ${usdPrice(p.output)}` : `Per million tokens · ${usdPrice(p.input)} input, ${usdPrice(p.output)} output`,
-        [[10, 'GPT-4 (8K)'], [80, 'GPT-4o mini'], [158, 'GPT-5']]),
+        p => zh ? `${p.model} · 每百万 token 输入 ${usdPrice(p.input)}，输出 ${usdPrice(p.output)}` : `${p.model} · ${usdPrice(p.input)} input, ${usdPrice(p.output)} output per million tokens`,
+        [[10, 'GPT-4 (8K)'], [80, 'GPT-4o mini'], [158, 'GPT-5'], [342, 'Gemini Helium'], [345, 'Claude Opus 5.6', 'Claude Sonnet 5.6']]),
       csvHead: zh ? ['日期', '厂商', '模型', '输入（美元/百万token）', '输出（美元/百万token）', '备注', '来源', '起步档单次输入上限（token）'] : ['date', 'vendor', 'model', 'input_usd_per_1m', 'output_usd_per_1m', 'note', 'source', 'base_tier_max_input_tokens'],
       csvRows: pts.map(p => [p.date, p.vendor, p.model, p.input, p.output, p.sourceNote ?? '', p.source, p.tierLimit ?? '']),
     };
@@ -487,15 +495,15 @@ export function getDatasetView(slug: DatasetSlug, lang: Lang): DatasetView {
     faqs: zh
       ? [
           { q: '1M token 能放下一百万个汉字吗？', a: '1M 指一百万个 token。模型把文字切成片段，每个片段算一个 token。语言、符号和分词方式都会影响长度，估算前最好用目标模型的分词器数一遍。' },
-          { q: '为什么输入还没到上限就装不下了？', a: '系统指令、历史消息和工具返回内容都会占用窗口。以 Gemini 4 Neon 为例，输入、思考和输出还共享同一个窗口。提交长文时要给回答留出空间。' },
+          { q: '有 1M 窗口就能一次写出 1M token 吗？', a: '窗口要容纳系统指令、对话历史、工具结果和回答。Gemini Helium 默认每次最多输出 64K token，调高上限后，输入和输出仍须共用 1M 窗口。Claude Opus 5.6 和 Sonnet 5.6 每次最多输出 128K token。' },
         ]
       : [
           { q: 'Does 1M tokens mean a million words?', a: 'A token is a piece of text. The count depends on language, punctuation and the model’s tokenizer. For an accurate estimate, count the document with the tokenizer for your model.' },
-          { q: 'Why can a request fail below the advertised limit?', a: 'Instructions, earlier messages and tool results also occupy space. Gemini 4 Neon shares one window across input, thinking and output, so leave room for the response.' },
+          { q: 'Can a model with a 1M window write 1M tokens in one response?', a: 'Instructions, conversation history, tool results and the reply all take up space. Gemini Helium defaults to 64K output tokens per request. Even if you raise the limit, input and output share the same 1M window. Claude Opus 5.6 and Sonnet 5.6 each cap output at 128K tokens.' },
         ],
     relatedEvents: related(pts, p => p.model,
       p => `${p.model} · ${fmtCtx(p.tokens)} ${zh ? 'token' : 'tokens'}${p.sourceNote ? ` · ${p.sourceNote}` : ''}`,
-      [[46, 'GPT-4 Turbo'], [60, 'Gemini 1.5 Pro'], [124, 'Llama 4 Scout']]),
+      [[46, 'GPT-4 Turbo'], [60, 'Gemini 1.5 Pro'], [124, 'Llama 4 Scout'], [342, 'Gemini Helium'], [345, 'Claude Opus 5.6', 'Claude Sonnet 5.6']]),
     csvHead: zh ? ['日期', '厂商', '模型', '最大上下文（千token）', '备注', '来源'] : ['date', 'vendor', 'model', 'context_window_k_tokens', 'note', 'source'],
     csvRows: pts.map((p) => [p.date, p.vendor, p.model, p.tokens, p.sourceNote ?? '', p.source]),
   };

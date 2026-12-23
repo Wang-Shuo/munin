@@ -47,6 +47,33 @@ export async function checkChartReading(page, prefix, activate) {
   await activate(find('[data-locate-row]'));
   assert.ok(await selected.evaluate(row => row === document.activeElement));
 
+  // 6 月的旧链接保留下限，新增的 9 月读数按统计月定位，不能覆盖旧版。
+  await page.goto(base + 'china-generative-ai/?china=users&point=5#chart');
+  const tip = find('[data-chart-tip]');
+  assert.match(await tip.innerText(), prefix ? /Over 700M/ : /超 7 亿/);
+  await activate(next);
+  const sept = query('point');
+  assert.match(sept, /^s-[a-f0-9]{16}$/);
+  assert.equal(await selected.getAttribute('data-point-id'), sept);
+  assert.match(await tip.innerText(), prefix ? /711M/ : /7\.11 亿/);
+  const septSource = await selected.locator('.chart-src a').getAttribute('href');
+  const septCopy = await find('[data-copy-kind=citation]').getAttribute('data-copy');
+  assert(septCopy.includes(septSource) && septCopy.includes('2026.09') && septCopy.includes('point=' + sept), septCopy);
+  await page.goto(base + 'china-generative-ai/?point=' + sept + '#chart');
+  assert.match(await tip.innerText(), /50\.6%/);
+  await page.goto(base + 'editions/2026-12-18/china-generative-ai/?point=' + sept + '#chart');
+  await find('[data-point-missing]:visible').waitFor();
+  assert.equal(await selected.count(), 0);
+  await page.goto(base + '?event=353&thread=china#china');
+  const report = page.locator('#china');
+  await report.locator('[data-date-legend]:visible').waitFor();
+  assert.match(await report.locator('[data-date-legend]').innerText(), /2026\.12\.23/);
+  assert(await report.locator('svg[data-points]:visible').evaluate(svg => {
+    const marker = svg.querySelector('[data-time-axis]');
+    const x = JSON.parse(svg.dataset.points).find(p => p.s === '2026.09').x;
+    return marker.getAttribute('display') !== 'none' && marker.transform.baseVal.getItem(0).matrix.e > x;
+  }), '发布日应在 9 月统计值右侧');
+
   await page.goto(base + 'arc-agi-cost/?arc=90#chart');
   const records = await points();
   const checkTarget = async target => {
@@ -71,6 +98,41 @@ export async function checkChartReading(page, prefix, activate) {
   assert.equal(query('measure'), 'complete');
   await page.reload();
   assert.equal(await find('[data-chart-tip]').innerText(), reading);
+
+  // 两款 Claude 同日发布，窗口大小相同。每款仍有自己的选中行、引用和双语链接。
+  const models = [['Gemini Helium', '$7.5'], ['Claude Opus 5.6', '$20'], ['Claude Sonnet 5.6', '$10']];
+  for (const slug of ['llm-api-pricing', 'model-context-windows']) {
+    const price = slug === 'llm-api-pricing';
+    const path = base + slug + '/';
+    await page.goto(path + (price ? '?price=output' : '') + '#chart');
+    const ids = [];
+    const all = await points();
+    for (const [model, output] of models) {
+      const point = all.find(p => p.l.includes(model) && (!price || p.g === 'output'));
+      assert.equal(point?.v, price ? output : '1M tokens', model);
+      const id = await find(`[data-table-row="${point.row}"]`).getAttribute('data-point-id');
+      assert.match(id, /^s-[a-f0-9]{16}$/);
+      ids.push(id);
+      await page.goto(path + '?' + (price ? 'price=output&' : '') + 'point=' + id + '#chart');
+      await selected.waitFor();
+      assert.equal(await selected.getAttribute('data-point-id'), id);
+      assert.ok((await selected.innerText()).includes(model));
+      const copy = await find('[data-copy-kind=citation]').getAttribute('data-copy');
+      assert.ok(copy.includes(model) && copy.includes(point.v) && copy.includes('point=' + id), copy);
+      assert.ok(copy.includes(await selected.locator('.chart-src a').getAttribute('href')));
+      assert.ok(!copy.includes('/editions/2026-12-18/'));
+      const paired = find(`[data-chart-jump="${point.row}"] + a`);
+      if (await paired.count()) {
+        const target = new URL(await paired.getAttribute('href'), page.url());
+        assert.equal(target.pathname, base + (price ? 'model-context-windows/' : 'llm-api-pricing/'));
+        assert.equal(target.searchParams.get('point'), id);
+      }
+    }
+    assert.equal(new Set(ids).size, models.length);
+    await page.goto(base + 'editions/2026-12-18/' + slug + '/?point=' + ids[2] + '#chart');
+    await find('[data-point-missing]:visible').waitFor();
+    assert.equal(await selected.count(), 0);
+  }
 
   // 从宽图分享出去的其他公司估值，窄图不画点，却仍能追溯到正确一行。
   await page.goto(base + 'ai-valuations/#chart');

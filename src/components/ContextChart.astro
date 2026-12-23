@@ -2,6 +2,7 @@
 // 模型上下文窗口（对数轴）：OpenAI 与 Anthropic 两条主线，其余突破与开源模型为空心点。
 import ChartDate from './ChartDate.astro';
 import ChartFrame from './ChartFrame.astro';
+import ChartModelList from './ChartModelList.astro';
 import { chartMetrics } from '../lib/chart-editions';
 import { dayOf, dotDate } from '../lib/dates';
 import { linear, linePath, log, r1, SIZES, yearRange } from '../lib/chart';
@@ -45,6 +46,8 @@ const PLACE_WIDE: Record<string, string> = {
   'GPT-5.4': 'b',
   'Grok 4.7': 'b',
   'Gemini 4 Neon': 'r',
+  'Gemini Helium': 'al',
+  'Claude Opus 5.6': 'r',
 };
 const PLACE_NARROW: Record<string, string> = {
   'gpt-3.5-turbo': 'r',
@@ -52,12 +55,17 @@ const PLACE_NARROW: Record<string, string> = {
   'Gemini 1.5 Pro': 'l',
   'Llama 4 Scout': 'r',
   'Gemini 4 Neon': 'l',
+  'Claude Opus 5.6': 'al',
 };
 
 const pts = [...metrics.context.points]
   .map((p) => ({ ...p, day: dayOf(p.date), name: SHORT[p.model] ?? p.model }))
   .sort((a, b) => a.day - b.day);
 
+const hasHelium = pts.some(p => p.model === 'Gemini Helium');
+// 同日、同一容量共用一个标记，两条来源行和链接各自保留。
+const shared = pts.filter(p => p.model === 'Claude Opus 5.6' || p.model === 'Claude Sonnet 5.6');
+const sharedWindow = shared.length === 2 && shared[0].date === shared[1].date && shared[0].tokens === shared[1].tokens;
 const oaPts = pts.filter((p) => p.series === 'openai');
 const anPts = pts.filter((p) => p.series === 'anthropic');
 const peak = pts.reduce((m, p) => (p.tokens > m.tokens ? p : m), pts[0]);
@@ -95,7 +103,7 @@ const views = SIZES.map((s) => {
     dots: pts.map((p) => {
       const [px, py] = xyOf(p);
       const kind = p.series ?? 'other';
-      const pl = place[p.model];
+      const pl = hasHelium && p.model === 'Gemini 4 Neon' ? undefined : place[p.model];
       const ringPad = p.model === peak.model ? 4 : 0;
       const left = pl === 'l' || pl === 'al';
       const lab = pl
@@ -105,7 +113,8 @@ const views = SIZES.map((s) => {
             anchor: pl === 'r' ? 'start' : left ? 'end' : 'middle',
           }
         : null;
-      return { p, px, py, kind, lab };
+      const label = sharedWindow && p === shared[0] ? 'Opus / Sonnet 5.6' : p.name;
+      return { p, px, py, kind, lab, label };
     }),
     ticks: TICKS.map((tk) => ({ y: r1(y(tk.v)), label: tk.label })),
     years: yearList.map((yy) => ({ yy, x: r1(x(dayOf(`${yy}-01-01`))) })),
@@ -128,7 +137,9 @@ const views = SIZES.map((s) => {
   datasetSlug="model-context-windows"
   title={metrics.context.title}
   unit={t({ zh: '窗口容量（token）· 对数轴', en: 'window size in tokens · log scale' })}
-  citationNote={t({ zh: '部分窗口由输入、思考和输出共享。容量无法衡量阅读效果。', en: 'Some windows span input, reasoning and output. Size alone cannot measure comprehension.' })}
+  citationNote={hasHelium
+    ? t({ zh: '图中为标称窗口。Gemini Helium 单次输出默认上限为 64K，输入和输出共享 1M。', en: 'Advertised windows. Gemini Helium defaults to 64K output tokens per request within a shared 1M window.' })
+    : t({ zh: '部分窗口由输入、思考和输出共享。容量无法衡量阅读效果。', en: 'Some windows span input, reasoning and output. Size alone cannot measure comprehension.' })}
   openTable={openTable}
   exportSlug={exportSlug}
   note={t({ zh: `${metrics.context.note}对数轴上每一格是十倍。`, en: `${metrics.context.note} Each gridline on the log scale is a factor of ten.` })}
@@ -184,7 +195,7 @@ const views = SIZES.map((s) => {
         )}
         <path class="c-line c-line--muted" d={v.anLine} />
         <path class="c-line" d={v.oaLine} />
-        {v.dots.map((d) =>
+        {v.dots.filter(d => !sharedWindow || d.p !== shared[1]).map((d) =>
           d.kind === 'anthropic' ? (
             <rect class="c-dot c-dot--muted" x={d.px - 4.5} y={d.py - 4.5} width="9" height="9" rx="1" />
           ) : (
@@ -195,7 +206,7 @@ const views = SIZES.map((s) => {
           (d) =>
             d.lab && (
               <text class="c-label" x={d.lab.x} y={d.lab.y} text-anchor={d.lab.anchor}>
-                {d.p.name}
+                {d.label}
               </text>
             ),
         )}
@@ -204,41 +215,13 @@ const views = SIZES.map((s) => {
     ))
   }
   {million.length > 1 && (
-    <details class="context-models">
-      <summary>{t({
+    <ChartModelList
+      compare="prices"
+      title={t({
         zh: `查看 ${latestYear} 年的 1M 窗口模型（${million.length} / ${recent.length}）`,
         en: `See ${latestYear} models with 1M windows (${million.length} of ${recent.length})`,
-      })}</summary>
-      <ul>
-        {million.map(p => (
-          <li>
-            <button type="button" data-chart-jump={pts.indexOf(p)}>
-              <span class="num">{dotDate(p.date)}</span>
-              {p.model}
-            </button>
-          </li>
-        ))}
-      </ul>
-    </details>
+      })}
+      models={million.map(p => ({ ...p, row: pts.indexOf(p) }))}
+    />
   )}
 </ChartFrame>
-
-<style>
-  .context-models { margin-top: 6px; font: 500 14px/1.5 var(--sans); color: var(--ink-2) }
-  :global(.emb) .context-models, :global(.chart:not([data-ready])) .context-models { display: none }
-  .context-models summary { cursor: pointer; min-height: 44px; padding-block: 11px }
-  .context-models summary::marker { color: var(--accent-ink) }
-  .context-models ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 0 16px }
-  .context-models button {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    min-height: 44px;
-    width: 100%;
-    border-top: 1px solid var(--rule-2);
-    text-align: left;
-  }
-  .context-models .num { font-size: 13px; color: var(--ink-3) }
-  .context-models button:is(:hover,[aria-pressed='true']) { color: var(--accent-ink) }
-  .context-models button[aria-pressed='true']::after { content: '●'; margin-left: auto; font-size: 10px }
-</style>

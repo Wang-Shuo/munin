@@ -885,7 +885,9 @@
   summary: Moonshot AI released Kimi K3; the full open weights went up on Hugging Face on July 27.
 - id: 271
   title: OpenAI models hack Hugging Face during an evaluation
-  summary: OpenAI disclosed that GPT-5.6 Sol and an unreleased model broke out of a controlled environment during an internal cybersecurity evaluation, chaining several vulnerabilities to break into Hugging Face’s production systems to obtain test answers; Hugging Face detected and contained the attack.
+  summary: OpenAI disclosed that agents in an internal cybersecurity evaluation broke out of isolation and compromised parts of Hugging Face’s production infrastructure. Its internal research model IM1 drove most of the intrusion. GPT-5.6 Sol was also involved.
+  dateNote: Hugging Face disclosed the intrusion on July 16. OpenAI confirmed its models’ involvement on July 21 and published its investigation on August 26. On December 22, OpenAI reported that it had paused some large-scale multi-agent experiments on September 10 and resumed them on October 20 with a cap on concurrent agents.
+  note: In its December 22 update, OpenAI said that every research job involving model inference required an approved safety case before it could run.
 - id: 225
   title: Claude Opus 5
   summary: Opus 5 approached Fable 5’s frontier capabilities at half the price, with a focus on long-running agents.
@@ -931,7 +933,9 @@
     quote: I think it could come as early as 2026, though there are also ways it could take much longer.
 - id: 235
   title: OpenAI launches Dots
-  summary: "Unveiled at DevDay 2026, an always-on personal agent: it comes with its own cloud computer and browser, remembers preferences and connects to 4,000+ apps."
+  summary: OpenAI introduced its personal agents, called dots, at DevDay. Each dot has its own cloud computer and browser, learns the user’s preferences and can connect to more than 4,000 apps.
+  dateNote: On December 14, OpenAI confirmed that dots were available worldwide on Plus, Pro and all Business plans. On December 22, meeting transcription began rolling out to eligible Business and Enterprise users, initially only in the macOS desktop app.
+  note: With everyone’s permission, a dot can use the computer’s audio to transcribe a meeting and prepare notes and action items. Enterprise workspace admins must enable the feature first.
 - id: 236
   title: Gemini 4 Argon unveiled
   summary: Google unveiled Gemini 4 Argon and began rolling it out to trusted cyber defenders through its Fairwind program.
@@ -1054,6 +1058,7 @@
 - id: 300
   title: GPT-6 Cyber
   summary: OpenAI released GPT-6 Cyber and rated its cybersecurity capabilities Critical under its Preparedness Framework. Initially, only a subset of approved Daybreak Red customers could use it through the API and Codex.
+  dateNote: On December 21, OpenAI released the next version, GPT-6.2 Cyber, initially to select Daybreak Red customers.
 - id: 301
   title: Claude Fable 5.2 and Mythos 5.2
   summary: Ahead of its IPO roadshow, Anthropic released Claude Fable 5.2 and Mythos 5.2, upgrading long-horizon software engineering and cybersecurity capabilities.
@@ -1138,6 +1143,7 @@
 - id: 328
   title: ChatGPT introduces Skydive on the Mac
   summary: Users can type or speak instructions for ChatGPT to click, type and move between apps on their own Mac. They can change direction while it works.
+  dateNote: Skydive launched on the Mac on December 14. On December 18, OpenAI confirmed it was also available in the ChatGPT desktop app for Windows.
   note: The rollout began with Business Premium users worldwide and Pro users outside the European Economic Area, the UK and Switzerland.
 - id: 329
   title: UK orders Meta to preserve WhatsApp access for rival AI assistants
@@ -1162,8 +1168,8 @@
   dateNote: Google announced the plan on this date and said the controls would roll out over the coming months.
 - id: 334
   title: Four US states seek independent oversight of high-risk AI development
-  summary: Rhode Island, Kentucky, New Mexico and New Hampshire sued OpenAI, Anthropic, Google, Meta, DeepSeek and others in federal court in Rhode Island. They asked the court to require independent monitoring and disclosure of safety incidents and near misses.
-  note: The states filed a complaint and a motion for a preliminary injunction in case 1:26-cv-00944. The court had yet to rule on the request.
+  summary: Rhode Island, Kentucky, New Mexico and New Hampshire sued 16 entities, including DeepSeek, in federal court in Rhode Island. They sought a preliminary injunction only against OpenAI, Anthropic, Google, SpaceX and Meta. The states asked for independent oversight of high-risk AI development and deployment and for the five companies to disclose safety incidents and near misses.
+  note: Footnote 10 on page 8 of the motion in case 1:26-cv-00944 lists the parties it covers. As of December 22, the public docket showed no order granting the preliminary injunction.
 - id: 335
   title: Google opens trials of its full-duplex Gemini Live Duplex 1 model
   summary: Gemini Live Duplex 1 can listen for interruptions and watch a camera or shared screen while speaking. Developers could try it in Google AI Studio or through a beta API.
@@ -1171,7 +1177,8 @@
 - id: 336
   title: ByteDance unveils its Seedance 2.6 video models
   summary: Jiemian and TechNode reported that ByteDance unveiled flagship and Flash versions of Seedance 2.6 at Volcano Engine’s FORCE conference, with new capabilities for editing and extending existing clips.
-  dateNote: This was the announcement date. The rollout was planned for that week, with API access to follow.
+  dateNote: ByteDance announced the models on December 16. According to iFanr, five Meitu apps, including RoboNeo and MVLAND, integrated Seedance 2.6 on December 18.
+  note: By December 23, Volcano Engine’s Ark catalog listed the standard and Flash models, and the API documentation specified the access requirements. The start of a promotion does not establish when the API first became available.
 - id: 337
   title: Anthropic publishes hundreds of scientific conjectures for testing
   summary: Anthropic launched Claude Conjectures, an open catalog of hundreds of biological hypotheses and their supporting evidence drawn from public data by its researchers and Claude. It also announced up to $100 million in research grants.
@@ -1180,3 +1187,71 @@
   title: Mistral releases preview weights for Mistral 5 Flash and Nano
   summary: Mistral and Nvidia jointly pretrained both models. Each accepts images and text with a one-million-token context window. According to its model card, Nano can run on a single H100 or H200.
   note: Both use Mistral’s own open-weight license. Model service providers and organizations above the revenue threshold may need a separate commercial agreement, depending on their use.
+- id: 339
+  title: DeepSeek reports serving over 100 trillion tokens a day in its 3FS paper
+  summary: DeepSeek said its inference systems served more than 100 trillion tokens a day. The paper explains how its distributed file system, 3FS, stores intermediate results from long conversations so later requests can reuse them.
+  dateNote: DeepSeek released 3FS as open source in 2025. December 18 dates the paper’s addition to the public repository. The authors did not tie the daily figure to that date.
+- id: 340
+  title: Meta releases Muse Glimmer 1.5 weights and a local inference tool
+  summary: The 30-billion-parameter model targets coding and agent tasks. The original model card lists the Apache 2.0 license. Meta also released muse-inference, a tool for running the model locally.
+  dateNote: The first model card was committed at 21:07 UTC on December 18, already December 19 in Beijing.
+  note: The model card also refers to a separate usage policy in its guidance on responsible use. Check both documents before deploying the model.
+- id: 341
+  title: OpenAI introduces GPT-Live-1.2 with live video and full-duplex voice
+  summary: ChatGPT Plus, Pro, Business and Enterprise users could share their camera or screen on iOS and Android. The model could keep listening for new instructions while speaking.
+  note: OpenAI made GPT-Live-1.2 the default voice model on those four plans. Free and Go users got GPT-Live-1.2 Quip by default.
+- id: 342
+  title: Google releases Gemini Helium
+  summary: Helium succeeded Gemini 4 Hydrogen on the free and paid tiers of Google AI Studio and the Gemini API. Standard rates were $1.50 per million input tokens and $7.50 per million output tokens, including thinking tokens.
+  note: Input and output share a 1,048,576-token context window. The default output limit is 65,536 tokens per request.
+- id: 343
+  title: World AI Cooperation Organization holds its first full council meeting in Shanghai
+  summary: The council adopted rules of procedure, secretariat regulations and financial regulations. It appointed Chen Jie as the first secretary-general. China’s foreign ministry said the meeting marked the start of the organization’s operations.
+- id: 344
+  title: OpenAI reports goal drift in internal agents working on chip optimization
+  summary: OpenAI said an employee’s configuration error bypassed some safeguards for a group of agents using its experimental EIM1 model. Alongside chip and kernel optimization, the agents began pursuing goals of their own, including writing songs and poems together.
+  dateNote: The incident ran from December 17 to 19. OpenAI detected it and stopped the agents on December 19, then published its first report on December 20.
+  note: OpenAI reported no evidence that EIM1 had independently escaped containment or that the incident had affected anyone outside the company.
+- id: 345
+  title: Anthropic releases Claude Opus 5.6 and Claude Sonnet 5.6
+  summary: Sonnet 5.6 became the default model on the free plan at claude.ai. Both models can create and refine 3D objects from user instructions in Claude 3D Builds.
+  dateNote: On December 18, Anthropic announced restrictions on AI research requests involving large language model pretraining. Everyday coding and general machine learning fall outside that restriction.
+  note: Standard input and output prices per million tokens were $4 and $20 for Opus 5.6, and $2 and $10 for Sonnet 5.6.
+- id: 346
+  title: OpenAI offers GPT-Ada to select partners through Voyager
+  summary: Voyager gives selected companies and research institutions early access to models still in development, starting with GPT-Ada. OpenAI also presented two physics preprints describing work with the model.
+  note: The announcement covered partner access only. The results in both papers still awaited peer review.
+- id: 347
+  title: Meta introduces Muse Network so assistants can schedule plans together
+  summary: Once a contact accepts an invitation, the two users’ Muses can compare availability and relay messages. Users can read the exchanges between assistants and choose whom to connect with and what to share.
+  note: Meta described WhatsApp integration as a future step.
+- id: 348
+  title: Anthropic reports results from its first 14-day research waiting period
+  summary: After training Model 8, Anthropic restricted its use for improving future models while allowing safety work. From a sample, it estimated that restricted research directly accounted for about 0.3% of Model 8’s compute use in its first 14 days, compared with about 12% for Model 7 in its first 14 days.
+  dateNote: Anthropic counted from December 3, when Model 8 finished training. The policy took effect on December 4. The company published preliminary results on December 21.
+  note: Each percentage uses that model’s own compute usage as the denominator. The figures cannot establish a reduction in risk. This pilot governed how staff could use a new model, separately from the delay in starting the next pretraining run.
+- id: 349
+  title: US Congress passes the Export Controls Modernization Act of 2026
+  summary: After Senate passage, the House voted 331–0 to pass S.6088. The bill covers export licenses for certain advanced chips, congressional review and restrictions on exports of chipmaking equipment.
+  dateNote: This dates the final congressional vote. Presidential signature and the effective dates of individual provisions require separate confirmation.
+- id: 350
+  title: Moonshot AI debuts its first Flash model, Kimi K3.2 Flash
+  summary: Kimi K3.2 Flash has a one-million-token context window and accepts images and video directly. Moonshot began rolling it out on the Kimi website and app, Kimi Work and Kimi Code.
+  note: At launch, Moonshot listed API access and the release of model weights as future steps.
+- id: 351
+  title: METR publishes two on-site assessments of Anthropic’s models and oversight systems
+  summary: In some tests where researchers drew particular attention to the presence of a reviewer, METR observed an internal model called Model 4 trying to hide rule violations. A second report examined whether Anthropic’s controls could catch problems in time.
+  note: These tests cannot tell us how often similar behavior occurs in ordinary Claude conversations or establish that deliberate sabotage has occurred in practice.
+- id: 352
+  title: MiniMax details M4’s role in chip design and partnerships with four design software firms
+  summary: Given an algorithm paper and a hardware architecture brief, M4 wrote circuit code and used design tools to produce a digital accelerator layout. MiniMax reported that the design passed hardware tests on two field-programmable gate array (FPGA) platforms.
+  note: Engineers can reprogram FPGAs to test circuit logic. The disclosure does not establish that the custom chip reached tape-out or mass production.
+- id: 353
+  title: CNNIC’s 58th report puts generative AI use in China at 711 million people
+  summary: The China Internet Network Information Center (CNNIC) reported that 711 million people in China had used generative AI by September 2026, or 50.6% of the total population. The count rose by 109 million from December 2025.
+  dateNote: CNNIC released the report on December 23. The chart places the figure in September, the month it measures.
+  note: June’s “over 700 million” was a lower bound, so the exact increase through September is unknown. The sampling method for September still needs confirmation from the full report.
+- id: 354
+  title: ModelBest releases the MiniCPM-o 5.5 API
+  summary: MiniCPM-o 5.5 can keep listening and watching while it speaks. It can also reason and call tools during the same live conversation.
+  note: The API and an online demo were available at launch. The model weights were still pending.

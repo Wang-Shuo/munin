@@ -1,0 +1,59 @@
+---
+import { dotDate } from '../lib/dates';
+import { i18n } from '../i18n';
+import { chartArchive, chartMetrics } from '../lib/chart-editions';
+import { pointId } from '../lib/point-ids';
+
+interface Props {
+  title: string;
+  models: { row: number; date: string; vendor: string; model: string }[];
+  compare: 'prices' | 'context';
+}
+const { title, models, compare } = Astro.props;
+const { t, href } = i18n(Astro.url);
+const slug = compare === 'prices' ? 'llm-api-pricing' : 'model-context-windows';
+const linkLabel = compare === 'prices' ? t({ zh: '标价', en: 'Prices' }) : t({ zh: '窗口', en: 'Window' });
+// 旧版只读本期数据。两图的样本顺序不同，用发布日期、厂商和型号匹配，再取目标图的稳定标识。
+const other = chartArchive(Astro.url) ? [] : [...chartMetrics(Astro.url)[compare].points]
+  .sort((a, b) => a.date.localeCompare(b.date));
+const choices = models.map(p => {
+  const row = other.findIndex(o => p.date === o.date && p.vendor === o.vendor && p.model === o.model);
+  return { ...p, path: row < 0 ? undefined : href(`/data/${slug}/?point=${pointId(slug, row)}#chart`) };
+});
+---
+
+<details class="chart-models">
+  <summary>{title}</summary>
+  <ul>
+    {choices.map(p => (
+      <li>
+        <button type="button" data-chart-jump={p.row}>
+          <span class="num">{dotDate(p.date)}</span>
+          {p.model}
+        </button>
+        {p.path && <a class="link" href={p.path} aria-label={`${p.model} · ${linkLabel}`}>{linkLabel} →</a>}
+      </li>
+    ))}
+  </ul>
+</details>
+
+<style>
+  .chart-models { margin-top: 6px; font: 500 14px/1.5 var(--sans); color: var(--ink-2) }
+  :global(.emb) .chart-models, :global(.chart:not([data-ready])) .chart-models { display: none }
+  .chart-models summary { cursor: pointer; min-height: 44px; padding-block: 11px }
+  .chart-models summary::marker { color: var(--accent-ink) }
+  .chart-models ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 0 16px }
+  .chart-models li { display: flex; gap: 8px; border-top: 1px solid var(--rule-2) }
+  .chart-models a { display: flex; align-items: center; min-height: 44px; white-space: nowrap }
+  .chart-models button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    flex: 1;
+    text-align: left;
+  }
+  .chart-models .num { font-size: 13px; color: var(--ink-3); white-space: nowrap }
+  .chart-models button:is(:hover,[aria-pressed='true']) { color: var(--accent-ink) }
+  .chart-models button[aria-pressed='true']::after { content: '●'; margin-left: auto; font-size: 10px }
+</style>

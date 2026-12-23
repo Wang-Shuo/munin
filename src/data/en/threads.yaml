@@ -59,7 +59,7 @@
 
     In November 2023, OpenAI reported 100 million weekly users. ChatGPT reached a billion in July 2026. On October 7, OpenAI wrote in its GPT-6 announcement that more than 1.2 billion people used ChatGPT each week.
 
-    Doubao also reportedly crossed 100 million in late 2025. Its figure covered a single day. The time period matters as much as the headline number.
+    Doubao’s reported 100 million users in late 2025 covered a single app on a single day. By September 2026, 711 million people in China had tried generative AI. That count spans many products and has no weekly cutoff.
 
 - slug: china
   published: '2026-10-31'
@@ -85,7 +85,7 @@
 
     In 2023, Meta’s Llama 2 license set extra commercial terms for companies with very large user bases. In 2025, DeepSeek released R1 weights under the MIT license and OpenAI chose Apache 2.0 for gpt-oss.
 
-    Two questions help when reading a release announcement. Which files did the team share? What does the license let you do with them?
+    In December 2026 the Mistral 5 previews and Meta’s Muse Glimmer 1.5 arrived a day apart. Mistral set special terms for model services. Meta’s model card cited a usage policy alongside Apache 2.0. Both offered downloadable weights, with different documents to check before deployment.
 
 - slug: capital
   published: '2026-10-31'
@@ -134,7 +134,7 @@
   intro: |
     ChatGPT could already talk in 2023. It transcribed your speech, wrote a reply and read it aloud. On May 13, 2024, a presenter interrupted GPT-4o halfway through a story and asked it to change its tone.
 
-    You could listen to the story that day. The chance to interrupt it yourself would come later, with Advanced Voice. That same year, OpenAI also gave the public a first look at its video generator, Sora.
+    You could listen that day. The chance to interrupt came later, with Advanced Voice. By December 2026, developers could try Gemini Live Duplex 1, some ChatGPT users could share video with GPT-Live-1.2 on mobile, and ModelBest showed how to call tools during a conversation.
 
 - slug: rules
   published: '2026-10-31'
@@ -147,7 +147,7 @@
 
     On February 2, 2025, bans on certain uses of AI began to apply, along with duties to ensure staff had sufficient AI literacy. Rules for general-purpose AI models began phasing in that August.
 
-    Who calls for a pause matters too. A 2023 open letter urged the whole industry to pause for six months. In late 2026, Anthropic announced a delay to pretraining its own next frontier model.
+    When a lab announces a pause, check which work stops. In late 2026, Anthropic delayed pretraining its next frontier model. It also set a 14-day waiting period for the already trained Model 8, restricting work on future model capabilities while allowing safety research to continue.
 
 - slug: people
   published: '2026-10-31'

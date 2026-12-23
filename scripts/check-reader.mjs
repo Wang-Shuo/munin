@@ -276,6 +276,7 @@ async function checkSearch(page, prefix) {
     ['金牌线', 'imo-cutoffs', 'research-case-math'], ['分词器', 'token-bill'], ['7 小时', 'two-clocks'],
     ['截图', 'image-signals'], ['Qwen 3B 商用', 'qwen-licenses', 'research-open'], ['washing machine', 'shopping-agent'],
     ['Mistral 5 商用', 'research-open'], ['Mistral 5 license', 'research-open'],
+    ['Muse Glimmer 商用', 'research-open'], ['Muse Glimmer license', 'research-open'],
   ]) {
     await input.fill(query);
     assert.deepEqual(await hits.locator('a:only-child').evaluateAll(as => as.map(a => a.dataset.result)), keys, query);
@@ -471,9 +472,11 @@ async function checkReadingContext(page, prefix, activate) {
   assert.match(await find('.ds-head .ds-sub:visible').innerText(), /16/);
   await page.goto(prefix + '/data/model-context-windows/');
   const entries = find('.ds-events li');
-  assert.equal(await entries.count(), 3);
-  assert.equal(await entries.locator('p a[href^="https://"]').count(), 3);
-  assert.match(await entries.last().innerText(), /Llama 4 Scout/);
+  assert.equal(await entries.count(), 5);
+  assert.equal(await entries.locator('p a[href^="https://"]').count(), 5);
+  assert.match(await entries.nth(2).innerText(), /Llama 4 Scout/);
+  assert.match(await entries.nth(3).innerText(), /Gemini Helium/);
+  assert.match(await entries.last().innerText(), /Claude Opus 5\.6.*Claude Sonnet 5\.6/s);
   await page.goto(prefix + '/threads/price/');
   await activate('[data-group-btn=output]');
   await activate('[data-thread-chart] [data-chart-link]');

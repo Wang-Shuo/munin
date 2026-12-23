@@ -14,7 +14,7 @@ years:
     desc: "With permission to open a folder, Cowork could sort through the files inside. Early in the year, this kind of work moved beyond the coding terminal. By autumn, Dots had its own cloud computer and could keep working after its user stepped away."
   - no: 5
     title: A new ring
-    desc: "ChatGPT turned four on November 30, 2026. That day, two OpenAI co-founders proposed a limit on the development of superintelligence. Who gets to decide when to stop?"
+    desc: "ChatGPT turned four on November 30, 2026. That day, two OpenAI co-founders proposed a limit on the development of superintelligence. In December, Anthropic reported on its own experiment. For 14 days after training a new model, it restricted how staff could use it to improve the next one."
 
 capabilities:
   - key: talk

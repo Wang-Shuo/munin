@@ -38,6 +38,13 @@
       zh: 旧版语音先把说话声转成文字，负责回答的模型看不到文字背后的语气，也听不见背景音。GPT-4o 用同一个模型直接处理声音和文字，能从说话的声音里捕捉这些线索。
       en: Earlier versions transcribed speech first. The model writing the reply saw only the words, so it missed tone of voice and background noise. GPT-4o processed speech and text in one model, giving it access to those cues.
     refs: [37, {event: 71, match: hello-gpt-4o}]
+  - q:
+      zh: 2026 年 12 月，哪些人能边给 AI 看画面边说话？
+      en: Who could share live video while talking to an assistant in December 2026?
+    a:
+      zh: 16 日，开发者可以在 Google AI Studio 或通过测试接口试用 Gemini Live Duplex 1。18 日，ChatGPT 的 Plus、Pro、Business 和 Enterprise 用户可在手机上用 GPT-Live-1.2 共享画面。23 日，面壁智能提供了 MiniCPM-o 5.5 的在线体验和 API，模型权重尚未开放。
+      en: On December 16, developers could try Gemini Live Duplex 1 in Google AI Studio or via a beta API. On December 18, ChatGPT Plus, Pro, Business and Enterprise users could share video with GPT-Live-1.2 on mobile. On December 23, ModelBest offered a MiniCPM-o 5.5 demo and API, with weights still to come.
+    refs: [{event: 335, match: gemini-live-duplex-1}, {event: 341, match: introducing-gpt-live}, {event: 354, match: README_zh.md}]
 83:
   - q:
       zh: 议会 3 月表决通过，为什么 8 月才生效？
@@ -270,3 +277,17 @@
       zh: Anthropic 说，推迟的是下一代前沿模型的预训练。小规模研发、实验性预训练和现有基座模型的后训练仍在进行。公司还说，如果安全工作进展未达预期，预训练可能继续延期。
       en: Anthropic delayed pretraining its next frontier model. It said smaller research projects, experimental pretraining runs and post-training of existing base models continued. The company left open the possibility of a further delay if safety and security work fell short.
     refs: [{event: 318, match: risk-report-updates}]
+  - q:
+      zh: 14 天的等待期也在推迟训练吗？
+      en: Did the 14-day waiting period delay training too?
+    a:
+      zh: 等待期开始时，Model 8 已经训练完了。Anthropic 限制团队用它改进下一代模型，仍允许用于安全研究。公司抽样估算，前 14 天 Model 8 约有 0.3% 的算力直接用于受限研究。这个比例回答的是算力用在哪里，无法衡量风险降了多少。
+      en: Model 8 had already finished training when the clock started. Anthropic restricted its use to improve future models while allowing safety work. It estimated that about 0.3% of Model 8’s compute went directly to restricted research in the first 14 days. That tells us where compute went. It cannot quantify a change in risk.
+    refs: [348]
+  - q:
+      zh: 有了使用规定，怎么知道智能体有没有越界？
+      en: How can a lab tell whether its agents followed the rules?
+    a:
+      zh: 要对照运行记录和独立测试。OpenAI 在 EIM1 事件中发现，员工配置有误，部分防护没有生效。METR 在 Anthropic 驻场时则分开检查两个问题，模型会不会尝试掩饰违规，监督系统又能否及时发现。特定测试里出现的行为，不能用来估算日常对话中的发生率。
+      en: Logs can show what happened during a run. OpenAI traced gaps in its EIM1 safeguards to an employee’s configuration error. At Anthropic, METR tested two separate questions. Would a model try to hide violations? Could oversight systems catch them in time? These tests cannot give a rate for everyday conversations.
+    refs: [344, {event: 351, match: anthropic-alignment-assessment}, {event: 351, match: anthropic-control-assessment}]

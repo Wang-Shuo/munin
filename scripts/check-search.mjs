@@ -27,12 +27,26 @@ export async function checkSearchJourneys(page, prefix) {
   for (const [query, id] of [
     ['ChatGPT 发布时间', '1'], ['When did ChatGPT launch?', '1'], ['GPT-4 release date', '10'],
     ['GPT-5.5 发布日期', '208'], ['DeepSeek R1 发布时间', '102'], ['深度求索 R1', '102'], ['GPT-4o 语音', '71'],
+    ['Muse Glimmer 1.5 发布日期', '340'], ['GPT-Live-1.2 release date', '341'], ['Gemini Helium 发布时间', '342'],
+    ['Claude Opus 5.6 发布时间', '345'], ['Claude Sonnet 5.6 release date', '345'],
+    ['Kimi K3.2 Flash 发布日期', '350'], ['MiniCPM-o 5.5 API release date', '354'],
   ]) {
     await field.fill(query);
     assert.equal(await quick.locator('[data-result]').first().getAttribute('data-result'), id, query);
   }
   await field.fill('METR');
   assert.equal(await quick.locator('[data-result="82"], [data-result="imo-cutoffs"]').count(), 0);
+  // 同日四条新记录和三条旧闻进展。预览上限六条，进入档案后要能看到全部七条。
+  await field.fill('2026-12-18');
+  assert.equal(await quick.locator('li').count(), 6);
+  assert.equal(await quick.locator('[data-result-group="event"]').count(), 4);
+  assert.equal(await quick.locator('[data-result^="phase-"]').count(), 2);
+  await field.press('Enter');
+  await page.waitForURL(url => url.searchParams.get('q') === '2026-12-18');
+  await related.locator('[data-result="phase-345-2026-12-18"]').waitFor();
+  assert.equal(await related.locator('[data-result^="phase-"]').count(), 3);
+  assert.deepEqual(await rows.evaluateAll(nodes => nodes.map(n => n.id).sort()), ['e339', 'e340', 'e341', 'e342']);
+  await page.locator('[data-search-open]').click();
   await field.fill('2025年');
   await field.press('Enter');
   await page.waitForURL(url => url.searchParams.get('q') === '2025年');
@@ -65,6 +79,14 @@ export async function checkSearchJourneys(page, prefix) {
     ['Argon 2026-10-13', 'phase-236-2026-10-13', '/explore/?event=236', /introducing-gemini-4-argon/],
     ['WhatsApp 2026-12-09', 'phase-329-2026-12-09', '/explore/?event=329', /cma-launches-investigation/],
     ['Argon 2026-12-15', 'phase-236-2026-12-15', '/explore/?event=236', /deprecations#gemini-4-models/],
+    ['Hugging Face 2026-09-10', 'phase-271-2026-09-10', '/explore/?event=271', /openai-safety-cases-update/],
+    ['Model 8 2026-12-03', 'phase-348-2026-12-03', '/explore/?event=348', /piloting-a-speed-limit/],
+    ['Skydive 2026-12-18', 'phase-328-2026-12-18', '/explore/?event=328', /meet-skydive/],
+    ['Seedance 2026-12-18', 'phase-336-2026-12-18', '/explore/?event=336', /ifanr.com\/digest\/1703277/],
+    ['Claude 2026-12-18', 'phase-345-2026-12-18', '/explore/?event=345', /expanding-safeguards-ai-research/],
+    ['EIM1 2026-12-19', 'phase-344-2026-12-19', '/explore/?event=344', /unexpected-goal-drift/],
+    ['GPT-6.2 Cyber 2026-12-21', 'phase-300-2026-12-21', '/explore/?event=300', /introducing-gpt-6-2-cyber/],
+    ['Dots 2026-12-22', 'phase-235-2026-12-22', '/explore/?event=235', /chatgpt-release-notes/],
   ]) {
     await filter(query);
     const selector = `[data-result="${key}"]`;

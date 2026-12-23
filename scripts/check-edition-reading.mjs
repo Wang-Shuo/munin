@@ -1,10 +1,11 @@
-// 取首期四类不同的选择：数值、默认口径、月份和双指标。即使新图数据改变，旧版也必须能复读。
+// 首期的数值、默认口径、月份、下限和双指标。即使新图数据改变，旧版也必须能复读。
 import assert from 'node:assert/strict';
 const date = '2026-12-18';
 const cases = [
   ['llm-api-pricing', 'price=output&point=5', ['$15', 'GPT-4o']],
   ['ai-time-horizon', 'horizon=p50&point=3', ['GPT-4o']],
   ['chatgpt-usage', 'topic=information&month=2025-03', ['17.8%']],
+  ['china-generative-ai', 'china=users&point=5', ['2026.06']],
   ['computer-task-completion', 'computer=medium&compare=low&point=2&measure=complete', ['33.01%']],
 ];
 const local = url => url.pathname + url.search + url.hash;
@@ -61,6 +62,10 @@ export async function checkEditionReading(page, prefix) {
     await open(prefix + '/data/editions/' + date + '/' + slug + '/?' + params + '#chart');
     const fixed = await copies();
     check(fixed, slug, date);
+    if (slug === 'china-generative-ai') {
+      assert(fixed.reading.includes(prefix ? 'Over 700M' : '超 7 亿'), fixed.reading);
+      assert.doesNotMatch(fixed.citation, /2026\.09|September|news\.cn\//);
+    }
     assert.deepEqual(query(new URL(fixed.link).search), query(params));
     if (match === date) assert.equal(fixed.reading, live.reading);
     for (const value of values) assert(fixed.reading.includes(value), fixed.reading);

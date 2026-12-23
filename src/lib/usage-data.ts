@@ -50,7 +50,7 @@ interface ChinaPoint {
   month: string;
   rate: number; // % of the total population
   users: number; // millions
-  method: 'survey' | 'estimate';
+  method: 'survey' | 'estimate' | 'unconfirmed';
   qualifier?: 'over';
   source: string;
 }
@@ -63,6 +63,8 @@ const adoption: ChinaPoint[] = [
   { month: '2025-06', rate: 36.5, users: 515, method: 'survey', source: 'https://www.cnnic.net.cn/n4/2025/1021/c88-11391.html' },
   { month: '2025-12', rate: 42.8, users: 602, method: 'survey', source: 'https://www.cnnic.net.cn/n4/2026/0304/c88-11549.html' },
   { month: '2026-06', rate: 50, users: 700, method: 'estimate', qualifier: 'over', source: 'https://www.cnnic.net.cn/NMediaFile/2026/1008/MAIN1791445205224NIO3ZYE5MH.pdf#page=15' },
+  // Xinhua's report on CNNIC's 58th release gives the values but no sampling method.
+  { month: '2026-09', rate: 50.6, users: 711, method: 'unconfirmed', source: 'https://www.news.cn/politics/20261223/7a2b38031cd74f82a7d8cccdcd3a1d2d/c.html' },
 ];
 
 export function usageMetrics(lang: Lang) {
@@ -82,8 +84,8 @@ export function usageMetrics(lang: Lang) {
       title: zh ? '中国生成式 AI 用户' : 'Generative AI use in China',
       unit: zh ? '占总人口的比例（%）或用户数（百万）' : 'Share of the population (%) or users (millions)',
       note: zh
-        ? '按统计月份排列。前四期来自中国互联网络信息中心（CNNIC）调查。2026 年 6 月改用网络数据平台测算，虚线框和箭头表示只公布了下限。'
-        : 'Dates mark the reference months. CNNIC surveyed users for the first four observations. Its June 2026 platform-based estimate gives lower bounds, shown with a dashed outline and arrow.',
+        ? '按统计月份排列。前四期来自中国互联网络信息中心（CNNIC）调查。虚线和箭头表示 2026 年 6 月平台测算的下限。空心柱为 9 月数据，新华社的报道未说明抽样方法。'
+        : 'The first four bars show CNNIC survey results. The dashed bar and arrow mark the lower bound from platform data for June 2026. The outlined bar shows September’s figures. Xinhua did not specify the sampling method.',
       points: adoption,
     },
   };
@@ -165,6 +167,7 @@ export function usageView(meta: DatasetMeta, lang: Lang, events: Map<number, Chr
   const end24 = adoption.find(p => p.month === '2024-12')!;
   const mid25 = adoption.find(p => p.month === '2025-06')!;
   const end25 = adoption.find(p => p.month === '2025-12')!;
+  const sept26 = adoption.find(p => p.month === '2026-09')!;
   const increase = end25.users - end24.users;
   const variants = (['rate', 'users'] as const).map(value => {
     const rate = value === 'rate';
@@ -172,20 +175,20 @@ export function usageView(meta: DatasetMeta, lang: Lang, events: Map<number, Chr
     return {
       value,
       stat: fmt(last),
-      sub: zh ? `${dotDate(last.month)} · ${rate ? '占总人口的比例' : '用户规模'}，平台测算`
-        : `${dotDate(last.month)} · ${rate ? 'Share of total population' : 'Users'} from platform data`,
+      sub: zh ? `${dotDate(last.month)} · ${rate ? '占总人口的比例' : '用户规模'}`
+        : `${dotDate(last.month)} · ${rate ? 'Share of the total population' : 'Users in China'}`,
       tldr: zh ? [
         rate ? `${dotDate(first.month)}，中国每 100 人中约有 ${Math.round(first.rate)} 人用过生成式 AI。普及率以全国总人口为分母。`
           : `${dotDate(first.month)}，中国有 ${fmt(first)}人用过生成式 AI。到同年底，这个数字是 ${fmt(end24)}人。`,
         rate ? `2025 年上半年，普及率从上年底的 ${fmt(end24)} 升至 ${fmt(mid25)}，年底达到 ${fmt(end25)}。`
           : `按两次年底调查公布的人数相减，2025 年用户增加约 ${increase / 100} 亿人。`,
-        `${dotDate(last.month)}，CNNIC 根据网络数据平台测算，${rate ? '普及率' : '用户数'}${fmt(last)}${rate ? '' : '人'}。这次只公布了下限。`,
+        `CNNIC 第 58 次报告显示，截至 ${dotDate(sept26.month)}，用户达 ${formatChina(sept26, 'users', lang)}人，占总人口的 ${formatChina(sept26, 'rate', lang)}。6 月的测算只给出了下限，无法据此算出三个月的增幅。`,
       ] : [
         rate ? `In ${dotDate(first.month)}, about ${Math.round(first.rate)} in 100 people in China had used generative AI. The denominator is the total population.`
           : `An estimated ${fmt(first)} people in China had used generative AI by ${dotDate(first.month)}, rising to ${fmt(end24)} by year-end.`,
         rate ? `Adoption rose from ${fmt(end24)} in December 2024 to ${fmt(mid25)} in June 2025 and ${fmt(end25)} that December.`
           : `Subtracting the two published year-end estimates gives an increase of about ${increase} million users in 2025.`,
-        `${fmt(last)}${rate ? ' of the population' : ' users'} is CNNIC’s ${dotDate(last.month)} estimate from platform data. It gives only a lower bound.`,
+        `CNNIC’s 58th report put the September 2026 figure at ${sept26.users} million users, or ${sept26.rate}% of the population. June’s lower bound cannot tell us how much usage changed over those three months.`,
       ],
     };
   });
@@ -195,8 +198,8 @@ export function usageView(meta: DatasetMeta, lang: Lang, events: Map<number, Chr
     shortLabel: zh ? '中国生成式 AI' : 'AI use in China',
     seoTitle: zh ? '中国生成式 AI 用户规模与普及率（2024–2026）｜CNNIC 数据 · AI 纪年' : 'Generative AI users and adoption in China, 2024–2026 · CNNIC · Munin',
     seoDescription: zh
-      ? '从 2024 年 6 月的 2.3 亿人到 2026 年上半年的超 7 亿人，对照 CNNIC 五次披露的用户规模和普及率。查阅统计方法变化、原始报告和 CSV。'
-      : 'Track generative AI adoption in China from 230 million users in June 2024 to over 700 million in June 2026. View CNNIC sources, methodology changes and CSV.',
+      ? `截至 ${dotDate(last.month)}，中国有 ${formatChina(last, 'users', lang)}人用过生成式 AI，占总人口的 ${formatChina(last, 'rate', lang)}。对照 CNNIC 各期数字，查阅统计口径、来源和 CSV。`
+      : `By ${dotDate(last.month)}, ${last.users} million people in China had used generative AI, ${last.rate}% of the total population. Compare CNNIC figures, methods and sources or download the CSV.`,
     lede: zh ? '用手机修过照片，或请 AI 整理过会议纪要，都可能是一个人第一次接触生成式 AI。中国有多少人已经试过？'
       : 'Retouching a photo or turning a meeting into notes might be someone’s first encounter with generative AI. How many people in China have tried it?',
     stat: variants[0].stat, sub: variants[0].sub, tldr: variants[0].tldr, variants,
@@ -206,16 +209,20 @@ export function usageView(meta: DatasetMeta, lang: Lang, events: Map<number, Chr
     keywords: zh ? ['中国生成式人工智能用户规模', '生成式 AI 普及率', 'CNNIC', '使用人数'] : ['China generative AI users', 'AI adoption rate in China', 'CNNIC'],
     variableMeasured: zh ? '中国生成式 AI 用户占总人口的比例（%）与人数（百万）' : 'Generative AI users in China as a share of the population (%) and a count in millions',
     faqs: zh ? [
+      { q: '2026 年 6 月到 9 月，用户增加了 1100 万吗？', a: '无法这样计算。6 月的平台测算只说“超 7 亿”。9 月的统计值是 7.11 亿，抽样方法仍待核实。CNNIC 在 12 月发布的第 58 次报告中说，9 月比 2025 年底增加了 1.09 亿人。' },
       { q: '能把这个人数和 ChatGPT 的周活放在一起比吗？', a: '两者的地区、产品和时间范围都不同。CNNIC 关注中国使用过各类生成式 AI 产品的人，ChatGPT 周活只统计一周内用过这一款产品的全球用户。' },
-      { q: '能用 7 亿乘以 76%，算出有多少人拿 AI 问问题吗？', a: '两个数字来自不同时间。CNNIC 2026 年报告第 7–8 页脚注说明，“超 7 亿”是 2026 年 6 月的平台测算，76.0% 来自截至 2025 年 12 月的用户调查。两者不能直接相乘。' },
+      { q: '能用 7 亿乘以 76%，算出有多少人拿 AI 问问题吗？', a: '两个数字来自不同时间。查看 6 月数据所附报告的第 7–8 页脚注可以看到，“超 7 亿”是 2026 年 6 月的平台测算，76.0% 来自截至 2025 年 12 月的用户调查。两者不能直接相乘。' },
     ] : [
+      { q: 'Did China gain 11 million users between June and September 2026?', a: 'The June platform estimate said only “over 700 million.” September’s figure was 711 million, and its sampling method is unconfirmed. CNNIC’s 58th report compared September with December 2025 and reported an increase of 109 million users.' },
       { q: 'Can I compare this directly with ChatGPT weekly users?', a: 'The geography, product coverage and time windows differ. CNNIC covers people in China who have used generative AI products. ChatGPT counts people worldwide who used that product in one week.' },
-      { q: 'Can I multiply 700 million by 76% to estimate how many people ask AI questions?', a: 'The figures cover different dates. Footnotes on pages 7–8 of CNNIC’s 2026 report date the estimate of over 700 million to June 2026 and the 76.0% figure to a user survey through December 2025.' },
+      { q: 'Can I multiply 700 million by 76% to estimate how many people ask AI questions?', a: 'The figures cover different dates. In the source linked to June 2026, footnotes on pages 7–8 date the platform estimate of over 700 million to June 2026 and the 76.0% figure to a survey through December 2025.' },
     ],
     relatedEvents: [
       related(102, zh ? `R1 发布前一个月，CNNIC 调查估计有 ${formatChina(end24, 'users', lang)}人用过生成式 AI。` : `The month before R1 launched, CNNIC estimated that ${formatChina(end24, 'users', lang)} people had tried generative AI.`, end24.source, adoption.indexOf(end24)),
       related(182, zh ? `报道中的豆包日活只统计这一款应用。同月，CNNIC 统计的各类生成式 AI 用户达 ${formatChina(end25, 'users', lang)}人。`
         : `Reports on Doubao counted daily users of one app. That month CNNIC counted ${formatChina(end25, 'users', lang)} people across generative AI products.`, end25.source, adoption.indexOf(end25)),
+      related(353, zh ? `12 月发布的第 58 次报告统计到 9 月。全国 ${formatChina(sept26, 'users', lang)}人用过生成式 AI，普及率为 ${sept26.rate}%。`
+        : `Published in December, CNNIC’s 58th report put adoption in September at ${sept26.users} million users, or ${sept26.rate}% of the population.`, sept26.source, adoption.indexOf(sept26)),
     ],
     csvHead: zh ? ['统计月', '普及率（%）', '用户数（百万）', '两项数值限定', '统计方法', '来源'] : ['month', 'adoption_rate_pct', 'users_millions', 'qualifier_for_both', 'method', 'source'],
     csvRows: adoption.map(p => [p.month, p.rate, p.users, p.qualifier ?? '', p.method, p.source]),

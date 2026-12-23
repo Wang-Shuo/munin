@@ -8,12 +8,12 @@ import type { Lang } from '../i18n';
 const reviews: Record<MetricKey, { checked: string; published?: string }> = {
   usage: { checked: '2026-12-18' },
   wau: { checked: '2026-12-18', published: '2026-10-07' },
-  china: { checked: '2026-12-18', published: '2026-10-08' },
+  china: { checked: '2026-12-23', published: '2026-12-23' },
   computer: { checked: '2026-12-18' },
   horizon: { checked: '2026-12-18' },
-  context: { checked: '2026-12-18', published: '2026-11-18' },
+  context: { checked: '2026-12-23', published: '2026-12-21' },
   arc: { checked: '2026-12-18' },
-  prices: { checked: '2026-12-18', published: '2026-12-11' },
+  prices: { checked: '2026-12-23', published: '2026-12-21' },
   valuations: { checked: '2026-12-18', published: '2026-12-14' },
   compute: { checked: '2026-12-18', published: '2026-11-17' },
 };
@@ -46,12 +46,12 @@ export function edition({ metricKey: key }: DatasetMeta, lang: Lang) {
     computer: 'OSWorld ' + metrics.computer.releaseVersion,
     horizon: 'METR 1.1',
     arc: 'ARC-AGI-2 · ' + metrics.arc.dataset,
-    china: 'CNNIC 2026',
+    china: zh ? 'CNNIC 第 58 次报告' : 'CNNIC 58th report',
   };
   const version = versions[key];
   const dateLabel = key === 'arc' ? (zh ? '榜单快照' : 'Snapshot')
     : key === 'computer' || key === 'horizon' ? (zh ? '基准更新' : 'Benchmark update')
-    : key === 'china' ? (zh ? '报告文件更新' : 'Report file updated')
+    : key === 'china' ? (zh ? '报告发布' : 'Report published')
     : key === 'valuations' ? (zh ? '最近披露' : 'Latest disclosure')
     : zh ? '来源发布' : 'Source published';
   const source = [version, sourceDate && dateLabel + ' ' + dotDate(sourceDate)].filter(Boolean).join(' · ');

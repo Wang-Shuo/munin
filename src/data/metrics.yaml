@@ -193,6 +193,26 @@ prices:
       source: https://openai.com/index/introducing-gpt-6-3-astra/
       vendor: OpenAI
       series: flagship
+    - date: 2026-12-18
+      model: Gemini Helium
+      input: 1.5
+      output: 7.5
+      source: https://aistudio.google.com/docs/pricing#gemini-helium
+      sourceNote: 标准付费档，输出价含思考 token
+      vendor: Google
+    - date: 2026-12-21
+      model: Claude Opus 5.6
+      input: 4
+      output: 20
+      source: https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6
+      vendor: Anthropic
+      series: opus
+    - date: 2026-12-21
+      model: Claude Sonnet 5.6
+      input: 2
+      output: 10
+      source: https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6
+      vendor: Anthropic
 valuations:
   title: 估值里程碑
   unit: 十亿美元
@@ -509,7 +529,7 @@ horizon:
 context:
   title: 模型上下文窗口
   unit: 千 token
-  note: "按发布公告或 API 文档记录窗口容量。部分窗口在发布时仅供预览，或由输入、思考与输出共享。"
+  note: "按发布公告或 API 文档记录标称窗口容量。Gemini Helium 的 1M 窗口由输入和输出共享，单次输出默认上限为 64K。"
   points:
     - date: 2023-03-01
       model: gpt-3.5-turbo
@@ -614,3 +634,23 @@ context:
       tokens: 1000
       source: https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/
       sourceNote: 统一 1M 窗口（输入、思考与输出共享）
+    - date: 2026-12-18
+      model: Gemini Helium
+      vendor: Google
+      tokens: 1000
+      source: https://aistudio.google.com/docs/models/gemini-helium
+      sourceNote: 输入和输出共享 1,048,576 token，单次输出默认上限为 65,536 token
+    - date: 2026-12-21
+      model: Claude Opus 5.6
+      vendor: Anthropic
+      tokens: 1000
+      series: anthropic
+      source: https://platform.claude.com/docs/en/models/overview#all-models
+      sourceNote: 单次输出上限为 128K token
+    - date: 2026-12-21
+      model: Claude Sonnet 5.6
+      vendor: Anthropic
+      tokens: 1000
+      series: anthropic
+      source: https://platform.claude.com/docs/en/models/overview#all-models
+      sourceNote: 单次输出上限为 128K token

@@ -2,6 +2,53 @@ import type { Lang } from '../i18n';
 
 // 优先用文章本身的短标题。固定在 URL 上，来源顺序变化时仍能对应原文。
 const articles: Record<string, [string, string]> = {
+  'github.com/deepseek-ai/3FS/blob/aa790ac36e2bb74ef06f2fba50da1ceaff3062f2/docs/3fs_paper.pdf': ['DeepSeek · 3FS 系统论文（PDF）', 'DeepSeek’s 3FS paper (PDF)'],
+  'github.com/deepseek-ai/3FS/commits/vnext/docs/3fs_paper.pdf': ['3FS 论文提交记录', '3FS paper commit history'],
+  'ithome.com/1/044/502.htm': ['IT 之家 · 3FS 推理缓存', 'IT Home on inference caching'],
+  'huggingface.co/meta-models/Muse-Glimmer-1.5-30B/blob/e1a4fc2f5a3efc1f167d4146ce521a2ecf64c48a/README.md': ['Muse Glimmer 1.5 首发模型卡', 'Original Muse Glimmer 1.5 model card'],
+  'huggingface.co/meta-models/Muse-Glimmer-1.5-30B/commits/main': ['Meta 发布记录', 'Meta’s release history'],
+  'github.com/meta-models/muse-inference': ['Meta 本地推理工具', 'Meta’s local inference tool'],
+  'huggingface.co/meta-models/Muse-Glimmer-1.5-30B/blob/e1a4fc2f5a3efc1f167d4146ce521a2ecf64c48a/LICENSE': ['首发版 Apache 2.0 许可', 'Apache 2.0 license at release'],
+  'huggingface.co/meta-models/Muse-Glimmer-1.5-30B/blob/e1a4fc2f5a3efc1f167d4146ce521a2ecf64c48a/USAGE_POLICY.md': ['Muse Glimmer 1.5 使用政策', 'Muse Glimmer 1.5 Usage Policy'],
+  'openai.com/index/introducing-gpt-live-1-2': ['OpenAI · GPT-Live-1.2 开放范围', 'OpenAI on GPT-Live-1.2 availability'],
+  'blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium': ['Google · Gemini Helium 发布公告', 'Google introduces Gemini Helium'],
+  'aistudio.google.com/docs/pricing': ['Gemini API 标准价目表', 'Gemini API standard rates'],
+  'aistudio.google.com/docs/models/gemini-helium': ['Helium 上下文和输出上限', 'Helium context and output limits'],
+  'mfa.gov.cn/wjbxw_new/202612/t20261219_12082991.shtml': ['中国外交部 · 理事会首次全体会议', 'China’s foreign ministry on the first council meeting'],
+  'openai.com/safety-alignment/misalignment-reports/unexpected-goal-drift-during-use-of-an-internal-model-outside-its-approved-safety-case': ['OpenAI · EIM1 事件初报与时间线', 'OpenAI’s initial EIM1 report and timeline'],
+  'anthropic.com/claude-opus-5-6-and-sonnet-5-6': ['Anthropic · Claude 5.6 双模型公告', 'Anthropic on Opus and Sonnet 5.6'],
+  'platform.claude.com/docs/en/release-notes/overview': ['Claude 开发者更新日志', 'Claude developer release notes'],
+  'anthropic.com/news/expanding-safeguards-ai-research': ['Anthropic · 预训练研究限制', 'Anthropic on pretraining research restrictions'],
+  'platform.claude.com/docs/en/models/overview': ['Claude 模型参数与价格', 'Claude model specifications and prices'],
+  'openai.com/index/voyager': ['OpenAI · Voyager 参与范围', 'OpenAI on Voyager access'],
+  'openai.com/index/gpt-ada-physics': ['GPT-Ada 与两篇物理学预印本', 'GPT-Ada and the two physics preprints'],
+  'about.fb.com/news/2026/12/muse-network-connect-your-muses-and-get-more-done-together': ['Meta · Muse 之间如何联系', 'Meta on connecting Muses'],
+  'anthropic.com/news/piloting-a-speed-limit': ['Anthropic · 等待期规则与估算方法', 'Anthropic’s waiting period rules and estimates'],
+  'clerk.house.gov/evs/2026/roll382.xml': ['美国众议院第 382 次点名表决', 'US House roll call 382'],
+  'foreignaffairs.house.gov/news/press-releases/chairman-mast-applauds-house-passage-of-the-export-controls-modernization-act-of-2026': ['众议院外交委员会 · 法案条款摘要', 'House Foreign Affairs Committee summary'],
+  'govinfo.gov/content/pkg/BILLS-119s6088enr/html/BILLS-119s6088enr.htm': ['S.6088 国会通过的送签文本', 'S.6088 as enrolled'],
+  'kimi.com/blog/kimi-k3-2-flash': ['月之暗面 · Kimi K3.2 Flash 发布公告', 'Moonshot introduces Kimi K3.2 Flash'],
+  'platform.kimi.com/docs/guide/kimi-k3-2-flash-quickstart': ['Kimi 开发者文档', 'Kimi developer guide'],
+  'ithome.com/1/045/486.htm': ['IT 之家 · 发布日期与产品范围', 'IT Home on timing and availability'],
+  'metr.org/blog/2026-12-22-anthropic-alignment-assessment': ['METR · 模型行为评估', 'METR alignment assessment'],
+  'metr.org/blog/2026-12-22-anthropic-control-assessment': ['METR · 监督系统评估', 'METR control assessment'],
+  'minimaxi.com/blog/eda-chip-design': ['MiniMax · 芯片设计与验证（中文）', 'MiniMax on chip design and testing (Chinese)'],
+  'minimax.io/blog/eda-chip-design': ['MiniMax · 芯片设计与验证（英文）', 'MiniMax on chip design and testing (English)'],
+  'news.cn/politics/20261223/7a2b38031cd74f82a7d8cccdcd3a1d2d/c.html': ['新华社 · 第 58 次报告', 'Xinhua on CNNIC’s 58th report'],
+  'chinanews.com.cn/cj/2026/12-23/10753634.shtml': ['中新社 · 相比上年末的增量', 'China News Service on growth since December 2025'],
+  'ithome.com/1/046/234.htm': ['IT 之家 · 普及率分母', 'IT Home on the population denominator'],
+  'github.com/OpenBMB/MiniCPM-o/blob/e376ab78eec0713dc05dcd36ed1e27c9104ca901/README_zh.md': ['面壁智能 · API 发布记录', 'ModelBest’s API release log'],
+  'github.com/OpenBMB/MiniCPM-o/blob/e376ab78eec0713dc05dcd36ed1e27c9104ca901/docs/minicpm_o5dot5_en.md': ['模型说明与权重状态', 'Model details and weight availability'],
+  'openai.com/index/introducing-dots': ['OpenAI · Dots 公告与开放进度', 'OpenAI on the Dots rollout'],
+  'openai.com/index/hugging-face-model-evaluation-security-incident': ['OpenAI · 7 月 21 日披露', 'OpenAI’s July 21 disclosure'],
+  'huggingface.co/blog/security-incident-july-2026': ['Hugging Face · 7 月 16 日安全通报', 'Hugging Face’s July 16 incident report'],
+  'openai.com/index/hugging-face-incident-and-the-road-ahead': ['OpenAI · 8 月调查报告', 'OpenAI’s August investigation'],
+  'openai.com/index/openai-safety-cases-update': ['OpenAI · 安全论证与实验暂停时间线', 'OpenAI on safety cases and the research pause'],
+  'openai.com/index/introducing-gpt-6-2-cyber': ['OpenAI · GPT-6.2 Cyber 首批客户', 'OpenAI on initial access to GPT-6.2 Cyber'],
+  'courtlistener.com/docket/75520540/state-of-rhode-island-v-openai-foundation': ['罗得岛联邦地区法院案卷', 'Rhode Island district court docket'],
+  'ifanr.com/digest/1703277': ['爱范儿 · 美图应用接入', 'iFanr on the Meitu rollout'],
+  'volcengine.com/docs/82379/1330310': ['火山方舟模型目录', 'Volcengine Ark model catalog'],
+  'volcengine.com/docs/82379/1520757': ['视频生成 API 开通条件', 'Video API access requirements'],
   'aistudio.google.com/docs/deprecations': ['Gemini API 停用时间表', 'Gemini API deprecation schedule'],
   'api-docs.deepseek.com/zh-cn/news/news261214': ['DeepSeek 12 月 14 日公告（中文）', 'DeepSeek update (Chinese)'],
   'api-docs.deepseek.com/news/news261214': ['DeepSeek 12 月 14 日公告（英文）', 'DeepSeek update (English)'],
@@ -19,10 +66,10 @@ const articles: Record<string, [string, string]> = {
   'blog.google/products-and-platforms/products/education/ai-products-controls': ['Google 教育团队公告', 'Google for Education announcement'],
   'techcrunch.com/2026/12/16/google-will-let-schools-switch-off-ai-in-search-after-1b-ftc-settlement': ['TechCrunch · FTC 协议背景', 'TechCrunch on the FTC agreement'],
   'storage.courtlistener.com/recap/gov.uscourts.rid.63685/gov.uscourts.rid.63685.1.0_1.pdf': ['四州诉状 · 诉请第 106 页起（PDF）', 'Complaint, relief sought from p. 106 (PDF)'],
-  'storage.courtlistener.com/recap/gov.uscourts.rid.63685/gov.uscourts.rid.63685.2.0_1.pdf': ['初步禁令申请 · 第 70 页起（PDF）', 'Preliminary injunction motion, p. 70 (PDF)'],
+  'storage.courtlistener.com/recap/gov.uscourts.rid.63685/gov.uscourts.rid.63685.2.0_1.pdf': ['初步禁令申请 · 第 8 页脚注 10（PDF）', 'Preliminary injunction motion, p. 8, note 10 (PDF)'],
   'techcrunch.com/2026/12/16/state-ags-say-they-dont-need-new-laws-to-rein-in-frontier-ai': ['TechCrunch · 四州起诉报道', 'TechCrunch on the four-state suit'],
   'blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-live-duplex-1': ['Google · 两款实时语音模型', 'Google on both Live models'],
-  'aistudio.google.com/docs/changelog': ['Gemini API 开放范围', 'Gemini API availability'],
+  'aistudio.google.com/docs/changelog': ['Gemini API 更新日志', 'Gemini API release notes'],
   'jiemian.com/article/15455510.html': ['界面新闻 · FORCE 大会报道', 'Jiemian on the FORCE conference'],
   'technode.com/2026/12/16/bytedance-launches-seedance-2-6-with-improved-video-editing-and-extension': ['TechNode · 产品与开放计划', 'TechNode on the rollout plan'],
   'anthropic.com/conjectures': ['Anthropic · Claude Conjectures 公告', 'Anthropic on Claude Conjectures'],
@@ -196,6 +243,8 @@ const descriptions: Record<string, [string, string]> = {
 
 // 表格里留给来源的空间很小，优先显示机构名。新域名仍能直接查证。
 const names: Record<string, string> = {
+  'news.cn': 'Xinhua', 'chinanews.com.cn': 'China News Service', 'ithome.com': 'IT Home', 'ifanr.com': 'iFanr',
+  'minimaxi.com': 'MiniMax', 'about.fb.com': 'Meta', 'kimi.com': 'Kimi', 'platform.kimi.com': 'Kimi',
   'cnnic.net.cn': 'CNNIC', 'arcprize.org': 'ARC Prize', 'osworld-v2.xlang.ai': 'OSWorld', 'cdn.openai.com': 'OpenAI',
   'technode.com': 'TechNode', 'mashable.com': 'Mashable', 'reuters.com': 'Reuters', 'theverge.com': 'The Verge', 'axios.com': 'Axios', 'cnbc.com': 'CNBC', 'techcrunch.com': 'TechCrunch',
   'openai.com': 'OpenAI', 'developers.openai.com': 'OpenAI', 'anthropic.com': 'Anthropic',
@@ -224,6 +273,7 @@ export function sourceLabels(sources: string[], lang: Lang) {
 
 // 只描述点开后会读到的材料。未知网址用中性的“来源”，不替文章判断可信度。
 const press = new Set([
+  'chinanews.com.cn', 'ithome.com', 'ifanr.com',
   'aljazeera.com', 'apnews.com', 'axios.com', 'bbc.com', 'bloomberg.com', 'news.bloomberglaw.com',
   'chinadaily.com.cn', 'cn.chinadaily.com.cn', 'cls.cn', 'cnbc.com', 'euronews.com', 'finance.people.com.cn',
   'finance.sina.com.cn', 'forbes.com', 'fortune.com', 'jiemian.com', 'jjckb.xinhuanet.com', 'm.bjnews.com.cn', 'm.thepaper.cn',
@@ -238,19 +288,39 @@ export function sourceKind(source: string, lang: Lang): string {
   const zh = lang === 'zh';
   if (press.has(host) || (host === 'nature.com' && url.pathname.startsWith('/articles/d')))
     return zh ? '报道' : 'Report';
+  if (['github.com', 'huggingface.co'].includes(host) && url.pathname.includes('/commits/')) return zh ? '提交记录' : 'Commits';
   if (url.pathname.endsWith('.pdf')) return 'PDF';
+  if (host === 'github.com' && url.pathname.startsWith('/OpenBMB/MiniCPM-o/blob/')) return zh ? '文档' : 'Docs';
+  if (host === 'clerk.house.gov') return zh ? '表决记录' : 'Vote';
+  if (host === 'govinfo.gov' && url.pathname.includes('/BILLS-')) return zh ? '法案' : 'Bill';
+  if (host === 'courtlistener.com' && url.pathname.startsWith('/docket/')) return zh ? '案卷' : 'Docket';
+  if (host === 'volcengine.com' && url.pathname.startsWith('/docs/')) return zh ? '文档' : 'Docs';
+  if (host === 'openai.com' && url.pathname.startsWith('/safety-alignment/misalignment-reports/')) return zh ? '事件报告' : 'Incident report';
+  if (host === 'huggingface.co' && url.pathname.startsWith('/blog/')) return zh ? '博客' : 'Blog';
+  if (host === 'huggingface.co' && url.pathname.endsWith('/USAGE_POLICY.md')) return zh ? '使用政策' : 'Usage policy';
+  if ((host === 'metr.org' && url.pathname.endsWith('-assessment/')) ||
+      (['minimaxi.com', 'minimax.io'].includes(host) && url.pathname.endsWith('/eda-chip-design')) ||
+      (host === 'openai.com' && /^\/index\/(gpt-ada-physics|hugging-face-|openai-safety-cases-update)/.test(url.pathname)))
+    return zh ? '研究报告' : 'Study';
   if (host === 'arxiv.org') return zh ? '预印本' : 'Preprint';
   if (host === 'nature.com' && url.pathname.startsWith('/articles/s')) return zh ? '论文' : 'Paper';
   if (host === 'youtube.com' || host === 'youtu.be') return zh ? '视频' : 'Video';
   if (host === 'github.com') return zh ? '代码' : 'Code';
   if (host === 'x.com' || host === 'linkedin.com') return zh ? '帖子' : 'Post';
   if (host === 'eur-lex.europa.eu') return zh ? '法规' : 'Law';
-  if (host === 'huggingface.co' && url.pathname.endsWith('/LICENSE.md')) return zh ? '许可' : 'License';
+  if (host === 'huggingface.co' && /\/LICENSE(?:\.md)?$/.test(url.pathname)) return zh ? '许可' : 'License';
   if (host === 'huggingface.co') return zh ? '模型' : 'Model';
   if (host === 'transluce.org' && url.pathname === '/barriers') return zh ? '研究报告' : 'Study';
   if (host === 'aistudio.google.com' && url.pathname.startsWith('/docs/')) return zh ? '文档' : 'Docs';
   if (/^(docs|help|support|platform|developers)\./.test(host)) return zh ? '文档' : 'Docs';
   if ((host === 'gov.uk' && url.pathname.startsWith('/government/news/')) ||
+      (host === 'foreignaffairs.house.gov' && url.pathname.startsWith('/news/press-releases/')) ||
+      (host === 'mfa.gov.cn' && url.pathname.startsWith('/wjbxw_new/')) ||
+      (host === 'about.fb.com' && url.pathname.startsWith('/news/')) ||
+      (host === 'blog.google' && url.pathname.endsWith('/introducing-gemini-helium/')) ||
+      (host === 'kimi.com' && url.pathname.endsWith('/kimi-k3-2-flash')) ||
+      (host === 'anthropic.com' && url.pathname === '/claude-opus-5-6-and-sonnet-5-6') ||
+      (host === 'openai.com' && url.pathname === '/index/voyager/') ||
       (host === 'anthropic.com' && url.pathname === '/conjectures') ||
       (host === 'deepseek.com' && url.pathname.includes('/news/')) ||
       host === 'nvidianews.nvidia.com' || host === 'prnewswire.com' ||

@@ -218,17 +218,23 @@ export function initCharts() {
         if (origin && Math.hypot(e.clientX - origin.clientX, e.clientY - origin.clientY) > 8) origin = null;
         if (e.pointerType === 'touch') return;
         const hit = nearest(svg, points(), e);
-        if (hit) draw(svg, hit, !inline.matches);
-        else draw(svg, dismissed ? null : selected);
+        if (hit) {
+          const same = selected && hit.x === selected.x && hit.y === selected.y;
+          draw(svg, same ? selected : hit, !inline.matches);
+        } else draw(svg, dismissed ? null : selected);
       });
       svg.addEventListener('pointerup', e => {
         if (!origin || origin.pointerId !== e.pointerId) return;
         const start = origin;
         origin = null;
         if (Math.hypot(e.clientX - start.clientX, e.clientY - start.clientY) > 8) return reset();
-        const hit = nearest(svg, points(), e);
-        if (hit) select(hit);
-        else reset();
+        const list = points();
+        const hit = nearest(svg, list, e);
+        if (!hit) return reset();
+        // 同日同值的模型共享标记。再次点按时切换记录，仍按各自的行号生成链接。
+        const matches = list.filter(p => p.x === hit.x && p.y === hit.y);
+        const current = selected ? matches.indexOf(selected) : -1;
+        select(matches[(current + 1) % matches.length]);
       });
       svg.addEventListener('pointercancel', reset);
       svg.addEventListener('pointerleave', reset);

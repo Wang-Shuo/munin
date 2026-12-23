@@ -95,7 +95,10 @@ export function initQuickFind() {
     }
     submit.textContent = key && matches.length > 1
       ? (zh ? `在大事记中查看全部 ${matches.length} 件` : `See all ${matches.length} in the archive`) : defaultLabel;
-    if (!matches.length && readings.length > 1) submit.textContent = zh ? '查看全部结果' : 'View all results';
+    const exactDay = query.date.length === 10;
+    if ((!matches.length && readings.length > 1) || (exactDay && matches.length && readings.length)) {
+      submit.textContent = zh ? '查看全部结果' : 'View all results';
+    }
     if (toDirectory) submit.textContent = zh ? `查看全部 ${charts.length} 张图` : `View all ${charts.length} charts`;
     else if (preferChart || (!matches.length && readings.length === 1)) {
       submit.textContent = zh ? '打开结果' : 'Open result';
@@ -199,7 +202,8 @@ export function initQuickFind() {
       preview.push(...charts.map(reading));
     } else {
       const yearLead = leading.some(item => item.kind === 'year');
-      const minEvents = yearLead ? 4 : 2;
+      // 精确查某一天时，先留足当天的事件，再用剩余的预览位置列出其他事件的进展。
+      const minEvents = exactDay ? eventItems.length : yearLead ? 4 : 2;
       const eventSlots = Math.max(minEvents, 6 - leading.length - remaining.length);
       const keptEvents = eventItems.slice(0, eventSlots);
       const keptRemaining = remaining.slice(0, Math.max(0, 6 - leading.length - keptEvents.length));

@@ -147,7 +147,8 @@ npm run sync:dates # 根据数据与内容改动自动更新 page-dates.yaml 的
 - `src/lib/datasets.ts` 中的 `CHAPTERS` 决定目录和翻页顺序。`catalog` 关联图表锚点、详情网址、指标和线索。`DatasetChart.astro` 在总览、详情、线索和嵌入页间复用图表。新图要同步维护目录导读与缩略图、分享图、搜索别名及页面修订日期。
 - 在 `src/lib/yearbook.ts` 维护来源发布日期和本站核对日期。统计期 `coverage` 来自样本，`sourceDate` 取来源公告、报告文件更新或榜单快照日期。`checkedOn` 只在核对收录记录与导出文件后更新。三者独立于页面修订日期。
 - [OpenAI Signals v3.0](https://openai.com/signals/data-download/) 的 `share_of_messages_by_topic_month.csv` 保留发布包原件。更新后同步修改 `src/lib/usage-data.ts` 中的版本、校验和与发布日期。读入时检查每月七类齐全、合计、重复和连续性。图中固定实用建议与写作，可替换第三条线。月度排名、CSV 和 JSON 包含全部七类消息占比。
-- 中国用户数以百万计，普及率的分母为总人口。更新 `usage-data.ts` 时按 CNNIC 报告中的统计月录入，保留调查与平台测算的区别，`qualifier: 'over'` 表示两项数字都是下限。
+- 中国用户数以百万计，普及率的分母为总人口。更新 `usage-data.ts` 时按 CNNIC 报告中的统计月录入，保留调查与平台测算的区别。若报道给出统计值但未说明取样方法，先标记 `method: 'unconfirmed'`，等报告正文确认后再补。带 `qualifier: 'over'` 的两项数字都是下限，不能据此计算精确增量。
+- 价格图和上下文图按日期、厂商和型号关联样本。两张图的行号可以不同。一次公告发布多款模型时，保留每款模型的独立读数、链接和来源，详情页的相关事件只列一次该公告。
 - 将 [ARC Prize 榜单](https://arcprize.org/leaderboard) 的 HTML 源文件和 [OSWorld 官方结果](https://osworld-v2.xlang.ai/static/data/leaderboard/official-results.json) 存至本地。执行 `node scripts/curate-capability.mjs leaderboard.html official-results.json 2026-12-18 > /tmp/capability-results.json`，日期换成实际取样日。对照 `src/data/capability-results.json` 复核差异后再替换。ARC 只保留半私有题集在三个得分门槛下的每题费用新低，按模型发布月回算。OSWorld 只比较同一模型、版本、任务范围、步数和工具配置的五档推理强度。更换模型或题集时需要同时审阅双语导读、图注与检查项。
 - `src/lib/chart.ts` 按成功率分别计算 METR 当时达到或追平的最高值。CSV 和 JSON 保留旧 `sota` 标记，新增两列对应 `p50RecordOrTie` 和 `p80RecordOrTie`。英伟达营收的 `share` 是当季数据中心占比，`yoy` 是这项业务的同比增长率，单位均为百分比。缺上年同期数据时同比留空。
 - `src/scripts/chart-links.ts` 管理详情、引用和嵌入链接。例如 `/data/?month=2026-09&topic=information#usage`、`/data/?computer=xhigh&compare=low#computer`。`row` 只表示当前表中从 0 开始的位置。链接中的 `point` 由英文导出表的样本身份字段生成，两种语言共用。用途图沿用 `month`。

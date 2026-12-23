@@ -19,6 +19,7 @@ export interface StudyMeta {
 
 interface StudiesFile {
   mistralPreviewId: number;
+  museGlimmerId: number;
   developer: StudyMeta;
   shortStudies: (StudyMeta & { slug: ShortStudySlug })[];
 }
@@ -26,6 +27,7 @@ interface StudiesFile {
 const parsed: StudiesFile = YAML.parse(studiesYaml);
 
 export const mistralPreviewId = parsed.mistralPreviewId;
+export const museGlimmerId = parsed.museGlimmerId;
 export const developer = parsed.developer;
 export const shortStudies = parsed.shortStudies;
 export const allStudies: StudyMeta[] = [developer, ...shortStudies];
@@ -57,6 +59,10 @@ export const studyGuides = [
 // 在查证原始事件时也能读到研究方法和适用边界。
 export function studyForEvent(id: number) {
   if (developer.eventIds.includes(id)) return developer;
+  if (id === museGlimmerId) {
+    const study = shortStudyBySlug('open')!;
+    return { ...study, path: study.path + '#muse-glimmer' };
+  }
   const slug = id === 325 ? 'reliability' : id === 309 ? 'money' : [28, mistralPreviewId].includes(id) ? 'open' : '';
   return slug ? shortStudyBySlug(slug) : undefined;
 }

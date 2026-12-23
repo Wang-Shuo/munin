@@ -111,7 +111,9 @@
         comparison: true
         label: { zh: 帮你买洗衣机，哪一步要你接手？, en: When does a shopping agent need you? }
       - event: 328
-        label: { zh: 用 Skydive 在 Mac 上边说边改图, en: Talk Skydive through a chart edit on your Mac }
+        label: { zh: 哪天能在 Mac 和 Windows 上用 Skydive？, en: When did Skydive reach Mac and Windows? }
+      - event: 235
+        label: { zh: 让 dot 记会议待办，先要征得谁的同意？, en: Whose consent does a dot need to take meeting notes? }
   afterword:
     event: 235
     match: /introducing-dots/
@@ -170,18 +172,20 @@
         source: 2
         label: { zh: 9 月开放公告, en: September rollout announcement }
       - event: 335
-        label: { zh: Gemini 怎样边看、边听、边说？, en: How does Gemini watch, listen and speak at once? }
+        label: { zh: Gemini Live Duplex 1 在哪里试用？, en: Where could developers try Gemini Live Duplex 1? }
+      - event: 341
+        label: { zh: 谁能在手机上给 GPT-Live-1.2 看画面？, en: Who could share live video with GPT-Live-1.2 on a phone? }
       - event: 59
         comparison: true
         label: { zh: 高级语音和 Sora，谁先开放？, en: 'Which came first, Sora or Advanced Voice?' }
   afterword:
-    event: 210
-    match: sora-discontinuation
-    heading: { zh: 开放之后，还有一个日期, en: One more date to check }
+    event: 354
+    match: README_zh.md
+    heading: { zh: 改口的时候，它还在做什么？, en: What happens while you change your mind? }
     body:
-      zh: 和高级语音一样，Sora 也让订阅用户等了几个月。后来，OpenAI 在 2026 年 4 月 26 日关闭了 Sora 网页和应用。今天再看到一段演示，还要查查当时的服务是否仍在运行。
-      en: Subscribers also waited months to try Sora. On April 26, 2026, OpenAI shut down the Sora website and app. When you come across an old demo, it’s worth checking whether you can still use the service.
-    label: { zh: OpenAI 停服说明, en: OpenAI’s shutdown notice }
+      zh: 假如 AI 正在帮你查周六的车次，你说了声「改成周日」。这时你希望它不光听见，还能接着查。面壁智能发布的 MiniCPM-o 5.5 可以在交谈时调用工具。当天就能在线试用或接入 API，要下载权重还得等。
+      en: Imagine your assistant is looking up trains for Saturday when you say “make that Sunday.” You want it to keep listening and run the new search. ModelBest’s MiniCPM-o 5.5 can call tools during a live conversation. A demo and API were available that day. The weights would have to wait.
+    label: { zh: 面壁智能发布记录, en: ModelBest’s release log }
 
 - slug: embodied
   seoTitle:
@@ -333,6 +337,8 @@
     links:
       - event: 154
         label: { zh: 再过半年，通用模型提供者要做什么？, en: 'Six months later, what changed for model providers?' }
+      - event: 349
+        label: { zh: 美国国会通过芯片出口法案，已经生效了吗？, en: Did the US chip export bill take effect when Congress passed it? }
       - event: 160
         comparison: true
         label: { zh: 截图上没有 AI 标识，能当实拍吗？, en: Does a missing AI label prove a photo is real? }

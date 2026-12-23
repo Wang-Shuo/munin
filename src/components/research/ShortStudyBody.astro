@@ -12,7 +12,7 @@ const { slug } = Astro.props;
 const { lang, t, href } = i18n(Astro.url);
 const zh = lang === 'zh';
 const study = shortStudyBySlug(slug)!;
-const { preview, mistral, ipo, grants, groups, flows } = getShortStudyData(lang);
+const { preview, mistral, muse, ipo, grants, groups, flows } = getShortStudyData(lang);
 const usd = (shares: number) => zh ? (shares * 83 / 1e8).toFixed(2) + ' 亿美元' : '$' + (shares * 83 / 1e9).toFixed(3) + 'B';
 const site = Astro.site ?? new URL('https://aimunin.com');
 const canonicalUrl = new URL(href(study.path), site).href;
@@ -73,7 +73,7 @@ const otherStudies = allStudies.filter(item => item.slug !== slug);
 
   {slug === 'open' && (
     <section class="short-body">
-      <p>{zh ? '要看具体版本、谁在用，以及客户能操作什么。假设你做了一款收费的报销软件，用户拍一张发票，软件自动填入金额。把这个功能改成对外提供模型接口，许可条件会变吗？' : 'Check the exact release, who uses it and what customers control. Imagine a paid expense app that reads the total from a photo of a receipt. What changes if you offer customers direct access to the model instead?'}</p>
+      <p>{zh ? '用户拍一张发票，软件自动填入金额。光是给这个功能定价，两款模型的许可都没有要求另签合同。要是让客户自己调用模型，Mistral 的条款就可能改变答案。换成 Muse Glimmer，还要看发票上有哪些个人信息。' : 'A customer photographs a receipt and the app fills in the total. Charging for that feature alone does not trigger a separate agreement under either license. Giving customers direct control of the model can change the answer for Mistral. With Muse Glimmer, check what personal information appears on the receipt, too.'}</p>
       <details id="mistral-5" open>
         <summary>{zh ? 'Mistral 5 Flash 和 Nano 预览版' : 'Mistral 5 Flash and Nano Preview'}<Icon name="expand" /></summary>
         <p><strong>{zh ? '客户能控制什么？' : 'What does the customer control? '}</strong>{zh ? '按两款预览版共用的许可第 2 条，模型只嵌入发票识别等特定功能，或软件仅向他人托管的模型转发请求，都不算经营“模型即服务”。若客户能用模型或衍生版本做推理或后训练，并实质控制输入、参数或训练数据，就属于这类服务。' : 'Under Section 2 of the Mistral 5 Ecosystem Open-Weight License, embedding the model solely in a feature like receipt scanning falls outside “Model as a Service.” So does simply forwarding requests to a model hosted by someone else. The definition covers customers running inference or post-training on the model or a derivative with meaningful control over inputs, parameters or training data.'}</p>
@@ -84,7 +84,19 @@ const otherStudies = allStudies.filter(item => item.slug !== slug);
             <a href={m.terms} data-original>{m.name} · {zh ? '许可正文' : 'License'}<Icon name="external" /></a>
             <a href={m.card} data-original>{m.name} · {zh ? '模型卡' : 'Model card'}<Icon name="external" /></a>
           </>)}
-          <a href={href(`/chronicle/#e${preview.id}`)}>{zh ? '查看发布记录' : 'Release record'} →</a>
+          <a href={href(`/chronicle/#e${preview.id}`)}>{zh ? '查看 Mistral 5 发布记录' : 'Mistral 5 release record'} →</a>
+        </div>
+      </details>
+      <details id="muse-glimmer" open>
+        <summary>Meta Muse Glimmer 1.5 · 30B<Icon name="expand" /></summary>
+        <p><strong>{zh ? '对外提供模型接口呢？' : 'What if you offer a model API? '}</strong>{zh ? '首发模型卡列明权重采用 Apache 2.0 许可。这份许可允许商用，没有 Mistral 5 第 2 条的营收门槛，也没有要求经营模型服务的公司就此另签商业许可。' : 'The launch model card lists the weights under Apache 2.0. It permits commercial use without the revenue threshold in Section 2 of the Mistral 5 license. Operating a model service does not by itself require a separate commercial license under Apache 2.0.'}</p>
+        <p><strong>{zh ? '把权重随软件交给客户呢？' : 'What if the app ships with the weights? '}</strong>{zh ? '这涉及再分发。按 Apache 2.0 第 4 条，要随附许可副本，在修改过的文件上显著标明改动，并按要求保留适用的声明和署名。' : 'That is redistribution. Section 4 of Apache 2.0 requires a copy of the license, prominent notices on changed files and preservation of applicable notices and attribution.'}</p>
+        <p><strong>{zh ? '发票上的个人信息怎么办？' : 'What about personal data on receipts? '}</strong>{zh ? '模型卡还要求遵守 Meta 单独列出的《使用政策》。该政策适用于访问或使用 Muse Glimmer。按第 1.5 项，处理个人的私密或敏感信息前，须依法取得相应权利。这项要求来自 Meta 的使用政策，不能套用到所有采用 Apache 2.0 的模型。' : 'The model card also directs users to follow Meta’s separate Usage Policy for access to or use of Muse Glimmer. Under item 1.5, check that you have the legal right to process private or sensitive information about individuals. This condition comes from Meta’s policy. It does not apply to every Apache 2.0 model by virtue of that license.'}</p>
+        <div class="references">
+          <a href={muse.terms} data-original>Apache 2.0 · {zh ? '许可正文' : 'License'}<Icon name="external" /></a>
+          <a href={muse.card} data-original>{zh ? '首发模型卡' : 'Launch model card'}<Icon name="external" /></a>
+          <a href={muse.policy} data-original>{zh ? 'Meta 使用政策' : 'Meta Usage Policy'}<Icon name="external" /></a>
+          <a href={href(`/chronicle/#e${muse.id}`)}>{zh ? '查看 Muse Glimmer 发布记录' : 'Muse Glimmer release record'} →</a>
         </div>
       </details>
       {grants.map(g => (
@@ -94,7 +106,7 @@ const otherStudies = allStudies.filter(item => item.slug !== slug);
           <div class="references"><a href={g.url} data-original>{zh ? '核对原条款' : 'Check the terms'}<Icon name="external" /></a></div>
         </details>
       ))}
-      <p>{zh ? '再看训练代码与数据信息是否充分披露。OSI 的开放源代码 AI 定义还考察研究、修改和分享的自由。以上只核对权重许可，托管 API、数据和再分发都要另查。' : 'Next check for training code and data information. The OSI definition also considers freedom to study, modify and share. This comparison covers weights only. Review hosted APIs, data and redistribution separately.'}</p>
+      <p>{zh ? '判断一个模型能否称为开源，还要看训练代码与数据信息是否充分披露。OSI 的开放源代码 AI 定义也考察研究、修改和分享的自由。实际部署时，请另查所用版本、推理工具和托管服务的条款。' : 'To assess an open source claim, check the training code and information about training data. The OSI definition also considers the freedom to study, modify and share. For deployment, check the terms for the exact release, inference tools and hosting service you use.'}</p>
       <div class="references">
         <a href={studyArticles.osi} data-original>OSI · {zh ? '定义 1.0' : 'Definition 1.0'}<Icon name="external" /></a>
         <a href={href('/threads/open/#qwen-licenses')}>{zh ? '逐个比较 Qwen 版本' : 'Compare Qwen releases'} →</a>
