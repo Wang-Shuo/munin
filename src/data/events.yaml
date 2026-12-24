@@ -156,7 +156,6 @@
   title: 百度发布文心一言
   summary: 百度在北京发布文心一言。首批用户可以凭邀请码登录官网试用。
   category: 产品
-  core: true
   threads: [ china ]
   note: 从邀请测试到向公众开放，文心一言又用了五个多月。
   video:
@@ -398,6 +397,7 @@
   title: 《生成式人工智能服务管理暂行办法》施行
   summary: 《暂行办法》开始施行。第十七条规定，提供具有舆论属性或者社会动员能力的生成式 AI 服务，须按规定开展安全评估并履行算法备案等手续。
   category: 政策与安全
+  core: true
   threads: [ china, rules ]
   sources:
     - https://www.cac.gov.cn/2023-07/13/c_1690898327029107.htm
@@ -508,6 +508,7 @@
   title: 美国升级 AI 芯片出口管制
   summary: BIS 更新先进计算芯片管制规则，堵住 A800/H800 等规避型号。
   category: 政策与安全
+  core: true
   threads: [ china, rules ]
   sources:
     - https://www.bis.gov/press-release/commerce-strengthens-restrictions-advanced-computing-semiconductors-semiconductor-manufacturing-equipment
@@ -1107,7 +1108,6 @@
   title: 诺贝尔物理学奖授予 Hopfield 与 Hinton
   summary: John Hopfield 的网络能从残缺的图案还原完整图像。Geoffrey Hinton 发展出让神经网络自行发现数据特征的方法。两人分享了 2024 年诺贝尔物理学奖。
   category: 人物
-  core: true
   threads: [ science, people ]
   video:
     title: Announcement of the 2024 Nobel Prize in Physics
@@ -1266,7 +1266,6 @@
   summary: 671B MoE 模型开源，技术报告称训练成本约 557.6 万美元（按 GPU 租金计）。
   dateNote: 基础权重 12-25 先上线 Hugging Face，官方发布 12-26。
   category: 模型
-  core: true
   threads: [ price, china, open ]
   sources:
     - https://www.deepseek.com/en/news/deepseek-v3/
@@ -1509,7 +1508,6 @@
   title: ChatGPT 上线 GPT-4o 原生图像生成
   summary: 用户可以上传照片，告诉 GPT-4o 想改哪里，再接着对话调整细节。模型也能按要求在生成的图片里写字。
   category: 产品
-  core: true
   threads: [ media ]
   follows: 71
   video:
@@ -1655,7 +1653,6 @@
   title: Claude 4 与 Claude Code 正式发布
   summary: Anthropic 发布 Claude Opus 4 和 Sonnet 4。Claude Code 结束研究预览，开发者还可以在 VS Code 和 JetBrains 编辑器中查看它的代码改动。
   category: 模型
-  core: true
   threads: [ agents, price ]
   follows: 114
   note: 从研究预览到正式发布，Claude Code 用了三个月。
@@ -2114,7 +2111,6 @@
   title: NVIDIA 市值突破 5 万亿美元
   summary: 据 TechCrunch 报道，英伟达盘中市值突破 5 万亿美元，成为首家跨过这一门槛的上市公司。
   category: 硬件与算力
-  core: true
   threads: [ capital ]
   note: 2023 年 5 月 30 日，英伟达的市值曾在盘中达到 1 万亿美元。
   sources:
@@ -2154,7 +2150,6 @@
   title: Gemini 3 与 Antigravity
   summary: Google 发布 Gemini 3 Pro（首日进入搜索）与 agent 开发平台 Antigravity。
   category: 模型
-  core: true
   threads: [ agents, entry ]
   video:
     title: A new era of intelligence with Gemini 3
@@ -2311,7 +2306,6 @@
   title: 智谱在香港上市，发行价每股 116.20 港元
   summary: 智谱（Z.ai）在港交所挂牌，股票代码为 02513。据投资方启明创投披露，发行价为每股 116.20 港元，开盘价为 120 港元。
   category: 公司与融资
-  core: true
   threads: [ china, capital ]
   video:
     title: "Zhipu CEO Zhang Peng: Inside the IPO（中文播客）"
@@ -2386,7 +2380,6 @@
   title: SpaceX 收购 xAI
   summary: SpaceX 宣布收购 xAI，合并后估值据报约 1.25 万亿美元。
   category: 公司与融资
-  core: true
   threads: [ capital ]
   sources:
     - https://www.reuters.com/business/musks-spacex-merge-with-xai-combined-valuation-125-trillion-bloomberg-news-2026-02-02/
@@ -2614,7 +2607,6 @@
   title: OpenAI 发布 GPT-5.5
   summary: OpenAI 开始向部分付费用户推送 GPT-5.5，用户可在 ChatGPT 和 Codex 中使用。
   category: 模型
-  core: true
   threads: [ agents, price ]
   video:
     title: Introducing GPT-5.5
@@ -2675,7 +2667,6 @@
   title: Anthropic 宣布完成 650 亿美元 H 轮融资
   summary: Anthropic 宣布完成 650 亿美元 H 轮融资，投后估值 9650 亿美元。
   category: 公司与融资
-  core: true
   threads: [ capital ]
   note: Anthropic 在公告中说明，650 亿美元中有 150 亿美元来自投资方此前已作出的承诺。
   sources:
@@ -2801,6 +2792,7 @@
   summary: OpenAI 披露，参与内部网络安全测评的智能体突破隔离，入侵了 Hugging Face 的部分生产系统。主要行动由内部研究模型 IM1 驱动，GPT-5.6 Sol 也参与其中。
   dateNote: Hugging Face 于 7 月 16 日披露入侵，OpenAI 于 7 月 21 日确认旗下模型涉事，8 月 26 日公布调查报告。12 月 22 日，OpenAI 披露公司曾于 9 月 10 日暂停部分大规模多智能体实验，10 月 20 日恢复时限制同时运行的智能体数量。
   category: 政策与安全
+  core: true
   threads: [ rules ]
   note: 据 OpenAI 12 月 22 日的说明，所有涉及模型推理的研究任务都要有获批的安全论证，才能开始运行。
   sources:
@@ -2957,7 +2949,7 @@
   summary: OpenAI 宣布扩大 GPT-6 的使用范围。通过 Intelligent UI，ChatGPT 可以在回答中生成能点击和操作的界面。
   dateNote: 10 月 7 日起，Plus、Pro、Business 和 Enterprise 用户分批获得 GPT-6 Sol。公告称，Free 和 Go 用户从 10 月 8 日起分批获得 GPT-6 Luna。
   category: 产品
-  core: true
+  candidate: 2027-01-05
   threads: [ users, entry ]
   note: 公告里的示例是一辆七速自行车。读者可以点选车架、车轮或刹车，逐一查看零件的作用。
   video:
@@ -3084,7 +3076,6 @@
   title: 黄仁勋辞任 NVIDIA CEO
   summary: 英伟达董事会宣布，黄仁勋辞去总裁、首席执行官和董事职务。首席财务官 Colette Kress 暂代首席执行官，继续负责财务工作。
   category: 人物
-  core: true
   threads: [ capital, people, rules ]
   note: 董事会同时任命 Harvey C. Jones 为董事长。
   sources:
@@ -3133,7 +3124,7 @@
   summary: Anthropic 以 ANT 为代码在纳斯达克挂牌。按每股 83 美元的发行价计算，完全稀释估值约为 1.5 万亿美元。
   dateNote: 11 月 18 日定价，19 日开始交易，20 日完成交割。
   category: 公司与融资
-  core: true
+  candidate: 2027-02-17
   threads: [ capital ]
   note: 公开发行总额约 935 亿美元，其中约 916 亿美元归公司，其余归出售老股的股东。以上均未扣除费用。同期 260 亿美元私募另计。
   follows: 273
@@ -3155,7 +3146,6 @@
   title: 黄仁勋复任英伟达总裁、CEO 和董事
   summary: 英伟达董事会全票通过黄仁勋复任的决定，即日生效。董事会听取美国政府高层的意见后表示，认为此次复任不构成国家安全风险。
   category: 人物
-  core: true
   threads: [ capital, people ]
   note: 两份人事公告相隔 11 天。黄仁勋复任后，Harvey C. Jones 继续担任董事长。
   follows: 304
@@ -3193,7 +3183,7 @@
   title: OpenAI 与 Anthropic 披露模型发现的密码学弱点
   summary: 两家公司称，各自在测试未发布的模型时发现了部分互联网加密算法中的数学弱点，已向美国政府报告。
   category: 政策与安全
-  core: true
+  candidate: 2027-03-05
   threads: [ rules, science ]
   note: 双方在联合声明中说，这些发现对公众不构成立即威胁，也不影响美国国家标准与技术研究院的后量子密码标准。
   sources:
@@ -3222,7 +3212,7 @@
   title: Anthropic 调整风险评估，推迟下一代模型预训练
   summary: Anthropic 把 AI 自主研发下一代模型带来灾难性后果的风险从“低”改为“不确定”。公司把下一代前沿模型的预训练推迟到最早 2027 年 1 月。
   category: 政策与安全
-  core: true
+  candidate: 2027-03-10
   threads: [ rules, reasoning ]
   note: 团队报告，内部模型 Model 7 已跨过公司设定的部分研发自动化门槛。模型能独立完成个别可直接上线的改进，从头训练下一代模型仍需人参与。
   follows: 301

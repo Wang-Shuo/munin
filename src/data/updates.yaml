@@ -1,6 +1,17 @@
 # 每次实质更新写一条，最新的放最前。id 同时用于关于页锚点和订阅标识，发布后不要改。
 # path 使用中文站内路径，英文自动加 /en。省略时订阅指向关于页的对应记录。
 # kind 可选：默认 content（内容、专题、图表与史料勘误），site 表示站点结构、界面或命名改版。
+- id: milestone-review-2026
+  date: 2026-12-24
+  path: /about/#collect-h
+  title: { zh: 年末复核里程碑，从 38 个调整为 24 个, en: 'Year-end review: 38 milestones become 24' }
+  teaser:
+    zh: 哪些事四年后仍算转折？
+    en: Which events still count as turning points?
+  body:
+    zh: 按三条入选标准逐条复核，并规定同一件事只算一次、不满 90 天的重大事件先列候补。13 个降为普通记录，包括文心一言首发、DeepSeek-V3、英伟达市值突破 5 万亿美元和黄仁勋的辞任与复任。GPT-6、Anthropic 上市等 4 个转为候补，写明复核日期。中国生成式 AI 管理办法施行、2023 年美国升级芯片出口管制、OpenAI 模型入侵 Hugging Face 升为里程碑。原有档案的网址、正文和出处保持不变。
+    en: We checked every milestone against the three criteria, counted each story once and set a 90-day wait for recent events. Thirteen became regular entries, including ERNIE Bot’s debut, DeepSeek-V3, Nvidia’s $5 trillion valuation and Jensen Huang’s departure and return. Four, among them GPT-6 and Anthropic’s IPO, are now candidates with review dates. China’s generative AI measures, the 2023 US chip export controls and the Hugging Face breach by OpenAI models became milestones. Existing event pages keep their addresses, text and sources.
+
 - id: december-live-and-research
   date: 2026-12-23
   path: /chronicle/#e339

@@ -9,6 +9,7 @@ const load = (f) => YAML.parse(readFileSync(new URL(`../src/data/${f}`, import.m
 const events = load('events.yaml');
 const threads = load('threads.yaml');
 const eras = load('eras.yaml');
+const dossiers = load('dossiers.yaml');
 
 const CATEGORIES = ['模型', '产品', '公司与融资', '政策与安全', '硬件与算力', '论文与技术', '人物'];
 const PRICE_SERIES = ['flagship', 'opus', 'haiku'];
@@ -24,6 +25,7 @@ const isValidDate = (s, allowMonthOnly = false) => {
 
 const slugs = new Set(threads.map((t) => t.slug));
 const errors = [];
+const todayIso = new Date().toISOString().slice(0, 10);
 const warn = [];
 const err = (m) => errors.push(m);
 
@@ -39,6 +41,12 @@ for (const e of events) {
   if (!e.summary) err(`${at}：缺少 summary`);
   if (!CATEGORIES.includes(e.category)) err(`${at}：category 必须是 ${CATEGORIES.join(' / ')} 之一`);
   if (e.core !== undefined && typeof e.core !== 'boolean') err(`${at}：core 只能是 true / false`);
+  if (e.core && !dossiers[e.id]) err(`${at}：里程碑须先在 dossiers.yaml 登记固定网址，例如 “${e.id}: example-event-slug”`);
+  if (e.candidate !== undefined) {
+    if (!isValidDate(e.candidate)) err(`${at}：candidate 需为有效的复核日 YYYY-MM-DD`);
+    else if (e.core) err(`${at}：core 与 candidate 只能保留一个`);
+    else if (e.candidate <= todayIso) warn.push(`${at}：里程碑候补已到复核日（${e.candidate}），请改为 core: true 或删去 candidate`);
+  }
   for (const t of e.threads ?? []) if (!slugs.has(t)) err(`${at}：threads 里的 “${t}” 不在 threads.yaml 中`);
   if (!Array.isArray(e.sources) || !e.sources.length) err(`${at}：至少需要一个来源链接`);
   else if (e.sources.every((s) => typeof s === 'string' && s.includes('wikipedia.org')))
@@ -76,9 +84,18 @@ for (const e of events) {
   prevDate = typeof e.date === 'string' ? e.date : prevDate;
 }
 
-// 查证问答由档案页读取。独立检查归属，避免撤下里程碑后遗留整组无人引用的资料。
+// 档案网址长期有效，只增不删。
+const dossierSlugs = new Set();
+for (const [id, slug] of Object.entries(dossiers)) {
+  if (!ids.has(Number(id))) err(`dossiers.yaml：没有事件 #${id}`);
+  if (typeof slug !== 'string' || !/^[a-z0-9-]+$/.test(slug)) err(`dossiers.yaml #${id}：网址只能用小写字母、数字与连字符`);
+  if (dossierSlugs.has(slug)) err(`dossiers.yaml：网址重复 ${slug}`);
+  dossierSlugs.add(slug);
+}
+
+// 查证问答由档案页读取。独立检查归属，避免遗留整组无人引用的资料。
 for (const [id, questions] of Object.entries(load('clarifications.yaml'))) {
-  if (!events.some(e => e.core && String(e.id) === id)) err(`事实核对 #${id} 没有对应的里程碑档案`);
+  if (!dossiers[id]) err(`事实核对 #${id} 没有对应的档案页`);
   if (!Array.isArray(questions) || !questions.length) err(`事实核对 #${id} 需要至少一个问题`);
 }
 
@@ -90,7 +107,6 @@ for (const t of threads) {
   if (!events.some((e) => (e.threads ?? []).includes(t.slug))) warn.push(`线索 ${t.slug} 还没有任何事件`);
 }
 
-const todayIso = new Date().toISOString().slice(0, 10);
 
 // 线索页图表的数据：每一条都要有可以点开的原始来源（补充说明写在 sourceNote）
 const metricsData = load('metrics.yaml');

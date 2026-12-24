@@ -11,7 +11,7 @@ import { photoOfEra, photosIn } from '../lib/photos';
 import { HTML_LANG, i18n, monthShort } from '../i18n';
 import { breadcrumbNode, buildGraph, websiteId } from '../lib/schema';
 import { getCalendarYears } from '../lib/years';
-import { milestoneSlugOf } from '../lib/milestones';
+import { recordPath } from '../lib/milestones';
 import { SITE } from '../config';
 
 const { lang, t, href } = i18n(Astro.url);
@@ -95,15 +95,12 @@ const chronicleJsonLd = buildGraph(siteBase, lang, [
       name: t({ zh: `AI 核心里程碑（${coreEvents.length} 件）`, en: `AI Key Milestones (${coreEvents.length} events)` }),
       numberOfItems: coreEvents.length,
       itemListOrder: 'https://schema.org/ItemListOrderAscending',
-      itemListElement: coreEvents.map((e, idx) => {
-        const ms = milestoneSlugOf(e.id);
-        return {
-          '@type': 'ListItem',
-          position: idx + 1,
-          name: `${e.date} ${e.title}`,
-          url: ms ? new URL(href(`/events/${ms}/`), siteBase).href : `${chronUrl}#e${e.id}`,
-        };
-      }),
+      itemListElement: coreEvents.map((e, idx) => ({
+        '@type': 'ListItem',
+        position: idx + 1,
+        name: `${e.date} ${e.title}`,
+        url: new URL(href(recordPath(e.id)), siteBase).href,
+      })),
     },
   },
 ]);

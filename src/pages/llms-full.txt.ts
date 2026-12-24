@@ -3,7 +3,7 @@ import { pairs } from '../lib/pairs';
 import { SITE } from '../config';
 import { getData } from '../lib/data';
 import { DATASETS, getDatasetView } from '../lib/datasets';
-import { milestoneSlugOf } from '../lib/milestones';
+import { recordPath } from '../lib/milestones';
 import { getClarifications } from '../lib/clarifications';
 import { comparisonFor, codeComparison, mediaComparison, hourlyUSD, v3, r1 } from '../lib/comparisons';
 
@@ -43,8 +43,7 @@ ${mdTable(v.csvHead, v.csvRows)}`;
   const coreEvents = en.events.filter((e) => e.core);
   const milestonesSection = coreEvents
     .map((e) => {
-      const slug = milestoneSlugOf(e.id);
-      const url = slug ? `${base}/en/events/${slug}/` : `${base}/en/chronicle/#e${e.id}`;
+      const url = `${base}/en${recordPath(e.id)}`;
       return `- **${e.date}** — **${e.title}** (${url}): ${e.summary}${e.note ? ` Note: ${e.note}` : ''}${e.verify ? ` Unverified: ${e.verify}` : ''}${e.dateNote ? ` Date note: ${e.dateNote}` : ''} [Sources: ${e.sources.join(', ')}]`;
     })
     .join('\n');

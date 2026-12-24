@@ -12,13 +12,14 @@ import { shareImagePath } from '../../lib/share-image';
 import { sourceLabels } from '../../lib/source-labels';
 import { fmtClock, getData, videoHref } from '../../lib/data';
 import { getClarifications } from '../../lib/clarifications';
-import { getMilestoneSlugs, getMilestoneView, recordPath } from '../../lib/milestones';
+import { getDossiers, getMilestoneView, recordPath } from '../../lib/milestones';
 import { dotDate } from '../../lib/dates';
+import { titleWords } from '../../lib/title-words';
 import { HTML_LANG, i18n } from '../../i18n';
 import { breadcrumbNode, buildGraph, orgId, websiteId } from '../../lib/schema';
 
 export function getStaticPaths() {
-  return getMilestoneSlugs().map((m) => ({ params: { slug: m.slug } }));
+  return getDossiers().map((m) => ({ params: { slug: m.slug } }));
 }
 
 const { lang, t, href } = i18n(Astro.url);
@@ -75,8 +76,7 @@ const citeText = [
 ].filter(Boolean).join('  ');
 const feedback = [`#${e.id} · ${e.title}`, pageUrl, '', t({ zh: '需要更正的内容', en: 'Correction' }), '', t({ zh: '参考来源', en: 'Source' }), ''].join('\n');
 const correctionUrl = SITE.issues && `${SITE.issues}/new?title=${encodeURIComponent(t({ zh: '档案纠错', en: 'Correction' }) + ' #' + e.id + ' ' + e.title)}&body=${encodeURIComponent(feedback)}`;
-// 保留原题及可复制字符，避免在窄屏把 R1 等后缀单独排到下一行。
-const words = e.title.split(/([A-Za-z0-9]+(?:[-.][A-Za-z0-9]+)+|[\u4e00-\u9fff]{2,7}(?=\s|$))/g);
+const words = titleWords(e.title);
 ---
 
 <Base current="chronicle" exactTitle={view.seoTitle} description={view.seoDescription} ogType="article" jsonLd={jsonLd}>
@@ -86,6 +86,9 @@ const words = e.title.split(/([A-Za-z0-9]+(?:[-.][A-Za-z0-9]+)+|[\u4e00-\u9fff]{
         <time class="ms-date num" datetime={e.date}>{dotDate(e.date)}</time>
         <p class="ms-day num">{view.dayLabel} · {e.era.name}</p>
         <p class="ms-cat">{view.category} · #{e.id}</p>
+        {e.candidate && <p class="ms-cat">
+          <a class="link" href={href('/about/#collect-h')}>{t({ zh: '里程碑候补', en: 'Milestone candidate' })}</a> · <time class="num" datetime={e.candidate}>{t({ zh: `${dotDate(e.candidate)} 复核`, en: `Review ${dotDate(e.candidate)}` })}</time>
+        </p>}
         <p class="ms-chron">
           <a class="link" href={href(`/chronicle/#e${e.id}`)}>
             {t({ zh: '在大事记中定位 →', en: 'Locate in full timeline →' })}
@@ -106,7 +109,7 @@ const words = e.title.split(/([A-Za-z0-9]+(?:[-.][A-Za-z0-9]+)+|[\u4e00-\u9fff]{
             )
           }
           <span aria-hidden="true">/</span>
-          <span aria-current="page">{t({ zh: '里程碑档案', en: 'Milestone' })}</span>
+          <span aria-current="page">{e.core ? t({ zh: '里程碑档案', en: 'Milestone' }) : t({ zh: '事件档案', en: 'Event record' })}</span>
         </nav>
         <h1>{words.map((word, i) => i % 2 ? <span>{word}</span> : word)}</h1>
         <p class="ms-summary">{e.summary}</p>
@@ -321,7 +324,7 @@ const words = e.title.split(/([A-Za-z0-9]+(?:[-.][A-Za-z0-9]+)+|[\u4e00-\u9fff]{
       <nav class="ms-pager ms-main" aria-label={t({ zh: '相邻里程碑', en: 'Adjacent milestones' })}>
         {
           view.prevMilestone ? (
-            <a href={href(`/events/${view.prevMilestone.slug}/`)}>
+            <a href={href(recordPath(view.prevMilestone.id))}>
               <span class="ms-pager-dir num">← {dotDate(view.prevMilestone.date)}</span>
               <span class="ms-pager-title">{view.prevMilestone.title}</span>
             </a>
@@ -334,7 +337,7 @@ const words = e.title.split(/([A-Za-z0-9]+(?:[-.][A-Za-z0-9]+)+|[\u4e00-\u9fff]{
         }
         {
           view.nextMilestone ? (
-            <a href={href(`/events/${view.nextMilestone.slug}/`)} class="ms-pager-next">
+            <a href={href(recordPath(view.nextMilestone.id))} class="ms-pager-next">
               <span class="ms-pager-dir num">{dotDate(view.nextMilestone.date)} →</span>
               <span class="ms-pager-title">{view.nextMilestone.title}</span>
             </a>

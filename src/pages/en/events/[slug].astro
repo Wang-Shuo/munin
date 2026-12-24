@@ -1,9 +1,9 @@
 ---
 import Page from '../../events/[slug].astro';
-import { getMilestoneSlugs } from '../../../lib/milestones';
+import { getDossiers } from '../../../lib/milestones';
 
 export function getStaticPaths() {
-  return getMilestoneSlugs().map((m) => ({ params: { slug: m.slug } }));
+  return getDossiers().map((m) => ({ params: { slug: m.slug } }));
 }
 ---
 

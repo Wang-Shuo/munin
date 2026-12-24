@@ -6,7 +6,7 @@ import Nvidia from '../../components/pairs/Nvidia.astro';
 import { citations, pairElement, pairByKey, pairForPage } from '../../lib/pairs';
 import Base from '../../layouts/Base.astro';
 import { pageDates } from '../../lib/page-dates';
-import { milestoneSlugOf } from '../../lib/milestones';
+import { recordPath } from '../../lib/milestones';
 import DatasetChart from '../../components/DatasetChart.astro';
 import { SITE } from '../../config';
 import { getData } from '../../lib/data';
@@ -232,19 +232,15 @@ const jsonLd = buildGraph(siteBase, lang, [
           <div class="ds-main">
             <h2 class="ds-h2" id="ds-ev-h">{t({ zh: '沿着数据点读下去', en: 'The stories behind these data points' })}</h2>
             <ol class="ds-events">
-              {view.relatedEvents.map(({ event, reading, source }) => {
-                const milestone = event.core && milestoneSlugOf(event.id);
-                const path = milestone ? `/events/${milestone}/` : `/chronicle/#e${event.id}`;
-                return (
-                  <li>
-                    <time class="num" datetime={event.date}>{dotDate(event.date)}</time>
-                    <div>
-                      <h3><a href={href(path)}>{event.title} →</a></h3>
-                      <p>{reading} <a class="link" href={source} target="_blank" rel="noopener">{t({ zh: '数据出处 ↗', en: 'Data source ↗' })}</a></p>
-                    </div>
-                  </li>
-                );
-              })}
+              {view.relatedEvents.map(({ event, reading, source }) => (
+                <li>
+                  <time class="num" datetime={event.date}>{dotDate(event.date)}</time>
+                  <div>
+                    <h3><a href={href(recordPath(event.id))}>{event.title} →</a></h3>
+                    <p>{reading} <a class="link" href={source} target="_blank" rel="noopener">{t({ zh: '数据出处 ↗', en: 'Data source ↗' })}</a></p>
+                  </div>
+                </li>
+              ))}
             </ol>
           </div>
         </section>

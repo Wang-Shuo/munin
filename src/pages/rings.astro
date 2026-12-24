@@ -225,7 +225,7 @@ const homeJsonLd = buildGraph(siteBase, lang, [
                   <ul class="gv-core">
                     {v.core.map((e, k) => (
                       <li data-day={e.day} data-id={e.id} style={gapOf(e.day - (k ? v.core[k - 1].day : v.startDay))}>
-                        {/* 整行是一个链接：日期和标题都能点，直达核心里程碑档案页（或大事记锚点） */}
+                        {/* 整行是一个链接：日期和标题都能点，直达档案页 */}
                         <a class="gv-row" href={href(recordPath(e.id))}>
                           <span class="gv-date num">{dotDate(e.date)}</span>
                           <span class="gv-name">{keepTokens(e.title).map((part, k) => (k % 2 ? <span class="nowrap">{part}</span> : part))}</span>
@@ -234,7 +234,9 @@ const homeJsonLd = buildGraph(siteBase, lang, [
                     ))}
                   </ul>
                 ) : (
-                  <p class="gv-empty">{t({ zh: '这一卷还没有收录的事。', en: 'Nothing recorded in this volume yet.' })}</p>
+                  <p class="gv-empty">{v.events.length
+                    ? t({ zh: '重大事件满 90 天后复核，这一卷还没有确定的里程碑。', en: 'Major events are reviewed after 90 days. This volume has no confirmed milestones yet.' })
+                    : t({ zh: '这一卷还没有收录的事。', en: 'Nothing recorded in this volume yet.' })}</p>
                 )}
                 {/* 这一卷的每件事一道刻度，按日子排开，里程碑高一截；当前这一卷只画到今天，看得出还在长 */}
                 <svg class="gv-strip" viewBox="0 0 1000 24" preserveAspectRatio="none" aria-hidden="true">

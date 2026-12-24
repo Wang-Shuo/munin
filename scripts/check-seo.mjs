@@ -69,7 +69,7 @@ const evidence = new Map();
 const llms = read('/llms.txt');
 const notes = read('/llms-full.txt').split(/^### /m);
 const downloads = ['summaries.json', 'per-event.csv', 'measure.py'].map(file => '/data/token-study/' + file);
-const milestoneIds = new Set(YAML.parse(readFileSync('src/data/events.yaml', 'utf8')).filter(e => e.core).map(e => e.id));
+const dossierIds = new Set(Object.keys(YAML.parse(readFileSync('src/data/dossiers.yaml', 'utf8'))).map(Number));
 let articles = 0, questions = 0, storyLinks = 0;
 
 // 快照独立于每天增长的事件库。逐条分词与整批分词的边界不同，不把 CSV 求和当作整批计费量。
@@ -257,7 +257,7 @@ for (const file of readdirSync('dist', { recursive: true }).filter(f => f.endsWi
       const id = Number(attr(part, 'id').replace('moment-', ''));
       const anchor = (en ? '/en' : '') + '/chronicle/#e' + id;
       const link = [...elements(part)].find(n => n.tagName === 'a' && attr(n, 'class') === 'record-link');
-      if (!milestoneIds.has(id)) {
+      if (!dossierIds.has(id)) {
         assert.equal(items[i].url, origin + anchor, path);
         continue;
       }
@@ -331,7 +331,7 @@ for (const lang of ['zh', 'en']) {
     assert(ids.get(prefix + '/about/').has('update-' + note.id));
   });
 }
-assert.equal(records.size, milestoneIds.size * 2, '里程碑档案数量与双语事件库不一致');
+assert.equal(records.size, dossierIds.size * 2, '档案页数量与登记的网址不一致');
 for (const [anchor, url] of moments) assert.equal(records.get(anchor), url, '故事链接到错误档案 ' + anchor);
 for (const [from, to, id] of anchors) assert(ids.get(to)?.has(id), from + ' 锚点不存在 ' + to + '#' + id);
 assert.deepEqual([...directories.get('/en/').keys()], [...directories.get('/').keys()].map(href => '/en' + href), '双语对读目录顺序或锚点不符');

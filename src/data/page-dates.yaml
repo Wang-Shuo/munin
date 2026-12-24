@@ -5,6 +5,7 @@
 # 首发依据为 Pages 成功部署及相应版本。5620e5c 上线档案、年度、实体与数据详情，
 # e43b7d0 增补 #315、#318。5952cf6、e0bfad6、f0061a6 分别发布三批故事。
 # 2026-12-16 双语资料、数据与导读改版。2026-12-17 新增故事档案入口、修订里程碑事实核对、实体与年度档案索引、价格及用户专题。
+# 2026-12-24 年末复核里程碑名单，只更新名单所在页面。被调整的档案正文未改，不重置修订日。
 
 /: { revised: 2026-12-23 }
 
@@ -23,13 +24,13 @@
 /stories/rules/: { published: 2026-12-16, revised: 2026-12-23 }
 
 /explore/: { published: 2026-12-15, revised: 2026-12-23 }
-/rings/: { published: 2026-12-15, revised: 2026-12-23 }
-/chronicle/: { revised: 2026-12-23 }
+/rings/: { published: 2026-12-15, revised: 2026-12-24 }
+/chronicle/: { revised: 2026-12-24 }
 
-/year/2023/: { published: 2026-12-07, revised: 2026-12-18 }
-/year/2024/: { published: 2026-12-07, revised: 2026-12-18 }
-/year/2025/: { published: 2026-12-07, revised: 2026-12-18 }
-/year/2026/: { published: 2026-12-07, revised: 2026-12-23 }
+/year/2023/: { published: 2026-12-07, revised: 2026-12-24 }
+/year/2024/: { published: 2026-12-07, revised: 2026-12-24 }
+/year/2025/: { published: 2026-12-07, revised: 2026-12-24 }
+/year/2026/: { published: 2026-12-07, revised: 2026-12-24 }
 
 /threads/: { revised: 2026-12-23 }
 
@@ -120,5 +121,8 @@
 /events/jensen-huang-returns-nvidia-ceo/: { published: 2026-12-07, revised: 2026-12-18 }
 /events/openai-anthropic-cryptography-joint-statement/: { published: 2026-12-12, revised: 2026-12-18 }
 /events/anthropic-model-7-automated-rd-delay/: { published: 2026-12-12, revised: 2026-12-23 }
+/events/china-generative-ai-measures-take-effect/: { published: 2026-12-24 }
+/events/us-ai-chip-export-controls-2023/: { published: 2026-12-24 }
+/events/openai-models-breach-hugging-face/: { published: 2026-12-24 }
 
-/about/: { revised: 2026-12-23 }
+/about/: { revised: 2026-12-24 }

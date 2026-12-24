@@ -20,8 +20,8 @@ const YEAR_HIGHLIGHTS: Record<number, { title: Text; lead: Text }> = {
     lead: { zh: '1 月，DeepSeek 开放 R1 权重。8 月，OpenAI 发布 GPT-5。', en: 'DeepSeek released R1’s weights in January. OpenAI launched GPT-5 in August.' },
   },
   2026: {
-    title: { zh: '智谱上市、SpaceX 收购 xAI 与 GPT-6', en: 'Zhipu’s IPO, the xAI deal and GPT-6' },
-    lead: { zh: '1 月，智谱在香港上市。2 月，SpaceX 宣布收购 xAI。', en: 'Zhipu listed in Hong Kong in January. SpaceX announced the xAI deal in February.' },
+    title: { zh: 'ChatGPT 周活 10 亿、GPT-6 与 Anthropic 上市', en: 'A billion ChatGPT users, GPT-6 and Anthropic’s IPO' },
+    lead: { zh: '2 月，美国总统下令联邦机构停用 Anthropic 产品。7 月，ChatGPT 周活跃用户达到 10 亿。', en: 'In February, federal agencies were told to stop using Anthropic products. By July, ChatGPT had a billion weekly users.' },
   },
 };
 

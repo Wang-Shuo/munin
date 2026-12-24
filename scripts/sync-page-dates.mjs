@@ -38,11 +38,8 @@ const enEvents = loadYaml('src/data/en/events.yaml');
 const studiesData = loadYaml('src/data/studies.yaml');
 const storiesData = loadYaml('src/data/stories.yaml');
 
-// 从 src/lib/milestones.ts 与 src/lib/entities.ts 提取稳定的 slug 映射，避免重复维护。
-const milestoneSource = readFileSync('src/lib/milestones.ts', 'utf8');
-const milestoneById = new Map(
-  [...milestoneSource.matchAll(/(\d+):\s*'([a-z0-9-]+)'/g)].map(([, id, slug]) => [Number(id), slug]),
-);
+const dossiers = loadYaml('src/data/dossiers.yaml');
+// 从 src/lib/entities.ts 提取稳定的 slug 映射，避免重复维护。
 const entitiesSource = readFileSync('src/lib/entities.ts', 'utf8');
 const entityRules = [...entitiesSource.matchAll(/slug:\s*'([a-z0-9-]+)'[\s\S]*?match:\s*(\/[^\n]+\/[a-z]*)/g)].map(
   ([, slug, reStr]) => {
@@ -79,8 +76,8 @@ if (changedFiles.has('src/data/events.yaml') || changedFiles.has('src/data/en/ev
       const year = Number(String(e.date).slice(0, 4));
       if (year >= 2023) mark(`/year/${year}/`, `event #${e.id}`);
       for (const th of e.threads ?? []) mark(`/threads/${th}/`, `event #${e.id}`);
-      const ms = milestoneById.get(e.id);
-      if (e.core && ms) mark(`/events/${ms}/`, `event #${e.id}`);
+      const dossier = dossiers[e.id];
+      if (dossier) mark(`/events/${dossier}/`, `event #${e.id}`);
       const hay = [e.title, e.summary, en?.title, en?.summary].filter(Boolean).join(' ');
       const explicit = new Set(e.entities ?? []);
       const excluded = new Set(e.excludeEntities ?? []);

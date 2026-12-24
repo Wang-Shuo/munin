@@ -2,7 +2,7 @@
 import type { ChronicleEvent } from '../lib/data';
 import { sourceLabels } from '../lib/source-labels';
 import { fmtClock, getData, videoHref } from '../lib/data';
-import { milestoneSlugOf } from '../lib/milestones';
+import { dossierSlugOf, recordPath } from '../lib/milestones';
 import { studyForEvent } from '../lib/research';
 import { comparisonsFor } from '../lib/comparisons';
 import { dotDate } from '../lib/dates';
@@ -25,7 +25,7 @@ const { lang, t, href } = i18n(Astro.url);
 const { threadBySlug } = getData(lang);
 const category = categoryLabel(e.category, lang);
 const tags = e.threads.filter((t) => t !== exceptThread).map((t) => threadBySlug.get(t)!);
-const milestoneSlug = e.core ? milestoneSlugOf(e.id) : undefined;
+const hasDossier = !!dossierSlugOf(e.id);
 const study = studyForEvent(e.id);
 const comparisons = comparisonsFor(e.id, lang);
 const exploreHref = href(`/explore/?event=${e.id}${exceptThread ? `&thread=${exceptThread}` : ''}`);
@@ -33,7 +33,7 @@ const exploreHref = href(`/explore/?event=${e.id}${exceptThread ? `&thread=${exc
 const relatedHref = ({ id, date }: { id: number; date: string }) =>
   compact || (Astro.params.year && !date.startsWith(Astro.params.year)) ? href(`/chronicle/#e${id}`) : `#e${id}`;
 const labels = sourceLabels(e.sources, lang);
-const canonicalUrl = new URL(href(milestoneSlug ? `/events/${milestoneSlug}/` : `/chronicle/#e${e.id}`), Astro.site ?? 'https://aimunin.com').href;
+const canonicalUrl = new URL(href(recordPath(e.id)), Astro.site ?? 'https://aimunin.com').href;
 const citeText = [
   t({ zh: `${SITE.name}（${SITE.nameEn}）· 档案 #${e.id}《${e.title}》`, en: `${SITE.nameEn} (${SITE.name}), entry #${e.id}, “${e.title}”` }),
   t({ zh: `发生于 ${e.date}`, en: `Event date ${e.date}` }),
@@ -87,7 +87,7 @@ const citeText = [
     <Heading class="ev-title">
       {
         compact ? (
-          <a href={milestoneSlug ? href(`/events/${milestoneSlug}/`) : href(`/chronicle/#e${e.id}`)}>{e.title}</a>
+          <a href={href(recordPath(e.id))}>{e.title}</a>
         ) : (
           <a href={`#e${e.id}`} class="ev-anchor">
             {e.title}
@@ -188,9 +188,9 @@ const citeText = [
         {t({ zh: '沿线漫游 →', en: 'Explore →' })}
       </a>
       {
-        !compact && milestoneSlug && (
-          <a class="ev-thread" href={href(`/events/${milestoneSlug}/`)}>
-            {t({ zh: '里程碑档案 →', en: 'Dossier →' })}
+        !compact && hasDossier && (
+          <a class="ev-thread" href={href(recordPath(e.id))}>
+            {t({ zh: e.core ? '里程碑档案 →' : '事件档案 →', en: 'Dossier →' })}
           </a>
         )
       }

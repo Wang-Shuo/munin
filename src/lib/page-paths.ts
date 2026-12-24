@@ -1,7 +1,7 @@
 import { getData } from './data';
 import { DATASETS } from './datasets';
 import { ENTITIES } from './entities';
-import { getMilestoneSlugs } from './milestones';
+import { getDossiers } from './milestones';
 import { shortStudies } from './research';
 import { storyPaths } from './stories';
 import { getCalendarYears } from './years';
@@ -25,7 +25,7 @@ export function getPagePaths(): string[] {
     ...ENTITIES.map((ent) => `/entities/${ent.slug}/`),
     '/data/',
     ...DATASETS.map((d) => `/data/${d.slug}/`),
-    ...getMilestoneSlugs().map((m) => `/events/${m.slug}/`),
+    ...getDossiers().map((m) => `/events/${m.slug}/`),
     '/about/',
   ];
 }

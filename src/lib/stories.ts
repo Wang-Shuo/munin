@@ -4,7 +4,7 @@ import source from '../data/stories.yaml?raw';
 import type { Lang, Text } from '../i18n';
 import { getData } from './data';
 import { comparisonFor } from './comparisons';
-import { recordPath } from './milestones';
+import { dossierSlugOf, recordPath } from './milestones';
 import { sourceKind } from './source-labels';
 import { compareEffort } from './chart-readings';
 import { dayOf } from './dates';
@@ -96,7 +96,7 @@ export function getStories(lang: Lang) {
       last = event.day;
       const credit = label?.[lang] ?? publisher + ' · ' + sourceKind(event.sources[source], lang);
       const copy = body[lang].split('*');
-      if (event.core ? copy.length !== 3 || !copy[1].trim() : copy.length !== 1) {
+      if (dossierSlugOf(id) ? copy.length !== 3 || !copy[1].trim() : copy.length !== 1) {
         throw new Error(`stories.yaml: check ${lang} archive link in #${id} (${slug})`);
       }
       return { event, heading: heading[lang], copy, path: recordPath(id), credit, publisher, url: event.sources[source] };

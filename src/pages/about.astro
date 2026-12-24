@@ -6,6 +6,7 @@ import { pageDates } from '../lib/page-dates';
 import { SITE } from '../config';
 import { BUILD_DAY, getData } from '../lib/data';
 import { dotDate, isoOfDay } from '../lib/dates';
+import { recordPath } from '../lib/milestones';
 import { photosIn } from '../lib/photos';
 import Spiral from '../components/Spiral.astro';
 import { HTML_LANG, i18n, localePath } from '../i18n';
@@ -17,6 +18,7 @@ const verifyCount = events.filter((e) => e.verify).length;
 const dateNoteCount = events.filter((e) => e.dateNote).length;
 const videoCount = events.filter((e) => e.video).length;
 const echoCount = events.filter((e) => e.echo).length;
+const candidates = events.filter((e) => e.candidate);
 const sourceCount = new Set(events.flatMap((e) => e.sources)).size;
 const photos = photosIn(lang);
 const site = Astro.site ?? new URL('https://aimunin.com');
@@ -96,6 +98,7 @@ const fields: [string, string, string][] = [
   ['era', '落在哪一圈（第一年、第二年……）', 'Which ring it falls in (Year 1, Year 2…)'],
   ['category', '类别', 'Category'],
   ['core', '里程碑为 true', 'true for milestones'],
+  ['candidate', '里程碑候补的复核日', 'Review date for a milestone candidate'],
   ['threads', '所属线索的 slug，对应 threads.json', 'Slugs of the threads it belongs to, as in threads.json'],
   ['title, summary', '标题与摘要', 'Title and summary'],
   ['note', '编者按', 'Editor’s note'],
@@ -239,7 +242,8 @@ const aboutJsonLd = buildGraph(site, lang, [
         lang === 'zh' ? (
           <div class="prose">
             <p>选一件事，先看它改变了什么。谁从这天起可以用上某项功能？同样的任务，能力或成本有多大变化？哪条规则或市场决定影响了后来的选择？只有版本号变化、没有说明实际影响的例行更新，通常并入已有记录。</p>
-            <p>标为「里程碑」的条目需满足三条之一：改变技术或产品范式、关键可比指标出现跨量级跃迁、或形成具长期约束的法规、司法裁决与格局转折。每年年底会回看前两年的里程碑名单做降温复核，保持各卷的入选标尺一致。</p>
+            <p>标为「里程碑」的条目需满足三条之一：改变技术或产品范式、关键可比指标出现跨量级跃迁、或形成具长期约束的法规、司法裁决与格局转折。同一件事的预览、正式版和后续版本只选一个。每年年底会回看前两年的里程碑名单做降温复核，保持各卷的入选标尺一致。名单调整后，原有的档案网址继续有效。</p>
+            {candidates.length > 0 && <p>发生不满 90 天的重大事件先列为候补，到期复核再定。目前有 {candidates.length} 个：{candidates.map((e, i) => <>{i > 0 && '、'}<a class="link" href={href(recordPath(e.id))}>{e.title}</a>（{dotDate(e.candidate!)}）</>)}。</p>}
             <p>这里收录了 {events.length} 件事，引用 {sourceCount} 个来源页面。同一个网址只数一次。能找到发布公告、研究论文、法规或演示时，我们优先链接这些材料。引用报道时，注明媒体。涉及转述的消息，尽量交代消息最初来自哪里。</p>
             <p><span class="ab-tag">待核实</span> 表示关键事实仍有疑问。例如，<a class="link" href={href('/chronicle/#e272')}>一项数学证明</a>中，代码验证的命题和论文写下来的是否一致？<span class="ab-tag">日期说明</span> 则解释为什么选这一天。{dateNoteCount} 条记录说明了时间差异，例如产品的演示、试用与正式开放可能相隔几个月。</p>
             <p>例如，<a class="link" href={href('/chronicle/#e71')}>GPT-4o 的语音演示</a>、7 月小范围试用和 9 月分批开放属于同一次发布的不同阶段。可以按这三个日期检索，统计里只计一件。重要更正会写入<a class="link" href="#log-h">更新记录</a>，说明改了什么和依据。</p>
@@ -251,7 +255,8 @@ const aboutJsonLd = buildGraph(site, lang, [
         ) : (
           <div class="prose">
             <p>We look for changes in who can use a product, comparable shifts in capability or cost, and policy or market decisions with lasting effects. A version bump with no documented change in use usually goes into an existing entry.</p>
-            <p>An entry is marked as a milestone when it meets at least one of three criteria: a shift in technical or product paradigm, an order-of-magnitude move in comparable capability or cost, or a binding regulatory, legal or structural turning point. At the end of each year we review the prior two years’ milestones to keep standards consistent across volumes.</p>
+            <p>An entry is marked as a milestone when it meets at least one of three criteria: a shift in technical or product paradigm, an order-of-magnitude move in comparable capability or cost, or a binding regulatory, legal or structural turning point. A preview, launch and later version of the same thing count once. At the end of each year we review the prior two years’ milestones to keep standards consistent across volumes. Event pages keep their addresses when the list changes.</p>
+            {candidates.length > 0 && <p>Major events less than 90 days old wait as candidates until a set review date. There {candidates.length === 1 ? 'is' : 'are'} {candidates.length} now: {candidates.map((e, i) => <>{i > 0 && '; '}<a class="link" href={href(recordPath(e.id))}>{e.title}</a> ({dotDate(e.candidate!)})</>)}.</p>}
             <p>The archive cites {sourceCount} source pages across {events.length} events. Each URL counts once. We prefer announcements, research papers, legal texts and demonstrations when available. When we cite reporting, we name the outlet and trace the claim back to its origin where possible.</p>
             <p>The <span class="ab-tag">Unverified</span> tag on {verifyCount} entries explains what remains uncertain, such as whether the code in <a class="link" href={href('/chronicle/#e272')}>a mathematical proof</a> establishes the same claim as the paper. A <span class="ab-tag">Date note</span> on {dateNoteCount} entries explains why we chose that date. A demo, a limited trial and a wider release can fall months apart.</p>
             <p>The <a class="link" href={href('/chronicle/#e71')}>GPT-4o voice demo</a>, July trial and September rollout count as one release. Each date is searchable. We explain substantive corrections and their evidence in the <a class="link" href="#log-h">changelog</a>.</p>

@@ -7,7 +7,7 @@ import { getData, type ChronicleEvent } from '../../lib/data';
 import { CHAPTERS, DATASETS, type DatasetSlug, getDatasetView } from '../../lib/datasets';
 import { dotDate } from '../../lib/dates';
 import { ENTITIES, getEntityView } from '../../lib/entities';
-import { getMilestoneSlugs } from '../../lib/milestones';
+import { getDossiers } from '../../lib/milestones';
 import { getPagePaths } from '../../lib/page-paths';
 import { developer, shortStudyBySlug } from '../../lib/research';
 import { revisits } from '../../lib/revisits';
@@ -122,10 +122,10 @@ function cardFor(path: string, lang: Lang): Card {
       items: events.filter(e => revisits.some(r => r.start.date === e.date && e.sources.includes(r.start.url))) };
   }
   if (type === 'events') {
-    const id = getMilestoneSlugs().find(s => s.slug === slug)!.id;
+    const id = getDossiers().find(s => s.slug === slug)!.id;
     const e = eventById.get(id)!;
     return {
-      section: t('里程碑档案', 'Milestones'), title: e.title, kicker: dotDate(e.date),
+      section: e.core ? t('里程碑档案', 'Milestones') : t('事件档案', 'Event record'), title: e.title, kicker: dotDate(e.date),
       foot: categoryLabel(e.category, lang) + '  ·  ' + t(`${e.sources.length} 个来源`, `${e.sources.length} source${e.sources.length === 1 ? '' : 's'}`),
       items: [e],
     };

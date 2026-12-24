@@ -76,6 +76,7 @@ npm run sync:dates # 根据数据与内容改动自动更新 page-dates.yaml 的
 
 - 在 `src/data/page-dates.yaml` 按带尾斜杠的页面路径登记首发日 `published` 和最近实质修订日 `revised`。中英版默认共用记录，英文版有独立日期时另列完整的 `/en/…/` 记录。线索页的首发日默认沿用对应语言的 `threads.yaml`。日期不确定时可省略，例行构建不用刷新日期。
 - 文章署期、结构化数据和站点地图共享上述记录。事件和 RSS 保留历史发生日，数据表单独标注统计周期。修改事件或数据后，检查哪些页面需要更新修订日。
+- 独立档案页的网址登记在 `src/data/dossiers.yaml`，只增不删。里程碑降级时去掉 `core`，档案页、事实核对和旧链接照常保留。年末复核的名单变化写入 `updates.yaml`。
 - 里程碑的双语搜索文案在 `src/lib/milestone-search.ts`。需要澄清的问题按事件编号写在 `src/data/clarifications.yaml`，每条包含中英文 `q`、`a` 和出处 `refs`。单一来源可直接写事件编号，多来源用唯一网址片段选定材料，例如 `refs: [{event: 102, match: api-docs}]`。构建时会检查出处是否匹配。
 - 需要直达原表时，可在 `refs` 中用 `at` 指定同一来源的相对路径或页码，如 `at: '#page=28'`。页面上的出处和结构化数据使用同一链接。
 - `npm run check:seo` 读取静态产物，检查标题和摘要、规范网址、双语互链、结构化数据、图片、站内链接与锚点。新增公开页面时同步维护 `src/lib/page-paths.ts` 和分享图模板，并从同语种首页两步内提供可直接访问的链接。
@@ -116,7 +117,8 @@ npm run sync:dates # 根据数据与内容改动自动更新 page-dates.yaml 的
   title: ChatGPT 四周年
   summary: 一句话说明发生了什么，只写来源里有的事实。
   category: 产品              # 模型 / 产品 / 公司与融资 / 政策与安全 / 硬件与算力 / 论文与技术 / 人物
-  core: true                  # 可选：里程碑（年轮上大一号的绿色珠子）
+  core: true                  # 可选：里程碑（年轮上大一号的珠子）。须先在 dossiers.yaml 登记档案页网址
+  candidate: 2027-02-28       # 可选：里程碑候补的复核日，与 core 只留一个。到期后 npm run validate 会提醒
   threads: [users, agents]    # 可选：归入哪些线索（见 threads.yaml 的 slug）
   note: 可选的编者按：补充“为什么重要”，不要复述 summary。
   dateNote: 可选：日期说明，如“官方文章发布于 11-29”，以小字显示。

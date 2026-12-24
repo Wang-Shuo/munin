@@ -36,6 +36,8 @@ export interface RawEvent {
   summary: string;
   category: string;
   core?: boolean;
+  /** 里程碑候补的复核日。不满 90 天的重大事件到期再定 */
+  candidate?: string;
   threads?: string[];
   note?: string;
   /** 日期考据（如“官方文章发布于 11-29”），小字显示 */

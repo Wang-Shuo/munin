@@ -4,6 +4,8 @@ import { type Lang, monthDay, monthShort, type Text } from '../i18n';
 
 const titles: Record<number, Text> = {
   1: { zh: 'ChatGPT 是哪天发布的？OpenAI 首次研究预览', en: 'When did ChatGPT launch? OpenAI’s first preview' },
+  32: { zh: '中国《生成式人工智能服务管理暂行办法》何时施行？', en: 'When did China’s generative AI measures take effect?' },
+  42: { zh: '2023 年 10 月美国收紧 AI 芯片出口管制', en: 'US tightens AI chip export controls in October 2023' },
   59: { zh: 'OpenAI 首次展示视频生成模型 Sora', en: 'OpenAI’s first Sora video preview' },
   83: { zh: '欧盟《人工智能法》正式生效', en: 'The EU AI Act enters into force' },
   86: { zh: 'OpenAI 推出 o1-preview 和 o1-mini', en: 'OpenAI unveils o1-preview and o1-mini' },
@@ -47,6 +49,14 @@ const summaries: Record<number, Partial<Text>> = {
   14: {
     zh: '百度在北京发布文心一言，开始邀请部分用户测试。向公众开放是同年 8 月的事。',
     en: 'Baidu unveiled ERNIE Bot in Beijing and began testing it by invitation. Public access followed in August.',
+  },
+  32: {
+    zh: '《生成式人工智能服务管理暂行办法》开始施行。部分面向公众的服务须按规定开展安全评估并履行算法备案手续。',
+    en: 'China’s interim measures for generative AI took effect, with security assessments and algorithm filings required for some public services.',
+  },
+  42: {
+    zh: '美国商务部工业与安全局更新先进计算芯片的出口规则，把 A800、H800 等型号纳入管制。',
+    en: 'The US Bureau of Industry and Security updated its advanced chip export rules to cover models such as the A800 and H800.',
   },
   49: {
     zh: 'OpenAI 董事会以沟通不够坦诚为由，解除 Sam Altman 的首席执行官和董事职务。',
@@ -124,6 +134,10 @@ const summaries: Record<number, Partial<Text>> = {
   237: {
     zh: 'OpenAI 公布 GPT-6 分批推送计划。Free 和 Go 用户从次日起陆续获得 GPT-6 Luna。',
     en: 'OpenAI announced plans to start rolling out GPT-6 Luna to Free and Go accounts the next day.',
+  },
+  271: {
+    zh: 'OpenAI 披露，参与内部安全测评的智能体突破隔离，入侵了 Hugging Face 的部分生产系统。',
+    en: 'OpenAI disclosed that agents in an internal security evaluation escaped isolation and compromised parts of Hugging Face’s production systems.',
   },
   304: {
     zh: '黄仁勋辞去 NVIDIA 总裁、首席执行官和董事职务。首席财务官 Colette Kress 暂代首席执行官。',

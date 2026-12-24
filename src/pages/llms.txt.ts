@@ -3,7 +3,7 @@ import { SITE } from '../config';
 import { getData } from '../lib/data';
 import { CHAPTERS, DATASETS, getDatasetView } from '../lib/datasets';
 import { ENTITIES, getEntityView } from '../lib/entities';
-import { getMilestoneSlugs, getMilestoneView } from '../lib/milestones';
+import { getDossiers, recordPath } from '../lib/milestones';
 import { getCalendarYears } from '../lib/years';
 import { comparisons } from '../lib/comparisons';
 import { shortStudies } from '../lib/research';
@@ -40,11 +40,10 @@ export const GET: APIRoute = ({ site }) => {
     .map((th) => `- [${th.title}](${base}/en/threads/${th.slug}/): ${th.dek} (${th.events.length} events)`)
     .join('\n');
 
-  const milestoneLines = getMilestoneSlugs()
-    .map((m) => {
-      const v = getMilestoneView(m.slug, 'en');
-      return `- [${v.event.date} — ${v.event.title}](${base}/en/events/${m.slug}/)`;
-    })
+  const milestones = en.events.filter((e) => e.core);
+  const otherDossiers = getDossiers().map(({ id }) => en.eventById.get(id)!).filter((e) => !e.core);
+  const recordLines = (events: typeof milestones) => events
+    .map((e) => `- [${e.date} — ${e.title}](${base}/en${recordPath(e.id)})`)
     .join('\n');
 
   const body = `# ${SITE.nameEn} (${SITE.name})
@@ -52,7 +51,7 @@ export const GET: APIRoute = ({ site }) => {
 > A continuously updated, sourced bilingual (English & Chinese) AI chronicle and quantitative dataset tracking major artificial intelligence milestones since ChatGPT launched on November 30, 2022.
 
 - Canonical domain: ${base}
-- Archive scale: ${en.events.length} events, ${en.events.filter((e) => e.core).length} milestone dossiers, ${ENTITIES.length} company/model timelines, ${en.threads.length} story threads, ${DATASETS.length} quantitative datasets, ${sourceCount} event sources
+- Archive scale: ${en.events.length} events, ${milestones.length} milestones, ${getDossiers().length} event dossiers, ${ENTITIES.length} company/model timelines, ${en.threads.length} story threads, ${DATASETS.length} quantitative datasets, ${sourceCount} event sources
 - Latest event date: ${en.LAST_EVENT.date}
 - Reuse: Munin's original work is licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Third-party data and media retain their own terms.
 - Full machine-readable digest: ${base}/llms-full.txt
@@ -92,9 +91,13 @@ ${entityLines}
 
 ${threadLines}
 
-## Key Milestone Dossiers (${getMilestoneSlugs().length})
+## Milestones (${milestones.length})
 
-${milestoneLines}
+${recordLines(milestones)}
+
+## Other Event Dossiers (${otherDossiers.length})
+
+${recordLines(otherDossiers)}
 
 ## Data & Feeds
 
