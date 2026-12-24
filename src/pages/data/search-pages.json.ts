@@ -4,7 +4,7 @@ import { studyGuides } from '../../lib/research';
 import { revisits } from '../../lib/revisits';
 import { getCalendarYears } from '../../lib/years';
 import { recordPath } from '../../lib/milestones';
-import { getStories } from '../../lib/stories';
+import { getStories, leadSentence } from '../../lib/stories';
 import { ENTITIES } from '../../lib/entities';
 import { getData } from '../../lib/data';
 import { mediaComparison } from '../../lib/comparisons';
@@ -71,7 +71,7 @@ export const GET: APIRoute = () => {
     if (s.slug === 'media') terms.push('全双工语音', 'full-duplex voice', 'Gemini Live Duplex 1', 'GPT-Live-1.2', 'MiniCPM-o 5.5');
     if (s.slug === 'price') terms.push('bookstore', '书店账单');
     if (s.slug === 'reasoning') terms.push('球拍题', '球拍和球', 'bat and ball');
-    const excerpt = { zh: s.intro.split(/(?<=[。？])/)[0], en: en.intro.split(/(?<=[.?])\s+/)[0] };
+    const excerpt = { zh: leadSentence(s.intro, 'zh'), en: leadSentence(en.intro, 'en') };
     return { slug: s.slug, path: s.path, title, excerpt, index: index(title.zh, title.en, ...terms) };
   });
   const entities = ENTITIES.map(({ slug, zh, en }) => ({

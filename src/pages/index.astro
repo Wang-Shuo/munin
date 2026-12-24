@@ -15,10 +15,11 @@ import { dotDate } from '../lib/dates';
 import { ink } from '../lib/ribbons';
 import { buildGraph, websiteId } from '../lib/schema';
 import { sourceKind } from '../lib/source-labels';
-import { coverSlug, getStories } from '../lib/stories';
+import { coverSlug, getStories, leadSentence } from '../lib/stories';
 import { recordPath } from '../lib/milestones';
 import { storyImage } from '../lib/story-images';
 import { developer, shortStudies } from '../lib/research';
+import { trialEstimates } from '../components/research/developer-study-data';
 import { revisits, verdicts } from '../lib/revisits';
 import { getCalendarYears } from '../lib/years';
 import '../styles/home.css';
@@ -70,8 +71,6 @@ const period = (s: (typeof stories)[number]) => {
   const years = s.moments.map(m => m.event.year);
   return years[0] === years[2] ? years[0] : `${years[0]} — ${years[2]}`;
 };
-const firstSentence = (text: string) =>
-  (zh ? text.split(/(?<=[。？])/)[0] : text.split(/(?<=[.?])\s+/)[0]) ?? text;
 
 // 数据年鉴四章各取一张代表图，读数与口径和年鉴同源。
 const spotlightSlugs: DatasetSlug[] = ['chatgpt-users', 'ai-time-horizon', 'llm-api-pricing', 'nvidia-datacenter-revenue'];
@@ -81,6 +80,8 @@ const spotlights = spotlightSlugs.map((slug, idx) => ({
   view: getDatasetView(slug, lang),
 }));
 
+// 横轴从 −40% 到 +40%，中点表示耗时不变。
+const onScale = (pct: number) => (pct + 40) / .8;
 const featuredRevisits = ['pause', 'stargate'].map(slug => revisits.find(r => r.slug === slug)!);
 const licenseStudy = shortStudies.find(s => s.slug === 'open')!;
 const latest = events.slice(-6).reverse();
@@ -108,8 +109,8 @@ const calendarYears = getCalendarYears();
         </h1>
         <p class="hero-deck">
           {t({
-            zh: `自 ChatGPT 发布起，逐日整理 ${events.length} 件 AI 大事、${DATASETS.length} 组可引用数据与原创专题。每条事实均附一手来源，供普通读者读懂，也供研究者随时查证。`,
-            en: `A continuously updated archive of ${events.length} AI events, ${DATASETS.length} citable datasets and original studies since ChatGPT launched. Built to read clearly and check against primary sources.`,
+            zh: `自 ChatGPT 发布起，逐日整理 ${events.length} 件 AI 大事、${DATASETS.length} 组可引用数据与原创专题。每件事都附来源，优先引用公告、论文和法规原文，部分来自媒体报道。`,
+            en: `A continuously updated archive of ${events.length} AI events, ${DATASETS.length} citable datasets and original studies since ChatGPT launched. Every event links to its sources, original documents first and news reports where needed.`,
           })}
         </p>
         <a class="hero-search" href={href('/chronicle/#search')} data-search-trigger aria-label={t({ zh: '搜索事件、型号、日期或编号', en: 'Search events, models, dates or IDs' })}>
@@ -157,6 +158,19 @@ const calendarYears = getCalendarYears();
           <div class="study-stat">
             <b class="num">+19%</b>
             <span>{t({ zh: '首轮估计耗时变化 · 附复算脚本与双任务自测工具', en: 'First-trial time estimate · With Python script & self-test' })}</span>
+          </div>
+          <div class="study-range">
+            <span>{t({ zh: 'AI 纪年复算三组耗时变化，横线为 95% 置信区间', en: 'Munin’s estimates for three groups, with 95% confidence intervals' })}</span>
+            {trialEstimates.map(row => (
+              <div>
+                <span>{t(row.group)}</span>
+                <span class="study-interval" aria-hidden="true">
+                  <i style={{ left: onScale(row.low) + '%', width: onScale(row.high) - onScale(row.low) + '%' }}></i>
+                  <b style={{ left: onScale(row.pct) + '%' }}></b>
+                </span>
+                <strong class="num">{(row.pct > 0 ? '+' : '−') + Math.abs(row.pct)}%</strong>
+              </div>
+            ))}
           </div>
           <span class="study-cta">{t({ zh: '读研究，算自己的时间账', en: 'Read the study and time your own tasks' })}<Icon name="arrow" size={16} /></span>
         </a>
@@ -225,7 +239,7 @@ const calendarYears = getCalendarYears();
               <span class="story-card-period num">{period(s)}</span>
             </div>
             <h3>{s.title[0]}<em>{s.title[1]}</em>{s.title[2]}</h3>
-            <p>{firstSentence(s.intro)}</p>
+            <p>{leadSentence(s.intro, lang)}</p>
           </a>
         ))}
       </div>
@@ -257,7 +271,7 @@ const calendarYears = getCalendarYears();
     <section class="home-band" aria-labelledby="recent-h">
       <header class="band-head">
         <h2 id="recent-h">{t({ zh: '近期发生', en: 'Recent events' })}</h2>
-        <a href={href('/chronicle/')}>{t({ zh: `大事记 · ${events.length} 件事`, en: `Archive · ${events.length} events` })}<Icon name="arrow" size={16} /></a>
+        <a href={href('/chronicle/?sort=desc')}>{t({ zh: `大事记 · ${events.length} 件事`, en: `Archive · ${events.length} events` })}<Icon name="arrow" size={16} /></a>
       </header>
       <ol class="recent-list">
         {latest.map(e => (

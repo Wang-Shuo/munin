@@ -1,6 +1,9 @@
 // 数据检查：npm run validate（构建前自动执行）。发现错误时以非零状态退出。
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { openSync } from 'fontkit';
 import YAML from 'yaml';
+import { titleChars } from './title-chars.mjs';
 
 const load = (f) => YAML.parse(readFileSync(new URL(`../src/data/${f}`, import.meta.url), 'utf8'));
 const events = load('events.yaml');
@@ -299,6 +302,13 @@ for (const r of revisitsData?.items ?? []) {
       err(`revisits.yaml ${r.slug}：外部证据需要有效的 date 与 https url`);
     }
   }
+}
+
+// 缺字会让同一个标题混用两种宋体。
+const titleFont = new Set(openSync(fileURLToPath(new URL('../public/fonts/munin-titles.woff2', import.meta.url))).characterSet);
+const missing = [...titleChars()].filter(([c]) => !titleFont.has(c.codePointAt(0)));
+if (missing.length) {
+  warn.push(`标题字体缺 ${missing.length} 个字：${missing.map(([c]) => c).join('')}（如「${missing[0][1]}」）。运行 uv run scripts/title-font.py 补齐`);
 }
 
 for (const w of warn) console.warn('⚠ ' + w);

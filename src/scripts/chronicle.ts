@@ -135,21 +135,25 @@ export function initChronicle() {
     highlighted.clear();
   }
 
-  function highlightTerms(rawQuery: string): RegExp | null {
+  function highlightTerms(rawQuery: string, loose: boolean): RegExp | null {
     const cleaned = rawQuery.replace(/#e?\d+/gi, ' ').trim();
     if (!cleaned) return null;
     const rawTokens = cleaned.match(/[A-Za-z0-9][A-Za-z0-9.+-]*|[\p{Script=Han}]+/gu) ?? [];
-    const tokens = [...new Set(rawTokens.filter((tok) =>
+    const wanted = rawTokens.filter((tok) =>
       /[\p{Script=Han}]/u.test(tok) ? tok.length >= 1 : (tok.length >= 2 && !/^\d{4}$/.test(tok)),
-    ))].sort((a, b) => b.length - a.length);
+    );
+    // 放宽匹配时原词不会整段出现，改为标出它的前段或后段。
+    const parts = loose ? wanted.filter((tok) => /^[\p{Script=Han}]{3,}$/u.test(tok)).flatMap((tok) =>
+      Array.from({ length: tok.length - 2 }, (_, i) => [tok.slice(0, i + 2), tok.slice(i + 1)]).flat()) : [];
+    const tokens = [...new Set([...wanted, ...parts])].sort((a, b) => b.length - a.length);
     if (!tokens.length) return null;
     const escaped = tokens.map((tok) => tok.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
     return new RegExp(`(${escaped.join('|')})`, 'gi');
   }
 
-  function paintHighlights(rowsToMark: HTMLElement[], queryText: string) {
+  function paintHighlights(rowsToMark: HTMLElement[], queryText: string, loose = false) {
     clearHighlights();
-    const re = highlightTerms(queryText);
+    const re = highlightTerms(queryText, loose);
     if (!re || !rowsToMark.length) return;
     for (const row of rowsToMark) {
       let touched = false;
@@ -191,10 +195,15 @@ export function initChronicle() {
 
   function apply(push = true) {
     syncOrder();
-    const query = parseSearchQuery(state.q);
-    const needle = query.key;
+    let query = parseSearchQuery(state.q);
     if (query.needsIndex || query.date.length === 10 || query.date.length === 4) ensureSearchIndex();
     const onlyCharts = resources.charts.length > 0 && chartDirectory(query);
+    // 整词没有结果时才放宽，已有的精确结果不受影响。
+    if (query.canLoosen && searchIndex && !findReadings(resources, query, lang).length &&
+      !rows.some(row => query.matches(attributes.get(row)!.id, attributes.get(row)!.date, textOf(row)))) {
+      query = parseSearchQuery(state.q, true);
+    }
+    const needle = query.key;
     visible = [];
     // 类别、线索各自单选。计数保留其他维度，表示切换到这个选项后能看到多少条。
     const byCategory = new Map<string, number>();
@@ -290,13 +299,13 @@ export function initChronicle() {
       return item;
     }));
     empty.hidden = n > 0 || !!found.length;
-    paintHighlights(query.needsIndex && !query.invalidDate ? visible : [], query.text);
+    paintHighlights(query.needsIndex && !query.invalidDate ? visible : [], query.text, query.loose);
     if (!n) {
       renderEmpty(query, parts);
       pill?.classList.remove('on');
     }
     countEl.textContent = zh
-      ? (filtered ? `找到 ${n} 件` : `共 ${n} 件`)
+      ? (filtered ? `${query.loose && n ? '相近结果' : '找到'} ${n} 件` : `共 ${n} 件`)
       : `${n} ${filtered ? (n === 1 ? 'result' : 'results') : (n === 1 ? 'event' : 'events')}`;
     if (found.length && !n) countEl.textContent = zh ? `${found.length} 条相关内容` : `${found.length} related result${found.length > 1 ? 's' : ''}`;
     showResults.textContent = n

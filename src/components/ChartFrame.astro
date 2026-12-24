@@ -509,17 +509,12 @@ const sharedSource = sources.length > 1 && sources.every(source => source === so
       border-top: 0;
       border-bottom-color: var(--rule-2);
     }
-    .chart-probe .chart-hint {
-      font-size: 12px;
-      opacity: 0.72;
-      transition: opacity 0.18s;
-    }
+    .chart-probe .chart-hint { font-size: 12px }
     .chart-probe button {
       height: 32px;
       opacity: 0.48;
       transition: opacity 0.18s, color 0.18s, background 0.18s;
     }
-    .chart:is(:hover, :focus-within) .chart-probe .chart-hint,
     .chart:is(:hover, :focus-within) .chart-probe button,
     .chart-probe:has(.chart-tip:not([hidden])) button {
       opacity: 1;

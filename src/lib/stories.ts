@@ -34,6 +34,16 @@ export const coverSlug: string = YAML.parse(cover).story;
 if (new Set(stories.map(s => s.slug)).size !== stories.length || !stories.some(s => s.slug === coverSlug)) {
   throw new Error('Check story slugs and cover.yaml');
 }
+// 摘出导语的第一句。引号里还有下一句时，读到引号合上为止。
+export function leadSentence(text: string, lang: Lang) {
+  const count = (s: string, marks: RegExp) => s.match(marks)?.length ?? 0;
+  let lead = '';
+  for (const part of text.split(lang === 'zh' ? /(?<=[。？]」?)(?!」)/ : /(?<=[.?]”?)(?=\s)/)) {
+    lead += part;
+    if (count(lead, /[「“]/g) === count(lead, /[」”]/g)) break;
+  }
+  return lead;
+}
 export const storyPaths = () => stories.map(({ slug }) => ({ params: { slug } }));
 
 // 选定一份材料，保留原始事件日或榜单快照日。后续不随每天的构建日期漂移。

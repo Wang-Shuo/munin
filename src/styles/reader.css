@@ -172,6 +172,8 @@ html:has(.quick-find[open]) { overflow: hidden }
 .quick-field, .quick-find li, .quick-find button, .quick-find a { display: flex; align-items: center; gap: 12px }
 .quick-field { border-bottom: 1px solid var(--brand-red) }
 .quick-field input { min-width: 0; flex: 1; border: 0; background: transparent; padding: 12px 0; font-size: 18px; outline: none }
+/* 右侧的关闭按钮已能清空并收起，不再叠加浏览器自带的蓝色清除键。 */
+.quick-field input::-webkit-search-cancel-button { -webkit-appearance: none }
 .quick-field input::placeholder, .quick-find time, .quick-find p { color: var(--ink-3) }
 .quick-find p { font-size: 13px; padding-block: 17px 6px }
 .quick-find li { justify-content: space-between; flex-wrap: wrap; border-bottom: 1px solid var(--rule) }

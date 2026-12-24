@@ -31,18 +31,17 @@
   letter-spacing: .03em;
 }
 .hero-kicker .kicker-day {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
   color: var(--brand-red);
   font-weight: 600;
 }
 .hero-kicker .kicker-day::before {
   content: '';
+  display: inline-block;
+  vertical-align: .28em;
   width: 26px;
   height: 2px;
+  margin-inline-end: 10px;
   background: currentColor;
-  flex: none;
 }
 .hero-kicker a {
   display: inline-flex;
@@ -260,6 +259,21 @@
   color: var(--brand-red);
 }
 .study-stat span { font-size: 13.5px; color: var(--ink-3) }
+/* 三组估计填满与右栏等高时多出的空白，单栏时卡片自然收紧，不再显示。 */
+.study-range { display: flex; flex-direction: column; flex: 1; margin-top: 20px; font-size: 13.5px; color: var(--ink-2) }
+.study-range > span { display: block; font-size: 13px; color: var(--ink-3); margin-bottom: 4px }
+.study-range > div { display: grid; grid-template-columns: 6.8em minmax(0, 1fr) 4em; align-items: center; gap: 14px; flex: 1 0 32px; max-height: 46px }
+.study-range strong { text-align: right; font-weight: 600; color: var(--ink) }
+.study-interval {
+  position: relative;
+  height: 16px;
+  background:
+    linear-gradient(var(--ink-3), var(--ink-3)) center / 1px 100% no-repeat,
+    linear-gradient(var(--rule), var(--rule)) center / 100% 1px no-repeat;
+}
+.study-interval i, .study-interval b { position: absolute; top: 50%; transform: translateY(-50%); background: var(--chart-s3) }
+.study-interval i { height: 3px }
+.study-interval b { width: 9px; height: 9px; border-radius: 50%; transform: translate(-50%, -50%) }
 .study-cta {
   display: inline-flex;
   align-items: center;
@@ -424,12 +438,13 @@
   min-height: 48px;
   padding-block: 11px;
 }
-.recent-list a:first-child { flex: 1; gap: 14px 3%; font-size: 16px }
+/* 列宽用固定单位。各行右侧的来源名长短不一，按百分比分栏会让标题左右错开。 */
+.recent-list a:first-child { flex: 1; gap: 14px clamp(20px, 2.6vw, 38px); font-size: 16px }
 .recent-list time, .recent-list li span, .recent-list li a:last-child { font-size: 14px; color: var(--ink-3) }
-.recent-list li span { width: 12%; font-size: 13px; white-space: nowrap }
+.recent-list li span { flex: 0 0 clamp(112px, 10.4vw, 150px); font-size: 13px; white-space: nowrap }
 .recent-list li strong { flex: 1; font-weight: 500 }
 .recent-list li small { color: var(--brand-red); margin-left: 8px }
-.recent-list li a:last-child { gap: 6px; color: var(--brand-red); white-space: nowrap }
+.recent-list li a:last-child { gap: 6px; min-width: 6.4em; justify-content: flex-end; color: var(--brand-red); white-space: nowrap }
 .recent-list a:hover { color: var(--brand-red) }
 .recent-list a:first-child svg { transition: transform .2s var(--ease) }
 .recent-list a:first-child:hover svg { transform: translateX(4px) }
@@ -489,6 +504,7 @@
 
 @media (max-width: 900px) {
   .studies-grid { grid-template-columns: 1fr }
+  .study-range { display: none }
 }
 
 @media (max-width: 760px) {

@@ -64,7 +64,8 @@ const moreGroups = [
   },
 ];
 const more = moreGroups.flatMap(g => g.items);
-const moreLabel = more.find(l => l.key === current)?.label ?? t({ zh: '更多', en: 'More' });
+// 名称保持不变，免得主栏目随当前页左右移动。当前位置用颜色、底线和读屏文字标出。
+const here = more.find(l => l.key === current);
 const other = lang === 'zh' ? 'en' : 'zh';
 const alternate = localePath(other, basePath(Astro.url.pathname));
 const switchHref = alternate === '/404/' ? '/404.html' : alternate;
@@ -85,7 +86,7 @@ const search = t({ zh: '搜索', en: 'Search' });
     <nav id="site-links" class="nav-links" aria-label={t({ zh: '主导航', en: 'Main' })}>
       {links.map((l) => <a class="nav-primary" href={href(l.path)} data-nav={l.key} aria-current={current === l.key ? 'page' : undefined}>{l.label}</a>)}
       <details class="nav-more">
-        <summary class:list={[more.some(l => l.key === current) && 'here']}>{moreLabel}<Icon name="down" size={15}/></summary>
+        <summary class:list={[here && 'here']}>{t({ zh: '更多', en: 'More' })}{here && <span class="visually-hidden">{t({ zh: `，当前：${here.label}`, en: `, current: ${here.label}` })}</span>}<Icon name="down" size={15}/></summary>
         <div class="nav-list">
           {moreGroups.map((group) => (
             <div class="nav-group" role="group" aria-labelledby={`nav-group-${group.id}`}>
@@ -186,6 +187,8 @@ const search = t({ zh: '搜索', en: 'Search' });
     .nav-more summary::-webkit-details-marker { display: none }
     .nav-more[open] summary, .nav-more summary:is(:hover,.here) { color: var(--brand-red) }
     .nav-more[open] summary svg { transform: rotate(180deg) }
+    .nav-more summary.here { position: relative }
+    .nav-more summary.here::after { content: ''; position: absolute; inset: auto 0 0; z-index: 1; height: 2px; background: currentColor }
     .nav-list {
       position: absolute;
       top: 100%;

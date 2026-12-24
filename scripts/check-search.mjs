@@ -34,6 +34,12 @@ export async function checkSearchJourneys(page, prefix) {
     await field.fill(query);
     assert.equal(await quick.locator('[data-result]').first().getAttribute('data-result'), id, query);
   }
+  // 整词没有结果时才放宽，两个入口给出同样的记录并说明是相近结果。
+  await field.fill('诺贝尔奖');
+  assert.deepEqual(await quick.locator('[data-result]').evaluateAll(nodes => nodes.map(n => n.dataset.result).sort()), ['89', '90']);
+  assert.match(await count.innerText(), /没有完全匹配|No exact match/);
+  await field.fill('诺贝尔');
+  assert.doesNotMatch(await count.innerText(), /没有完全匹配|No exact match/);
   await field.fill('METR');
   assert.equal(await quick.locator('[data-result="82"], [data-result="imo-cutoffs"]').count(), 0);
   // 同日四条新记录和三条旧闻进展。预览上限六条，进入档案后要能看到全部七条。
@@ -58,6 +64,9 @@ export async function checkSearchJourneys(page, prefix) {
     assert.ok(await rows.count() >= 2);
     assert.ok(await rows.evaluateAll(nodes => nodes.every(el => el.dataset.date.startsWith('2025-'))));
   }
+  await filter('诺贝尔奖');
+  await page.locator('#e89:not([hidden])').waitFor();
+  assert.deepEqual(await rows.evaluateAll(nodes => nodes.map(n => n.id).sort()), ['e89', 'e90']);
   // 从同一页面连续检查两个入口，既看是否命中，也核对实际地址与读数口径。
   for (const [query, key, path, expectedSource] of [
     ['球拍', 'story-reasoning', '/stories/reasoning/'], ['想一想', 'story-reasoning', '/stories/reasoning/'], ['bat and ball', 'story-reasoning', '/stories/reasoning/'],

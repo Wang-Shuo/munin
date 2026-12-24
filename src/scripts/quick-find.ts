@@ -61,10 +61,17 @@ export function initQuickFind() {
       suggestions.hidden = !!q.value.trim();
       return;
     }
-    const query = parseSearchQuery(q.value);
-    const { key, phrase, suggestedId } = query;
+    let query = parseSearchQuery(q.value);
     const allCharts = resources.charts.length > 0 && chartDirectory(query);
-    const matches = allCharts ? [] : entries.filter(({ event, index }) => query.matches(event.id, event.date, index));
+    const search = () => allCharts ? [] : entries!.filter(({ event, index }) => query.matches(event.id, event.date, index));
+    let matches = search();
+    let readings = findReadings(resources, query, lang);
+    if (query.canLoosen && !matches.length && !readings.length) {
+      query = parseSearchQuery(q.value, true);
+      matches = search();
+      readings = findReadings(resources, query, lang);
+    }
+    const { key, phrase, suggestedId } = query;
     if (phrase) {
       // 版本号后面紧接发布动作的标题排在同系列衍生版本前，避免 GPT-4o、GPT-4.5 挤掉 GPT-4。
       const model = /\d/.test(phrase);
@@ -80,7 +87,6 @@ export function initQuickFind() {
       matches.sort((a, b) => rank(a) - rank(b)
         || (a.title.includes(phrase) ? Number(!!b.event.core) - Number(!!a.event.core) : 0));
     }
-    const readings = findReadings(resources, query, lang);
     const charts = readings.filter(r => r.kind === 'chart');
     const others = readings.filter(r => r.kind !== 'chart');
     // 已定位到唯一图表样本时，补充的专题不能改变按回车直达该读数的行为。
@@ -106,7 +112,7 @@ export function initQuickFind() {
     const found: string[] = [];
     if (matches.length) {
       const year = query.date.length === 4 && !phrase ? query.date : '';
-      found.push(zh ? `${year ? year + ' 年发生 ' : '找到 '}${matches.length} 件事`
+      found.push(zh ? `${year ? year + ' 年发生 ' : query.loose ? '' : '找到 '}${matches.length} 件事`
         : `${matches.length} event${matches.length === 1 ? '' : 's'}${year ? ' in ' + year : ''}`);
     }
     for (const kind of new Set(readings.map(item => item.kind))) {
@@ -120,6 +126,7 @@ export function initQuickFind() {
     else if (inYearbook && !found.length) status.textContent = zh
       ? '没有匹配的记录。试试「普及率」「任务时长」或「API 价格」。'
       : 'No matches. Try “adoption”, “task length” or “API prices”.';
+    else if (found.length && query.loose) status.textContent = (zh ? '没有完全匹配，相近的有 ' : 'No exact match. Similar: ') + found.join(' · ');
     else status.textContent = found.join(' · ') || (zh ? '没有匹配的记录，试试型号或日期。' : 'No matches. Try a model or date.');
     const sourceLink = (url: string, title: string) => {
       const source = document.createElement('a');

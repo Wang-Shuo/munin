@@ -55,7 +55,14 @@ export function releaseSubject(index: string, phrase: string) {
   return models?.split(/[和与、]/).includes(phrase) ?? false;
 }
 
-export function parseSearchQuery(raw: string) {
+// 「诺贝尔奖」要能找到「诺贝尔物理学奖」。把词拆成前后两段，两段须按原顺序出现在同一字段内，中间最多隔八个字。
+// 首段至少两个字，只在整词没有任何结果时使用。
+const canLoosen = (word: string) => /\p{Script=Han}/u.test(word) && word.length >= 3;
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const loosePattern = (word: string) => new RegExp(Array.from({ length: word.length - 2 }, (_, i) =>
+  escapeRe(word.slice(0, i + 2)) + '[^|]{0,8}?' + escapeRe(word.slice(i + 2))).join('|'));
+
+export function parseSearchQuery(raw: string, loose = false) {
   const input = raw.normalize('NFKC').trim();
   const key = normSearch(input);
   const idMatch = key.match(/^(?:#e?|e)(\d+)$/);
@@ -69,11 +76,14 @@ export function parseSearchQuery(raw: string) {
   const words = (text.match(/[a-z0-9]+(?:[-.][a-z0-9]+)*|[\p{Script=Han}]+/giu) ?? [])
     .map(normSearch).filter(word => !/^(the|of|in|on|when|was|did|is|a|an)$/.test(word));
   const multiple = words.length > 1 && words.every(word => word.length >= 2);
+  const patterns = new Map(loose ? words.filter(canLoosen).map(word => [word, loosePattern(word)]) : []);
+  const has = (index: string, word: string) => contains(index, word) || !!patterns.get(word)?.test(index);
   function matchesText(index: string) {
-    return contains(index, phrase) || (multiple && words.every(word => contains(index, word)));
+    return contains(index, phrase) || ((multiple || (loose && words.length === 1)) && words.every(word => has(index, word)));
   }
   return {
     key, phrase, text, date, suggestedId, invalidDate, matchesText, releaseQuery: text !== term,
+    loose, canLoosen: !loose && id === null && !invalidDate && text === term && words.some(canLoosen),
     needsIndex: !!phrase && id === null && !invalidDate,
     suggestedMonth: date.length === 10 ? date.slice(0, 7) : '',
     matches(eventId: number, eventDate: string, index: string) {
