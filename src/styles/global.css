@@ -891,9 +891,6 @@ blockquote {
 .prose p + p {
   margin-top: 1.1em;
 }
-.prose p:first-child::first-letter {
-  font-family: var(--serif);
-}
 
 /* 入场动画：上浮 24px，按进入顺序错开 80ms */
 .js-reveal .reveal {

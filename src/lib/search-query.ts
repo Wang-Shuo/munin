@@ -5,6 +5,9 @@ const aliases: Record<string, string> = {
   深度求索: 'deepseek', 通义千问: 'qwen', 千问: 'qwen', 文心一言: 'ernie', 豆包: 'doubao', 可灵: 'kling',
   月之暗面: 'moonshot', 字节跳动: 'bytedance', 阿里巴巴: 'alibaba', 智谱: 'zhipu', 百度: 'baidu', 面壁智能: 'modelbest',
   谷歌: 'google', 微软: 'microsoft', 英伟达: 'nvidia', 苹果: 'apple', 亚马逊: 'amazon',
+  // 读者常用的另一种说法。查询和索引同时替换，正文不用为检索改写。
+  深度伪造: 'deepfake', 深伪: 'deepfake', 换脸: 'deepfake', 电力: '用电', 能耗: '用电', 耗电: '用电',
+  无人驾驶: '自动驾驶', 无人车: '自动驾驶', 下线: '停服', 停止服务: '停服',
 };
 const aliasPattern = new RegExp(Object.keys(aliases).join('|'), 'g');
 const foldAliases = (s: string) => s.replace(aliasPattern, name => aliases[name]);

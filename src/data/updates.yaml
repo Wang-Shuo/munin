@@ -1,6 +1,17 @@
 # 每次实质更新写一条，最新的放最前。id 同时用于关于页锚点和订阅标识，发布后不要改。
 # path 使用中文站内路径，英文自动加 /en。省略时订阅指向关于页的对应记录。
 # kind 可选：默认 content（内容、专题、图表与史料勘误），site 表示站点结构、界面或命名改版。
+- id: life-with-ai
+  date: 2026-12-24
+  path: /threads/society/
+  title: { zh: 补录 16 件社会影响事件，新增线索「生活里的变化」, en: '16 entries on social impact and a new thread, Life with AI' }
+  teaser:
+    zh: 谁的工作、课堂和账单变了？
+    en: Whose job, classroom or power bill changed?
+  body:
+    zh: 档案此前以模型发布和公司动态为主，就业、能源、伪造影像、自动驾驶和法庭误用都没有收录。这次按原始材料补录 16 件，包括编剧工会的 AI 条款、香港伪造视频会议诈骗、斯坦福就业研究、Cruise 与 Waymo 被限制运营，以及纽约市学校暂停学生使用生成式 AI。它们和 8 条已有记录组成第 14 条线索。涉及诉讼和裁员的条目只写指控、回应和公司说法，不代替法院或研究下结论。
+    en: The archive had centered on model launches and company news, with nothing on jobs, energy, faked video, self-driving cars or fabricated court citations. Working from original material, we added 16 entries. They include the screenwriters’ AI terms, the Hong Kong deepfake scam, Stanford’s employment study, limits on Cruise and Waymo, and New York City’s pause on student use of generative AI. Together with eight existing records they form the 14th thread. Entries on lawsuits and layoffs report claims and responses without drawing conclusions for courts or researchers.
+
 - id: why-milestones-matter
   date: 2026-12-24
   path: /events/deepseek-r1-open-source/#why

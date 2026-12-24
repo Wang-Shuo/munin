@@ -64,6 +64,11 @@ export async function checkSearchJourneys(page, prefix) {
     assert.ok(await rows.count() >= 2);
     assert.ok(await rows.evaluateAll(nodes => nodes.every(el => el.dataset.date.startsWith('2025-'))));
   }
+  // 常见的另一种说法要找到同一批记录。
+  for (const [query, id] of [['深度伪造', 'e359'], ['电力', 'e360'], ['能耗', 'e368'], ['无人驾驶', 'e370'], ['Sora 下线', 'e210'], ['Waymo', 'e358']]) {
+    await filter(query);
+    await page.locator('#' + id + ':not([hidden])').waitFor();
+  }
   await filter('诺贝尔奖');
   await page.locator('#e89:not([hidden])').waitFor();
   assert.deepEqual(await rows.evaluateAll(nodes => nodes.map(n => n.id).sort()), ['e89', 'e90']);

@@ -32,8 +32,9 @@ const chartName = {
 // 目录分组。后续新增未归组的线索自动附在末尾
 const GROUP_DEFS = [
   { key: 'cap', zh: '能力与研究', en: 'AI capabilities', short: { zh: '能力与研究', en: 'Capabilities' }, slugs: ['agents', 'reasoning', 'embodied', 'science', 'media'] },
-  { key: 'prod', zh: '产品与市场', en: 'Products & markets', short: { zh: '产品与市场', en: 'Products' }, slugs: ['entry', 'users', 'open', 'china'] },
-  { key: 'eco', zh: '算力、资本与规则', en: 'Compute, capital & policy', short: { zh: '产业与规则', en: 'Industry' }, slugs: ['price', 'capital', 'rules', 'people'] },
+  { key: 'prod', zh: '产品与市场', en: 'Products & markets', short: { zh: '产品与市场', en: 'Products' }, slugs: ['entry', 'open', 'china'] },
+  { key: 'eco', zh: '算力、资本与规则', en: 'Compute, capital & policy', short: { zh: '产业与规则', en: 'Industry' }, slugs: ['price', 'capital', 'rules'] },
+  { key: 'life', zh: '社会与人', en: 'People & society', short: { zh: '社会与人', en: 'Society' }, slugs: ['society', 'users', 'people'] },
 ];
 const groupedSlugs = new Set(GROUP_DEFS.flatMap((g) => g.slugs));
 const extra = threads.filter((th) => !groupedSlugs.has(th.slug));
@@ -70,7 +71,7 @@ const threadsTitle = t({
   en: `${threads.length} AI timelines by topic (2022–${lastYear}) · ${SITE.nameEn}`,
 });
 const threadsDesc = t({
-  zh: '推理模型如何演进？大模型 API 价格为何涨跌？沿着智能体、开放权重、算力与监管等主题，按时间追踪同一个问题，查阅相关来源。',
+  zh: '推理模型如何演进？大模型 API 价格为何涨跌？沿着智能体、开放权重、算力、监管与社会影响等主题，按时间追踪同一个问题，查阅相关来源。',
   en: 'How did reasoning models evolve? When did API prices fall? Follow a topic over time, from AI agents and open weights to robotics and regulation.',
 });
 const threadsJsonLd = buildGraph(siteBase, lang, [

@@ -34,6 +34,15 @@
   sources:
     - https://x.com/perplexity_ai/status/1600551871554338816
     - https://en.wikipedia.org/wiki/Perplexity_AI
+- id: 355
+  date: 2023-01-18
+  title: '《时代》调查为 ChatGPT 标注有害内容的肯尼亚工人'
+  summary: 据《时代》调查，OpenAI 的外包商 Sama 雇用肯尼亚工人给有害文本分类，到手时薪约 1.32 至 2 美元。OpenAI 证实，这些工作用于开发识别有害内容的工具，工具后来装进了 ChatGPT。
+  category: 公司与融资
+  threads: [society]
+  note: '《时代》写道，工作内容造成的心理创伤，最终促使 Sama 在 2022 年 2 月提前八个月终止了与 OpenAI 的合作。'
+  sources:
+    - https://time.com/6247678/openai-chatgpt-kenya-workers/
 - id: 3
   date: 2023-01-23
   title: Microsoft 扩大对 OpenAI 的投资
@@ -333,6 +342,16 @@
   threads: [ open ]
   sources:
     - https://blog.vllm.ai/2023/06/20/vllm.html
+- id: 356
+  date: 2023-06-22
+  title: 律师引用 ChatGPT 编造的判例，被美国法院罚款
+  summary: 在 Mata 诉 Avianca 航空案中，两名律师提交了 ChatGPT 编造的判例，法院质疑后仍坚持其真实。纽约南区联邦法院判两人和所在律所共同缴纳 5000 美元罚款。
+  category: 政策与安全
+  threads: [society, rules]
+  note: 法官写道，借助可靠的 AI 工具并无不妥，但律师有责任核对提交的内容。截至 2026 年 12 月，一个公开案例库已收录 2,479 起涉及 AI 虚构内容的裁判。
+  sources:
+    - https://storage.courtlistener.com/recap/gov.uscourts.nysd.575368/gov.uscourts.nysd.575368.54.0_3.pdf
+    - https://www.damiencharlotin.com/hallucinations/
 - id: 246
   date: 2023-07-11
   title: Claude 2 发布
@@ -486,6 +505,16 @@
   sources:
     - https://news.qq.com/rain/a/20231009A0AHN000
     - https://cn.chinadaily.com.cn/a/202310/10/WS652517eaa310d5acd87694a2.html
+- id: 357
+  date: 2023-10-09
+  title: 美国编剧工会批准写入 AI 条款的合同
+  summary: 美国编剧工会公布，新合同以 99% 的赞成票获批。合同规定，AI 不能写作或改写剧本，公司不能要求编剧使用 AI，交给编剧的材料如含 AI 生成内容，必须事先告知。
+  category: 政策与安全
+  threads: [society, media, rules]
+  note: 用剧本训练 AI 的争议没有在合同里解决。工会保留了主张这种做法违反合同或法律的权利。
+  sources:
+    - https://www.wgacontract2023.org/the-campaign/summary-of-the-2023-wga-mba
+    - https://www.wgacontract2023.org/announcements/2023-mba-ratified
 - id: 279
   date: 2023-10-10
   title: SWE-bench 发布
@@ -513,6 +542,17 @@
   sources:
     - https://www.bis.gov/press-release/commerce-strengthens-restrictions-advanced-computing-semiconductors-semiconductor-manufacturing-equipment
     - https://www.cnbc.com/2023/10/17/us-bans-export-of-more-ai-chips-including-nvidia-h800-to-china.html
+- id: 358
+  date: 2023-10-24
+  title: 加州叫停 Cruise 的无人驾驶出租车
+  summary: 加州车辆管理局（DMV）即日暂停 Cruise 的自动驾驶商用许可和无人测试许可。所列理由包括车辆在公共道路上不安全，以及公司对安全信息作了不实陈述。
+  category: 政策与安全
+  threads: [society, embodied, rules]
+  note: 两个半月前，加州公用事业委员会刚批准 Cruise 和 Waymo 在旧金山全天收费载客。2024 年 12 月，通用汽车宣布不再为 Cruise 的无人出租车业务出资。
+  sources:
+    - https://www.dmv.ca.gov/portal/news-and-media/dmv-statement-on-cruise-llc-suspension/
+    - https://www.cpuc.ca.gov/news-and-updates/all-news/cpuc-approves-permits-for-cruise-and-waymo-to-charge-fares-for-passenger-service-in-sf-2023
+    - https://news.gm.com/home.detail.html/Pages/news/us/en/2024/dec/1210-gm.html
 - id: 43
   date: 2023-10-30
   title: 拜登签署 AI 行政令 14110
@@ -668,6 +708,18 @@
   threads: [ china ]
   sources:
     - https://mp.weixin.qq.com/s/QfVM52oecfjLVDz-EXRyHA
+- id: 359
+  date: 2024-02-02
+  title: 香港警方披露伪造视频会议诈骗，涉案约 2 亿港元
+  summary: 香港警方说，一家跨国公司的员工参加视频会议时，画面里的首席财务官和其他同事都是伪造的。这名员工随后分 15 次转出约 2 亿港元。
+  category: 政策与安全
+  threads: [society, media]
+  note: 2024 年 5 月，英国工程公司奥雅纳（Arup）确认自己就是受害公司。香港政府后来说明，会议是用公开影像预先合成的录像，双方没有真正对话。
+  dateNote: 警方于 1 月底接到报案，2 月 2 日向媒体披露。
+  sources:
+    - https://www.cnn.com/2024/02/04/asia/deepfake-cfo-scam-hong-kong-intl-hnk
+    - https://www.cnn.com/2024/05/16/tech/arup-deepfake-scam-loss-hong-kong-intl-hnk
+    - https://www.info.gov.hk/gia/general/202406/26/P2024062600192.htm
 - id: 58
   date: 2024-02-08
   title: Bard 更名 Gemini
@@ -1151,7 +1203,7 @@
   summary: Megan Garcia 在诉状中称，Character.AI 的聊天机器人存在设计缺陷，未充分警示风险。她主张被告应对她 14 岁儿子的自杀身亡承担责任。
   dateNote: 诉状于 10 月 22 日提交佛罗里达中区联邦法院，CBS 等媒体于次日报道。
   category: 政策与安全
-  threads: [ rules, users ]
+  threads: [ rules, users , society]
   note: 原告代理机构在 2026 年 1 月的诉讼回顾中称，Character.AI 已同意和解。
   sources:
     - https://techjusticelaw.org/wp-content/uploads/2024/10/FILED-COMPLAINT_Garcia-v-Character-Technologies-Inc.pdf
@@ -1551,6 +1603,16 @@
   threads: [ open ]
   sources:
     - https://ai.meta.com/blog/llama-4-multimodal-intelligence/
+- id: 360
+  date: 2025-04-10
+  title: 国际能源署预计，数据中心用电到 2030 年将翻倍以上
+  summary: 国际能源署（IEA）在《能源与 AI》报告中预计，全球数据中心用电量到 2030 年将增至约 945 太瓦时，略高于日本目前的全国用电量。AI 是推动增长的首要因素。
+  category: 硬件与算力
+  threads: [society, capital]
+  note: IEA 2026 年的更新说，2025 年全球数据中心用电增长 17%，其中 AI 数据中心增长 50%。报告也写道，条件合适时，数据中心不一定会推高电价。
+  sources:
+    - https://www.iea.org/news/ai-is-set-to-drive-surging-electricity-demand-from-data-centres-while-offering-the-potential-to-transform-how-the-energy-sector-works
+    - https://www.iea.org/reports/key-questions-on-energy-and-ai/executive-summary
 - id: 125
   date: 2025-04-15
   title: 可灵 2.0
@@ -1623,6 +1685,17 @@
     t: 11
   sources:
     - https://openai.com/index/introducing-codex/
+- id: 361
+  date: 2025-05-19
+  title: 美国《TAKE IT DOWN 法案》签署，管制未经同意的私密影像
+  summary: 美国总统特朗普签署《TAKE IT DOWN 法案》。法案管制未经本人同意发布的私密影像，AI 伪造的影像也在内。平台接到有效请求后，须在 48 小时内删除。
+  category: 政策与安全
+  threads: [society, media, rules]
+  note: 平台的期限是 2026 年 5 月 19 日。当天，联邦贸易委员会（FTC）宣布开始执法，并开通了投诉网站。
+  sources:
+    - https://www.whitehouse.gov/briefings-statements/2025/05/icymi-president-trump-signs-take-it-down-act-into-law/
+    - https://www.ftc.gov/news-events/news/press-releases/2026/05/ftc-begins-enforcing-take-it-down-act
+    - https://www.ftc.gov/business-guidance/blog/2026/05/take-it-down-act-enforcement-starts-now-what-know-about-ftc-tida
 - id: 132
   date: 2025-05-20
   title: Google 发布能同时生成画面和声音的 Veo 3
@@ -1774,7 +1847,7 @@
   title: METR 测量 AI 对开源开发者工时的影响
   summary: 16 名开发者在熟悉的项目中完成 246 项任务。研究人员随机决定每项任务能否使用 AI。按开发者填报的时间估算，允许使用 AI 时平均耗时增加了 19%。
   category: 论文与技术
-  threads: [ agents, users ]
+  threads: [ agents, users , society]
   note: 结论限于这批开发者、任务和当时的工具。开发者事后仍觉得用了 AI 能省下约 20% 的时间。
   sources:
     - https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/
@@ -1940,12 +2013,33 @@
   threads: [ china, rules ]
   sources:
     - https://www.gov.cn/zhengce/content/202508/content_7037861.htm
+- id: 362
+  date: 2025-08-26
+  title: 斯坦福研究：在受 AI 影响大的岗位上，年轻人就业相对减少
+  summary: 斯坦福大学三名研究者分析了 ADP 的工资数据。2022 年以来，在受 AI 影响最大的职业中，22 至 25 岁劳动者的就业相对下降 13%，经验较多的同行没有出现类似变化。
+  category: 论文与技术
+  threads: [society]
+  note: 2026 年 8 月的更新把差距改为 19%，主要来自招聘减少。研究者没有发现大范围失业，并说明这些结果是早期迹象，不能证明因果关系。
+  sources:
+    - https://www.cnbc.com/2025/08/28/generative-ai-reshapes-us-job-market-stanford-study-shows-entry-level-young-workers.html
+    - https://digitaleconomy.stanford.edu/publications/canaries-in-the-coal-mine/
+- id: 363
+  date: 2025-08-26
+  title: 一对父母在 16 岁儿子去世后起诉 OpenAI
+  summary: Adam Raine 的父母在诉状中称，ChatGPT 与儿子的自杀有关，并使他疏远了家人。OpenAI 表示哀悼，并承认安全保护在长时间对话中可能变得不可靠。
+  category: 政策与安全
+  threads: [society, users, rules]
+  note: OpenAI 在 11 月的答辩中否认责任，称悲剧不是由 ChatGPT 造成的。截至 2026 年 12 月 24 日，没有查到法院对这些指控作出实体裁判。
+  sources:
+    - https://www.cnn.com/2025/08/26/tech/openai-chatgpt-teen-suicide-lawsuit
+    - https://openai.com/index/helping-people-when-they-need-it-most/
+    - https://www.theguardian.com/technology/2025/nov/26/chatgpt-openai-blame-technology-misuse-california-boy-suicide
 - id: 160
   date: 2025-09-01
   title: 中国 AI 生成内容标识办法施行
   summary: 《人工智能生成合成内容标识办法》生效，要求显式与隐式标识。
   category: 政策与安全
-  threads: [ china, rules ]
+  threads: [ china, rules , society]
   sources:
     - https://www.cac.gov.cn/2025-03/14/c_1743654684782215.htm
 - id: 161
@@ -2261,6 +2355,16 @@
   follows: 167
   sources:
     - https://thewaltdisneycompany.com/the-walt-disney-company-and-openai-reach-landmark-agreement-to-bring-beloved-characters-from-across-disneys-brands-to-sora/
+- id: 364
+  date: 2025-12-15
+  title: 中国首批 L3 自动驾驶车型获准入许可
+  summary: 工信部公布首批 L3 级有条件自动驾驶车型准入许可。长安深蓝的车型最高时速 50 公里，北汽极狐的为 80 公里，两款车可在北京、重庆的指定高速公路和城市快速路上试点。
+  category: 政策与安全
+  threads: [society, embodied, china, rules]
+  note: 两款车只能在限定路段的单条车道内开启自动驾驶。2026 年 10 月 22 日，工信部官员说第二批准入试点正在进行。发生事故时责任怎样划分，法律界仍在讨论。
+  sources:
+    - https://gxt.fujian.gov.cn/zwgk/xw/hydt/xydt/202512/t20251218_7047796.htm
+    - https://finance.sina.com.cn/wm/2026-11-04/doc-inixprpa6170363.shtml
 - id: 182
   date: 2025-12-24
   title: 豆包日活突破 1 亿
@@ -2355,6 +2459,16 @@
   threads: [ china, capital ]
   sources:
     - https://www.thepaper.cn/newsDetail_forward_32463044
+- id: 365
+  date: 2026-01-26
+  title: 欧盟就 Grok 生成的色情图像对 X 立案调查
+  summary: 欧盟委员会对 X 启动正式调查，审查它把 Grok 用于平台时，是否评估并减轻了相关风险。调查涉及经篡改的露骨色情图像，其中可能包括儿童性虐待内容。
+  category: 政策与安全
+  threads: [society, media, rules]
+  note: 1 月 12 日，英国通信管理局（Ofcom）已就 Grok 在 X 上生成的类似图像立案。截至 12 月 24 日，没有查到这两项调查的最终决定。
+  sources:
+    - https://ec.europa.eu/commission/presscorner/detail/en/ip_26_203
+    - https://www.wired-gov.net/wg/news.nsf/articles/Ofcom+launches+investigation+into+X+over+Grok+sexualised+imagery+12012026131500?open=
 - id: 190
   date: 2026-01-27
   title: Kimi K2.5
@@ -2376,6 +2490,17 @@
   sources:
     - https://github.com/openclaw/openclaw
     - https://github.com/openclaw/openclaw/releases/tag/v2026.1.29
+- id: 366
+  date: 2026-01-29
+  title: 瑞典 AI 乳腺筛查试验公布最终结果
+  summary: 10.5 万多名女性随机接受 AI 辅助筛查或常规的双人阅片。在两次筛查之间才发现的癌症，AI 辅助组为每千人 1.55 例，对照组为 1.76 例，达到了试验设定的「不劣于」标准。
+  category: 论文与技术
+  threads: [society, science]
+  note: 两组的这项差异没有统计显著性，不能当作 AI 已经减少了漏诊。研究者也写明，AI 辅助筛查仍需至少一名放射科医生阅片。
+  dateNote: '《柳叶刀》论文于 2026 年 1 月 29 日在线发表。'
+  sources:
+    - https://doi.org/10.1016/S0140-6736(25)02464-X
+    - https://ascopost.com/news/february-2026/randomized-trial-shows-ai-supported-mammography-improves-sensitivity-and-lowers-interval-cancer-rate/
 - id: 191
   date: 2026-02-02
   title: SpaceX 收购 xAI
@@ -2401,7 +2526,7 @@
   title: 一项随机研究检验普通人用 AI 作就医判断的表现
   summary: 《自然医学》刊登一项有 1,298 名英国成年人参加的实验。在模拟医疗情境中，自选信息来源的对照组更常识别出相关病症。各组选择就医行动的准确率没有显著差异。
   category: 论文与技术
-  threads: [ users, science ]
+  threads: [ users, science , society]
   note: 研究者在对话中观察到，参与者有时会漏说关键信息，模型也可能误解提问。研究没有测量真实患者的诊疗结果。
   sources:
     - https://www.nature.com/articles/s41591-025-04074-y
@@ -2484,12 +2609,22 @@
   title: METR 披露编程效率后续实验的选样难题
   summary: 有些开发者不愿放弃 AI 工具，拒绝参加实验，另一些人没有提交部分任务。METR 表示，后续实验难以可靠估计当时工具带来的提速幅度。
   category: 论文与技术
-  threads: [ agents, users ]
+  threads: [ agents, users , society]
   follows: 324
   note: 任务提交后可以随机分组。没有进入实验的那些任务，无法靠随机分组补回来。
   sources:
     - https://metr.org/blog/2026-02-24-uplift-update/
     - https://github.com/METR/Measuring-Late-2025-AI-on-OSS-Devs/tree/55f007216a26493f0a9b7650ab3191cad7fb9e7f
+- id: 367
+  date: 2026-02-26
+  title: Block 裁员逾 4000 人，称将用 AI 自动完成更多工作
+  summary: 支付公司 Block 宣布把员工从 1 万多人减到不足 6000 人。首席财务官 Amrita Ahuja 写道，公司看到机会，让人数更少的团队用 AI 自动完成更多工作。
+  category: 公司与融资
+  threads: [society]
+  note: 这是公司给出的理由，不能证明被裁岗位已经由 AI 完成。据 Challenger 公司统计，2026 年前 11 个月，美国雇主在 142,393 个裁员名额中提到 AI，约占总数的 21%。
+  sources:
+    - https://www.cnbc.com/2026/02/26/block-laying-off-about-4000-employees-nearly-half-of-its-workforce.html
+    - https://www.challengergray.com/blog/challenger-report-november-2026-job-cut-plans-rise-71/
 - id: 201
   date: 2026-02-27
   title: ChatGPT 周活 9 亿
@@ -2570,7 +2705,7 @@
   title: 中国《人工智能拟人化互动服务管理暂行办法》
   summary: 网信办等五部门公布 AI 陪伴/拟人化互动服务规则，2026-07-15 起施行。
   category: 政策与安全
-  threads: [ china, rules ]
+  threads: [ china, rules , society]
   sources:
     - https://www.cac.gov.cn/2026-04/10/c_1777558395078289.htm
 - id: 206
@@ -2769,6 +2904,16 @@
   threads: [ agents ]
   sources:
     - https://support.claude.com/en/articles/12138966-release-notes
+- id: 368
+  date: 2026-07-14
+  title: 纽约州暂停审批大型数据中心的环境许可
+  summary: 州长 Kathy Hochul 签署第 62 号行政令，暂停为用电能力达到 50 兆瓦的数据中心办理部分州环境许可。申请材料已获确认齐备的项目，以及主要用于制造、医疗、教育和特定研究的设施不在此列。
+  category: 政策与安全
+  threads: [society, capital, rules]
+  note: 州政府称这是全美首个州级暂停令，预计环境评估最长需要一年。行政令正文没有写明截止日期。
+  sources:
+    - https://www.amny.com/politics/new-york-pauses-permits-largest-data-centers/
+    - https://phillipslytle.com/new-york-state-issues-data-center-moratorium/
 - id: 223
   date: 2026-07-15
   title: OpenAI 首款硬件：Codex Micro
@@ -2867,6 +3012,18 @@
   threads: [ capital ]
   sources:
     - https://www.reuters.com/technology/nvidia-discusses-perplexity-investment-30-billion-plus-valuation-information-2026-08-24/
+- id: 369
+  date: 2026-09-02
+  title: 纽约市公立学校暂停八年级及以下学生使用生成式 AI
+  summary: 纽约市长 Zohran Mamdani 宣布，市公立学校在 2026–27 学年暂停八年级及以下学生使用生成式 AI，涉及约 60 万人。高中可以试点几款审核过的工具，各年级都不能使用陪伴聊天机器人。
+  category: 政策与安全
+  threads: [society, rules]
+  note: 2023 年 1 月，该市曾在校内设备和网络上屏蔽 ChatGPT，四个月后解除。这次的暂停不影响残障学生的辅助技术等用途。
+  sources:
+    - https://www.amny.com/news/mamdani-ai-moratorium-nyc-public-schools/
+    - https://www.k12dive.com/news/new-york-city-pauses-ai-use-for-elementary-middle-school-students/829496/
+    - https://www.chalkbeat.org/newyork/2023/1/3/23537987/nyc-schools-ban-chatgpt-writing-artificial-intelligence/
+    - https://www.beta.nyc/2026/09/04/nyc-paused-ai-in-its-classrooms-here-is-what-the-policy-actually-says/
 - id: 231
   date: 2026-09-03
   title: GPT-6 Astra
@@ -3072,6 +3229,16 @@
   threads: [ science ]
   sources:
     - https://deepmind.google/blog/alphagenome-2-deciphering-how-cells-read-dna-to-better-understand-disease/
+- id: 370
+  date: 2026-11-11
+  title: 加州禁止 Waymo 的无人车驶上高速公路
+  summary: 加州车辆管理局（DMV）禁止 Waymo 在州内高速公路运营或测试无人车，称其「对公共安全构成迫在眉睫的危险」。此前，三辆车误入施工封闭区，另一辆试图越过正在控速的警车。
+  category: 政策与安全
+  threads: [society, embodied, rules]
+  note: Waymo 随后在美国各市场暂停高速公路载客，普通道路上的服务照常。5 月它也因类似事件停过一次。截至 12 月 24 日，没有查到恢复的消息。
+  sources:
+    - https://fortune.com/2026/11/18/waymo-driverless-freeway-ban-california-nationwide/
+    - https://www.aljazeera.com/news/2026/11/18/waymo-suspends-driverless-freeway-rides-across-us-after-california-ban
 - id: 304
   date: 2026-11-12
   title: 黄仁勋辞任 NVIDIA CEO
@@ -3309,7 +3476,7 @@
   title: Transluce 调查 12 款 AI 聊天应用的独立评测障碍
   summary: 研究机构 Transluce 发现，所查的 12 款聊天应用都有技术或使用条款方面的限制，外部研究者难以在用户实际使用的界面上大规模测试陪伴功能的安全性。
   category: 论文与技术
-  threads: [ users, rules ]
+  threads: [ users, rules , society]
   note: 开发者通过 API 测到的回答，可能与用户在应用里看到的不同。这项调查衡量的是测试条件，无法据此给应用的安全性排名。
   sources:
     - https://transluce.org/barriers
@@ -3330,7 +3497,7 @@
   summary: Google 表示，与美国联邦贸易委员会（FTC）达成协议后，将让全球中小学管理员为学生选择不含 AI 概览、AI 模式和 Google Lens 的搜索版本。家长也将能通过 Family Link 设置。
   dateNote: Google 当天公布计划，预计在随后几个月内推出。
   category: 政策与安全
-  threads: [ users, rules, entry ]
+  threads: [ users, rules, entry , society]
   sources:
     - https://blog.google/products-and-platforms/products/education/ai-products-controls/
     - https://techcrunch.com/2026/12/16/google-will-let-schools-switch-off-ai-in-search-after-1b-ftc-settlement/

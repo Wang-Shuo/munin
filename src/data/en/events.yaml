@@ -12,6 +12,10 @@
 - id: 2
   title: Perplexity launches
   summary: Perplexity launched Perplexity Ask, an AI answer engine with citations, built on GPT-3.5 and Bing search.
+- id: 355
+  title: TIME investigates the Kenyan workers who labeled harmful content for ChatGPT
+  summary: TIME reported that Sama, an OpenAI contractor, paid workers in Kenya a take-home wage of about $1.32 to $2 an hour to classify harmful text. OpenAI confirmed that the work helped build a tool for detecting toxic content, which later went into ChatGPT.
+  note: TIME wrote that the traumatic nature of the work eventually led Sama to end its work for OpenAI in February 2022, eight months early.
 - id: 3
   title: Microsoft deepens its OpenAI investment
   summary: Microsoft announced a multiyear, multibillion-dollar third phase of its partnership with OpenAI, with Azure remaining OpenAI’s exclusive cloud.
@@ -156,12 +160,20 @@
 - id: 41
   title: "Kimi Chat launches: 200,000-character context"
   summary: Moonshot AI launched Kimi Chat, supporting a context of about 200,000 Chinese characters.
+- id: 357
+  title: US screenwriters ratify a contract with AI terms
+  summary: The Writers Guild of America said its new contract was ratified with 99% in favor. AI cannot write or rewrite scripts, companies cannot require writers to use it, and they must disclose any AI-generated material they hand over.
+  note: The contract did not settle whether scripts may be used to train AI. The guild reserved the right to argue that doing so breaches the contract or the law.
 - id: 40
   title: ERNIE 4.0
   summary: Baidu released its ERNIE 4.0 model, claiming across-the-board gains in understanding, generation, logic and memory.
 - id: 42
   title: US tightens AI chip export controls
   summary: The US Bureau of Industry and Security (BIS) updated its export rules for advanced chips and added a performance density threshold. The A800 and H800, which Nvidia had designed to meet the earlier limits, were also restricted.
+- id: 358
+  title: California suspends Cruise’s driverless taxis
+  summary: The California Department of Motor Vehicles suspended Cruise’s deployment and driverless testing permits with immediate effect. Its grounds included that the vehicles were not safe for public operation and that the company had misrepresented safety information.
+  note: Two and a half months earlier, state regulators had let Cruise and Waymo charge for rides in San Francisco at any hour. In December 2024, General Motors said it would stop funding Cruise’s robotaxi work.
 - id: 43
   title: Biden signs AI Executive Order 14110
   summary: The US issued an executive order on safe and trustworthy AI, requiring developers of frontier models to report safety test results.
@@ -218,6 +230,11 @@
 - id: 57
   title: Zhipu AI releases GLM-4
   summary: At its DevDay, Zhipu AI released GLM-4, its new-generation base model, along with All Tools and GLMs.
+- id: 359
+  title: Hong Kong police reveal a HK$200 million deepfake video call scam
+  summary: Hong Kong police said an employee of a multinational company joined a video call in which the chief financial officer and every other colleague were fake. The employee then sent out about HK$200 million in 15 transfers.
+  note: In May 2024, British engineering firm Arup confirmed that it was the victim. The Hong Kong government later said the meeting was a recording made in advance from public footage, with no real exchange between the two sides.
+  dateNote: Police received the report in late January and briefed the media on February 2.
 - id: 58
   title: Bard is renamed Gemini
   summary: Google renamed Bard as Gemini and launched Gemini Advanced (Ultra 1.0) and a mobile app.
@@ -473,6 +490,10 @@
   title: Llama 4 launches
   summary: Meta released the natively multimodal open-weights MoE models Llama 4 Scout and Maverick.
   note: Meta attributed the LMArena score of 1417 to an experimental chat version of Maverick. Check the model variant before trying to reproduce the score with the downloadable weights.
+- id: 360
+  title: IEA expects data center power use to more than double by 2030
+  summary: In its Energy and AI report, the International Energy Agency projected that data centers worldwide would use about 945 terawatt-hours by 2030, slightly more than Japan consumes today. It named AI as the most significant driver.
+  note: A 2026 update said data center electricity use grew 17% in 2025, and 50% at AI-focused sites. It also found that, under the right conditions, data centers do not necessarily raise electricity prices.
 - id: 125
   title: Kling 2.0
   summary: Kuaishou released the Kling 2.0 video model and Kolors 2.0.
@@ -494,6 +515,10 @@
 - id: 131
   title: Codex, a cloud coding agent
   summary: OpenAI launched Codex in ChatGPT, a cloud-based software engineering agent that can work on tasks in parallel.
+- id: 361
+  title: US enacts the TAKE IT DOWN Act on nonconsensual intimate images
+  summary: President Trump signed the TAKE IT DOWN Act, which covers intimate images shared without consent, including those faked with AI. Platforms must remove them within 48 hours of a valid request.
+  note: Platforms had until May 19, 2026 to comply. The Federal Trade Commission began enforcement that day and opened a complaint website.
 - id: 132
   title: Google introduces Veo 3 with sound built into generated videos
   summary: At Google I/O, Google showed Veo 3 generating video with audio. Google AI Ultra subscribers in the US could try it in the Gemini app.
@@ -604,6 +629,14 @@
   title: State Council issues its “AI Plus” action guidelines
   summary: China’s State Council set targets for new-generation intelligent devices, agents and other applications to exceed 70% adoption by 2027 and 90% by 2030.
   dateNote: Signed Aug 21, published Aug 26.
+- id: 362
+  title: Stanford study finds fewer young workers in jobs most exposed to AI
+  summary: Three Stanford researchers analyzed payroll data from ADP. Since 2022, employment of workers aged 22 to 25 had fallen 13% in relative terms in the occupations most exposed to AI. More experienced workers in the same fields saw no such decline.
+  note: An August 2026 update put the gap at 19%, mainly because of reduced hiring. The authors found no widespread job losses and described the results as early signs, not proof of cause.
+- id: 363
+  title: Parents sue OpenAI after the death of their 16-year-old son
+  summary: The parents of Adam Raine alleged that ChatGPT contributed to their son’s suicide and drew him away from his family. OpenAI expressed its sympathies and acknowledged that its safeguards can become less reliable in long conversations.
+  note: In a November filing, OpenAI denied responsibility and said ChatGPT did not cause the death. As of December 24, 2026, we had found no court ruling on the merits of the claims.
 - id: 160
   title: China’s rules on labeling AI-generated content take effect
   summary: The Measures for Labeling AI-Generated Synthetic Content took effect, requiring both explicit and implicit labels.
@@ -707,6 +740,10 @@
   title: Disney and OpenAI announce a $1 billion equity and licensing deal
   summary: The two companies announced a three-year agreement under which Disney planned to invest $1 billion in OpenAI equity and license more than 200 Disney, Marvel, Pixar and Star Wars characters for Sora and ChatGPT image generation.
   note: When OpenAI announced Sora’s shutdown in March 2026, no money had changed hands and Disney exited the agreement.
+- id: 364
+  title: China approves its first cars with Level 3 automated driving
+  summary: China’s industry ministry approved the first two models with Level 3 conditional automation, one from Changan’s Deepal, limited to 50 km/h, and one from BAIC’s Arcfox, limited to 80 km/h. They may operate on designated highways and urban expressways in Beijing and Chongqing.
+  note: Automated driving works only within a single lane on approved stretches. On October 22, 2026, a ministry official said a second round of approvals was under way. How to assign liability after a crash is still being debated by legal scholars.
 - id: 182
   title: Doubao passes 100 million daily active users
   summary: According to 36Kr, the Doubao app passed 100 million daily active users; Volcano Engine separately disclosed that the Doubao models handle more than 50 trillion tokens a day.
@@ -740,6 +777,10 @@
 - id: 189
   title: StepFun closes a Series B+ of over 5 billion yuan
   summary: StepFun closed a Series B+ round of more than 5 billion yuan, with Yin Qi becoming chairman.
+- id: 365
+  title: EU investigates X over sexualized images made with Grok
+  summary: The European Commission opened a formal investigation into whether X had assessed and reduced the risks of deploying Grok on its platform. The case covers manipulated sexually explicit images, including content that may amount to child sexual abuse material.
+  note: On January 12, UK regulator Ofcom had opened its own case over similar images made with Grok on X. As of December 24, we had found no final decision in either investigation.
 - id: 190
   title: Kimi K2.5
   summary: Moonshot AI open-sourced K2.5, a natively multimodal model that supports Agent Swarm.
@@ -782,6 +823,10 @@
   title: METR reports selection problems in its follow-up coding trial
   summary: Some developers declined to join because they wanted to keep using AI. Others withheld tasks. METR said the follow-up could not reliably estimate the speed gains from tools available at the time.
   note: Randomization can balance submitted tasks. It cannot restore tasks that never entered the trial.
+- id: 367
+  title: Block cuts over 4,000 jobs and says AI will automate more work
+  summary: Payments company Block said it would shrink from over 10,000 employees to just under 6,000. Chief financial officer Amrita Ahuja wrote that it saw an opportunity to move faster with smaller teams “using AI to automate more work.”
+  note: That is the company’s explanation. It does not show that AI has taken over the jobs that were cut. Challenger, Gray & Christmas counted 142,393 US job cuts in which employers cited AI in the first 11 months of 2026, about 21% of the total.
 - id: 201
   title: ChatGPT reaches 900 million weekly users
   summary: TechCrunch reported that ChatGPT had reached 900 million weekly active users.
@@ -877,6 +922,10 @@
 - id: 222
   title: Claude Sonnet 5
   summary: Anthropic released Sonnet 5, its most agentic model to date.
+- id: 368
+  title: New York pauses environmental permits for large data centers
+  summary: Governor Kathy Hochul signed Executive Order No. 62, pausing some state environmental permits for data centers able to use 50 megawatts or more. Projects with completed applications are exempt, as are sites mainly used for manufacturing, medical care, education or certain research.
+  note: The state called it the first statewide moratorium of its kind in the US and expected its environmental review to take up to a year. The order itself sets no end date.
 - id: 223
   title: "OpenAI’s first hardware: Codex Micro"
   summary: OpenAI and Work Louder launched a $230 physical keypad for Codex (not the device from the io line).
@@ -911,6 +960,10 @@
   title: Perplexity in talks at a valuation above $30 billion
   summary: Reuters, citing The Information, reported that Nvidia was in talks to invest in Perplexity at a valuation above $30 billion. Neither company had announced a closing at the time.
   dateNote: The report appeared on the evening of August 23 in the US, already August 24 UTC.
+- id: 369
+  title: New York City schools pause generative AI for students through eighth grade
+  summary: Mayor Zohran Mamdani announced that public school students through eighth grade would stop using generative AI for the 2026–27 school year, a pause covering about 600,000 students. High schools can pilot a few vetted tools. Companion chatbots are banned in every grade.
+  note: In January 2023, the city had blocked ChatGPT on school devices and networks, then reversed course four months later. The new pause exempts uses such as assistive technology for students with disabilities.
 - id: 231
   title: GPT-6 Astra
   summary: OpenAI began rolling out GPT-6 Astra to a limited set of organizations. It planned to expand access to more paying ChatGPT users and API developers over the following days.
@@ -979,6 +1032,10 @@
 - id: 277
   title: vLLM and PagedAttention released
   summary: A UC Berkeley team open-sourced vLLM, a high-throughput LLM serving engine built around the PagedAttention memory-management algorithm.
+- id: 356
+  title: US court fines lawyers who cited cases invented by ChatGPT
+  summary: In Mata v. Avianca, two lawyers filed court opinions that ChatGPT had made up and stood by them after the judge questioned whether they existed. A federal court in New York ordered the two and their firm to pay a $5,000 penalty.
+  note: The judge wrote that there is nothing inherently improper about using a reliable AI tool, but lawyers must make sure their filings are accurate. By December 2026, one public database had logged 2,479 rulings involving AI-fabricated material.
 - id: 278
   title: Google DeepMind releases RT-2
   summary: Google DeepMind’s RT-2 brought knowledge learned from web images and text to robot control. Asked which object could stand in for a hammer, the vision-language-action model chose a rock.
@@ -1045,6 +1102,11 @@
   title: OpenClaw adopts a new package and command name
   summary: The OpenClaw project renamed its package and command-line tool to openclaw in v2026.1.29. Users could run the personal assistant on their own devices and message it through chat apps.
   dateNote: The release was on January 29 in US Pacific time. GitHub records the timestamp as January 30 at 05:26 UTC.
+- id: 366
+  title: Swedish trial reports final results on AI-supported breast screening
+  summary: More than 105,000 women were randomly assigned to AI-supported screening or standard reading by two radiologists. Cancers found between screenings occurred at 1.55 per 1,000 women with AI support and 1.76 without it, meeting the trial’s test for being no worse.
+  note: That difference was not statistically significant, so it does not show that AI reduced missed cancers. The researchers also noted that AI-supported screening still needs at least one radiologist to read the images.
+  dateNote: The Lancet published the paper online on January 29, 2026.
 - id: 297
   title: GPT-5.4
   summary: OpenAI released GPT-5.4 for complex professional workflows and tool use, raising base API list pricing to $2.50/$15 per million tokens.
@@ -1069,6 +1131,10 @@
 - id: 303
   title: AlphaGenome 2
   summary: Google DeepMind released AlphaGenome 2, trained on more than 100 million single-cell profiles and doubling pathogenic regulatory-variant detection over the original model.
+- id: 370
+  title: California bars Waymo’s driverless cars from freeways
+  summary: The California Department of Motor Vehicles barred Waymo from operating or testing driverless cars on state freeways, calling them an “imminent hazard to public safety.” Three vehicles had entered a closed construction zone, and another tried to pass police cars that were slowing traffic.
+  note: Waymo then paused freeway rides in all its US markets, while service on surface streets continued. Similar incidents had led to a pause in May. As of December 24, we had found no report of freeway rides resuming.
 - id: 304
   title: Jensen Huang steps down as Nvidia CEO
   summary: Nvidia’s board announced that Jensen Huang had resigned as president, CEO and director. Colette Kress became interim CEO while continuing as chief financial officer.

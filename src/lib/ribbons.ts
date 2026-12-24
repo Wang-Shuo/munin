@@ -3,6 +3,7 @@ const colors: Record<string, string> = {
   reasoning: '#de3921', open: '#336b9e', china: '#ae681d', agents: '#147969',
   entry: '#9a4355', price: '#8157a3', users: '#ce4826', capital: '#97443e',
   science: '#47764b', embodied: '#5a6091', media: '#b24975', rules: '#496e86', people: '#885e32',
+  society: '#75752b',
 };
 
 export const color = (slug: string) => colors[slug] ?? '#ce3820';

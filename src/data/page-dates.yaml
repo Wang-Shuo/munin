@@ -8,7 +8,7 @@
 # 2026-12-24 年末复核里程碑名单，只更新名单所在页面。降级和候补的档案正文未改，不重置修订日。
 # 同日为 24 个里程碑新增「为什么重要」，并改写 #42 的摘要，这些档案更新修订日。
 
-/: { revised: 2026-12-23 }
+/: { revised: 2026-12-24 }
 
 /stories/reasoning/: { revised: 2026-12-18 }
 /research/: { revised: 2026-12-23 }
@@ -24,7 +24,7 @@
 /stories/price/: { published: 2026-12-16, revised: 2026-12-18 }
 /stories/rules/: { published: 2026-12-16, revised: 2026-12-23 }
 
-/explore/: { published: 2026-12-15, revised: 2026-12-23 }
+/explore/: { published: 2026-12-15, revised: 2026-12-24 }
 /rings/: { published: 2026-12-15, revised: 2026-12-24 }
 /chronicle/: { revised: 2026-12-24 }
 
@@ -33,32 +33,32 @@
 /year/2025/: { published: 2026-12-07, revised: 2026-12-24 }
 /year/2026/: { published: 2026-12-07, revised: 2026-12-24 }
 
-/threads/: { revised: 2026-12-23 }
+/threads/: { revised: 2026-12-24 }
 
 # 线索首发沿用 threads.yaml 及 en/threads.yaml 中的 published。仅补标署期时不重置修订日期。
 /threads/agents/: { revised: 2026-12-23 }
 /threads/reasoning/: { revised: 2026-12-23 }
 /threads/entry/: { revised: 2026-12-23 }
 /threads/price/: { revised: 2026-12-23 }
-/threads/users/: { revised: 2026-12-23 }
-/threads/china/: { revised: 2026-12-23 }
+/threads/users/: { revised: 2026-12-24 }
+/threads/china/: { revised: 2026-12-24 }
 /threads/open/: { revised: 2026-12-23 }
-/threads/capital/: { revised: 2026-12-23 }
-/threads/science/: { revised: 2026-12-23 }
-/threads/embodied/: { revised: 2026-12-18 }
-/threads/media/: { revised: 2026-12-23 }
-/threads/rules/: { revised: 2026-12-23 }
+/threads/capital/: { revised: 2026-12-24 }
+/threads/science/: { revised: 2026-12-24 }
+/threads/embodied/: { revised: 2026-12-24 }
+/threads/media/: { revised: 2026-12-24 }
+/threads/rules/: { revised: 2026-12-24 }
 /threads/people/: { revised: 2026-12-18 }
 
-/entities/: { published: 2026-12-07, revised: 2026-12-23 }
+/entities/: { published: 2026-12-07, revised: 2026-12-24 }
 
-/entities/openai/: { published: 2026-12-07, revised: 2026-12-23 }
+/entities/openai/: { published: 2026-12-07, revised: 2026-12-24 }
 /entities/anthropic/: { published: 2026-12-07, revised: 2026-12-23 }
 /entities/google-deepmind/: { published: 2026-12-07, revised: 2026-12-23 }
 /entities/nvidia/: { published: 2026-12-07, revised: 2026-12-18 }
 /entities/coding-agents/: { published: 2026-12-07, revised: 2026-12-23 }
 /entities/meta-llama/: { published: 2026-12-07, revised: 2026-12-23 }
-/entities/xai/: { published: 2026-12-07, revised: 2026-12-23 }
+/entities/xai/: { published: 2026-12-07, revised: 2026-12-24 }
 /entities/mistral/: { published: 2026-12-19, revised: 2026-12-19 }
 /entities/apple/: { published: 2026-12-19, revised: 2026-12-19 }
 /entities/perplexity/: { published: 2026-12-19, revised: 2026-12-19 }
