@@ -161,7 +161,7 @@
   summary: Baidu released its ERNIE 4.0 model, claiming across-the-board gains in understanding, generation, logic and memory.
 - id: 42
   title: US tightens AI chip export controls
-  summary: BIS updated its rules on advanced computing chips, closing the door on workaround models such as the A800 and H800.
+  summary: The US Bureau of Industry and Security (BIS) updated its export rules for advanced chips and added a performance density threshold. The A800 and H800, which Nvidia had designed to meet the earlier limits, were also restricted.
 - id: 43
   title: Biden signs AI Executive Order 14110
   summary: The US issued an executive order on safe and trustworthy AI, requiring developers of frontier models to report safety test results.

@@ -4,6 +4,7 @@ import { SITE } from '../config';
 import { getData } from '../lib/data';
 import { DATASETS, getDatasetView } from '../lib/datasets';
 import { recordPath } from '../lib/milestones';
+import { whyItMatters } from '../lib/perspectives';
 import { getClarifications } from '../lib/clarifications';
 import { comparisonFor, codeComparison, mediaComparison, hourlyUSD, v3, r1 } from '../lib/comparisons';
 
@@ -44,7 +45,7 @@ ${mdTable(v.csvHead, v.csvRows)}`;
   const milestonesSection = coreEvents
     .map((e) => {
       const url = `${base}/en${recordPath(e.id)}`;
-      return `- **${e.date}** — **${e.title}** (${url}): ${e.summary}${e.note ? ` Note: ${e.note}` : ''}${e.verify ? ` Unverified: ${e.verify}` : ''}${e.dateNote ? ` Date note: ${e.dateNote}` : ''} [Sources: ${e.sources.join(', ')}]`;
+      return `- **${e.date}** — **${e.title}** (${url}): ${e.summary}${e.note ? ` Note: ${e.note}` : ''}${e.verify ? ` Unverified: ${e.verify}` : ''}${e.dateNote ? ` Date note: ${e.dateNote}` : ''}${whyItMatters(e.id, 'en') ? ` Why it matters (editorial view): ${whyItMatters(e.id, 'en')}` : ''} [Sources: ${e.sources.join(', ')}]`;
     })
     .join('\n');
 

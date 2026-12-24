@@ -99,6 +99,31 @@ for (const [id, questions] of Object.entries(load('clarifications.yaml'))) {
   if (!Array.isArray(questions) || !questions.length) err(`事实核对 #${id} 需要至少一个问题`);
 }
 
+// 编者的「为什么重要」。结构有误时报错，里程碑缺少这一节只提醒。
+const perspectives = load('perspectives.yaml');
+if (!isValidDate(perspectives?.reviewed ?? '')) err('perspectives.yaml：reviewed 需为有效的 YYYY-MM-DD');
+for (const [id, p] of Object.entries(perspectives?.entries ?? {})) {
+  const at = `perspectives.yaml #${id}`;
+  if (!dossiers[id]) err(`${at} 没有对应的档案页`);
+  if (!['yes', 'partly', 'open'].includes(p.holds)) err(`${at}：holds 只能是 yes / partly / open`);
+  for (const l of ['zh', 'en']) {
+    for (const k of ['why', 'before', 'change', 'now']) if (!p[k]?.[l]?.trim()) err(`${at}：缺少 ${k}.${l}`);
+  }
+  for (const k of ['before', 'change', 'now']) {
+    if (!Array.isArray(p[k]?.refs) || !p[k].refs.length) { err(`${at}：${k} 至少需要一个出处`); continue; }
+    for (const ref of p[k].refs) {
+      if (ref.url) {
+        if (!/^https:\/\//.test(ref.url) || !ref.label?.zh || !ref.label?.en) err(`${at}：${k} 的外部出处需要 https 链接和双语 label`);
+        continue;
+      }
+      const { event, match = '' } = typeof ref === 'number' ? { event: ref } : ref;
+      const n = events.find((e) => e.id === event)?.sources.filter((s) => s.includes(match)).length ?? 0;
+      if (n !== 1) err(`${at}：${k} 引用 #${event} “${match}” 匹配到 ${n} 个来源，应为 1 个`);
+    }
+  }
+}
+for (const e of events) if (e.core && !perspectives?.entries?.[e.id]) warn.push(`事件 #${e.id}（${e.title}）：里程碑还没有写「为什么重要」，见 perspectives.yaml`);
+
 for (const t of threads) {
   if (!t.slug || !/^[a-z0-9-]+$/.test(t.slug)) err(`线索 ${t.title}：slug 只能用小写字母、数字与连字符`);
   if (!t.title || !t.dek || !t.intro) err(`线索 ${t.slug}：需要 title、dek、intro`);

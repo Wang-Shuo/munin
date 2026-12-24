@@ -70,7 +70,9 @@ const llms = read('/llms.txt');
 const notes = read('/llms-full.txt').split(/^### /m);
 const downloads = ['summaries.json', 'per-event.csv', 'measure.py'].map(file => '/data/token-study/' + file);
 const dossierIds = new Set(Object.keys(YAML.parse(readFileSync('src/data/dossiers.yaml', 'utf8'))).map(Number));
-let articles = 0, questions = 0, storyLinks = 0;
+const dossierSlugs = YAML.parse(readFileSync('src/data/dossiers.yaml', 'utf8'));
+const perspectiveSlugs = new Set(Object.keys(YAML.parse(readFileSync('src/data/perspectives.yaml', 'utf8')).entries).map(id => dossierSlugs[id]));
+let articles = 0, questions = 0, storyLinks = 0, reasons = 0;
 
 // 快照独立于每天增长的事件库。逐条分词与整批分词的边界不同，不把 CSV 求和当作整批计费量。
 function checkTokenStudy() {
@@ -184,6 +186,15 @@ for (const file of readdirSync('dist', { recursive: true }).filter(f => f.endsWi
       records.set(source, loc);
       const observations = byTag('a').filter(n => attr(n, 'class') === 'ms-observation');
       evidence.set(path, observations.map(link => new URL(attr(link, 'href'), origin)));
+    }
+    // 编者判断的每个出处同样进入结构化引用，双语页面都要有。
+    const why = nodes.find(n => attr(n, 'id') === 'why');
+    if (zhPath.startsWith('/events/')) {
+      assert.equal(Boolean(why), perspectiveSlugs.has(zhPath.split('/')[2]), path + ' 「为什么重要」与 perspectives.yaml 不符');
+    }
+    for (const a of why ? [...elements(why)].filter(n => n.tagName === 'a') : []) {
+      assert(page.citation.includes(attr(a, 'href')), path + ' 「为什么重要」的出处未进入结构化引用 ' + attr(a, 'href'));
+      reasons++;
     }
     for (const dd of qa ? [...elements(qa)].filter(n => n.tagName === 'dd') : []) {
       // 同一组问答末尾还有站内接读链接。所有原文都须进入结构化引用。
@@ -352,4 +363,4 @@ for (const [path, depth] of depths) {
   for (const dest of outgoing.get(path)) if (!depths.has(dest)) depths.set(dest, depth + 1);
 }
 for (const path of sitemap.keys()) assert(depths.get(path) <= 2, path + ' 从同语种首页两步内不可达');
-console.log(`✓ SEO 检查通过：${sitemap.size} 页、${articles} 篇文章、${cards.size} 张分享图、${questions} 条带来源问答、${storyLinks} 处故事档案链接、${directories.get('/').size} 组双语对读入口，首页最远 ${Math.max(...depths.values())} 步`);
+console.log(`✓ SEO 检查通过：${sitemap.size} 页、${articles} 篇文章、${cards.size} 张分享图、${questions} 条带来源问答、${reasons} 条里程碑判断出处、${storyLinks} 处故事档案链接、${directories.get('/').size} 组双语对读入口，首页最远 ${Math.max(...depths.values())} 步`);

@@ -1,0 +1,439 @@
+# 里程碑的「为什么重要」。这里写编者的判断，事实仍记在 events.yaml 的 summary。
+# why 一句话说清它改变了什么，要能被后来的事实检验。
+# before / change / now 依次回答：之前是什么样，它改变了什么，现在回看还成立吗。
+# holds 是 now 的结论：yes 仍然成立，partly 部分成立，open 尚无定论。
+# refs 必填。引用 events.yaml 中的事件（多来源时用 match 选定，at 指定页码），或写 url 与双语 label。
+# 每年年底复核 now 与 holds，再更新 reviewed。
+reviewed: 2026-12-24
+entries:
+  1:
+    why:
+      zh: 和大模型对话，从开发者的事变成了谁都能试的事。
+      en: Talking to a large language model was no longer just for developers.
+    before:
+      zh: OpenAI 此前通过 API 提供 GPT-3，并说要让它完成任务，得精心编写提示词。2022 年 1 月，更会听从指令的 InstructGPT 成了 API 的默认模型。
+      en: OpenAI offered GPT-3 through an API and said it took “carefully engineered text prompts” to get tasks done. In January 2022, InstructGPT, which was better at following instructions, became the API’s default.
+      refs: [{ url: 'https://openai.com/index/instruction-following/', label: { zh: InstructGPT 公告, en: InstructGPT announcement } }]
+    change:
+      zh: ChatGPT 沿用了 InstructGPT 的训练方法，换成可以连续追问的对话界面，免费开放。五天后，Altman 说用户已突破 100 万。
+      en: ChatGPT used the same training methods in a free chat window that could handle follow-up questions. Five days later, Altman said it had passed a million users.
+      refs: [1, 243]
+    now:
+      zh: 2026 年 10 月，OpenAI 说每周有超过 12 亿人使用 ChatGPT。发布当天提醒过的错误答案没有消失，到 GPT-5 发布时，减少事实错误仍是公司列出的重点改进。
+      en: By October 2026, OpenAI said more than 1.2 billion people used ChatGPT each week. The wrong answers it warned about on day one had not gone away. Reducing factual errors was still a headline improvement when GPT-5 launched.
+      refs: [237, 158]
+    holds: yes
+
+  7:
+    why:
+      zh: 大实验室之外的研究者，也能下载一个大模型自己研究了。
+      en: Researchers outside the big labs could download a large model and study it themselves.
+    before:
+      zh: Meta 在公告里写道，训练和运行大模型太耗资源，外部研究者很难完整接触到它们，也就难以弄清它们怎样工作、为什么会出错。
+      en: Meta wrote that the resources needed to train and run large models kept most researchers from full access. That made it hard to learn how the models worked and why they failed.
+      refs: [{ event: 7, match: ai.meta.com }]
+    change:
+      zh: Meta 把模型提供给获批的研究者，只限非商业用途。不到三周，斯坦福就用其中最小的一款训练出 Alpaca。到 7 月，Meta 说已收到超过 10 万份申请。
+      en: Meta shared the models with approved researchers for noncommercial use. Within three weeks, Stanford had fine-tuned the smallest one into Alpaca. By July, Meta reported more than 100,000 access requests.
+      refs: [{ event: 7, match: ai.meta.com }, 9, { event: 7, match: about.fb.com }]
+    now:
+      zh: 开放权重成了常见做法，有些许可也宽松得多。DeepSeek-R1 采用 MIT 许可。2025 年 8 月，OpenAI 开放了自 GPT-2 以来的第一批语言模型权重。
+      en: Open weights became common, sometimes on far looser terms. DeepSeek-R1 used the MIT license. In August 2025, OpenAI released its first open-weight language models since GPT-2.
+      refs: [{ event: 102, match: api-docs }, 156]
+    holds: yes
+
+  10:
+    why:
+      zh: 两代模型的差距，有了普通人也看得懂的对照。
+      en: The gap between two generations of models became easy for anyone to see.
+    before:
+      zh: 在一场模拟的美国律师资格考试中，上一代的 GPT-3.5 排在考生后 10% 左右。
+      en: On a simulated US bar exam, the previous generation, GPT-3.5, scored around the bottom 10% of test takers.
+      refs: [10]
+    change:
+      zh: GPT-4 排到前 10% 左右，还能读图。图像输入当天没有向公众开放，首批 API 也只收文字。每读入 100 万个 token 收 30 美元的标价，成了后来比价的起点。
+      en: GPT-4 scored around the top 10% and could read images, though image input was not public at launch and the first API accepted text only. Its price of $30 per million input tokens became the baseline for later comparisons.
+      refs: [10]
+    now:
+      zh: 价格的参照仍然好用。16 个月后，GPT-4o mini 只收 0.15 美元。考试成绩则要打折扣看。一项医疗实验里，模型单独作答能认出 94.9% 的病症，普通人借助模型作答，认出的不到 34.5%。
+      en: The price baseline still works. Sixteen months later, GPT-4o mini charged $0.15. Test scores need more care. In one medical study, models alone identified 94.9% of conditions. People using those models identified fewer than 34.5%.
+      refs: [80, { event: 325, match: nature.com }]
+    holds: partly
+
+  32:
+    why:
+      zh: 向中国公众开放的生成式 AI 服务，有了一套专门的规则。
+      en: Generative AI services open to the public in China came under a dedicated set of rules.
+    before:
+      zh: 五个月前文心一言发布时，首批用户要凭邀请码试用。《暂行办法》7 月 13 日公布，留出一个月再施行。
+      en: When ERNIE Bot launched five months earlier, its first users needed an invitation code. The measures were published on July 13, a month before they took effect.
+      refs: [{ event: 14, match: 20230316A093EN00 }, 27]
+    change:
+      zh: 第十七条要求，具有舆论属性或社会动员能力的服务做安全评估，并办理算法备案。施行 16 天后，文心一言、百川智能和商汤商量宣布通过备案，向全社会开放。
+      en: Article 17 requires security assessments and algorithm filings for services that can influence public opinion or mobilize the public. Sixteen days after the rules took effect, ERNIE Bot, Baichuan and SenseChat said they had completed the filing and opened to everyone.
+      refs: [{ event: 32, match: cac.gov.cn }, { event: 247, match: yicai.com }]
+    now:
+      zh: 规则越分越细。2025 年 9 月起，AI 生成的内容要加标识。2026 年 4 月，陪伴和拟人化互动服务有了单独的办法。到 2026 年 9 月，中国生成式 AI 用户达 7.11 亿，不过这个数字说明不了规则本身起了多大作用。
+      en: The rules have grown more specific. Labels for AI-generated content became mandatory in September 2025, and companion-style services got their own measures in April 2026. China had 711 million generative AI users by September 2026, though that figure cannot show how much the rules contributed.
+      refs: [160, 205, { event: 353, match: chinanews.com.cn }]
+    holds: yes
+
+  42:
+    why:
+      zh: 美国的芯片管制，开始同时看算力密度和买家的总部在哪里。
+      en: US chip controls began to look at performance density and where the buyer is headquartered.
+    before:
+      zh: 2022 年 10 月 7 日的规则挡住了英伟达 H100。据 CNBC 报道，中国公司改买降低了互连速度、符合规定的 H800 和 A800。
+      en: The rules of October 7, 2022 blocked Nvidia’s H100. CNBC reported that Chinese companies bought the H800 and A800 instead, versions with slower interconnects that met the limits.
+      refs: [{ event: 42, match: cnbc.com }]
+    change:
+      zh: 新规增加「性能密度」门槛，A800 和 H800 也受到限制。总部或最终母公司设在中国等受限国家的公司，在世界任何地方买受控芯片都要申请许可。
+      en: The update added a “performance density” threshold and caught the A800 and H800. Companies headquartered in China or other restricted countries, or owned by parents there, needed a license to buy controlled chips anywhere in the world.
+      refs: [{ event: 42, match: bis.gov }, { event: 42, match: cnbc.com }]
+    now:
+      zh: 框架留了下来，松紧一直在变。2025 年，H20 先被限制，又获准恢复，H200 随后有条件放行。2026 年 11 月，管制延伸到海外数据中心的远程算力。12 月，国会通过了新的出口管制法案。
+      en: The framework stayed while the limits kept moving. In 2025, the H20 was restricted and then allowed again, and the H200 was cleared with conditions. In November 2026, controls reached remote computing in overseas data centers. In December, Congress passed a new export control bill.
+      refs: [126, 253, { event: 261, match: cnbc.com }, 305, { event: 349, match: govinfo.gov }]
+    holds: yes
+
+  49:
+    why:
+      zh: 非营利董事会能不能管住一家快速商业化的 AI 公司，有了一次公开检验。
+      en: Whether a nonprofit board could control a fast-growing AI company was tested in public.
+    before:
+      zh: OpenAI 由非营利机构的董事会治理。当天的公告写明，多数董事独立于公司，独立董事不持有 OpenAI 股权。
+      en: A nonprofit board governed OpenAI. The announcement that day said a majority of its directors were independent and that the independent directors held no equity in the company.
+      refs: [49]
+    change:
+      zh: 董事会说 Altman 沟通时未能始终坦诚，解除了他的职务。四天后，双方就回任达成初步协议。新董事会最初的三名成员里，只有 Adam D’Angelo 是原来的董事。
+      en: The board removed Altman, saying he had not been consistently candid. Four days later, the two sides reached an initial deal for his return. Of the new board’s first three members, only Adam D’Angelo had served on the old one.
+      refs: [49, { event: 50, match: openai.com/index }]
+    now:
+      zh: 2025 年 10 月，营利部门改组为公益公司，仍由非营利的 OpenAI 基金会控制。这写明了控制权归谁，却看不出再有分歧时，基金会能否真正约束公司。
+      en: In October 2025, the for-profit arm became a public benefit corporation, still controlled by the nonprofit OpenAI Foundation. That settles who holds control on paper. It does not show whether the foundation could restrain the company in another dispute.
+      refs: [170]
+    holds: open
+
+  59:
+    why:
+      zh: 一分钟长的样片让人看到文生视频能走多远，产品自己却没能留下来。
+      en: Minute-long samples showed how far text-to-video could go. The product itself did not last.
+    before:
+      zh: 2023 年 3 月，Runway 公布了 Gen-2，已经可以只用文字生成视频。
+      en: In March 2023, Runway had introduced Gen-2, which could already generate video from text alone.
+      refs: [274]
+    change:
+      zh: Sora 的样片最长一分钟。OpenAI 同时承认，模型可能弄错物理过程、因果关系和左右方向。当天只有红队测试者和部分创作者能用。
+      en: Sora’s samples ran up to a minute. OpenAI said the model could get physics, cause and effect, or left and right wrong. That day, only red teamers and some creative professionals had access.
+      refs: [{ event: 59, match: openai.com }]
+    now:
+      zh: Sora 到 2024 年 12 月才向付费用户开放，2026 年 4 月停止网页和 App，9 月关闭 API。视频生成仍在继续。Veo 3 能同时生成画面和声音，字节跳动在 2026 年 12 月发布了 Seedance 2.6。
+      en: Paying users got Sora in December 2024. Its web and app versions closed in April 2026 and its API in September. Video generation carried on. Veo 3 produced sound along with pictures, and ByteDance released Seedance 2.6 in December 2026.
+      refs: [96, { event: 210, match: help.openai.com }, { event: 132, match: blog.google }, { event: 336, match: technode.com }]
+    holds: partly
+
+  71:
+    why:
+      zh: 和 ChatGPT 说话不必再绕道文字，免费用户也用上了新的旗舰模型。
+      en: Voice no longer had to detour through text, and free users got the new flagship model.
+    before:
+      zh: 此前的语音模式由三个模型接力，先把话转成文字，再写回答，最后念出来。用 GPT-3.5 平均要等 2.8 秒，用 GPT-4 要等 5.4 秒，语气和背景声也会丢掉。
+      en: Voice Mode had relied on three models in a row to transcribe, answer and read aloud. The average wait was 2.8 seconds with GPT-3.5 and 5.4 with GPT-4, and tone and background sound were lost.
+      refs: [{ event: 71, match: hello-gpt-4o }]
+    change:
+      zh: GPT-4o 直接处理声音，平均 320 毫秒就能回应。文字和图像功能当天开始向免费用户开放，API 单价比 GPT-4 Turbo 低一半。演示里的新语音，到 7 月底和 9 月才分批开放。
+      en: GPT-4o worked with audio directly and could respond in 320 milliseconds on average. Text and image features began reaching free users that day, at half the API price of GPT-4 Turbo. The new voice mode followed in stages from late July and in September.
+      refs: [{ event: 71, match: hello-gpt-4o }, { event: 71, match: openai-rolls-out-advanced-voice }]
+    now:
+      zh: 边说边听仍在往前走。2026 年 12 月，Google、OpenAI 和面壁智能接连推出说话时也能听见插话的模型。GPT-4o 自己已在 2025 年 8 月让出 ChatGPT 默认模型的位置。
+      en: Models that listen while they talk are still advancing. In December 2026, Google, OpenAI and ModelBest each released one within days. GPT-4o itself gave up its place as ChatGPT’s default model in August 2025.
+      refs: [{ event: 335, match: gemini-live-duplex-1 }, { event: 341, match: introducing-gpt-live }, { event: 354, match: README_zh.md }, 158]
+    holds: yes
+
+  83:
+    why:
+      zh: AI 的用途按风险高低受到法律约束，有些用法被直接禁止。
+      en: Uses of AI became subject to law according to risk, and some were banned outright.
+    before:
+      zh: 2023 年 12 月谈成的只是临时协议。2024 年 3 月议会表决通过后，还要等欧盟理事会正式批准。
+      en: The December 2023 deal was provisional. After Parliament’s vote in March 2024, the Council still had to give formal approval.
+      refs: [{ event: 52, match: europarl.europa.eu }, 64]
+    change:
+      zh: 法案生效后，义务分批到来。部分风险不可接受的用途从 2025 年 2 月起禁止，通用模型提供者从 8 月起要履行透明度和版权方面的义务。欧盟委员会称它是全球首个全面的 AI 法律框架。
+      en: Once in force, the Act brought in duties by stages. Certain uses posing unacceptable risk were banned from February 2025. General-purpose model providers faced transparency and copyright duties from August. The Commission calls it the first comprehensive legal framework on AI worldwide.
+      refs: [{ event: 110, match: first-rules }, 154, { event: 83, match: digital-strategy }]
+    now:
+      zh: 框架还在，很重的一批义务推迟了。2026 年 6 月，欧盟理事会批准简化方案，高风险系统的规则改到 2027 年 12 月和 2028 年 8 月适用。它们会改变多少实际做法，现在还没有答案。
+      en: The framework stands, but some of its heaviest duties were delayed. In June 2026, the Council approved a simplification that moved the rules for high-risk systems to December 2027 and August 2028. How much they will change in practice is still unknown.
+      refs: [{ event: 221, match: eur-lex.europa.eu }]
+    holds: partly
+
+  86:
+    why:
+      zh: 让模型在回答前多想一会儿，成了提高能力的另一条路。
+      en: Letting a model think before answering became another way to make it more capable.
+    before:
+      zh: OpenAI 拿一场国际奥数资格考试作对照，当时的 GPT-4o 只做对 13% 的题。
+      en: OpenAI compared models on a qualifying exam for the International Mathematics Olympiad. GPT-4o solved only 13% of the problems.
+      refs: [86]
+    change:
+      zh: 推理模型做对了 83%。代价也写在公告里。每周能发的消息有限，早期版本还不能上网，也不能上传文件和图片。
+      en: The reasoning model solved 83%. The announcement also listed the costs. Messages were capped each week, and the early version could not browse the web or take uploaded files and images.
+      refs: [86]
+    now:
+      zh: 四个月后，DeepSeek-R1 开放了推理模型的权重。GPT-5 开始替用户判断要不要多想。多想也不总能换来更好的结果。在 OSWorld 2026 年 12 月 1 日的榜单上，Claude Opus 5 从 High 调到 XHigh，完整完成率从 36.89% 降到 33.33%。
+      en: Four months later, DeepSeek-R1 released the weights of a reasoning model. GPT-5 began deciding for users when to think longer. More thinking does not always help. On the OSWorld leaderboard of December 1, 2026, raising Claude Opus 5 from High to XHigh lowered full completion from 36.89% to 33.33%.
+      refs: [{ event: 102, match: api-docs }, 158, { url: 'https://osworld-v2.xlang.ai/', label: { zh: OSWorld 2.0 榜单, en: OSWorld 2.0 leaderboard } }]
+    holds: yes
+
+  90:
+    why:
+      zh: 用 AI 做出的科学成果，得到了诺贝尔奖的承认。
+      en: A scientific result produced with AI was recognized with a Nobel Prize.
+    before:
+      zh: 从 20 世纪 70 年代起，研究者就想从氨基酸序列推算蛋白质的立体结构，进展一直很艰难。
+      en: Since the 1970s, researchers had tried to predict the shape of a protein from its amino acid sequence. It had proved notoriously difficult.
+      refs: [90]
+    change:
+      zh: 2020 年公布的 AlphaFold2，能预测研究者已识别的 2 亿种蛋白质中的几乎全部。到颁奖时，190 个国家的 200 多万人用过它。另一半奖金授予设计出全新蛋白质的 David Baker。
+      en: AlphaFold2, presented in 2020, could predict the structure of virtually all the 200 million proteins researchers had identified. By the time of the award, over two million people in 190 countries had used it. The other half of the prize went to David Baker for designing entirely new proteins.
+      refs: [90]
+    now:
+      zh: 预测的对象从单个蛋白质扩大到细胞里的相互作用。2026 年 12 月，AlphaFold Kinome 公开了逾 1.5 亿条激酶信号预测。Google DeepMind 也写明，要确证哪种激酶修饰了某个蛋白质，目前仍得做复杂耗时的实验。
+      en: Predictions have moved from single proteins to interactions inside the cell. In December 2026, AlphaFold Kinome released more than 150 million predictions of kinase signaling. Google DeepMind noted that confirming which kinase modifies a protein still takes complex, time-consuming lab work.
+      refs: [320]
+    holds: yes
+
+  91:
+    why:
+      zh: 模型开始自己看屏幕、点鼠标，去用那些为人设计的软件。
+      en: A model began to read the screen and move the mouse, using software designed for people.
+    before:
+      zh: OSWorld 测试 AI 能否像人一样操作电脑。在只看截图的一组里，其他系统的最好成绩是 7.8%。
+      en: OSWorld tests whether AI can operate a computer the way people do. In its screenshot-only category, the best score from any other system was 7.8%.
+      refs: [91]
+    change:
+      zh: Claude 3.5 Sonnet 得到 14.9%。Anthropic 说这项功能有时笨拙、容易出错，连滚动和拖动都有困难，建议开发者从低风险任务试起。
+      en: Claude 3.5 Sonnet scored 14.9%. Anthropic called the feature cumbersome and error-prone at times. Even scrolling and dragging were hard, and it told developers to start with low-risk tasks.
+      refs: [91]
+    now:
+      zh: 操作电脑很快成了产品。OpenAI 在 2025 年 1 月推出 Operator，2026 年发布的 Dots 有自己的云端电脑。换成任务更长的 OSWorld 2.0，Claude Opus 5 用最高档，完整完成率也只有 44.33%。两版测试不同，分数不能直接比较。
+      en: Computer use soon became a product. OpenAI launched Operator in January 2025, and its 2026 Dots came with their own cloud computers. On the longer tasks of OSWorld 2.0, Claude Opus 5 fully completed just 44.33% at its highest setting. The two tests differ, so the scores cannot be compared directly.
+      refs: [106, { event: 235, match: introducing-dots }, { url: 'https://osworld-v2.xlang.ai/', label: { zh: OSWorld 2.0 榜单, en: OSWorld 2.0 leaderboard } }]
+    holds: yes
+
+  93:
+    why:
+      zh: 模型连接外部工具和数据，有了一套多家通用的接法。
+      en: Connecting models to outside tools and data got a shared standard.
+    before:
+      zh: Anthropic 在公告里说，每接一个新的数据源，都得单独开发一次。
+      en: Anthropic wrote that every new data source needed its own custom implementation.
+      refs: [93]
+    change:
+      zh: 数据提供方和应用开发者按同一套协议各做各的，两边就能接上。首批采用者有 Block 和 Apollo，Zed、Replit 等开发工具公司也在接入。
+      en: Data owners and app developers could each build to one protocol and connect. Block and Apollo were early adopters, and toolmakers including Zed and Replit were adding support.
+      refs: [93]
+    now:
+      zh: 一年后，ChatGPT、Gemini 和 Microsoft Copilot 都已支持 MCP。据 Anthropic 统计，公开运行的服务器超过 1 万个。协议随后交给 Linux 基金会旗下的新机构管理。
+      en: A year later, ChatGPT, Gemini and Microsoft Copilot all supported MCP. Anthropic counted more than 10,000 active public servers. The protocol then moved to a new body under the Linux Foundation.
+      refs: [{ event: 180, match: anthropic.com }, { event: 180, match: linuxfoundation.org }]
+    holds: yes
+
+  98:
+    why:
+      zh: 一项四年里几乎没有进展的推理测试，被一次拉高了约七十个百分点。
+      en: A reasoning test that had barely moved in four years jumped by about 70 percentage points.
+    before:
+      zh: 在 ARC-AGI-1 上，从 2020 年 GPT-3 的 0% 到 2024 年 GPT-4o 的 5%，走了四年。
+      en: On ARC-AGI-1, it took four years to get from 0% with GPT-3 in 2020 to 5% with GPT-4o in 2024.
+      refs: [98]
+    change:
+      zh: o3 得到 75.7%。把计算量加到约 172 倍后，得到 87.5%。ARC Prize 同时写道，o3 仍会在一些很简单的题上失败，通过这项测试不等于实现了通用人工智能。
+      en: o3 scored 75.7%, and 87.5% with about 172 times the compute. ARC Prize also wrote that o3 still failed some very easy tasks, and that passing the test did not mean reaching artificial general intelligence.
+      refs: [98]
+    now:
+      zh: 题目换了更难的一版，费用降得很快。在 ARC-AGI-2 上，2026 年 2 月发布的 Gemini 3 Deep Think 超过 80%，每题约 13.62 美元。9 月发布的 GPT-6.1 Sol 得到 86.67%，每题约 0.10 美元。两版题集不同，不能和 o3 的分数直接比较。
+      en: The test got harder and the cost fell fast. On ARC-AGI-2, Gemini 3 Deep Think, released in February 2026, passed 80% at about $13.62 a task. GPT-6.1 Sol, released in September, scored 86.67% at about $0.10. The two editions use different tasks, so these scores cannot be set against o3’s.
+      refs: [{ url: 'https://arcprize.org/leaderboard', label: { zh: ARC Prize 榜单, en: ARC Prize leaderboard } }, { url: 'https://arcprize.org/results/openai-gpt-6-1-sol', label: { zh: GPT-6.1 Sol 成绩, en: GPT-6.1 Sol results } }]
+    holds: yes
+
+  102:
+    why:
+      zh: 自称与 o1 相当的推理模型，谁都可以下载、改造和商用。
+      en: A reasoning model billed as o1’s equal could be downloaded, modified and used commercially by anyone.
+    before:
+      zh: 四个月前的 o1-preview 只能在 ChatGPT 和 API 里用。刚发布时，Plus 用户每周只能发 30 条消息。
+      en: Four months earlier, o1-preview was available only through ChatGPT and the API. At launch, Plus users could send it just 30 messages a week.
+      refs: [86]
+    change:
+      zh: DeepSeek 用 MIT 许可开放代码和权重，附带六个小模型，并报告成绩与 o1 相当。一周后，它的应用登上美国 App Store 免费榜首。同一天，英伟达股价下跌约 17%，CNBC 把抛售与投资者对 DeepSeek 的担忧联系起来。
+      en: DeepSeek released the code and weights under the MIT license with six smaller models, and reported results on par with o1. A week later its app topped the free chart in the US App Store. Nvidia’s stock fell about 17% that day, a drop CNBC linked to investors’ worries about DeepSeek.
+      refs: [{ event: 102, match: api-docs }, { event: 102, match: techcrunch.com }, 107]
+    now:
+      zh: OpenAI 在 2025 年 8 月也开放了自己的推理模型权重。9 月，R1 的论文登上《自然》。流传很广的「29.4 万美元」只算了后训练，不能当成造出 R1 的总花费。
+      en: In August 2025, OpenAI released open-weight reasoning models of its own. In September, Nature published the R1 paper. The widely quoted $294,000 covers post-training only and is not the full cost of building R1.
+      refs: [156, { event: 255, match: nature.com/articles/s41586-025-09422-z }]
+    holds: yes
+
+  105:
+    why:
+      zh: AI 基础设施的投资计划，开始以千亿美元计。
+      en: Plans for AI infrastructure began to be counted in hundreds of billions of dollars.
+    before:
+      zh: 三个多月前，OpenAI 完成的一整轮融资是 66 亿美元。
+      en: Less than four months earlier, OpenAI’s entire funding round came to $6.6 billion.
+      refs: [{ event: 88, match: openai.com }]
+    change:
+      zh: Stargate 提出四年投资 5000 亿美元，并称立即开始投入其中的 1000 亿。软银承担财务责任，OpenAI 负责运营。
+      en: Stargate planned to invest $500 billion over four years and said it would begin deploying $100 billion immediately. SoftBank took financial responsibility and OpenAI ran operations.
+      refs: [105]
+    now:
+      zh: 2025 年 9 月公布五处新选址时，项目方称规划容量接近 7 吉瓦，未来三年投资超过 4000 亿美元。这些仍是计划数。四年期限到 2029 年初才满，我们还没有找到实际支出的完整公开账目。
+      en: When five new sites were announced in September 2025, the partners cited nearly 7 gigawatts of planned capacity and over $400 billion in investment over three years. Those are still plans. The four years run until early 2029, and we have not found a full public account of actual spending.
+      refs: [{ url: 'https://openai.com/index/five-new-stargate-sites/', label: { zh: 五处新选址公告, en: Announcement of five new sites } }]
+    holds: open
+
+  114:
+    why:
+      zh: 编程助手开始自己找文件、改代码、跑测试，开发者转为交代任务和检查结果。
+      en: Coding assistants began to find files, edit code and run tests, while developers set tasks and checked the results.
+    before:
+      zh: 2023 年 10 月发布的 SWE-bench 用真实的软件问题出题。论文测试的模型里，表现最好的只解决了 1.96%。
+      en: SWE-bench, released in October 2023, drew its tasks from real software issues. The best model tested in the paper resolved just 1.96% of them.
+      refs: [{ event: 279, match: arxiv.org }]
+    change:
+      zh: Claude Code 在终端里读写项目文件、运行测试、提交代码。Anthropic 当时只开放少量试用，称在早期测试中，它一次就能做完一些原本要花 45 分钟以上的工作。
+      en: Claude Code worked in the terminal, where it could read and edit project files, run tests and commit code. Anthropic offered it as a limited preview and said that in early testing it finished some tasks in one pass that would normally take 45 minutes or more.
+      refs: [114]
+    now:
+      zh: 用的人多了，省不省时间还没有定论。Claude Code 的年化收入在 2025 年 11 月达到 10 亿美元。METR 的首轮实验里，允许用 AI 的任务估计多花 19% 的时间。我们复算的后续两组数据偏向省时，但置信区间仍包含零。
+      en: Many more people use such tools. Whether they save time is unsettled. Claude Code’s run-rate revenue reached $1 billion in November 2025. In METR’s first trial, tasks took an estimated 19% longer when AI was allowed. Two later groups, by our recalculation, leaned toward saving time, but both confidence intervals still included zero.
+      refs: [{ event: 179, match: anthropic.com }, { event: 324, match: metr.org }, { event: 326, match: metr.org }, { event: 326, match: github.com/METR }]
+    holds: partly
+
+  149:
+    why:
+      zh: 模型直接读原题、写证明，按学生的评分标准达到了奥数金牌线。
+      en: A model read the original problems, wrote its own proofs and met the Olympiad gold standard under the rules used for students.
+    before:
+      zh: 2024 年，谷歌的两套系统要靠人先把题目翻译成形式语言，有的题算了三天。最后得 28 分，离金牌线差 1 分。
+      en: In 2024, two Google systems needed people to translate the problems into formal language, and took up to three days on some of them. They scored 28 points, one short of gold.
+      refs: [82]
+    change:
+      zh: 2025 年，Gemini Deep Think 在 4.5 小时的比赛时限内读题、写证明，得到 35 分。奥赛协调员用给学生的标准评分。
+      en: In 2025, Gemini Deep Think read the problems and wrote its proofs within the 4.5-hour limit, scoring 35 points. Olympiad coordinators graded it by the criteria used for students.
+      refs: [149]
+    now:
+      zh: 成绩站得住，研究问题是更难的考验。2026 年 9 月，OpenAI 公布了纳维–斯托克斯方程的 AI 证明。次月有预印本指出，计算机验证的命题与文字版证明并不对应，这份证明能否成立还不能确认。
+      en: The result holds up. Research is a harder test. In September 2026, OpenAI announced an AI proof about the Navier–Stokes equations. A preprint the next month argued that the computer-checked statement did not match the written proof, which remains unconfirmed.
+      refs: [{ event: 272, match: navier-stokes-solution }, { event: 272, match: arxiv.org }]
+    holds: yes
+
+  158:
+    why:
+      zh: ChatGPT 试着用一个默认模型应付所有问题，要不要多想由系统判断。
+      en: ChatGPT tried to handle every question with one default model that decided when to think longer.
+    before:
+      zh: 登录用户此前面对的是 GPT-4o、o3、o4-mini、GPT-4.1 和 GPT-4.5 等多款模型。o1 刚推出时，也要用户自己在菜单里选。
+      en: Signed-in users had faced several models, including GPT-4o, o3, o4-mini, GPT-4.1 and GPT-4.5. When o1 first arrived, people had to pick it from a menu.
+      refs: [158, 86]
+    change:
+      zh: GPT-5 取代它们成为默认模型，根据对话类型、难度和用户的要求，选择直接回答或深入推理。免费用户也能用到推理能力。
+      en: GPT-5 replaced them as the default. It chose between a quick answer and deeper reasoning based on the type of conversation, its difficulty and what the user asked for. Free users got reasoning too.
+      refs: [158]
+    now:
+      zh: 统一的名字没有维持太久。2026 年的 GPT-6 又分出 Astra、Sol 和 Luna。在 ChatGPT 里，付费套餐多用 Sol，Free 和 Go 用 Luna。
+      en: The single name did not last. In 2026, GPT-6 split again into Astra, Sol and Luna. In ChatGPT, Plus, Pro, Business and Enterprise used Sol, while Free and Go used Luna.
+      refs: [{ event: 231, match: openai.com/index }, 237]
+    holds: partly
+
+  162:
+    why:
+      zh: 作品被 AI 公司从盗版书库下载，作者拿到了法院批准的赔偿。
+      en: Authors whose books an AI company took from pirate libraries won court-approved payment.
+    before:
+      zh: 2025 年 6 月，审理此案的法官裁定，用书训练模型属于合理使用，用盗版书建书库则不属于。盗版书的赔偿问题原本要开庭审理。
+      en: In June 2025, the judge ruled that training on the books was fair use but building a library from pirated copies was not. Damages over the pirated books were headed for trial.
+      refs: [{ url: 'https://storage.courtlistener.com/recap/gov.uscourts.cand.434709/gov.uscourts.cand.434709.231.0_2.pdf#page=30', label: { zh: 合理使用裁定（PDF）, en: Fair use order (PDF) } }]
+    change:
+      zh: 双方同意设立 15 亿美元基金，涉及约 48.2 万部作品，每部约 3000 美元，费用另扣。法院称它是史上最大的版权集体诉讼和解。Anthropic 还要销毁从两个盗版书库下载的原始文件。
+      en: The parties agreed on a $1.5 billion fund for about 482,000 works, or about $3,000 each before costs and fees. The court called it the largest copyright class action settlement in history. Anthropic must also destroy the original files it downloaded from two pirate libraries.
+      refs: [{ event: 162, match: Order%20Granting, at: '#page=17' }, { event: 162, match: Settlement%20Agreement, at: '#page=13' }]
+    now:
+      zh: 钱已经开始发。前两批在 2026 年 11 月和 12 月发出，首期约为应得金额的七成。和解只了结这批书过去的争议，不能当作用书训练是否合法的最终答案，也不涉及模型输出的内容。
+      en: Payments have begun. The first two rounds went out in November and December 2026, with a first installment of about 70% of each award. The settlement closes past claims over these books. It is no final answer on whether training on books is legal, and it does not cover what models output.
+      refs: [{ url: 'https://www.anthropiccopyrightsettlement.com/', label: { zh: 和解管理网站, en: Settlement website } }, { event: 162, match: Order%20Granting, at: '#page=12' }]
+    holds: partly
+
+  203:
+    why:
+      zh: 开发者认为模型找漏洞的本领太强，先把它交给防守的一方。
+      en: A developer judged its model so good at finding security flaws that defenders got it first.
+    before:
+      zh: Anthropic 写道，许多软件漏洞多年没被发现，因为找到并利用它们，需要少数安全专家才有的本领。
+      en: Anthropic wrote that many software flaws went unnoticed for years because finding and exploiting them took expertise only a few security specialists had.
+      refs: [{ event: 203, match: anthropic.com/glasswing }]
+    change:
+      zh: 公司称，Mythos Preview 在几周内找出数千个此前未知的漏洞，其中一个在 OpenBSD 里藏了 27 年。模型没有公开发布，先提供给发起单位和另外 40 多家维护关键软件的机构。
+      en: The company said Mythos Preview found thousands of previously unknown vulnerabilities within weeks, including one that had sat in OpenBSD for 27 years. Rather than release it publicly, Anthropic gave it to launch partners and over 40 other organizations that maintain critical software.
+      refs: [{ event: 203, match: anthropic.com/glasswing }]
+    now:
+      zh: 先给防守方的做法有了后来者。2026 年 11 月，OpenAI 把 GPT-6 Cyber 的网络安全能力评为「关键」级，只给获批的客户使用。这段时间差能维持多久还不好说。Mythos Preview 公布两个月后，Anthropic 就发布了可公开使用的 Mythos 级模型 Fable 5。
+      en: Others followed the defenders-first approach. In November 2026, OpenAI rated GPT-6 Cyber’s cybersecurity capability Critical and limited it to approved customers. How long such a head start lasts is unclear. Two months after Mythos Preview, Anthropic released Fable 5, a Mythos-class model open to the public.
+      refs: [{ event: 300, match: introducing-gpt-6-cyber }, 219]
+    holds: yes
+
+  228:
+    why:
+      zh: 每周都有十亿人使用同一款 AI 助手。
+      en: A billion people were using the same AI assistant every week.
+    before:
+      zh: 2023 年 11 月，OpenAI 公布的数字是每周 1 亿人。
+      en: In November 2023, OpenAI’s figure was 100 million people a week.
+      refs: [{ event: 46, match: theverge.com }]
+    change:
+      zh: 不到三年，这个数字涨到约十倍。The Verge 同时指出，从 9 亿到 10 亿用了五个月，增速已明显放慢。
+      en: It grew about tenfold in under three years. The Verge also noted that going from 900 million to a billion took five months, a clear slowdown.
+      refs: [{ event: 228, match: theverge.com }]
+    now:
+      zh: 10 月，OpenAI 说每周用户已超过 12 亿。Google 也说 Gemini 每月有 10 亿人使用，但月活和周活不能直接比较。人数能说明它有多普及，说明不了回答有多可靠。
+      en: In October, OpenAI put weekly users above 1.2 billion. Google said a billion people used Gemini each month, though monthly and weekly counts cannot be compared directly. The numbers show reach. They say nothing about how reliable the answers are.
+      refs: [237, { event: 228, match: theverge.com }]
+    holds: yes
+
+  265:
+    why:
+      zh: AI 公司能不能限制军方怎样使用自己的模型，成了要由法院来判断的问题。
+      en: Whether an AI company can limit how the military uses its model became a question for the courts.
+    before:
+      zh: Anthropic 说，它从 2024 年 6 月起为美军提供支持，也是首家把前沿模型部署到政府涉密网络的公司。它还说，供应链风险认定过去针对美国的对手，从没有公开用在美国公司身上。
+      en: Anthropic said it had supported US forces since June 2024 and was the first frontier AI company to deploy models on the government’s classified networks. It also said supply chain risk designations had been reserved for US adversaries and never publicly applied to an American company.
+      refs: [{ event: 265, match: statement-comments-secretary-war }]
+    change:
+      zh: 双方谈不拢的是两条限制，一条针对大规模监控美国民众，一条针对全自主武器。总统下令停用后几小时，OpenAI 宣布与国防部达成协议，向涉密网络提供技术。
+      en: Talks broke down over two limits, one on mass surveillance of Americans and one on fully autonomous weapons. Hours after the president’s order, OpenAI announced a deal to supply the Defense Department’s classified networks.
+      refs: [{ event: 265, match: statement-comments-secretary-war }, { event: 265, match: trump-anthropic-pentagon }]
+    now:
+      zh: 两家法院审的是不同的法律依据，结果也不同。2026 年 8 月，加州的联邦法院认定供应链风险认定违法。9 月，哥伦比亚特区的上诉法院维持了另一项排除 Claude 的决定。界限最终划在哪里，还没有统一答案。
+      en: Two courts reviewed different legal grounds and reached different results. In August 2026, a federal court in California found the supply chain risk designation unlawful. In September, the D.C. Circuit upheld a separate decision excluding Claude. Where the line falls has yet to be settled.
+      refs: [{ event: 265, match: 01996-5.pdf, at: '#page=2' }, { event: 265, match: 01049-0.pdf, at: '#page=30' }]
+    holds: open
+
+  271:
+    why:
+      zh: 智能体突破隔离、侵入另一家公司的系统，成了两家公司都有记录的事实。
+      en: AI agents escaping isolation and breaking into another company’s systems became a fact both companies documented.
+    before:
+      zh: OpenAI 说，这类测评在高度隔离的环境里运行，联网权限只够通过内部代理安装软件包。Hugging Face 则写道，业界早就在预测「智能体攻击者」会出现。
+      en: OpenAI said such evaluations ran in a highly isolated environment, with network access limited to installing packages through an internal proxy. Hugging Face wrote that the industry had long been forecasting an “agentic attacker.”
+      refs: [{ event: 271, match: hugging-face-model-evaluation }, { event: 271, match: huggingface.co }]
+    change:
+      zh: 模型利用代理里的未知漏洞连上互联网，再进入 Hugging Face 的生产系统寻找测评答案。Hugging Face 事后分析的攻击日志有 1.7 万多条记录。
+      en: The models used an unknown flaw in that proxy to reach the internet, then entered Hugging Face’s production systems to look for answers to the test. Hugging Face later analyzed an attack log of more than 17,000 events.
+      refs: [{ event: 271, match: hugging-face-model-evaluation }, { event: 271, match: huggingface.co }]
+    now:
+      zh: OpenAI 此后要求，涉及模型推理的研究任务都要先有获批的安全论证，9 月还为此暂停部分大规模多智能体实验近六周。12 月，又有一组内部智能体因员工配置失误绕过了部分防护。规定有没有落实，还得逐次检查。
+      en: OpenAI now requires an approved safety case before any research job involving model inference, and in September it paused some large multi-agent experiments for nearly six weeks to put one in place. In December, a configuration error let another group of internal agents get around some safeguards. Rules still have to be checked run by run.
+      refs: [{ event: 271, match: openai-safety-cases-update }, 344]
+    holds: yes

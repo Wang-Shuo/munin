@@ -77,6 +77,7 @@ npm run sync:dates # 根据数据与内容改动自动更新 page-dates.yaml 的
 - 在 `src/data/page-dates.yaml` 按带尾斜杠的页面路径登记首发日 `published` 和最近实质修订日 `revised`。中英版默认共用记录，英文版有独立日期时另列完整的 `/en/…/` 记录。线索页的首发日默认沿用对应语言的 `threads.yaml`。日期不确定时可省略，例行构建不用刷新日期。
 - 文章署期、结构化数据和站点地图共享上述记录。事件和 RSS 保留历史发生日，数据表单独标注统计周期。修改事件或数据后，检查哪些页面需要更新修订日。
 - 独立档案页的网址登记在 `src/data/dossiers.yaml`，只增不删。里程碑降级时去掉 `core`，档案页、事实核对和旧链接照常保留。年末复核的名单变化写入 `updates.yaml`。
+- 每个里程碑在 `src/data/perspectives.yaml` 写一条「为什么重要」。`why` 是一句能被后来事实检验的判断，`before`、`change`、`now` 依次写之前、改变和回看，每段都要有 `refs`。`holds` 记录回看的结论（`yes` / `partly` / `open`）。年底逐条复核后更新 `reviewed`。缺少这一条时 `npm run validate` 只提醒，不阻塞构建。
 - 里程碑的双语搜索文案在 `src/lib/milestone-search.ts`。需要澄清的问题按事件编号写在 `src/data/clarifications.yaml`，每条包含中英文 `q`、`a` 和出处 `refs`。单一来源可直接写事件编号，多来源用唯一网址片段选定材料，例如 `refs: [{event: 102, match: api-docs}]`。构建时会检查出处是否匹配。
 - 需要直达原表时，可在 `refs` 中用 `at` 指定同一来源的相对路径或页码，如 `at: '#page=28'`。页面上的出处和结构化数据使用同一链接。
 - `npm run check:seo` 读取静态产物，检查标题和摘要、规范网址、双语互链、结构化数据、图片、站内链接与锚点。新增公开页面时同步维护 `src/lib/page-paths.ts` 和分享图模板，并从同语种首页两步内提供可直接访问的链接。

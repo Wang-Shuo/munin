@@ -4,6 +4,7 @@ import Roles from '../../components/pairs/Roles.astro';
 import Scores from '../../components/pairs/Scores.astro';
 import { citations, pairElement, pairs, pairForPage } from '../../lib/pairs';
 import Base from '../../layouts/Base.astro';
+import Perspective from '../../components/Perspective.astro';
 import DeepSeekCosts from '../../components/DeepSeekCosts.astro';
 import EditorialDates from '../../components/EditorialDates.astro';
 import { pageDates } from '../../lib/page-dates';
@@ -12,6 +13,7 @@ import { shareImagePath } from '../../lib/share-image';
 import { sourceLabels } from '../../lib/source-labels';
 import { fmtClock, getData, videoHref } from '../../lib/data';
 import { getClarifications } from '../../lib/clarifications';
+import { getPerspective } from '../../lib/perspectives';
 import { getDossiers, getMilestoneView, recordPath } from '../../lib/milestones';
 import { dotDate } from '../../lib/dates';
 import { titleWords } from '../../lib/title-words';
@@ -38,6 +40,7 @@ const pageUrl = new URL(href(`/events/${slug}/`), siteBase).href;
 const ogImgUrl = new URL(shareImagePath(Astro.url.pathname), siteBase).href;
 
 const questions = getClarifications(e.id, lang);
+const perspective = getPerspective(e.id, lang);
 const featuredQuestion = questions.find(q => q.anchor === 'training-costs') ?? questions[0];
 const linkForEvent = (id: number) => href(recordPath(id));
 
@@ -62,7 +65,7 @@ const nodes: Record<string, unknown>[] = [
     publisher: { '@id': orgId(siteBase) },
     isPartOf: { '@id': websiteId(siteBase) },
     hasPart: pairElement(pair, pageUrl, lang),
-    citation: [...new Set([...e.sources, ...citations(pair), ...questions.flatMap(q => q.links.map(link => link.url))])],
+    citation: [...new Set([...e.sources, ...citations(pair), ...(perspective?.parts ?? []).flatMap(p => p.links.map(link => link.url)), ...questions.flatMap(q => q.links.map(link => link.url))])],
   },
 ];
 
@@ -149,6 +152,7 @@ const words = titleWords(e.title);
           </details>
         </div>
         <div class="ms-actions">
+          {perspective && <a class="ms-act" href="#why">{t({ zh: '为什么重要 ↓', en: 'Why it matters ↓' })}</a>}
           {featuredQuestion && <a class="ms-act" href={'#' + (featuredQuestion.anchor ?? 'fact-check')}>
             {t({ zh: '事实核对', en: 'Fact check' })} · {featuredQuestion.question} ↓
           </a>}
@@ -159,6 +163,7 @@ const words = titleWords(e.title);
       </div>
     </header>
 
+    {perspective && <Perspective view={perspective} />}
     {pair && (
       <Comparison pair={pair}>
         {pair.key === 'two-roles' && <Roles />}

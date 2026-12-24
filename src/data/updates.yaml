@@ -1,6 +1,17 @@
 # 每次实质更新写一条，最新的放最前。id 同时用于关于页锚点和订阅标识，发布后不要改。
 # path 使用中文站内路径，英文自动加 /en。省略时订阅指向关于页的对应记录。
 # kind 可选：默认 content（内容、专题、图表与史料勘误），site 表示站点结构、界面或命名改版。
+- id: why-milestones-matter
+  date: 2026-12-24
+  path: /events/deepseek-r1-open-source/#why
+  title: { zh: 24 个里程碑都补上了「为什么重要」, en: Why each of the 24 milestones matters }
+  teaser:
+    zh: 它改变了什么，现在还成立吗？
+    en: What did it change, and does that still hold?
+  body:
+    zh: 每个里程碑的档案页新增一节，依次写出之前是什么样、它改变了什么、现在回看还成立吗，每段附出处。15 条判断仍然成立，6 条部分成立，3 条尚无定论。这一节是编者的判断，与摘要里的事实分开。另改写了 2023 年美国芯片出口管制的摘要，并补充 A800 和 H800 受限的报道来源。
+    en: Every milestone page now explains how things stood before, what changed and whether that still holds, with sources for each part. Fifteen judgments still hold, six hold in part and three are not settled. The section is our editorial view and is kept apart from the factual summary. We also rewrote the entry on the 2023 US chip export controls and added a source for the A800 and H800 restrictions.
+
 - id: milestone-review-2026
   date: 2026-12-24
   path: /about/#collect-h

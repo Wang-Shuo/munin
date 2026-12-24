@@ -40,6 +40,11 @@ for (const k of Object.keys(metrics)) {
   for (const pt of metrics[k]?.points ?? []) add(pt.source, `metrics.${k} ${pt.date ?? pt.month}`);
 }
 
+// 里程碑回看中，档案之外的原文。
+for (const [id, p] of Object.entries(load('perspectives.yaml').entries)) {
+  for (const k of ['before', 'change', 'now']) for (const ref of p[k].refs) if (ref.url) add(ref.url, `perspective #${id}`);
+}
+
 // 新增数据有各自的快照和读入方法。外链巡检可在未构建时独立运行。
 for (const p of load('capability-results.json').arc.points) add(p.source, 'ARC ' + p.month);
 for (const file of ['lib/photos.ts', 'lib/usage-data.ts', 'lib/capability-data.ts', 'components/UsageChart.astro']) {

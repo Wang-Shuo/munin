@@ -7,6 +7,7 @@ import { SITE } from '../../config';
 import { dotDate } from '../../lib/dates';
 import { getCalendarYears, getYearView } from '../../lib/years';
 import { recordPath } from '../../lib/milestones';
+import { whyItMatters } from '../../lib/perspectives';
 import { HTML_LANG, i18n, monthShort } from '../../i18n';
 import { breadcrumbNode, buildGraph, websiteId } from '../../lib/schema';
 
@@ -130,7 +131,7 @@ const jsonLd = buildGraph(siteBase, lang, [
               <li>
                 <a href={`#e${e.id}`}>
                   <span class="num yr-ms-date">{dotDate(e.date)}</span>
-                  <span class="yr-ms-title">{e.title}</span>
+                  <span class="yr-ms-title">{e.title}{whyItMatters(e.id, lang) && <small>{whyItMatters(e.id, lang)}</small>}</span>
                 </a>
               </li>
             ))}
@@ -349,6 +350,12 @@ const jsonLd = buildGraph(siteBase, lang, [
   }
   .yr-ms-title {
     font: 500 var(--fs-body) / 1.45 var(--serif);
+  }
+  .yr-ms-title small {
+    display: block;
+    margin-top: 2px;
+    font: 400 14.5px / 1.6 var(--sans);
+    color: var(--ink-2);
   }
   .yr-list .mo {
     position: relative;
